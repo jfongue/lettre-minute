@@ -1,8 +1,18 @@
 # Passer à Supabase Realtime
 
 Préparation, novembre 2026. Ce document dit ce qui bascule, dans quel ordre, et
-ce qui peut casser. Rien n'a basculé : le client relève toujours à intervalle,
-derrière une interface qui accueillera Realtime sans toucher aux écrans.
+ce qui peut casser.
+
+**Basculé le 29 novembre 2026** : les étapes 2 à 5 sont faites d'un coup —
+déclencheurs revenus (0127), transport Realtime (`src/lib/realtime.ts`,
+`realtimeTransport` dans `src/lib/live.ts`), filets à 1 s en partie, 2,5 s au
+salon et au bilan, 60 s pour les invitations —, derrière la fonctionnalité
+`realtime`, ouverte à tout le monde par défaut et fermable depuis le tableau des
+réglages. Le service Realtime du projet ne crée les partitions de
+`realtime.messages` que tant qu'un client se connecte : `duel_ring` vérifie
+celle du jour et se tait sans elle (0127). Vérifié avant de basculer : une
+sonnerie `realtime.send` depuis la base arrive à un client abonné. Les sections
+ci-dessous décrivent l'état d'avant.
 
 ## Aujourd'hui
 

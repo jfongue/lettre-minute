@@ -483,6 +483,7 @@ const OPEN_FEATURES = new Set([
   'friends',
   'rivalry',
   'duel',
+  'realtime',
   'challenges',
   'reactions',
   'proposeWord',

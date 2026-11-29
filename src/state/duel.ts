@@ -416,11 +416,13 @@ export interface DuelTableOptions {
   rankedBot?: boolean
   /** La table où l'on est assis, à chaque changement : l'app la quitte quand la file classée trouve mieux. */
   onTable?(table: string | null): void
+  /** La table sonne par Realtime (`realtime`) : le relevé ne reste que son filet. */
+  realtime?: boolean
 }
 
 export { duelPool } from './duelPool'
 
-export function useDuelTable({ lang, mode, join = null, onExit, onProfile, quick = false, room = false, resume = false, levelBot = null, rankedBot = false, onTable }: DuelTableOptions): DuelTable {
+export function useDuelTable({ lang, mode, join = null, onExit, onProfile, quick = false, room = false, resume = false, levelBot = null, rankedBot = false, onTable, realtime = false }: DuelTableOptions): DuelTable {
   const profile = useMemo(() => loadProfile(), [])
   const account = useMemo(() => loadAccount(), [])
   const shipped = useMemo(() => availableCategoryIds(lang), [lang])
@@ -623,8 +625,11 @@ export function useDuelTable({ lang, mode, join = null, onExit, onProfile, quick
     if (mode !== 'online' || !tableId) return
     void sync()
     const every = status === 'playing' ? 450 : status === 'over' ? 2500 : 1000
-    return liveTransport().watch({ kind: 'duelTable', table: tableId }, () => void sync(), { every })
-  }, [mode, status, sync, tableId])
+    // Under Realtime the read in play stays under DRIVER_SILENCE's reach: `seen`
+    // only refreshes on a read, and a slower one would pass the lead around.
+    const net = status === 'playing' ? 1000 : 2500
+    return liveTransport(realtime).watch({ kind: 'duelTable', table: tableId }, () => void sync(), { every, net })
+  }, [mode, realtime, status, sync, tableId])
 
   // L'horloge de l'écran : un battement de 100 ms, la finesse de ce que la réserve affiche.
   useEffect(() => {

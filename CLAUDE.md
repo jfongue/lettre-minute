@@ -570,11 +570,17 @@ propre téléphone.
   un mot rend de 0 à 2 s selon son palier (`DUEL_TIME_BONUS`), les points du solo
   ne s'affichent nulle part. L'ouvreur se tire de la graine (`Duel.opener`).
 - **Deux sources pour la même table** (`src/state/duel.ts`) : `online`, la
-  table du serveur (0046), relue toutes les 450 ms en partie — il n'y a pas de
-  Realtime dans le client, et c'est voulu (`src/lib/supabase.ts`) ; la relève
-  passe par `liveTransport()` (`src/lib/live.ts`), seul point où Realtime se
-  branchera, le relevé restant son filet (`docs/realtime-migration.md`, 0121 ;
-  ses déclencheurs retirés par 0126 tant que personne n'écoute) ; cette relève
+  table du serveur (0046), réveillée par Realtime quand la fonctionnalité
+  `realtime` est ouverte (Broadcast privé `duel:<table>` et
+  `duel-invites:<joueur>`, une sonnette sans donnée, 0121 puis 0127) et relue
+  sinon toutes les 450 ms en partie ; `liveTransport()` (`src/lib/live.ts`)
+  choisit, et le relevé reste toujours le filet, étiré à 1 s en partie et 2,5 s
+  au salon tant que le canal est abonné, revenu à sa cadence dès qu'il tombe —
+  pas plus lent en partie, sinon `seen` vieillit au-delà de `DRIVER_SILENCE` et
+  le meneur change de main (`docs/realtime-migration.md`). `realtime-js` se
+  charge à la demande (`src/lib/realtime.ts`), jamais dans le premier bundle ;
+  sans client connecté depuis des jours, `realtime.messages` perd ses
+  partitions, et `duel_ring` se tait alors au lieu d'envoyer (0127) ; cette relève
   fait de `duel_sync` l'appel le plus fréquent du serveur, qui ne doit rien
   recompter par place (0126 : la population du classement, quatre fois par
   place, saturait l'instance le soir du 27 novembre 2026) —, et `local`,
@@ -857,8 +863,9 @@ propre téléphone.
   par `import.meta.env.VITE_SUPABASE_URL`, et la clé de session reste celle du
   projet d'origine (`VITE_SUPABASE_SESSION_REF`).
 - **Le client Supabase est assemblé à la main** (`src/lib/supabase.ts`) :
-  `auth-js` et `postgrest-js` seuls, sans Realtime, Storage ni Functions,
-  qu'on n'appelle pas et qui pesaient un tiers du bundle. La clé de stockage
+  `auth-js` et `postgrest-js` seuls, sans Storage ni Functions, qu'on
+  n'appelle pas et qui pesaient un tiers du bundle ; `realtime-js` ne vient
+  qu'au premier canal écouté (`src/lib/realtime.ts`). La clé de stockage
   de la session reprend celle de `createClient` (`sb-<projet>-auth-token`) :
   la changer déconnecterait tout le monde. Une fonction Edge garde
   `supabase-js`, qu'elle importe par `npm:`.

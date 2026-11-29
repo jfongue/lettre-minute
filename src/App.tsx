@@ -321,6 +321,8 @@ const BOARDS_SHARED_MS = 30_000
 // A table waits minutes for its players, not seconds: thousands of homes
 // asking every eight seconds weighed on the server.
 const DUEL_INVITES_MS = 15_000
+/** The invitations' safety net while Realtime rings them. */
+const DUEL_INVITES_NET_MS = 60_000
 const HOST_ACCOUNT_RETRIES_MS = [5_000, 15_000, 45_000, 120_000]
 
 /** When the home screen starts warming the player's dictionaries, and the pause between two. */
@@ -1462,7 +1464,7 @@ setStartedAt((at) => at ?? Date.now())
   useEffect(() => {
     if (!atHome || duelOpen || !named || !on('duel')) return
     refreshDuelInvites()
-    return liveTransport().watch({ kind: 'duelInvites' }, refreshDuelInvites, { every: DUEL_INVITES_MS })
+    return liveTransport(on('realtime')).watch({ kind: 'duelInvites' }, refreshDuelInvites, { every: DUEL_INVITES_MS, net: DUEL_INVITES_NET_MS })
   }, [atHome, duelOpen, named, on, refreshDuelInvites])
   // Done here, once the account and the screen allow it.
   const roomSignIn = useRef<string | null>(null)

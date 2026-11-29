@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { channelOf, liveTransport, pollingTransport, type PollClock } from './live'
+import { channelOf, liveTransport, pollingTransport, realtimeTransport, type LiveSocket, type PollClock } from './live'
 
 /** Une horloge à la main : les battements partent quand le test le dit. */
 function fakeClock() {
@@ -69,7 +69,87 @@ describe('channelOf', () => {
 })
 
 describe('liveTransport', () => {
-  it('is still the polling one: Realtime waits for its own patch', () => {
+  it('polls unless the realtime feature is open', () => {
     expect(liveTransport().name).toBe('polling')
+    expect(liveTransport(false).name).toBe('polling')
+    expect(liveTransport(true).name).toBe('realtime')
+  })
+})
+
+/** Une socket à la main : le test dit quand le canal s'abonne, tombe ou sonne. */
+function fakeSocket() {
+  const channels = new Map<string, { ring: () => void; up: (subscribed: boolean) => void }>()
+  const socket: LiveSocket = {
+    listen(channel, ring, up) {
+      channels.set(channel, { ring, up })
+      return () => void channels.delete(channel)
+    },
+  }
+  return { socket, channels }
+}
+
+const settle = () => new Promise((resolve) => setTimeout(resolve, 0))
+
+describe('realtimeTransport', () => {
+  it('polls at the old cadence until subscribed, then stretches to the net and wakes once', async () => {
+    const fake = fakeClock()
+    const live = fakeSocket()
+    let woken = 0
+    realtimeTransport(async () => live.socket, async () => 'me', fake.clock).watch({ kind: 'duelTable', table: 't1' }, () => woken++, { every: 450, net: 1000 })
+    expect([...fake.timers.values()].map((timer) => timer.ms)).toEqual([450])
+    await settle()
+    expect([...live.channels.keys()]).toEqual(['duel:t1'])
+    live.channels.get('duel:t1')!.up(true)
+    expect([...fake.timers.values()].map((timer) => timer.ms)).toEqual([1000])
+    expect(woken).toBe(1)
+    live.channels.get('duel:t1')!.ring()
+    expect(woken).toBe(2)
+  })
+
+  it('falls back to the old cadence when the channel drops', async () => {
+    const fake = fakeClock()
+    const live = fakeSocket()
+    realtimeTransport(async () => live.socket, async () => 'me', fake.clock).watch({ kind: 'duelInvites' }, () => {}, { every: 15_000, net: 60_000 })
+    await settle()
+    const channel = live.channels.get('duel-invites:me')!
+    channel.up(true)
+    expect([...fake.timers.values()].map((timer) => timer.ms)).toEqual([60_000])
+    channel.up(false)
+    expect([...fake.timers.values()].map((timer) => timer.ms)).toEqual([15_000])
+  })
+
+  it('never stretches below the polling cadence, and stays polling without a socket', async () => {
+    const fake = fakeClock()
+    let woken = 0
+    realtimeTransport(async () => null, async () => 'me', fake.clock).watch({ kind: 'duelTable', table: 't1' }, () => woken++, { every: 2500, net: 1000 })
+    await settle()
+    expect([...fake.timers.values()].map((timer) => timer.ms)).toEqual([2500])
+    fake.beat()
+    expect(woken).toBe(1)
+  })
+
+  it('ignores rings while hidden and leaves the channel once unsubscribed', async () => {
+    const fake = fakeClock()
+    const live = fakeSocket()
+    let woken = 0
+    const stop = realtimeTransport(async () => live.socket, async () => 'me', fake.clock).watch({ kind: 'duelTable', table: 't1' }, () => woken++, { every: 450 })
+    await settle()
+    fake.hide(true)
+    live.channels.get('duel:t1')!.ring()
+    expect(woken).toBe(0)
+    fake.hide(false)
+    stop()
+    expect(live.channels.size).toBe(0)
+    expect(fake.timers.size).toBe(0)
+  })
+
+  it('does not subscribe a watch stopped before the socket came', async () => {
+    const fake = fakeClock()
+    const live = fakeSocket()
+    const stop = realtimeTransport(async () => live.socket, async () => 'me', fake.clock).watch({ kind: 'duelTable', table: 't1' }, () => {}, { every: 450 })
+    stop()
+    await settle()
+    expect(live.channels.size).toBe(0)
+    expect(fake.timers.size).toBe(0)
   })
 })

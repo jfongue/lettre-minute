@@ -6,8 +6,9 @@
  * lecture, jamais une table fausse, et le journal du duel reste ordonné par
  * `seq` et départagé par `stale` quel que soit le transport.
  *
- * Seul le relevé à intervalle existe aujourd'hui. Realtime viendra se brancher
- * derrière la même interface, le relevé restant son filet
+ * Deux transports : le relevé à intervalle, et Realtime (`realtimeTransport`),
+ * dont la sonnerie réveille l'écran aussitôt et qui garde le relevé en filet,
+ * étiré tant que le canal est abonné, revenu à sa cadence dès qu'il tombe
  * (docs/realtime-migration.md).
  */
 
@@ -19,6 +20,11 @@ export interface WatchOptions {
    * changements peut l'étirer en filet de sécurité, jamais la raccourcir.
    */
   every: number
+  /**
+   * La cadence du filet tant que Realtime sonne : un message perdu ou une
+   * absence qui ne se voit qu'au temps qui passe se rattrapent à ce rythme.
+   */
+  net?: number
 }
 
 export interface LiveTransport {
@@ -66,9 +72,73 @@ export function channelOf(topic: LiveTopic, player: string | null): string | nul
   return player ? `duel-invites:${player}` : null
 }
 
+/**
+ * Une socket Realtime vue de haut : s'abonner à un canal privé, entendre ses
+ * sonneries et savoir s'il est abonné. Remplacée par une doublure dans les tests.
+ */
+export interface LiveSocket {
+  listen(channel: string, ring: () => void, up: (subscribed: boolean) => void): () => void
+}
+
+/**
+ * Realtime devant, le relevé derrière : le relevé part à sa cadence d'avant
+ * dès l'abonnement demandé, s'étire au filet (`net`) à chaque `SUBSCRIBED` —
+ * qui réveille aussi l'écran, puisque ce qui a sonné pendant une coupure est
+ * perdu — et revient à sa cadence dès que le canal tombe. Une socket ou un
+ * joueur introuvable laisse le relevé seul : jamais moins que lui.
+ */
+export function realtimeTransport(
+  socket: () => Promise<LiveSocket | null>,
+  player: () => Promise<string | null>,
+  clock: PollClock = browserClock,
+): LiveTransport {
+  return {
+    name: 'realtime',
+    watch(topic, wake, { every, net = every }) {
+      let handle: unknown = null
+      let closed = false
+      let stop = () => {}
+      const nudge = () => {
+        if (!closed && !clock.hidden()) wake()
+      }
+      const poll = (ms: number) => {
+        if (handle !== null) clock.clearInterval(handle)
+        handle = clock.setInterval(nudge, ms)
+      }
+      poll(every)
+      void Promise.all([socket(), topic.kind === 'duelInvites' ? player() : Promise.resolve(null)])
+        .then(([live, me]) => {
+          const channel = channelOf(topic, me)
+          if (closed || !live || !channel) return
+          stop = live.listen(channel, nudge, (subscribed) => {
+            if (closed) return
+            poll(subscribed ? Math.max(every, net) : every)
+            if (subscribed) nudge()
+          })
+        })
+        .catch(() => {})
+      return () => {
+        closed = true
+        stop()
+        if (handle !== null) clock.clearInterval(handle)
+      }
+    },
+  }
+}
+
 const polling = pollingTransport()
 
-/** Le transport de ce lancement : le choix se fera ici, derrière une fonctionnalité. */
-export function liveTransport(): LiveTransport {
-  return polling
+// The socket's library loads only for a device that listens: the first bundle
+// and Reddit's post never carry it.
+const realtime = realtimeTransport(
+  () => import('./realtime').then((module) => module.liveSocket()),
+  () => import('./realtime').then((module) => module.livePlayer()),
+)
+
+/**
+ * Le transport de ce lancement : Realtime quand la fonctionnalité `realtime`
+ * est ouverte au joueur, sinon le relevé seul.
+ */
+export function liveTransport(useRealtime = false): LiveTransport {
+  return useRealtime ? realtime : polling
 }

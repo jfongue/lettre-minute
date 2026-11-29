@@ -1640,7 +1640,8 @@ function DuelTableScreen({
   onBots,
 }: Required<Pick<DuelScreenProps, 'lang' | 'mode' | 'join' | 'quick' | 'room' | 'resume' | 'levelBot' | 'rankedBot'>> & Pick<DuelScreenProps, 'onExit' | 'onProfile' | 'onSignIn' | 'onTable'> & { onBots(): void }) {
   const t = useT()
-  const table = useDuelTable({ lang, mode, join, quick, room, resume, levelBot, rankedBot, onExit, onProfile, onTable })
+  const realtime = useFeature('realtime')
+  const table = useDuelTable({ lang, mode, join, quick, room, resume, levelBot, rankedBot, onExit, onProfile, onTable, realtime })
   const { phase } = table
   // Les règles s'ouvrent au premier lancement de la table, puis se revoient du
   // salon. Pas devant l'ami qu'une salle du portail amène : une table l'attend
