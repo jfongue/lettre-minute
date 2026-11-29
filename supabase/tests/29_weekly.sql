@@ -257,3 +257,12 @@ select tests.is(public.weekly_finish((select race from races), 133.7, '[]'::json
 select tests.is(public.weekly_finish((select race from races), 40, '[]'::jsonb, 'score'), true, 'the delayed week of 29 November takes points');
 select tests.is(public.weekly_finish((select other from races), 40, '[]'::jsonb, 'survival'), true, 'an endurance week takes seconds');
 select tests.logout();
+
+-- La course ouvre le 6 décembre (0129) : elle n'y prend que des temps.
+select tests.is(public.weekly_metric('2026-12-06'), 'race', 'the race holds 6 December');
+create temp table december as select tests.attempt_in('wc', '2026-12-06') as race;
+grant select on december to public;
+select tests.login('wc');
+select tests.is(public.weekly_finish((select race from december), 40, '[]'::jsonb, 'score'), false, 'an older client''s points are refused that week');
+select tests.is(public.weekly_finish((select race from december), 133.7, '[]'::jsonb, 'race'), true, 'a race time is taken');
+select tests.logout();

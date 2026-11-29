@@ -223,6 +223,12 @@ describe('the weekly challenge', () => {
     expect(weeklyChallenge('2026-11-29', 'fr', IDS).metric).toBe('score')
   })
 
+  it('opens the race on 6 December, then goes back to the loop', () => {
+    expect(weeklyMode('2026-12-06')).toBe('race')
+    expect(weeklyChallenge('2026-12-06', 'fr', IDS).metric).toBe('race')
+    expect(weeklyMode('2026-12-13')).not.toBe('race')
+  })
+
   it('reads a race time back from its value, and none without an arrival', () => {
     expect(metricOf('race')).toBe('race')
     expect(raceTime(180 - 46.3)).toBe(46.3)

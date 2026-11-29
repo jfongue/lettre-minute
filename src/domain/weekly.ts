@@ -36,9 +36,10 @@ export const WEEKLY_SCHEDULE: readonly GameMode[] = ['endurance', 'delayed', 're
  * de la rotation. Une course s'y écrit aussi dans `weekly_metric` (0117, 0118),
  * qui refuse le résultat d'un client plus ancien jouant le mode de la boucle —
  * d'où une date choisie une fois chaque version livrée avec la course, la
- * revue de CrazyGames comprise. La course attend la sienne.
+ * revue de CrazyGames comprise. La course ouvre le 6 décembre, une semaine
+ * après les versions Android et CrazyGames qui la connaissent (0129).
  */
-export const WEEKLY_EXCEPTIONS: Readonly<Record<string, GameMode>> = {}
+export const WEEKLY_EXCEPTIONS: Readonly<Record<string, GameMode>> = { '2026-12-06': 'race' }
 
 /**
  * Une semaine prolongée, en nombre de semaines : elle absorbe les dimanches
