@@ -332,11 +332,15 @@ Plus aucun écran ne les lit ; les fonctions restent en base.
   (`friendships_bots_accept`). `request_friend` répond quand même `sent`.
 - **Invités à un défi, ils acceptent et jouent seuls** : `challenge_players_bots_accept`
   marque l'invitation vue et tire `bot_play_at` entre une et cinq minutes, et
-  `house-bots-challenges` (chaque minute, nuit comprise) les marque joués. Sans
+  `push_tick` (tâche `push-challenges`, toutes les deux minutes, nuit comprise)
+  les marque joués avant d'envoyer les bilans, sans attendre un verrou plus de
+  deux secondes (0128 : leur tâche à part ne démarrait plus quand l'instance
+  saturait, et a été éteinte le 27 novembre 2026). Sans
   score ni mots : chaque client rejoue leur partie depuis la graine
   (`playBot`, `src/domain/bot.ts`).
 - **Personne ne se connecte à leurs comptes** : pas de mot de passe, adresse en
-  `.invalid`. Pour les retirer : `select cron.unschedule('house-bots')` et `'house-bots-challenges'`, puis
+  `.invalid`. Pour les retirer : `select cron.unschedule('house-bots')`, l'appel de
+  `bots_play_challenges` dans `push_tick`, puis
   effacer leurs utilisateurs d'auth — le reste part en cascade.
 
 ## Comptes
