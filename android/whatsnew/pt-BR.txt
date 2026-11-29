@@ -1,4 +1,6 @@
-• Nenhuma partida perdida quando o servidor está sobrecarregado: ela é enviada mais tarde, e as de 23 e 24 de novembro são recuperadas
-• Sua subida no ranking sempre aparece no fim da partida, mesmo com o servidor lento
-• Anúncios premiados revelam três palavras cada, sem limite diário
+• Chegaram os duelos ranqueados: suba do Bronze ao Diamante, com um avatar para ganhar em cada liga
+• O desafio do momento do domingo, 6 de dezembro, é uma corrida: dez palavras certas, o mais rápido possível
+• Duelos mais ágeis, e uma palavra encontrada na vez de outro jogador te devolve tempo
+• Os rankings abrem em tela cheia, com a patente de duelo ao lado de cada nome
+• Nenhuma partida perdida quando o celular entra em repouso
 • Correções de bugs

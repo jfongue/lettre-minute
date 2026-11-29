@@ -1,4 +1,6 @@
-• Ya no se pierde ninguna partida cuando el servidor está saturado: se envía más tarde, y las del 23 y 24 de noviembre se recuperan
-• Tu subida en la clasificación se muestra siempre al final de la partida, aunque el servidor vaya lento
-• Los anuncios con recompensa revelan tres palabras cada uno, sin límite diario
+• Llegan los duelos clasificatorios: sube de Bronce a Diamante, con un avatar que ganar en cada liga
+• El reto del domingo 6 de diciembre es una carrera: diez palabras correctas, lo más rápido posible
+• Duelos más ágiles, y una palabra encontrada en el turno de otro te devuelve tiempo
+• Las clasificaciones se abren a pantalla completa, con el rango de duelo junto a cada nombre
+• Ya no se pierde ninguna partida cuando el móvil entra en reposo
 • Corrección de errores

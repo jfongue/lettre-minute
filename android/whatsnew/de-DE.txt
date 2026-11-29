@@ -1,4 +1,6 @@
-• Keine verlorenen Runden mehr bei überlastetem Server: Sie werden später gesendet, und die vom 23. und 24. November werden nachgeholt
-• Dein Aufstieg in der Bestenliste wird am Ende einer Runde immer angezeigt, auch wenn der Server langsam ist
-• Belohnte Werbung enthüllt drei Wörter pro Video, ohne Tageslimit
+• Gewertete Duelle sind da: Steig von Bronze bis Diamant auf, mit einem Avatar in jeder Liga
+• Die Herausforderung am Sonntag, 6. Dezember, ist ein Rennen: zehn richtige Wörter, so schnell wie möglich
+• Flüssigere Duelle, und ein Wort im Zug eines anderen bringt dir Zeit zurück
+• Bestenlisten öffnen sich im Vollbild, mit dem Duell-Rang neben jedem Namen
+• Keine verlorenen Runden mehr, wenn dein Handy in den Ruhemodus geht
 • Fehlerbehebungen

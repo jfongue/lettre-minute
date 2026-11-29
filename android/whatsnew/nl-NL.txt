@@ -1,4 +1,6 @@
-• Geen verloren potjes meer als de server overbelast is: ze worden later verstuurd, en die van 23 en 24 november worden ingehaald
-• Je klim in de ranglijst is aan het eind van een potje altijd te zien, ook als de server traag is
-• Advertenties met beloning onthullen drie woorden per stuk, zonder daglimiet
+• Ranked duels zijn er: klim van Brons naar Diamant, met een avatar te winnen in elke divisie
+• De uitdaging van zondag 6 december is een race: tien goede woorden, zo snel mogelijk
+• Vlottere duels, en een woord gevonden tijdens de beurt van een ander geeft je tijd terug
+• Ranglijsten openen schermvullend, met de duelrang naast elke naam
+• Geen verloren potjes meer als je telefoon in slaap valt
 • Bugfixes

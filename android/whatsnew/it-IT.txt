@@ -1,4 +1,6 @@
-• Nessuna partita persa quando il server è sovraccarico: viene inviata più tardi, e quelle del 23 e 24 novembre vengono recuperate
-• La tua salita in classifica appare sempre a fine partita, anche quando il server è lento
-• Gli annunci con premio rivelano tre parole ciascuno, senza limite giornaliero
+• Arrivano i duelli classificati: sali dal Bronzo al Diamante, con un avatar da vincere in ogni lega
+• La sfida del momento di domenica 6 dicembre è una corsa: dieci parole giuste, il più in fretta possibile
+• Duelli più reattivi, e una parola trovata nel turno di un altro ti restituisce tempo
+• Le classifiche si aprono a tutto schermo, con il grado di duello accanto a ogni nome
+• Nessuna partita persa quando il telefono va in standby
 • Correzioni di bug

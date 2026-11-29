@@ -1,4 +1,6 @@
-• Plus aucune partie perdue quand le serveur est surchargé : elle repart toute seule plus tard, et celles des 23 et 24 novembre sont rattrapées
-• Ta montée au classement s'affiche toujours en fin de partie, même quand le serveur traîne
-• Les pubs récompensées révèlent trois mots chacune, sans limite par jour
+• Le duel classé arrive : grimpe de Bronze à Diamant, avec un avatar à gagner dans chaque ligue
+• Le défi du moment du dimanche 6 décembre est une course : dix mots justes, le plus vite possible
+• Duels plus réactifs, et un mot trouvé pendant le tour d'un autre te rend du temps
+• Les classements s'ouvrent en pleine page, avec le rang de duel à côté de chaque nom
+• Plus aucune partie perdue après une mise en veille du téléphone
 • Corrections de bugs
