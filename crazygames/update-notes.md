@@ -2,7 +2,7 @@
 
 ## 1.8.0
 
-Built on 29 November 2026, not sent yet. 1.8.0 is 1.7.8 with the following.
+Sent for review on 29 November 2026. 1.8.0 is 1.7.8 with the following.
 
 - **Ranked duels for signed-in players.** A ranked queue pairs players of the
   same language, with twenty seconds to accept a found opponent; ranks run
@@ -25,6 +25,10 @@ Built on 29 November 2026, not sent yet. 1.8.0 is 1.7.8 with the following.
 - **Steadier:** a screen that fails to load offers a reload in the player's
   language instead of blanking the game, and a pair the player passed never
   comes back in the same run.
+
+QA run in the portal's preview: one full run, gameplayStart and gameplayStop
+61 s apart, a midgame ad requested from « Play » (adError with test ads, the
+run started normally), no warning.
 
 ## 1.7.8
 
