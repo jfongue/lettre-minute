@@ -1,5 +1,31 @@
 # Update notes for CrazyGames review
 
+## 1.8.0
+
+Built on 29 November 2026, not sent yet. 1.8.0 is 1.7.8 with the following.
+
+- **Ranked duels for signed-in players.** A ranked queue pairs players of the
+  same language, with twenty seconds to accept a found opponent; ranks run
+  from Bronze to Diamond, then the top ten as Masters, and each league opens
+  an avatar tile. With nobody to face, a bot tuned to the player's rank steps
+  in. Guests have no account to play ranked with: the pop-up never covers
+  « Play » for them.
+- **Snappier live duels.** A table and its invitations now wake through a
+  socket as soon as someone plays, instead of being read again every half
+  second; the regular reads stay as a safety net. A word found during another
+  player's turn gives time back.
+- **A new weekly challenge mode.** On Sunday 6 December the challenge of the
+  moment is a race: ten right words as fast as possible, the clock counting
+  up.
+- **Full-page leaderboards** with a Solo, Challenge and Duel switch, each
+  player's duel rank beside their name and a button to jump to one's own
+  line.
+- **Category filtering again**, with up to three padlocks earned at levels
+  13, 22 and 31, since the portal version sells no Premium.
+- **Steadier:** a screen that fails to load offers a reload in the player's
+  language instead of blanking the game, and a pair the player passed never
+  comes back in the same run.
+
 ## 1.7.8
 
 Sent for review on 25 November 2026, replacing 1.7.7 in the queue. 1.7.8 is
