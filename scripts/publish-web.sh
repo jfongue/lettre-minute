@@ -6,8 +6,8 @@
 #   scripts/publish-web.sh           build, commit and push
 #   PUBLISH_DRY=1 scripts/publish-web.sh   build and commit, show the diff, push nothing
 #
-# Pages serves the site under /lettre-minute/, hence --base: the Android build
-# keeps the root base Capacitor expects, so this never touches dist/.
+# Pages serves the site at the root of minute.fongue.net (public/CNAME), hence
+# --base=/; the build goes to .cache/pages-build, so this never touches dist/.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -32,7 +32,7 @@ fi
 
 npx tsc -b
 rm -rf "$out"
-npx vite build --base=/lettre-minute/ --outDir "$out" --emptyOutDir
+npx vite build --base=/ --outDir "$out" --emptyOutDir
 
 # A clone's default branch is the source, so the published tree is always
 # rebuilt from the published branch: a publication can never commit over main.
@@ -68,5 +68,5 @@ if [ "${PUBLISH_DRY:-}" = 1 ]; then
   echo "Dry run: committed in $pages, not pushed."
 else
   git -C "$pages" push -q origin "$branch"
-  echo "Published: https://jfongue.github.io/lettre-minute/ (live within a minute)"
+  echo "Published: https://minute.fongue.net/ (live within a minute)"
 fi
