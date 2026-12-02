@@ -82,6 +82,13 @@ export interface Host {
    * friends are the game's own.
    */
   rooms?: HostRooms
+  /**
+   * An open challenge's link on this host (0131): the code the host launched
+   * the game with, and the link a player shares, which must stay the host's
+   * own (CrazyGames: its invitation link). Absent: the game's own link, the
+   * invitation page (`challengeUrl`), read back by Android, Play or the address.
+   */
+  challengeLinks?: HostChallengeLinks
   /** In a run (countdown, clock, first lesson) or not; only the changes matter. */
   setGameplay(on: boolean): void
   /** A run that beats a record the player already had. */
@@ -137,6 +144,13 @@ export interface HostRooms {
   setRoom(room: { table: string; joinable: boolean } | null): void
 }
 
+export interface HostChallengeLinks {
+  /** The code an invitation launched the game with, read once at start; null otherwise. */
+  launched(): string | null
+  /** The host's link to the game with this code; null when it cannot make one. */
+  link(code: string): string | null
+}
+
 export type RewardedResult = 'rewarded' | 'skipped' | 'unavailable'
 
 /** What the break after a recap did: nothing due, due but spared, or an ad asked for. */
@@ -145,6 +159,7 @@ export type AdBreak = 'none' | 'spared' | 'shown' | 'unavailable'
 /** Everything that needs the game's server or a named account. */
 export const SERVER_FEATURES: readonly FeatureId[] = [
   'challenges',
+  'openChallenge',
   'duel',
   'rankedPools',
   'realtime',

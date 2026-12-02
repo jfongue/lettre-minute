@@ -1,5 +1,5 @@
 import { fitHistory, HISTORY_KEY, SAVED_KEYS } from './saves'
-import { APP_ONLY_FEATURES, SERVER_FEATURES, SUPER_MODERATOR_FEATURES, type AdBreak, type Host, type HostRooms, type RewardedResult } from './host'
+import { APP_ONLY_FEATURES, SERVER_FEATURES, SUPER_MODERATOR_FEATURES, type AdBreak, type Host, type HostChallengeLinks, type HostRooms, type RewardedResult } from './host'
 
 /**
  * The CrazyGames shell, as `native.ts` is the phone's: everything the portal's
@@ -32,6 +32,7 @@ interface CrazySdk {
     isInstantMultiplayer?: boolean
     inviteParams?: Record<string, string> | null
     getInviteParam?(key: string): string | null
+    inviteLink?(params: Record<string, string>): string
     addJoinRoomListener?(listener: (inviteParams: Record<string, string> | null) => void): void
     updateRoom?(room: { roomId?: string; isJoinable?: boolean; inviteParams?: Record<string, string> }): void
     leftRoom?(): void
@@ -627,6 +628,43 @@ function launchTable(): string | null {
   return null
 }
 
+// An open challenge's code (0131), the portal's other invitation parameter.
+const CHALLENGE_PARAM = 'defi'
+
+/** The code a portal link launched the game with, wherever the portal left it. */
+function launchChallengeCode(): string | null {
+  const game = sdk?.game
+  const found = [game?.inviteParams?.[CHALLENGE_PARAM]]
+  try {
+    found.push(game?.getInviteParam?.(CHALLENGE_PARAM) ?? undefined)
+  } catch {
+    /* the address is still there */
+  }
+  const addresses = [location.search]
+  try {
+    if (window.parent !== window) addresses.push(new URL(document.referrer).search)
+  } catch {
+    /* a referrer the page cannot read */
+  }
+  for (const search of addresses) {
+    const raw = new URLSearchParams(search).get('czy_invite_params')
+    if (raw) found.push(new URLSearchParams(raw).get(CHALLENGE_PARAM) ?? undefined)
+    found.push(new URLSearchParams(search).get(CHALLENGE_PARAM) ?? undefined)
+  }
+  return found.map((code) => (code ?? '').trim().toUpperCase()).find((code) => /^[A-HJ-NP-Z2-9]{6}$/.test(code)) ?? null
+}
+
+const portalChallengeLinks: HostChallengeLinks = {
+  launched: launchChallengeCode,
+  link(code) {
+    try {
+      return sdk?.game?.inviteLink?.({ [CHALLENGE_PARAM]: code }) ?? null
+    } catch {
+      return null
+    }
+  },
+}
+
 type Room = { table: string; joinable: boolean } | null
 
 // The SDK refuses a room call within 250 ms of the last one, and throws: each
@@ -690,6 +728,9 @@ const portalRooms: HostRooms = {
  * that ride on a challenge, and the ideas box, which is not moderation.
  */
 const OPEN_FEATURES = new Set([
+  // An open challenge's link is the portal's own invitation link, and its
+  // guest plays before signing in to post the score (0131).
+  'openChallenge',
   'leaderboards',
   'friends',
   'rivalry',
@@ -753,6 +794,7 @@ export const crazyGamesHost: Host = {
   onAccount: onPortalAccount,
   promptAccount: promptPortalAccount,
   rooms: portalRooms,
+  challengeLinks: portalChallengeLinks,
   setGameplay,
   celebrate: happytime,
   submitScore,

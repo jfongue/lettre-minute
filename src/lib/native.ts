@@ -426,12 +426,12 @@ export function openPushSettings(): void {
 
 /** What a push carries: which challenge, or which duel table, and what it wants. */
 export type PushData =
-  | { kind: 'invite' | 'recap'; challenge: string }
+  | { kind: 'invite' | 'recap' | 'joined' | 'passed'; challenge: string }
   | { kind: 'duel' | 'duel_cancel' | 'match'; table: string }
 
 function pushData(data: unknown): PushData | null {
   const row = (data ?? {}) as Record<string, unknown>
-  if ((row.kind === 'invite' || row.kind === 'recap') && typeof row.challenge === 'string') {
+  if ((row.kind === 'invite' || row.kind === 'recap' || row.kind === 'joined' || row.kind === 'passed') && typeof row.challenge === 'string') {
     return { kind: row.kind, challenge: row.challenge }
   }
   if ((row.kind === 'duel' || row.kind === 'duel_cancel' || row.kind === 'match') && typeof row.table === 'string') {
@@ -622,6 +622,54 @@ export async function shareText(text: string): Promise<ShareOutcome> {
     return 'copied'
   } catch {
     return 'failed'
+  }
+}
+
+/** Our own plugin (`ShareImagePlugin.java`), Android only. */
+const ShareImage = registerPlugin<{ share(options: { png: string; text: string; title: string }): Promise<void> }>('ShareImage')
+
+/**
+ * A result card and its line of text, to the share sheet: the phone's own,
+ * or a browser's Web Share when it takes files. Null where neither can carry
+ * a picture, so the caller shares the text alone.
+ */
+export async function shareImage(png: Blob, text: string, title: string): Promise<ShareOutcome | null> {
+  try {
+    if (native) {
+      const data = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader()
+        reader.onload = () => resolve(String(reader.result).split(',')[1] ?? '')
+        reader.onerror = () => reject(reader.error)
+        reader.readAsDataURL(png)
+      })
+      await ShareImage.share({ png: data, text, title })
+      return 'shared'
+    }
+    const file = new File([png], 'lettre-minute.png', { type: 'image/png' })
+    if (navigator.canShare?.({ files: [file] })) {
+      await navigator.share({ files: [file], text, title }).catch(() => {})
+      return 'shared'
+    }
+    return null
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Each address Android opens the game by — an open challenge's link,
+ * `lettreminute://defi/<code>` — the one that launched it included.
+ */
+export function onAppLink(onLink: (url: string) => void): () => void {
+  if (!native) return () => {}
+  let live = true
+  NativeApp.getLaunchUrl()
+    .then((launch) => live && launch?.url && onLink(launch.url))
+    .catch(() => {})
+  const handle = NativeApp.addListener('appUrlOpen', ({ url }) => live && onLink(url))
+  return () => {
+    live = false
+    handle.then((listener) => listener.remove()).catch(() => {})
   }
 }
 

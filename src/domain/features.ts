@@ -39,6 +39,7 @@ const closed: FlagRow = { everyone: 'off', moderator: 'neutral', premium: 'neutr
 export const FEATURES: readonly FeatureDef[] = [
   // Jouer ensemble
   { id: 'challenges', label: 'Défis 24h entre amis', note: 'La liste de l’accueil, la création, l’écran et le bilan d’un défi', defaults: open },
+  { id: 'openChallenge', label: 'Défi ouvert par lien', note: 'Lancer un défi d’un bilan ou sans invité, partager son lien, la carte d’invitation, l’image de résultat ; jusqu’à trente joueurs, anonymes compris', defaults: open },
   { id: 'rankedBots', label: 'Bot de niveau classé (tests)', note: 'La partie contre le bot que la file lance faute d’adversaire compte au classement ; à fermer une fois l’app et CrazyGames livrées — le serveur la refuse alors aussi', defaults: open },
   { id: 'rankedPools', label: 'Files classées en différé', note: 'Faute d’adversaire en direct, la file classée propose une partie sur une graine que des joueurs de niveau proche jouent tour à tour ; fermée, le bot de niveau reprend sa place', defaults: supers },
   { id: 'realtime', label: 'Duel en temps réel', note: 'La table de duel et ses invitations sonnent par Supabase Realtime ; fermée, elles se relèvent à intervalle comme avant', defaults: open },

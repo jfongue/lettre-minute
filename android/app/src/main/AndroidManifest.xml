@@ -19,6 +19,14 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- Le lien d'un défi ouvert (0131) : la page d'invitation y envoie
+                 un téléphone qui a le jeu, `lettreminute://defi/<code>`. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="lettreminute" android:host="defi" />
+            </intent-filter>
         </activity>
 
         <!-- Le retrait d'une notification de duel (0060) : le service de Capacitor

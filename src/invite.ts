@@ -26,6 +26,17 @@ interface PageText {
   iphone: readonly [string, string]
   /** What the buttons leave on the clipboard, for the app to read at its first launch. */
   clip(inviter: string, code: string): string
+  /** An open challenge's link (`?d=`, 0131). */
+  challenge: {
+    lead: readonly [string, string]
+    leadAnonymous: string
+    score(points: number): string
+    players(count: number): string
+    accept: string
+    /** Under the button on Android: the store opens when the game is not there. */
+    hint: string
+    clip(code: string): string
+  }
 }
 
 const TEXTS: Record<string, PageText> = {
@@ -42,6 +53,15 @@ const TEXTS: Record<string, PageText> = {
     },
     iphone: ['Tu as un iPhone ? ', 'Clique ici'],
     clip: (inviter, code) => `Invitation Lettre Minute${inviter ? ` de ${inviter}` : ''} : ${code}`,
+    challenge: {
+      lead: ['', ' te défie.'],
+      leadAnonymous: 'Un défi t’attend.',
+      score: (points) => `${points} pts à battre en 60 secondes`,
+      players: (count) => (count > 1 ? `${count} joueurs l’ont déjà relevé` : 'Sois le premier à le relever'),
+      accept: 'Relever le défi',
+      hint: 'Sans le jeu, le Play Store s’ouvre : installe-le, le défi t’attendra à l’ouverture.',
+      clip: (code) => `Défi Lettre Minute : ${code}`,
+    },
   },
   en: {
     appName: 'Letter Minute',
@@ -56,6 +76,15 @@ const TEXTS: Record<string, PageText> = {
     },
     iphone: ['Got an iPhone? ', 'Tap here'],
     clip: (inviter, code) => `Letter Minute invitation${inviter ? ` from ${inviter}` : ''}: ${code}`,
+    challenge: {
+      lead: ['', ' challenges you.'],
+      leadAnonymous: 'A challenge awaits you.',
+      score: (points) => `${points} pts to beat in 60 seconds`,
+      players: (count) => (count > 1 ? `${count} players have taken it up` : 'Be the first to take it up'),
+      accept: 'Take up the challenge',
+      hint: 'Without the game, the Play Store opens: install it, and the challenge will be waiting.',
+      clip: (code) => `Letter Minute challenge: ${code}`,
+    },
   },
   de: {
     appName: 'Letter Minute',
@@ -70,6 +99,15 @@ const TEXTS: Record<string, PageText> = {
     },
     iphone: ['Du hast ein iPhone? ', 'Hier tippen'],
     clip: (inviter, code) => `Letter-Minute-Einladung${inviter ? ` von ${inviter}` : ''}: ${code}`,
+    challenge: {
+      lead: ['', ' fordert dich heraus.'],
+      leadAnonymous: 'Eine Herausforderung wartet auf dich.',
+      score: (points) => `${points} Pkt. in 60 Sekunden zu schlagen`,
+      players: (count) => (count > 1 ? `${count} Spieler haben sie schon angenommen` : 'Nimm sie als Erster an'),
+      accept: 'Herausforderung annehmen',
+      hint: 'Ohne das Spiel öffnet sich der Play Store: installiere es, die Herausforderung wartet auf dich.',
+      clip: (code) => `Letter-Minute-Herausforderung: ${code}`,
+    },
   },
   es: {
     appName: 'Letra Minuto',
@@ -84,6 +122,15 @@ const TEXTS: Record<string, PageText> = {
     },
     iphone: ['¿Tienes un iPhone? ', 'Pulsa aquí'],
     clip: (inviter, code) => `Invitación a Letra Minuto${inviter ? ` de ${inviter}` : ''}: ${code}`,
+    challenge: {
+      lead: ['', ' te reta.'],
+      leadAnonymous: 'Un reto te espera.',
+      score: (points) => `${points} pts que superar en 60 segundos`,
+      players: (count) => (count > 1 ? `${count} jugadores ya lo han aceptado` : 'Sé el primero en aceptarlo'),
+      accept: 'Aceptar el reto',
+      hint: 'Sin el juego, se abre Play Store: instálalo y el reto te estará esperando.',
+      clip: (code) => `Reto de Letra Minuto: ${code}`,
+    },
   },
   it: {
     appName: 'Lettera Minuto',
@@ -98,6 +145,15 @@ const TEXTS: Record<string, PageText> = {
     },
     iphone: ['Hai un iPhone? ', 'Tocca qui'],
     clip: (inviter, code) => `Invito a Lettera Minuto${inviter ? ` di ${inviter}` : ''}: ${code}`,
+    challenge: {
+      lead: ['', ' ti sfida.'],
+      leadAnonymous: 'Una sfida ti aspetta.',
+      score: (points) => `${points} pt da battere in 60 secondi`,
+      players: (count) => (count > 1 ? `${count} giocatori l’hanno già accettata` : 'Sii il primo ad accettarla'),
+      accept: 'Accetta la sfida',
+      hint: 'Senza il gioco si apre il Play Store: installalo e la sfida ti aspetterà.',
+      clip: (code) => `Sfida a Lettera Minuto: ${code}`,
+    },
   },
   nl: {
     appName: 'Letter Minuut',
@@ -112,6 +168,15 @@ const TEXTS: Record<string, PageText> = {
     },
     iphone: ['Heb je een iPhone? ', 'Tik hier'],
     clip: (inviter, code) => `Uitnodiging voor Letter Minuut${inviter ? ` van ${inviter}` : ''}: ${code}`,
+    challenge: {
+      lead: ['', ' daagt je uit.'],
+      leadAnonymous: 'Er wacht een uitdaging op je.',
+      score: (points) => `${points} ptn te verslaan in 60 seconden`,
+      players: (count) => (count > 1 ? `${count} spelers gingen je al voor` : 'Wees de eerste'),
+      accept: 'Uitdaging aangaan',
+      hint: 'Zonder het spel opent de Play Store: installeer het, de uitdaging wacht op je.',
+      clip: (code) => `Letter Minuut-uitdaging: ${code}`,
+    },
   },
   pt: {
     appName: 'Letra Minuto',
@@ -126,6 +191,15 @@ const TEXTS: Record<string, PageText> = {
     },
     iphone: ['Tem um iPhone? ', 'Toque aqui'],
     clip: (inviter, code) => `Convite para Letra Minuto${inviter ? ` de ${inviter}` : ''}: ${code}`,
+    challenge: {
+      lead: ['', ' desafia você.'],
+      leadAnonymous: 'Um desafio espera por você.',
+      score: (points) => `${points} pts para bater em 60 segundos`,
+      players: (count) => (count > 1 ? `${count} jogadores já aceitaram` : 'Seja o primeiro a aceitar'),
+      accept: 'Aceitar o desafio',
+      hint: 'Sem o jogo, a Play Store abre: instale-o e o desafio vai esperar por você.',
+      clip: (code) => `Desafio Letra Minuto: ${code}`,
+    },
   },
 }
 
@@ -144,6 +218,13 @@ const inviter = (query.get('from') ?? '').trim().slice(0, 24)
 // way in: Play's install referrer, the web version's address, the clipboard.
 // Whichever arrives, the account made next befriends the inviter.
 const ref = /^[0-9a-f]{12}$/.test(query.get('ref') ?? '') ? query.get('ref')! : null
+
+// An open challenge's code (0131): the page then sends each device its own way
+// to it — Android to the app, or the store that installs it; any other device
+// to the portal's page, else the game in this browser.
+const challengeCode = /^[A-HJ-NP-Z2-9]{6}$/.test((query.get('d') ?? '').toUpperCase()) ? query.get('d')!.toUpperCase() : null
+const android = /Android/i.test(navigator.userAgent)
+const portalUrl: string | undefined = import.meta.env.VITE_CRAZYGAMES_GAME_URL
 
 const gameUrl = ref ? `./?ref=${ref}` : './'
 const storeUrl = ref ? `${STORE_URL}&referrer=${encodeURIComponent(`ref=${ref}`)}` : STORE_URL
@@ -197,42 +278,105 @@ function androidSteps(): string {
     </section>`
 }
 
-document.documentElement.lang = lang
-document.title = inviter ? `${inviter}${t.lead[1].replace(/\.$/, '')} · ${t.appName}` : t.appName
-document.getElementById('invite')!.innerHTML = `
+/** Android tries the app, and falls back to the store, its referrer carrying the code into the first launch. */
+function challengeHref(code: string): string {
+  if (android) {
+    const store = `${STORE_URL}&referrer=${encodeURIComponent(`defi=${code}`)}`
+    return `intent://defi/${code}#Intent;scheme=lettreminute;package=fr.lettreminute.app;S.browser_fallback_url=${encodeURIComponent(store)};end`
+  }
+  return portalUrl ? `${portalUrl}${portalUrl.includes('?') ? '&' : '?'}defi=${code}` : `./?defi=${code}`
+}
+
+interface Preview {
+  owner_name?: string
+  owner_score?: number | null
+  best_score?: number | null
+  played?: number
+  finished?: boolean
+}
+
+/** Who challenges, and how high: read under the public key, as anyone may (`challenge_preview`). */
+async function fetchPreview(code: string): Promise<Preview | null> {
+  const url: string | undefined = import.meta.env.VITE_SUPABASE_URL
+  const key: string | undefined = import.meta.env.VITE_SUPABASE_ANON_KEY
+  if (!url || !key) return null
+  try {
+    const response = await fetch(`${url}/rest/v1/rpc/challenge_preview`, {
+      method: 'POST',
+      headers: { apikey: key, authorization: `Bearer ${key}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ p_code: code }),
+    })
+    return response.ok ? ((await response.json()) as Preview | null) : null
+  } catch {
+    return null
+  }
+}
+
+function challengePage(code: string, preview: Preview | null): string {
+  const owner = (preview?.owner_name ?? '').trim().slice(0, 24)
+  const named = owner && owner !== 'Anonyme'
+  const points = preview?.owner_score ?? preview?.best_score ?? null
+  return `
   <div class="poster" aria-hidden="true">${poster}</div>
   <p class="brand">${escapeHtml(t.appName)}</p>
-  <h1>${inviter ? `${escapeHtml(t.lead[0])}<span>${escapeHtml(inviter)}</span>${escapeHtml(t.lead[1])}` : escapeHtml(t.leadAnonymous)}</h1>
-  <div class="round" aria-hidden="true">
-    <span class="letter">R</span>
-    <span><small>${escapeHtml(t.category)}</small><b>${escapeHtml(t.find[0])}<em>R</em>${escapeHtml(t.find[1])}</b></span>
-  </div>
-  <div id="steps">${androidSteps()}</div>
-  <p class="other">${escapeHtml(t.iphone[0])}<a href="${gameUrl}">${escapeHtml(t.iphone[1])}</a></p>
+  <h1>${named ? `${escapeHtml(t.challenge.lead[0])}<span>${escapeHtml(owner)}</span>${escapeHtml(t.challenge.lead[1])}` : escapeHtml(t.challenge.leadAnonymous)}</h1>
+  ${points !== null ? `<p class="challenge-score">${escapeHtml(t.challenge.score(points))}</p>` : ''}
+  ${preview ? `<p class="hint">${escapeHtml(t.challenge.players(preview.played ?? 0))}</p>` : ''}
+  <section class="steps steps--single">
+    <a class="btn btn--main" href="${challengeHref(code)}" data-challenge="${code}">${escapeHtml(t.challenge.accept)}</a>
+    ${android ? `<p class="hint">${escapeHtml(t.challenge.hint)}</p>` : ''}
+  </section>
 `
+}
 
-const refreshSteps = () => (document.getElementById('steps')!.innerHTML = androidSteps())
-window.addEventListener('pageshow', refreshSteps)
-document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && refreshSteps())
+document.documentElement.lang = lang
+if (challengeCode) {
+  const page = document.getElementById('invite')!
+  page.innerHTML = challengePage(challengeCode, null)
+  void fetchPreview(challengeCode).then((preview) => preview && (page.innerHTML = challengePage(challengeCode, preview)))
+  // The code on the clipboard too: an install that went round the store's link still finds it.
+  page.addEventListener('click', (event) => {
+    const link = (event.target as Element).closest<HTMLAnchorElement>('a[data-challenge]')
+    if (!link || !navigator.clipboard) return
+    void navigator.clipboard.writeText(t.challenge.clip(`LM-D-${challengeCode}`)).catch(() => {})
+  })
+} else {
+  document.title = inviter ? `${inviter}${t.lead[1].replace(/\.$/, '')} · ${t.appName}` : t.appName
+  document.getElementById('invite')!.innerHTML = `
+    <div class="poster" aria-hidden="true">${poster}</div>
+    <p class="brand">${escapeHtml(t.appName)}</p>
+    <h1>${inviter ? `${escapeHtml(t.lead[0])}<span>${escapeHtml(inviter)}</span>${escapeHtml(t.lead[1])}` : escapeHtml(t.leadAnonymous)}</h1>
+    <div class="round" aria-hidden="true">
+      <span class="letter">R</span>
+      <span><small>${escapeHtml(t.category)}</small><b>${escapeHtml(t.find[0])}<em>R</em>${escapeHtml(t.find[1])}</b></span>
+    </div>
+    <div id="steps">${androidSteps()}</div>
+    <p class="other">${escapeHtml(t.iphone[0])}<a href="${gameUrl}">${escapeHtml(t.iphone[1])}</a></p>
+  `
 
-// Every way off the page leaves the code on the clipboard as well: the app
-// reads it at its first launch, whatever route its install took.
-document.getElementById('invite')!.addEventListener('click', (event) => {
-  const link = (event.target as Element).closest('a')
-  if (!link) return
-  if (link.dataset.step) {
-    markDone(link.dataset.step)
-    // Marked now, drawn once the new tab has taken over: this page is what
-    // the invitee comes back to.
-    setTimeout(refreshSteps, 500)
-  }
-  if (!ref || !navigator.clipboard) return
-  const text = t.clip(inviter, `LM-${ref}`)
-  if (link.target === '_blank') {
-    void navigator.clipboard.writeText(text).catch(() => {})
-    return
-  }
-  event.preventDefault()
-  const go = () => (window.location.href = link.href)
-  navigator.clipboard.writeText(text).then(go, go)
-})
+  const refreshSteps = () => (document.getElementById('steps')!.innerHTML = androidSteps())
+  window.addEventListener('pageshow', refreshSteps)
+  document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && refreshSteps())
+
+  // Every way off the page leaves the code on the clipboard as well: the app
+  // reads it at its first launch, whatever route its install took.
+  document.getElementById('invite')!.addEventListener('click', (event) => {
+    const link = (event.target as Element).closest('a')
+    if (!link) return
+    if (link.dataset.step) {
+      markDone(link.dataset.step)
+      // Marked now, drawn once the new tab has taken over: this page is what
+      // the invitee comes back to.
+      setTimeout(refreshSteps, 500)
+    }
+    if (!ref || !navigator.clipboard) return
+    const text = t.clip(inviter, `LM-${ref}`)
+    if (link.target === '_blank') {
+      void navigator.clipboard.writeText(text).catch(() => {})
+      return
+    }
+    event.preventDefault()
+    const go = () => (window.location.href = link.href)
+    navigator.clipboard.writeText(text).then(go, go)
+  })
+}
