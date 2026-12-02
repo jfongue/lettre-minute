@@ -596,6 +596,28 @@ propre téléphone.
   d'un absent (`driverMove`, fonction pure : n'importe quel appareil qui
   reprend la main déclare les mêmes coups). Le joueur dont la réserve tombe à
   zéro déclare lui-même son mot ou sa mort.
+- **Un défi ouvert se rejoint par un lien** (0131, fonctionnalité
+  `openChallenge`) : un code de six caractères (`challenges.code`, ni 0, O, 1
+  ni I), trente places, anonymes compris — affichés « Anonyme », avec sous leur
+  propre ligne « Connecte-toi pour afficher ton nom » —, et une clôture vingt-
+  quatre heures après la dernière partie seulement, jamais quand chacun a joué.
+  Un défi entre amis s'ouvre dès qu'un joueur en demande le lien
+  (`share_challenge`) ; « Défier mes amis » au bilan ou un défi sans invité
+  (`create_open_challenge`) l'est d'emblée. Le lien est la page d'invitation
+  (`invite.html?d=…`, `challengeUrl`) : Android y passe à l'app
+  (`lettreminute://defi/…`, `onAppLink`) ou au Play Store, le code dans le
+  referrer (`defi=`) et le presse-papiers (`LM-D-…`) ; le reste part vers la page
+  CrazyGames (`VITE_CRAZYGAMES_GAME_URL`), où le lien partagé est celui du
+  portail (`host.challengeLinks`, paramètre `defi`) et va au presse-papiers,
+  jamais à une feuille de partage. La carte (`ChallengeInvite`) lit
+  `challenge_preview` sous le rôle `anon` : l'invité du portail joue sur cet
+  aperçu sans compte, et son score attend sa connexion (`guestRun`) pour
+  rejoindre et partir. La fusion d'un anonyme garde ses places de défi
+  (`complete_merge`, 0131). Pushs `joined` (première arrivée, au chef) et
+  `passed` (dépassé), un par heure et par défi au plus — la fonction Edge
+  `push` doit être redéployée avec la migration. L'image de résultat se dessine
+  sur un canvas (`resultCard.ts`), ne nomme aucun mot d'un défi, et part par le
+  plugin natif `ShareImage` (pas de module Filesystem).
 - **Le duel est dans l'app, derrière le bouton des défis** : quand la
   fonctionnalité `duel` est ouverte, « Créer un défi » passe par l'écran de choix
   (`PlayTogether`) entre le duel en direct et le défi 24 h. Une invitation à une

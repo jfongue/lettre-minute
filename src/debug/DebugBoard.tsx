@@ -9,13 +9,16 @@ import type { PlayedWord, RunRecord } from '../domain/history'
 import type { RarityTier } from '../domain/rarity'
 import type { KeptWord, Run, Verdict } from '../domain/run'
 import { chooseCategory } from '../domain/unlocks'
-import type { Account, ChallengeDetail, ChallengePlayer, ChallengeSummary, ModerationStatus, PoolResult, ProfileReview, ReviewCard, SpiedProfile, Submission, SubmissionStatus } from '../lib/cloud'
+import type { Account, ChallengeDetail, ChallengePlayer, ChallengePreview, ChallengeSummary, ModerationStatus, PoolResult, ProfileReview, ReviewCard, SpiedProfile, Submission, SubmissionStatus } from '../lib/cloud'
 import type { ModeratorOfferReason } from '../domain/moderation'
 import type { AccountActions } from '../ui/AccountPanel'
 import { AchievementsPanel } from '../ui/AchievementsPanel'
 import { ChallengeNotice } from '../ui/ChallengeHome'
 import { ChallengePowers } from '../ui/ChallengePowers'
 import { ChallengeView } from '../ui/ChallengeScreen'
+import { ChallengeInvite } from '../ui/ChallengeInvite'
+import { OpenChallengeContext } from '../ui/share'
+import { guestDetail } from '../state/openChallenge'
 import { PowerGiftPop, ShareNewsPop, WordsNewsPop } from '../ui/WordsNews'
 import { HomeScreen, POSTER } from '../ui/HomeScreen'
 import { AvatarPanel } from '../ui/AvatarPanel'
@@ -545,6 +548,46 @@ function summaryOf(detail: ChallengeDetail): ChallengeSummary {
     open: detail.open,
     code: detail.code,
   }
+}
+
+/**
+ * Un défi ouvert plein (0131) : trente joueurs, quelques anonymes, le joueur
+ * anonyme lui-même au milieu, trois arrivés depuis la dernière visite.
+ */
+function crowdChallenge(state: 'waiting' | 'finished'): ChallengeDetail {
+  const pool = [...WORDS, ...LEA, ...TOM]
+  const players: ChallengePlayer[] = Array.from({ length: 30 }, (_, index) => {
+    const words = pool.filter((_, at) => (at + index) % 3 !== 0).slice(0, 2 + (index % 7))
+    const anonymous = index % 6 === 4
+    return player(`p${index}`, anonymous ? 'Anonyme' : `Joueur ${index + 1}`, avatarOf((index * 13) % 100, 'creme', 'bleu', 'rouge'), words, {
+      anonymous,
+      playedAt: Date.now() - (30 - index) * 9 * 60_000,
+    })
+  })
+  players[16] = { ...players[16]!, me: true, anonymous: true, name: 'Anonyme' }
+  const base = challenge(state)
+  return { ...base, id: `debug-crowd-${state}`, owned: false, open: true, code: 'K7X2Q9', finished: state === 'finished', players }
+}
+
+/** Ce qu'un lien montre avant de rejoindre : Léa, son score à battre, douze joueurs. */
+const PREVIEW: ChallengePreview = {
+  id: 'debug-preview',
+  code: 'K7X2Q9',
+  ownerName: 'Léa',
+  name: 'Le grand soir',
+  lang: 'fr',
+  seed: 7,
+  categoryIds: ['pays', 'animaux', 'couleurs'],
+  powersAllowed: true,
+  tuning: null,
+  expiresAt: Date.now() + 19 * HOUR,
+  finished: false,
+  players: 12,
+  played: 12,
+  capacity: 30,
+  ownerScore: 284,
+  bestScore: 301,
+  member: false,
 }
 
 // ------------------------------------------------------------ scenarios --
@@ -1090,8 +1133,11 @@ function OverScenario({
   failing = false,
   hidden,
   moderatorOffer = false,
+  challengeFriends = false,
   onBack,
 }: {
+  /** « Défier mes amis » sous « Rejouer » : la doublure répond sans rien ouvrir. */
+  challengeFriends?: boolean
   run?: Run
   before?: Profile
   after: Profile
@@ -1157,6 +1203,7 @@ function OverScenario({
       }}
       onReplay={onBack}
       onHome={onBack}
+      onChallengeFriends={challengeFriends ? () => later(true) : undefined}
       challenge={challengeState}
       pool={poolState}
       onChallengeChanged={noop}
@@ -2278,6 +2325,75 @@ const SCENARIOS: readonly Scenario[] = [
     how: 'Le dernier joueur vient de finir : le classement reste, une pop propose le bilan',
     phase: 'home',
     render: (back) => <HeldScenario back={back} />,
+  },
+  {
+    id: 'open-challenge-board',
+    group: 'Défi ouvert',
+    title: 'Défi ouvert à trente, en cours',
+    how: 'Classement replié (cinq premiers, le joueur et ses voisins), « nouveau », anonyme qui se connecte, lien à partager',
+    phase: 'home',
+    render: (back) => (
+      <OpenChallengeContext value={{ onSignIn: noop }}>
+        <ChallengeView detail={crowdChallenge('waiting')} onPlay={noop} onRematch={() => later(false)} onReact={() => later(true)} onBack={back} onChanged={noop} />
+      </OpenChallengeContext>
+    ),
+  },
+  {
+    id: 'open-challenge-recap',
+    group: 'Défi ouvert',
+    title: 'Défi ouvert à trente, bilan',
+    how: 'La fin de liste se lève d’un coup, les cinq premiers un par un ; la course ne colore que les meneurs et le joueur',
+    phase: 'home',
+    render: (back) => (
+      <OpenChallengeContext value={{ onSignIn: noop }}>
+        <ChallengeView detail={crowdChallenge('finished')} suspense onPlay={noop} onRematch={() => later(false)} onReact={() => later(true)} onBack={back} onChanged={noop} />
+      </OpenChallengeContext>
+    ),
+  },
+  {
+    id: 'open-challenge-invite',
+    group: 'Défi ouvert',
+    title: 'Carte d’un lien de défi',
+    how: 'Ce que montre un lien avant de rejoindre : qui défie, le score à battre',
+    phase: 'home',
+    render: (back) => <ChallengeInvite preview={PREVIEW} locale="fr" busy={false} message={null} onAccept={back} onLater={back} />,
+  },
+  {
+    id: 'open-challenge-invite-lang',
+    group: 'Défi ouvert',
+    title: 'Carte d’un lien, autre langue, refus',
+    how: 'Un défi en anglais, et le serveur qui l’a dit complet',
+    phase: 'home',
+    render: (back) => (
+      <ChallengeInvite
+        preview={{ ...PREVIEW, lang: 'en', ownerName: 'Anonyme', ownerScore: null, bestScore: null, played: 0 }}
+        locale="fr"
+        busy={false}
+        message="Ce défi est complet."
+        onAccept={back}
+        onLater={back}
+      />
+    ),
+  },
+  {
+    id: 'open-challenge-guest',
+    group: 'Défi ouvert',
+    title: 'Invité du portail après sa partie',
+    how: 'Le score attend une connexion pour entrer au classement',
+    phase: 'over',
+    render: (back) => (
+      <OpenChallengeContext value={{ onSignIn: noop, guestPending: true }}>
+        <OverScenario after={afterRun(PROFILE, RUN)} account={ANONYMOUS} challengeState={guestDetail(PREVIEW, DEFAULT_AVATAR, RUN)} onBack={back} />
+      </OpenChallengeContext>
+    ),
+  },
+  {
+    id: 'open-challenge-from-run',
+    group: 'Défi ouvert',
+    title: 'Bilan : « Défier mes amis » et partage',
+    how: 'Sous « Rejouer », le défi d’une partie neuve ; plus haut, l’image du résultat',
+    phase: 'over',
+    render: (back) => <OverScenario after={afterRun(PROFILE, RUN)} challengeFriends onBack={back} />,
   },
   {
     id: 'challenge-create',
