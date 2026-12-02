@@ -2,13 +2,18 @@
 
 ## 1.8.1
 
-Built on 2 December 2026 for review. 1.8.1 is 1.8.0 with the following.
+Sent for review on 2 December 2026. 1.8.1 is 1.8.0 with the following.
 
 - **Every word the community added is playable again.** Once players had
   added more than 1 000 words across all languages, the game asked for all of
   them at once and our server cut the list, so the latest accepted words
   showed as added but were refused in play. The game now reads its own
   language's words, page by page.
+
+QA run in the portal's preview, now the Full Launch checklist: one full run,
+gameplayStart and gameplayStop 60 s apart, a midgame ad requested from « Play »
+(adError with test ads, the run started normally), no warning. A Full Launch
+update is no longer approved at once: « under verification », up to 48 hours.
 
 ## 1.8.0
 
