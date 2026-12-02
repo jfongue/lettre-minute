@@ -8,6 +8,9 @@ passe par l'hôte `crazyGamesHost` (`src/platform/crazygames.ts`), que seul ce
 build choisit (`VITE_PLATFORM`, `src/platform/index.ts`), et Vite retire le code
 mort — le build web ne contient ni le SDK ni ses appels.
 
+Pour conduire le portail lui-même (dépôt du build, QA, Details, Submit, ce
+qu'un agent peut faire ou non) : [`portal-process.md`](portal-process.md).
+
 ## Commandes
 
 | Commande | Effet |
@@ -312,8 +315,9 @@ sinon `dataModuleDisabled`.
 **Couvertures.** Trois images obligatoires : paysage 1920×1080 (16:9),
 portrait 800×1200 (2:3), carré 800×800 (1:1). Même visuel sur les trois ; le
 titre seul comme texte ; ni bordure, ni icône, ni logo de store ; pas de flou.
-Vidéos (facultatives à la soumission) : 15–20 s, 50 Mo max, paysage 1080p et
-portrait 1080p, sans son, sans écran noir ni texte promotionnel, première image
+Vidéos (obligatoires à la soumission depuis décembre 2026, voir
+`portal-process.md`) : 15–20 s, 50 Mo max, paysage 1080p et
+portrait 2:3 (1080×1620), sans son, sans écran noir ni texte promotionnel, première image
 = la couverture.
 
 **Qualité (recommandé).** Arriver vite dans la partie, onboarding court et
