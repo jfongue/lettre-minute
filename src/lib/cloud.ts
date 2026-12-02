@@ -1849,7 +1849,7 @@ export interface ChallengeSummary {
    * out of the list on the phone and in the browser.
    */
   hiddenStamp: string | null
-  /** Joined by its link (0131): thirty seats, and no closing before a day without a run. */
+  /** Joined by its link (0133): thirty seats, and no closing before a day without a run. */
   open: boolean
   /** The link's code, once someone asked for it. */
   code: string | null
@@ -1861,7 +1861,7 @@ export interface ChallengePlayer extends ChallengeEntry {
   me: boolean
   /** A house bot: its run is played on this device (`withBotRuns`). */
   bot: boolean
-  /** No named account yet: shown as « Anonyme » to everyone (0131). */
+  /** No named account yet: shown as « Anonyme » to everyone (0133). */
   anonymous: boolean
 }
 
@@ -1893,7 +1893,7 @@ export interface ChallengeDetail {
   reactions: readonly Reaction[]
   /** The run settings the server froze at creation (0125); null for an older challenge, played on the defaults. */
   tuning?: Record<string, unknown> | null
-  /** Joined by its link (0131). */
+  /** Joined by its link (0133). */
   open: boolean
   /** The link's code, once someone asked for it. */
   code: string | null
@@ -2036,7 +2036,7 @@ export function createChallenge(
   }, null)
 }
 
-/** A challenge opened without anyone to invite, joined by its link (0131); null offline or over the day's twenty. */
+/** A challenge opened without anyone to invite, joined by its link (0133); null offline or over the day's twenty. */
 export function createOpenChallenge(
   lang: string,
   seed: number,

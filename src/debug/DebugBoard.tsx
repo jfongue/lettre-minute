@@ -554,7 +554,7 @@ function summaryOf(detail: ChallengeDetail): ChallengeSummary {
 }
 
 /**
- * Un défi ouvert plein (0131) : trente joueurs, quelques anonymes, le joueur
+ * Un défi ouvert plein (0133) : trente joueurs, quelques anonymes, le joueur
  * anonyme lui-même au milieu, trois arrivés depuis la dernière visite.
  */
 function crowdChallenge(state: 'waiting' | 'finished'): ChallengeDetail {

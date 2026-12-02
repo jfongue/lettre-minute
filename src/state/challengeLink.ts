@@ -1,7 +1,7 @@
 import { WEB_URL } from '../../supabase/functions/invite/mail'
 
 /**
- * An open challenge's code (0131), and every way it reaches the game: the
+ * An open challenge's code (0133), and every way it reaches the game: the
  * page its link opens (`invite.html?d=…`), which hands it on to the app by
  * Android's own address (`lettreminute://defi/…`), Play's install referrer
  * (`defi=…`) or the clipboard (`LM-D-…`); the portal's invitation parameter

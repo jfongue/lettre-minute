@@ -3,7 +3,7 @@ import type { JoinOutcome } from '../lib/cloud'
 const plural = (count: number, one: string, many: string) => (count > 1 ? many : one)
 
 /**
- * Le défi ouvert (0131) : la carte d'invitation d'un lien, le défi lancé d'un
+ * Le défi ouvert (0133) : la carte d'invitation d'un lien, le défi lancé d'un
  * bilan, les liens et l'image à partager, le classement à trente et le nom
  * qu'un anonyme gagne à afficher. Écrit à part de `fr.ts` — qui le reprend
  * sous `openChallenge` — pour que ses sept langues tiennent dans un seul chantier.

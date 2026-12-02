@@ -512,7 +512,7 @@ setMenuPage(null)
   // The challenge being played, for the race; then what became of the run sent to it.
   const [played, setPlayed] = useState<ChallengeDetail | null>(null)
   const [afterRun, setAfterRun] = useState<ChallengeDetail | 'sending' | 'failed'>('sending')
-  // An open challenge's link (0131), from wherever it came, until its card is answered.
+  // An open challenge's link (0133), from wherever it came, until its card is answered.
   const [challengeCode, setChallengeCode] = useState<string | null>(() =>
     keepChallengeCode(host.challengeLinks?.launched()) ?? takeAddressCode() ?? loadChallengeCode(),
   )
@@ -1361,7 +1361,7 @@ setStartedAt((at) => at ?? Date.now())
     if (modeLesson?.launching && session.phase !== 'loading') setModeLesson(null)
   }, [tutorial, modeLesson, session.phase])
 
-  // An anonymous player has challenges too, once a link seated them (0131).
+  // An anonymous player has challenges too, once a link seated them (0133).
   const refreshChallenges = useCallback(() => {
     if (!account) return setChallenges(null)
     fetchChallenges().then((next) => {
@@ -1829,7 +1829,7 @@ setStartedAt((at) => at ?? Date.now())
     async (friends: readonly string[], rules: ChallengeRules) => {
       setCreating({ busy: true, message: null, rules, friends })
       const seed = Date.now() >>> 0
-      // Nobody ticked: the challenge goes out by its link alone (0131).
+      // Nobody ticked: the challenge goes out by its link alone (0133).
       const id =
         friends.length === 0
           ? ((await createOpenChallenge(lang, seed, rules.categoryIds, rules.powers, rules.name))?.id ?? null)
@@ -1858,7 +1858,7 @@ setStartedAt((at) => at ?? Date.now())
   )
 
   /**
-   * « Défier mes amis » from a run's summary (0131): a new open challenge on
+   * « Défier mes amis » from a run's summary (0133): a new open challenge on
    * the player's own categories, played at once; its link is shared from its
    * board once the run is in.
    */
@@ -2706,7 +2706,7 @@ setStartedAt((at) => at ?? Date.now())
           avatarNews={avatarNews}
           friendRequests={named && on('friends') ? friendRequests : 0}
           challenges={
-            // An anonymous player sees the challenges a link seated them in (0131), and nothing more.
+            // An anonymous player sees the challenges a link seated them in (0133), and nothing more.
             (named || (challenges?.length ?? 0) > 0) && (on('challenges') || on('duel')) ? (on('challenges') ? challenges : (shownChallenges ?? [])) : null
           }
           multiplayerNews={multiplayerNews}

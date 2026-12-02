@@ -5,7 +5,7 @@ import type { ChallengeDetail, ChallengePreview } from '../lib/cloud'
 
 /**
  * An open challenge played by a portal's guest, who has no account to sit in
- * it (0131): the run is played from the preview — seed, lineup, rules — and
+ * it (0133): the run is played from the preview — seed, lineup, rules — and
  * its result waits on the device until the guest signs in, when it joins the
  * challenge and is sent. Until then, the board shows the guest alone.
  */

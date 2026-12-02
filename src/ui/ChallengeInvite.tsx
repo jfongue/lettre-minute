@@ -18,7 +18,7 @@ interface ChallengeInviteProps {
 }
 
 /**
- * What an open challenge's link opens to (0131), before anything else: who
+ * What an open challenge's link opens to (0133), before anything else: who
  * challenges, the score to beat, and the way in. Shown to anyone, a guest
  * without an account included — they play first, and sign in to post it.
  */

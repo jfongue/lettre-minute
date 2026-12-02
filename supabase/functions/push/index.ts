@@ -4,7 +4,7 @@
 // `x-push-secret` it drew itself rather than a user's token.
 //
 // A line of the queue either names a challenge (`challenge_id`) or a duel table
-// (`table_id`, migration 0060). `joined` and `passed` (0131) name whoever
+// (`table_id`, migration 0060). `joined` and `passed` (0133) name whoever
 // played an open challenge, and carry their points. A `duel_cancel` carries no text: it is the
 // silent message that takes the invitation's notification back down.
 import { createClient } from 'npm:@supabase/supabase-js@2'
@@ -20,7 +20,7 @@ interface Row {
   lang: string
   owner_name: string
   players: number
-  /** The points of whoever played, for `joined` and `passed` (0131). */
+  /** The points of whoever played, for `joined` and `passed` (0133). */
   score: number | null
 }
 

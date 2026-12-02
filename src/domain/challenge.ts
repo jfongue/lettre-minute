@@ -14,7 +14,7 @@ import type { Run } from './run'
 
 export const CHALLENGE_MAX_PLAYERS = 8
 /**
- * An open challenge, joined by its link (0131): a WhatsApp group fills more
+ * An open challenge, joined by its link (0133): a WhatsApp group fills more
  * than eight seats. It closes a day after its last run rather than once
  * everyone has played, since the link may still bring someone in.
  */

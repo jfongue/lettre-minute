@@ -596,7 +596,7 @@ propre téléphone.
   d'un absent (`driverMove`, fonction pure : n'importe quel appareil qui
   reprend la main déclare les mêmes coups). Le joueur dont la réserve tombe à
   zéro déclare lui-même son mot ou sa mort.
-- **Un défi ouvert se rejoint par un lien** (0131, fonctionnalité
+- **Un défi ouvert se rejoint par un lien** (0133, fonctionnalité
   `openChallenge`) : un code de six caractères (`challenges.code`, ni 0, O, 1
   ni I), trente places, anonymes compris — affichés « Anonyme », avec sous leur
   propre ligne « Connecte-toi pour afficher ton nom » —, et une clôture vingt-
@@ -616,7 +616,7 @@ propre téléphone.
   les statistiques et la notice ne listent que les défis ouverts
   (`challengesShown`), et leur bilan n'offre pas de revanche (un défi entre
   amis). La fusion d'un anonyme garde ses places de défi
-  (`complete_merge`, 0131). Pushs `joined` (première arrivée, au chef) et
+  (`complete_merge`, 0133). Pushs `joined` (première arrivée, au chef) et
   `passed` (dépassé), un par heure et par défi au plus — la fonction Edge
   `push` doit être redéployée avec la migration. L'image de résultat se dessine
   sur un canvas (`resultCard.ts`), ne nomme aucun mot d'un défi, et part par le

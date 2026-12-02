@@ -13,7 +13,7 @@ interface FriendPickerProps {
   busy: boolean
   message: string | null
   confirmLabel(count: number): string
-  /** Set when nobody ticked still goes (an open challenge, 0131): the button's words then. */
+  /** Set when nobody ticked still goes (an open challenge, 0133): the button's words then. */
   noneLabel?: string
   onConfirm(ids: readonly string[]): void
   onClose(): void

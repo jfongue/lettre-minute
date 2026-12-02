@@ -1,6 +1,6 @@
 # Aperçu des défis (Cloudflare Worker)
 
-Le lien d'un défi ouvert (0131) montre dans WhatsApp, Discord, Telegram,
+Le lien d'un défi ouvert (0133) montre dans WhatsApp, Discord, Telegram,
 Messenger ou iMessage une carte **propre à ce défi** : « Jérémy te défie ·
 4 321 pts à battre », les catégories en description, et une image 1200 × 630
 dessinée pour lui (palette papier du jeu, formes de l'affiche, score, nom,
@@ -19,7 +19,7 @@ pour tous les défis. Et une fonction Edge Supabase ne convient pas :
 | code inconnu | page générique, image `invite-card.png` du site |
 
 `/d/<CODE>`, `/<CODE>`, `?d=` et `?defi=` sont acceptés aussi. Le défi se lit
-par `challenge_preview` (0131) sur l'endpoint REST public, sous la clé `anon`,
+par `challenge_preview` (0133) sur l'endpoint REST public, sous la clé `anon`,
 comme `invite.html`. Page en cache 5 min, image 1 h (Cache API du Worker).
 
 - `src/preview.ts` : routes, robots, textes des sept langues, page — pur, testé

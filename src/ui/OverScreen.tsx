@@ -80,7 +80,7 @@ onAvatar(design?: number): void
   barredBonuses?: readonly BonusId[]
   onReplay(): void
   onHome(): void
-  /** A new open challenge, played at once (0131); resolves false when it could not open. Absent where it cannot. */
+  /** A new open challenge, played at once (0133); resolves false when it could not open. Absent where it cannot. */
   onChallengeFriends?(): Promise<boolean>
   /**
    * Set for a challenge run: its board takes the summary's place. `sending`
@@ -541,7 +541,7 @@ function XpGain({ from, to }: { from: number; to: number }) {
   )
 }
 
-/** « Défier mes amis »: a new run that everyone else plays too, its link shared once it is in (0131). */
+/** « Défier mes amis »: a new run that everyone else plays too, its link shared once it is in (0133). */
 function ChallengeFriends({ onChallenge }: { onChallenge(): Promise<boolean> }) {
   const t = useT()
   const [busy, setBusy] = useState(false)

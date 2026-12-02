@@ -19,7 +19,7 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- Le lien d'un défi ouvert (0131) : la page d'invitation y envoie
+            <!-- Le lien d'un défi ouvert (0133) : la page d'invitation y envoie
                  un téléphone qui a le jeu, `lettreminute://defi/<code>`. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />

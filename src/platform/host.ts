@@ -83,7 +83,7 @@ export interface Host {
    */
   rooms?: HostRooms
   /**
-   * An open challenge's link on this host (0131): the code the host launched
+   * An open challenge's link on this host (0133): the code the host launched
    * the game with, and the link a player shares, which must stay the host's
    * own (CrazyGames: its invitation link). Absent: the game's own link, the
    * invitation page (`challengeUrl`), read back by Android, Play or the address.

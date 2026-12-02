@@ -6,7 +6,7 @@
  * own way. Pure, so that the main suite tests it without the Worker.
  */
 
-/** `challenge_preview` (0131) as the public REST endpoint returns it; only what the preview reads. */
+/** `challenge_preview` (0133) as the public REST endpoint returns it; only what the preview reads. */
 export interface Preview {
   code: string
   owner_name?: string | null

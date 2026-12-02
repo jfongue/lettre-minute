@@ -628,7 +628,7 @@ function launchTable(): string | null {
   return null
 }
 
-// An open challenge's code (0131), the portal's other invitation parameter.
+// An open challenge's code (0133), the portal's other invitation parameter.
 const CHALLENGE_PARAM = 'defi'
 
 /** The code a portal link launched the game with, wherever the portal left it. */
@@ -729,7 +729,7 @@ const portalRooms: HostRooms = {
  */
 const OPEN_FEATURES = new Set([
   // An open challenge's link is the portal's own invitation link, and its
-  // guest plays before signing in to post the score (0131). A signed-in
+  // guest plays before signing in to post the score (0133). A signed-in
   // player finds the open challenges they sit in on the home screen, the
   // friends' kind left out (`challengesShown`), and none offers a rematch.
   'openChallenge',

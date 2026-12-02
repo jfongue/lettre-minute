@@ -10,7 +10,7 @@ import { challengeUrl } from '../state/challengeLink'
 import { drawResultCard, type ResultCard } from './resultCard'
 
 /**
- * Sharing an open challenge (0131) and a result. A host with links of its
+ * Sharing an open challenge (0133) and a result. A host with links of its
  * own (CrazyGames) keeps the player on its page: its link goes to the
  * clipboard, never to a share sheet, and no picture leaves.
  */

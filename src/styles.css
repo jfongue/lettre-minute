@@ -1087,7 +1087,7 @@ sont donc posées sur la pièce, pas sur la tuile. */
   }
 }
 
-/* Un défi ouvert (0131) : trente lignes repliées, chaque trou dit combien il
+/* Un défi ouvert (0133) : trente lignes repliées, chaque trou dit combien il
    cache et se déplie d'une touche. */
 .standing-gap {
   padding: 0.55rem 0.5rem;
@@ -7403,7 +7403,7 @@ rien d’autre — aucun point, aucune rareté ne bouge. */
   gap: 0.35rem;
 }
 
-/* La carte d'un lien de défi (0131) : qui défie, le score à battre, en grand. */
+/* La carte d'un lien de défi (0133) : qui défie, le score à battre, en grand. */
 .challenge-invite .challenge-lineup {
   justify-content: center;
 }

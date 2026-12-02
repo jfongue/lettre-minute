@@ -26,7 +26,7 @@ interface PageText {
   iphone: readonly [string, string]
   /** What the buttons leave on the clipboard, for the app to read at its first launch. */
   clip(inviter: string, code: string): string
-  /** An open challenge's link (`?d=`, 0131). */
+  /** An open challenge's link (`?d=`, 0133). */
   challenge: {
     lead: readonly [string, string]
     leadAnonymous: string
@@ -210,7 +210,7 @@ const inviter = (query.get('from') ?? '').trim().slice(0, 24)
 // Whichever arrives, the account made next befriends the inviter.
 const ref = /^[0-9a-f]{12}$/.test(query.get('ref') ?? '') ? query.get('ref')! : null
 
-// An open challenge's code (0131): the page then sends each device its own way
+// An open challenge's code (0133): the page then sends each device its own way
 // to it — Android to the app, or the store that installs it; any other device
 // to the portal's page, else the game in this browser.
 const challengeCode = /^[A-HJ-NP-Z2-9]{6}$/.test((query.get('d') ?? '').toUpperCase()) ? query.get('d')!.toUpperCase() : null

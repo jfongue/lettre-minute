@@ -18,7 +18,7 @@ interface Wording {
   duel: (owner: string, players: number) => { title: string; body: string }
   /** The ranked queue found an opponent while the app was closed: a minute to come back. */
   match: (opponent: string) => { title: string; body: string }
-  /** The first player to take up an open challenge, told to its owner (0131); `player` is empty for an anonymous one. */
+  /** The first player to take up an open challenge, told to its owner (0133); `player` is empty for an anonymous one. */
   joined: (player: string, score: number) => { title: string; body: string }
   /** Someone just finished above the player in an open challenge. */
   passed: (player: string, score: number) => { title: string; body: string }
