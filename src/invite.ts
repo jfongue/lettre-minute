@@ -33,8 +33,6 @@ interface PageText {
     score(points: number): string
     players(count: number): string
     accept: string
-    /** Under the button on Android: the store opens when the game is not there. */
-    hint: string
     clip(code: string): string
   }
 }
@@ -59,7 +57,6 @@ const TEXTS: Record<string, PageText> = {
       score: (points) => `${points} pts à battre en 60 secondes`,
       players: (count) => (count > 1 ? `${count} joueurs l’ont déjà relevé` : 'Sois le premier à le relever'),
       accept: 'Relever le défi',
-      hint: 'Sans le jeu, le Play Store s’ouvre : installe-le, le défi t’attendra à l’ouverture.',
       clip: (code) => `Défi Lettre Minute : ${code}`,
     },
   },
@@ -82,7 +79,6 @@ const TEXTS: Record<string, PageText> = {
       score: (points) => `${points} pts to beat in 60 seconds`,
       players: (count) => (count > 1 ? `${count} players have taken it up` : 'Be the first to take it up'),
       accept: 'Take up the challenge',
-      hint: 'Without the game, the Play Store opens: install it, and the challenge will be waiting.',
       clip: (code) => `Letter Minute challenge: ${code}`,
     },
   },
@@ -105,7 +101,6 @@ const TEXTS: Record<string, PageText> = {
       score: (points) => `${points} Pkt. in 60 Sekunden zu schlagen`,
       players: (count) => (count > 1 ? `${count} Spieler haben sie schon angenommen` : 'Nimm sie als Erster an'),
       accept: 'Herausforderung annehmen',
-      hint: 'Ohne das Spiel öffnet sich der Play Store: installiere es, die Herausforderung wartet auf dich.',
       clip: (code) => `Letter-Minute-Herausforderung: ${code}`,
     },
   },
@@ -128,7 +123,6 @@ const TEXTS: Record<string, PageText> = {
       score: (points) => `${points} pts que superar en 60 segundos`,
       players: (count) => (count > 1 ? `${count} jugadores ya lo han aceptado` : 'Sé el primero en aceptarlo'),
       accept: 'Aceptar el reto',
-      hint: 'Sin el juego, se abre Play Store: instálalo y el reto te estará esperando.',
       clip: (code) => `Reto de Letra Minuto: ${code}`,
     },
   },
@@ -151,7 +145,6 @@ const TEXTS: Record<string, PageText> = {
       score: (points) => `${points} pt da battere in 60 secondi`,
       players: (count) => (count > 1 ? `${count} giocatori l’hanno già accettata` : 'Sii il primo ad accettarla'),
       accept: 'Accetta la sfida',
-      hint: 'Senza il gioco si apre il Play Store: installalo e la sfida ti aspetterà.',
       clip: (code) => `Sfida a Lettera Minuto: ${code}`,
     },
   },
@@ -174,7 +167,6 @@ const TEXTS: Record<string, PageText> = {
       score: (points) => `${points} ptn te verslaan in 60 seconden`,
       players: (count) => (count > 1 ? `${count} spelers gingen je al voor` : 'Wees de eerste'),
       accept: 'Uitdaging aangaan',
-      hint: 'Zonder het spel opent de Play Store: installeer het, de uitdaging wacht op je.',
       clip: (code) => `Letter Minuut-uitdaging: ${code}`,
     },
   },
@@ -197,7 +189,6 @@ const TEXTS: Record<string, PageText> = {
       score: (points) => `${points} pts para bater em 60 segundos`,
       players: (count) => (count > 1 ? `${count} jogadores já aceitaram` : 'Seja o primeiro a aceitar'),
       accept: 'Aceitar o desafio',
-      hint: 'Sem o jogo, a Play Store abre: instale-o e o desafio vai esperar por você.',
       clip: (code) => `Desafio Letra Minuto: ${code}`,
     },
   },
@@ -288,6 +279,7 @@ function challengeHref(code: string): string {
 }
 
 interface Preview {
+  category_ids?: string[]
   owner_name?: string
   owner_score?: number | null
   best_score?: number | null
@@ -312,7 +304,28 @@ async function fetchPreview(code: string): Promise<Preview | null> {
   }
 }
 
-function challengePage(code: string, preview: Preview | null): string {
+// Only the visitor's language is fetched, and only for a challenge's link.
+const MESSAGES: Record<string, () => Promise<{ categories: Record<string, readonly [string, string]> }>> = {
+  fr: () => import('./i18n/fr').then((module) => module.fr),
+  en: () => import('./i18n/en').then((module) => module.en),
+  de: () => import('./i18n/de').then((module) => module.de),
+  es: () => import('./i18n/es').then((module) => module.es),
+  it: () => import('./i18n/it').then((module) => module.it),
+  nl: () => import('./i18n/nl').then((module) => module.nl),
+  pt: () => import('./i18n/pt').then((module) => module.pt),
+}
+
+/** The challenge's categories as the game names them in the visitor's language; ids where it cannot. */
+async function categoryLabels(ids: readonly string[]): Promise<string[]> {
+  try {
+    const messages = await MESSAGES[lang]!()
+    return ids.map((id) => messages.categories[id]?.[0] ?? id)
+  } catch {
+    return [...ids]
+  }
+}
+
+function challengePage(code: string, preview: Preview | null, categories: readonly string[] = []): string {
   const owner = (preview?.owner_name ?? '').trim().slice(0, 24)
   const named = owner && owner !== 'Anonyme'
   const points = preview?.owner_score ?? preview?.best_score ?? null
@@ -322,9 +335,9 @@ function challengePage(code: string, preview: Preview | null): string {
   <h1>${named ? `${escapeHtml(t.challenge.lead[0])}<span>${escapeHtml(owner)}</span>${escapeHtml(t.challenge.lead[1])}` : escapeHtml(t.challenge.leadAnonymous)}</h1>
   ${points !== null ? `<p class="challenge-score">${escapeHtml(t.challenge.score(points))}</p>` : ''}
   ${preview ? `<p class="hint">${escapeHtml(t.challenge.players(preview.played ?? 0))}</p>` : ''}
+  ${categories.length > 0 ? `<p class="lineup">${categories.map((label) => `<span>${escapeHtml(label)}</span>`).join('')}</p>` : ''}
   <section class="steps steps--single">
     <a class="btn btn--main" href="${challengeHref(code)}" data-challenge="${code}">${escapeHtml(t.challenge.accept)}</a>
-    ${android ? `<p class="hint">${escapeHtml(t.challenge.hint)}</p>` : ''}
   </section>
 `
 }
@@ -333,7 +346,10 @@ document.documentElement.lang = lang
 if (challengeCode) {
   const page = document.getElementById('invite')!
   page.innerHTML = challengePage(challengeCode, null)
-  void fetchPreview(challengeCode).then((preview) => preview && (page.innerHTML = challengePage(challengeCode, preview)))
+  void fetchPreview(challengeCode).then(async (preview) => {
+    if (!preview) return
+    page.innerHTML = challengePage(challengeCode, preview, await categoryLabels(preview.category_ids ?? []))
+  })
   // The code on the clipboard too: an install that went round the store's link still finds it.
   page.addEventListener('click', (event) => {
     const link = (event.target as Element).closest<HTMLAnchorElement>('a[data-challenge]')
