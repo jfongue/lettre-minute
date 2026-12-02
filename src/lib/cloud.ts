@@ -111,16 +111,31 @@ export function fetchPromptStats(lang: string): Promise<Record<string, PromptRec
   }, {})
 }
 
+const COMMUNITY_PAGE = 1000
+
 /** Words the community added since the bundled dictionaries were built. */
 export function fetchCommunityWords(lang: string): Promise<Record<string, CommunityWord[]>> {
   return guard(async () => {
-    const { data } = await supabase!
-      .from('dictionary_words')
-      .select('category_id, word, display, sitelinks, frequency')
-      .eq('source', 'community')
+    // The API hands out 1 000 rows at most: past that, the words accepted last
+    // went missing in play, while the review screens still showed them added.
+    // Only the language's own rows are asked for, page by page.
+    const rows: { category_id: unknown; display: unknown; sitelinks: unknown; frequency: unknown }[] = []
+    for (let from = 0; ; from += COMMUNITY_PAGE) {
+      const query = supabase!
+        .from('dictionary_words')
+        .select('category_id, word, display, sitelinks, frequency')
+        .eq('source', 'community')
+      const { data, error } = await (lang === 'fr' ? query.not('category_id', 'like', '%:%') : query.like('category_id', `${lang}:%`))
+        .order('category_id')
+        .order('word')
+        .range(from, from + COMMUNITY_PAGE - 1)
+      if (error) throw error
+      rows.push(...(data ?? []))
+      if ((data?.length ?? 0) < COMMUNITY_PAGE) break
+    }
 
     const byCategory: Record<string, CommunityWord[]> = {}
-    for (const row of data ?? []) {
+    for (const row of rows) {
       const categoryId = unscoped(lang, row.category_id as string)
       if (categoryId === null) continue
       const list = (byCategory[categoryId] ??= [])
