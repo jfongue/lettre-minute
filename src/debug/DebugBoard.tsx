@@ -131,6 +131,8 @@ const PLAYER_ACTIONS: PlayerActions = {
       200,
     ),
   challenge: () => undefined,
+  // Deux amis loin dans le défi ouvert à trente : le classement replié les garde.
+  friendIds: () => later(new Set(['p2', 'p27']), 200),
   // Défini plus bas, avec l'historique inventé qu'il montre.
   get spy() {
     return SPY_ACTIONS
@@ -2330,7 +2332,7 @@ const SCENARIOS: readonly Scenario[] = [
     id: 'open-challenge-board',
     group: 'Défi ouvert',
     title: 'Défi ouvert à trente, en cours',
-    how: 'Classement replié (cinq premiers, le joueur et ses voisins), « nouveau », anonyme qui se connecte, lien à partager',
+    how: 'Classement replié (cinq premiers, le joueur et ses voisins, deux amis loin derrière), « nouveau », anonyme qui se connecte, lien à partager',
     phase: 'home',
     render: (back) => (
       <OpenChallengeContext value={{ onSignIn: noop }}>

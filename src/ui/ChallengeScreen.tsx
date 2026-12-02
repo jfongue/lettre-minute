@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useContext, useEffect, useRef, useState, type CSSProperties } from 'react'
 import {
   answersTo,
   awardTrophies,
   challengeCapacity,
   FOLD_ABOVE,
+  friendStandings,
   foldStandings,
   nextReveal,
   tallyAnswers,
@@ -43,7 +44,7 @@ import { Burst, LetterMark, Shape, TierTag } from './bauhaus'
 import { ChallengeNotice } from './ChallengeHome'
 import { FriendPicker } from './FriendPicker'
 import { categoryMotif, onTint } from './motifs'
-import { PlayerName } from './PlayerSheet'
+import { PlayerActionsContext, PlayerName } from './PlayerSheet'
 import { Reactable, useRecapReactions, type RecapReactions } from './Reactions'
 import { ScoreRace } from './ScoreRace'
 import { ShareSoon } from './ShareSoon'
@@ -99,16 +100,38 @@ interface StandingsProps {
   fresh?: ReadonlySet<string>
 }
 
+const NO_FRIENDS: ReadonlySet<string> = new Set()
+
+/** The player's friends, asked only when a list is long enough to fold them away. */
+function useFriendIds(asked: boolean): ReadonlySet<string> {
+  const actions = useContext(PlayerActionsContext)
+  const friends = useFeature('friends')
+  const [ids, setIds] = useState(NO_FRIENDS)
+  useEffect(() => {
+    if (!asked || !friends || !actions.friendIds) return
+    let live = true
+    actions.friendIds().then(
+      (found) => live && setIds(found),
+      () => {},
+    )
+    return () => {
+      live = false
+    }
+  }, [asked, friends, actions])
+  return ids
+}
+
 function Standings({ detail, standings, revealed = standings.length, crown = false, lift = false, fresh }: StandingsProps) {
   const t = useT()
   const { onSignIn } = useOpenChallenge()
   const [unfolded, setUnfolded] = useState(false)
+  const friendIds = useFriendIds(standings.length > FOLD_ABOVE)
   const player = playerOf(detail)
   const veiled = standings.length - revealed
   const mine = standings.findIndex((standing) => player(standing.playerId)?.me)
   const rows = unfolded
     ? standings.map((_, index) => ({ kind: 'row' as const, index }))
-    : foldStandings(standings.length, mine)
+    : foldStandings(standings.length, mine, friendStandings(standings, friendIds))
   const toMyWords = () => document.getElementById(MY_WORDS_ID)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   return (
     <div className="standings">

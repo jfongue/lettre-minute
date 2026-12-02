@@ -354,6 +354,11 @@ export function foldStandings(count: number, me: number, friends: readonly numbe
   return rows
 }
 
+/** Where the player's friends stand, for `foldStandings` to keep them in sight. */
+export function friendStandings(standings: readonly { playerId: string }[], friends: ReadonlySet<string>): number[] {
+  return standings.flatMap((standing, index) => (friends.has(standing.playerId) ? [index] : []))
+}
+
 /** The standings the reveal lifts one at a time, the winner's last: the rest lift together first. */
 export const REVEALED_ONE_BY_ONE = 5
 

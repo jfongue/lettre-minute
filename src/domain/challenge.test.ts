@@ -4,6 +4,7 @@ import {
   applyChallengeRun,
   challengeCapacity,
   foldStandings,
+  friendStandings,
   nextReveal,
   OPEN_CHALLENGE_MAX_PLAYERS,
   racedPlayers,
@@ -197,6 +198,15 @@ describe('open challenges', () => {
 
   it('shows every standing of a short list', () => {
     expect(foldStandings(8, 7)).toEqual(Array.from({ length: 8 }, (_, index) => ({ kind: 'row', index })))
+  })
+
+  it('finds the player’s friends among the standings, wherever they stand', () => {
+    const standings = Array.from({ length: 30 }, (_, index) => ({ playerId: `p${index}` }))
+    const friends = friendStandings(standings, new Set(['p22', 'p2', 'stranger']))
+    expect(friends).toEqual([2, 22])
+    const kept = foldStandings(30, 14, friends).flatMap((row) => (row.kind === 'row' ? [row.index] : []))
+    expect(kept).toContain(22)
+    expect(friendStandings(standings, new Set())).toEqual([])
   })
 
   it('folds a long list to the top five, the player and their neighbours, and friends', () => {

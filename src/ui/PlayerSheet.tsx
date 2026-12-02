@@ -35,6 +35,8 @@ export interface PlayerActions {
   challenge?(friendId: string): void
   /** Another player's history, for a super moderator (`spyHistory`); absent for everyone else. */
   spy?: SpyActions
+  /** The accounts of this player's accepted friends, kept in a folded list of standings; empty without a server. */
+  friendIds?(): Promise<ReadonlySet<string>>
 }
 
 async function relationOf(name: string): Promise<PlayerRelation | null> {
@@ -44,7 +46,12 @@ async function relationOf(name: string): Promise<PlayerRelation | null> {
   return found ? { id: found.id, relation: found.relation } : null
 }
 
-export const DEFAULT_PLAYER_ACTIONS: PlayerActions = { befriend: requestFriend, block: blockPlayer, relation: relationOf }
+async function friendIdsOf(): Promise<ReadonlySet<string>> {
+  const friends = await fetchFriends()
+  return new Set((friends ?? []).filter((friend) => friend.relation === 'friend').map((friend) => friend.id))
+}
+
+export const DEFAULT_PLAYER_ACTIONS: PlayerActions = { befriend: requestFriend, block: blockPlayer, relation: relationOf, friendIds: friendIdsOf }
 
 /** The app adds the way to a challenge; the debug board swaps in stand-ins, never writing to the server. */
 export const PlayerActionsContext = createContext<PlayerActions>(DEFAULT_PLAYER_ACTIONS)
