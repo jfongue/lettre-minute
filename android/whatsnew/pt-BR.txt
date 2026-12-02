@@ -1,6 +1,3 @@
-• Chegaram os duelos ranqueados: suba do Bronze ao Diamante, com um avatar para ganhar em cada liga
+• Todas as palavras adicionadas pela comunidade voltaram a ser jogáveis
 • O desafio do momento do domingo, 6 de dezembro, é uma corrida: dez palavras certas, o mais rápido possível
-• Duelos mais ágeis, e uma palavra encontrada na vez de outro jogador te devolve tempo
-• Os rankings abrem em tela cheia, com a patente de duelo ao lado de cada nome
-• Nenhuma partida perdida quando o celular entra em repouso
 • Correções de bugs
