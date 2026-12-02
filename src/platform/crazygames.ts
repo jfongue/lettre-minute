@@ -729,7 +729,9 @@ const portalRooms: HostRooms = {
  */
 const OPEN_FEATURES = new Set([
   // An open challenge's link is the portal's own invitation link, and its
-  // guest plays before signing in to post the score (0131).
+  // guest plays before signing in to post the score (0131). A signed-in
+  // player finds the open challenges they sit in on the home screen, the
+  // friends' kind left out (`challengesShown`), and none offers a rematch.
   'openChallenge',
   'leaderboards',
   'friends',

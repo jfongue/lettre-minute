@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { ChallengeSummary } from '../lib/cloud'
-import { challengeNotice, challengeStatus, hideChallenge, hiddenOverrides, isHidden, settledPushTags } from './challenges'
+import { challengeNotice, challengesShown, challengeStatus, hideChallenge, hiddenOverrides, isHidden, settledPushTags } from './challenges'
 
 function summary(id: string, extra: Partial<ChallengeSummary> = {}): ChallengeSummary {
   return {
@@ -79,5 +79,24 @@ describe('hidden challenges', () => {
     expect(isHidden({}, stored)).toBe(true)
     expect(isHidden({}, { ...stored, players: 4 })).toBe(false)
     expect(isHidden({ kept: null }, stored)).toBe(false)
+  })
+})
+
+describe('challengesShown', () => {
+  const friends = { id: 'f', open: false }
+  const linked = { id: 'l', open: true }
+
+  it('shows every challenge where friends’ challenges are open', () => {
+    expect(challengesShown([friends, linked], true, true)).toEqual([friends, linked])
+    expect(challengesShown(null, true, false)).toBeNull()
+  })
+
+  it('shows the open ones alone where only links are, as on CrazyGames', () => {
+    expect(challengesShown([friends, linked], false, true)).toEqual([linked])
+    expect(challengesShown(null, false, true)).toBeNull()
+  })
+
+  it('shows none where neither is', () => {
+    expect(challengesShown([friends, linked], false, false)).toEqual([])
   })
 })

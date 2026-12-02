@@ -612,7 +612,10 @@ propre téléphone.
   jamais à une feuille de partage. La carte (`ChallengeInvite`) lit
   `challenge_preview` sous le rôle `anon` : l'invité du portail joue sur cet
   aperçu sans compte, et son score attend sa connexion (`guestRun`) pour
-  rejoindre et partir. La fusion d'un anonyme garde ses places de défi
+  rejoindre et partir. Sur CrazyGames, où `challenges` reste fermé, l'accueil,
+  les statistiques et la notice ne listent que les défis ouverts
+  (`challengesShown`), et leur bilan n'offre pas de revanche (un défi entre
+  amis). La fusion d'un anonyme garde ses places de défi
   (`complete_merge`, 0131). Pushs `joined` (première arrivée, au chef) et
   `passed` (dépassé), un par heure et par défi au plus — la fonction Edge
   `push` doit être redéployée avec la migration. L'image de résultat se dessine

@@ -81,7 +81,8 @@ import { RankedNewsPop } from '../ui/RankedNewsPop'
 import { badgesStub, AwayScenario, FlowFoundScenario, FlowOverScenario, FlowPlayScenario, FlowSearchScenario, LadderScenario, MatchFoundScenario, MatchmakingScenario, poolResult, QueuePillScenario, RankedOverScenario, ResumeScenario } from './rankedScenarios'
 import { PoolNewsPop } from '../ui/PoolResult'
 import { DuelBanner, DuelInviteCard, PlayTogether } from '../ui/PlayTogether'
-import { FEATURES, type FlagRow } from '../domain/features'
+import { ALL_FEATURES, FEATURES, type FlagRow } from '../domain/features'
+import { FeaturesContext } from '../ui/features'
 import type { AdminIdea } from '../lib/cloud'
 import { DuelTutorial } from '../ui/DuelTutorial'
 import { DUEL_XP_BONUS, pickCategory, type Duel, type DuelPlayer } from '../domain/duel'
@@ -570,6 +571,9 @@ function crowdChallenge(state: 'waiting' | 'finished'): ChallengeDetail {
   const base = challenge(state)
   return { ...base, id: `debug-crowd-${state}`, owned: false, open: true, code: 'K7X2Q9', finished: state === 'finished', players }
 }
+
+/** Ce que CrazyGames ouvre d'un défi : le lien, pas les défis entre amis. */
+const PORTAL_FEATURES: ReadonlySet<string> = new Set([...ALL_FEATURES].filter((id) => id !== 'challenges'))
 
 /** Ce qu'un lien montre avant de rejoindre : Léa, son score à battre, douze joueurs. */
 const PREVIEW: ChallengePreview = {
@@ -2350,6 +2354,20 @@ const SCENARIOS: readonly Scenario[] = [
       <OpenChallengeContext value={{ onSignIn: noop }}>
         <ChallengeView detail={crowdChallenge('finished')} suspense onPlay={noop} onRematch={() => later(false)} onReact={() => later(true)} onBack={back} onChanged={noop} />
       </OpenChallengeContext>
+    ),
+  },
+  {
+    id: 'open-challenge-portal',
+    group: 'Défi ouvert',
+    title: 'Défi ouvert clos, sur CrazyGames',
+    how: 'Les défis entre amis fermés : le bilan sans bouton de revanche',
+    phase: 'home',
+    render: (back) => (
+      <FeaturesContext value={PORTAL_FEATURES}>
+        <OpenChallengeContext value={{ onSignIn: noop }}>
+          <ChallengeView detail={crowdChallenge('finished')} onPlay={noop} onRematch={() => later(false)} onReact={() => later(true)} onBack={back} onChanged={noop} />
+        </OpenChallengeContext>
+      </FeaturesContext>
     ),
   },
   {

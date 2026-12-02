@@ -125,7 +125,7 @@ import { compactWord, normalizeWord } from './domain/text'
 import { commonWord, withExtraWords } from './domain/words'
 import { categoryText, loadMessages, MessagesContext, messagesFor, type Locale } from './i18n'
 import { standingMove } from './domain/standing'
-import { challengeNotice, settledPushTags } from './state/challenges'
+import { challengeNotice, challengesShown, settledPushTags } from './state/challenges'
 import { markPushOffered, pushOfferDue } from './state/pushOffer'
 import { clearInviteRef, keepInviteRef, loadInviteRef, refIn, takeAddressRef } from './state/inviteRef'
 import { challengeCodeIn, clearChallengeCode, keepChallengeCode, loadChallengeCode, takeAddressCode } from './state/challengeLink'
@@ -1991,7 +1991,7 @@ setStartedAt((at) => at ?? Date.now())
     setTapped(null)
     if (tapped.kind === 'invite' || tapped.kind === 'recap' || tapped.kind === 'joined' || tapped.kind === 'passed') {
       const challenge = tapped.challenge
-      if (!on('challenges')) return
+      if (!on('challenges') && !on('openChallenge')) return
       setMenuPage(null)
       setHeldNotices((held) => [...held, challenge])
       // Even an invitation opens on its screen: the player may not want to play right now.
@@ -2411,7 +2411,8 @@ setStartedAt((at) => at ?? Date.now())
   // The moderator card may also open over the summary, once the recap has been
   // revealed: moderators are scarce, and a run's end is when a player is most inclined.
   const quietOver = session.phase === 'over' && overSummary && !session.weekly && !menuOpen && !moderating && !loadout
-  const notice = quietHome && on('challenges') ? challengeNotice(challenges, heldNotices) : null
+  const shownChallenges = challengesShown(challenges, on('challenges'), on('openChallenge'))
+  const notice = quietHome && (on('challenges') || on('openChallenge')) ? challengeNotice(shownChallenges, heldNotices) : null
   const updateDue = update === 'due' && on('storeUpdate')
   // The moderator card never reaches someone who already moderates: `moderator`
   // alone let the super role through, and its bonus stayed in the profile.
@@ -2706,7 +2707,7 @@ setStartedAt((at) => at ?? Date.now())
           friendRequests={named && on('friends') ? friendRequests : 0}
           challenges={
             // An anonymous player sees the challenges a link seated them in (0131), and nothing more.
-            (named || (challenges?.length ?? 0) > 0) && (on('challenges') || on('duel')) ? (on('challenges') ? challenges : []) : null
+            (named || (challenges?.length ?? 0) > 0) && (on('challenges') || on('duel')) ? (on('challenges') ? challenges : (shownChallenges ?? [])) : null
           }
           multiplayerNews={multiplayerNews}
           weekly={weeklyFlow.card}
@@ -3027,7 +3028,7 @@ setStartedAt((at) => at ?? Date.now())
             statsRecap={statsRecap}
             friendRequests={named && on('friends') ? friendRequests : 0}
             onFriends={takeFriends}
-            challenges={named && on('challenges') ? challenges : null}
+            challenges={named && (on('challenges') || on('openChallenge')) ? shownChallenges : null}
             onChallenge={(id) => {
               setMenuPage(null)
               setChallengeOpen(id)

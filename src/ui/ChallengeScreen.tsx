@@ -620,6 +620,8 @@ interface ChallengeRecapProps {
 
 /** The closing débrief: final standings, the words everyone had and nobody had, and the trophies. */
 export function ChallengeRecap({ detail, suspense = false, onRevealed, onRematch, onReact }: ChallengeRecapProps) {
+  // A rematch is a friends' challenge: where only links are open (CrazyGames), none starts.
+  const rematching = useFeature('challenges')
   const t = useT()
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -678,7 +680,7 @@ export function ChallengeRecap({ detail, suspense = false, onRevealed, onRematch
       {mine && <MyWords detail={detail} standing={mine} />}
       <MoreStats detail={detail} reactions={reactions} />
       <ShareRecap detail={detail} />
-      {me?.playedAt !== null && me !== undefined && (
+      {me?.playedAt !== null && me !== undefined && rematching && (
         <div className="stack">
           {failed && <p className="note note--warn">{t.challenge.rematchFailed}</p>}
           <button
