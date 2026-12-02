@@ -68,10 +68,13 @@ D (Elo proche de la file 1)    → entre dans la file 1, joue contre A et B
   mots, `seen_at`), `duel_pool_pairs` (les deux joueurs, scores réglés,
   Elo avant / après de chacun).
 - `duel_pool_join(p_lang, p_seed, p_categories)` → la file prise ou ouverte,
-  avec les fantômes (nom, avatar, mots horodatés).
+  avec les fantômes (nom, avatar, points horodatés).
 - `duel_pool_submit(p_pool, p_score, p_words)` → règle et rend mon bilan.
 - `duel_pool_results()` → mes files avec un bilan non lu ; `duel_pool_seen`.
-- Fermé par la fonctionnalité `rankedPools` côté serveur aussi.
+- Le serveur refuse aussi quand la fonctionnalité `rankedPools` est fermée à
+  tous les publics ; le reste du réglage, l'écran le garde.
+- Un fantôme n'arrive qu'avec les points et l'heure de ses mots : leurs
+  lettres donneraient les réponses de la grille à qui ne l'a pas jouée.
 - Tests : `supabase/tests/52_ranked_pools.sql`.
 
 ## Côté client
