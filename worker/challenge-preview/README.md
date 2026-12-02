@@ -56,14 +56,14 @@ SUPABASE_URL:<url> --var SUPABASE_ANON_KEY:<clé>` sert le Worker en local ;
 
 ## Déployer (à faire par Jérémy)
 
-1. **Choisir le domaine.** Recommandé : un sous-domaine court d'un domaine du
-   jeu géré par Cloudflare, par exemple `defi.lettreminute.fr` — c'est lui
-   qu'on lit dans le message. À défaut, l'adresse gratuite
-   `lettre-minute-challenge-preview.<compte>.workers.dev` marche, mais se lit
-   mal et certains filtres anti-spam s'en méfient. GitHub Pages ne peut pas
-   servir ce domaine : il doit pointer vers Cloudflare.
-2. Décommenter `routes` dans `wrangler.toml` avec ce domaine
-   (`custom_domain = true`).
+1. **Domaine : `defi.fongue.net`.** `fongue.net` est déjà chez Cloudflare
+   (ses NS), et le site du jeu y vit (`minute.fongue.net`, `public/CNAME`).
+   `wrangler.toml` déclare `defi.fongue.net` en *Custom Domain* : le
+   déploiement crée lui-même l'enregistrement DNS et le certificat. Le joker
+   proxifié `*.fongue.net` qui existe déjà ne gêne pas, un nom explicite passe
+   avant lui.
+2. `INVITE_URL` pointe vers `https://minute.fongue.net/invite.html`, l'adresse
+   que GitHub Pages sert.
 3. Les secrets, une fois :
 
    ```bash
@@ -76,11 +76,11 @@ SUPABASE_URL:<url> --var SUPABASE_ANON_KEY:<clé>` sert le Worker en local ;
 
    Si le serveur déménage (`public/backend.json`), mettre à jour `SUPABASE_URL`.
 4. `npx wrangler login`, puis `npm run deploy`.
-5. Vérifier un vrai code : `curl -A WhatsApp/2 https://<domaine>/defi/<CODE>`,
+5. Vérifier un vrai code : `curl -A WhatsApp/2 https://defi.fongue.net/defi/<CODE>`,
    puis le débogueur de partage de Facebook ou un message à soi-même.
-6. **Seulement ensuite**, mettre `VITE_CHALLENGE_LINK_BASE=https://<domaine>`
+6. **Seulement ensuite**, mettre `VITE_CHALLENGE_LINK_BASE=https://defi.fongue.net`
    dans `.env.local` et reconstruire l'app : `challengeUrl` partage alors
-   `https://<domaine>/defi/<CODE>`. Sans la variable, le lien reste
+   `https://defi.fongue.net/defi/<CODE>`. Sans la variable, le lien reste
    `invite.html?d=<CODE>`. Un lien déjà partagé dans l'une ou l'autre forme
    continue de marcher. CrazyGames n'est pas concerné : son lien est celui du
    portail (`host.challengeLinks`).
