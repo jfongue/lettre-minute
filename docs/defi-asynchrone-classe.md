@@ -1,0 +1,98 @@
+# Files classées asynchrones — remplacer le bot de la file classée
+
+Décisions de Jérémy (2 décembre 2026).
+
+Aujourd'hui, la file classée du duel (`duel_queue_poll`, 0122) lance une
+partie locale contre « Bot », réglé sur l'Elo du joueur, quand personne n'est
+venu à l'heure de `botMatchAfter`. À la place : une **file** (« pool »), une
+même graine que des joueurs de niveau proche jouent tour à tour, chacun contre
+les parties déjà jouées des autres.
+
+## Le parcours
+
+```
+A cherche, personne en direct  → bouton « Partie classée en différé »
+  aucune file à son niveau     → file 1 ouverte, A joue seul
+B (Elo proche de la file 1)    → entre dans la file 1, joue contre le fantôme de A
+C (Elo trop loin)              → ouvre la file 2, joue seul
+D (Elo proche de la file 1)    → entre dans la file 1, joue contre A et B
+```
+
+- Le bouton apparaît dans l'écran de recherche à l'heure où le bot partait
+  (`botMatchAfter`). Le joueur reste en file tant qu'il n'a pas choisi ; un
+  adversaire en direct trouvé avant passe toujours en premier.
+- **Le jeu** : la partie solo de 60 s, sur la graine de la file, sur tout le
+  catalogue partagé (`sharedCategoryIds`, sans avant-premières), sans pouvoir,
+  sans mémoire des questions passées, avec les réglages par défaut
+  (`DEFAULT_RUN_TUNING`) — comme le défi du moment.
+- **Pendant la partie**, les fantômes courent : leur score avance au moment où
+  ils ont trouvé chaque mot (`ChallengeWord.at`) ; leurs mots restent cachés
+  jusqu'au bilan.
+- **Le bilan** : contre chaque adversaire de la file, victoire, nul ou
+  défaite au score réglé, et le mouvement de rang (jamais l'Elo, qui ne
+  s'affiche nulle part). Le premier joueur d'une file retrouve ce bilan à
+  l'accueil dès qu'un autre a joué sa file.
+- **Le bot** ne sort plus que si le serveur ne répond pas : la partie locale
+  contre Bot, sans enjeu.
+
+## Les règles
+
+- **Une file** : une langue, une graine, le catalogue partagé au moment de son
+  ouverture, la cote de son ouvreur (référence fixe), 10 joueurs au plus,
+  ouverte 24 h.
+- **Rejoindre** : même langue, une file où je n'ai pas joué, sans joueur
+  bloqué dans un sens ou l'autre, pas pleine ni expirée, et dont la cote de
+  référence est dans la fenêtre de `duel_rating_window`, élargie par l'âge de
+  la file. La plus ancienne d'abord, prise sous verrou.
+- **Règlement par paires**, une fois pour toutes : chaque fois qu'une partie
+  arrive, elle se règle contre chaque partie déjà arrivée de la file qui ne
+  l'a pas encore été contre elle. Le score réglé d'une paire ne regarde que
+  ses deux parties : un mot que l'autre n'a pas trouvé vaut ×1,25
+  (`UNIQUE_WORD_BONUS`), arrondi mot par mot. Plus haut score réglé gagne, à
+  égalité nul. `src/domain/pool.ts` et `pool_pair_scores` (SQL) sont doubles
+  et tenus aux mêmes cas.
+- **Elo** : celui du duel classé (`duel_ratings`). Chaque paire bouge les
+  deux joueurs de `K × (résultat − attendu) / n`, où `n` est le nombre
+  d'adversaires que la partie qui arrive rencontre à cet instant, `K` celui de
+  chacun (`duel_k_factor` × `duel_k_boost`). Celui qui arrive compte une
+  partie jouée ; les autres ne comptent pas de partie de plus et ne
+  rafraîchissent pas leur déclin.
+- **Abandon** : une place prise et pas jouée en 5 minutes est réglée comme une
+  partie à 0 point. Un ouvreur qui abandonne ferme sa file.
+- **Plafond** : une partie classée en différé par minute, comme le bot.
+
+## Côté serveur — `0130_ranked_pools.sql`
+
+- `duel_pools` (langue, graine, catégories, cote de référence, ouverture,
+  fermeture) et `duel_pool_entries` (joueur, place prise, partie : score et
+  mots, `seen_at`), `duel_pool_pairs` (les deux joueurs, scores réglés,
+  Elo avant / après de chacun).
+- `duel_pool_join(p_lang, p_seed, p_categories)` → la file prise ou ouverte,
+  avec les fantômes (nom, avatar, mots horodatés).
+- `duel_pool_submit(p_pool, p_score, p_words)` → règle et rend mon bilan.
+- `duel_pool_results()` → mes files avec un bilan non lu ; `duel_pool_seen`.
+- Fermé par la fonctionnalité `rankedPools` côté serveur aussi.
+- Tests : `supabase/tests/52_ranked_pools.sql`.
+
+## Côté client
+
+- `src/domain/pool.ts` : score réglé d'une paire, issue, course des fantômes.
+- `cloud.ts` : `joinRankedPool`, `submitPoolRun`, `fetchPoolResults`,
+  `markPoolSeen`, avec leurs replis.
+- Le bouton de l'écran de recherche, la course pendant la partie, le bilan à
+  la fin et à l'accueil.
+- Fonctionnalité `rankedPools` (super modérateurs d'abord) ; fermée, le bot
+  classé d'aujourd'hui reste.
+- Planche debug : la recherche avec le bouton, la course, le bilan.
+
+## Par version
+
+Partout où la file classée existe (Android, web, CrazyGames et portails
+connectés) : elle demande un compte nommé et le serveur
+(`SERVER_FEATURES`). Reddit : fermé.
+
+## Limites connues
+
+- Une file vit 24 h : une mise à jour des dictionnaires entre deux parties
+  d'une même file change ce que l'une et l'autre acceptaient.
+- Le score reste déclaré par le client, comme partout dans le jeu.
