@@ -1103,7 +1103,8 @@ sont donc posées sur la pièce, pas sur la tuile. */
 }
 
 .standing-fresh {
-  margin-left: 0.4rem;
+  justify-self: start;
+  margin-top: 0.2rem;
   background: var(--green);
   color: var(--paper);
   vertical-align: 0.1em;
