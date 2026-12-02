@@ -1,5 +1,15 @@
 # Update notes for CrazyGames review
 
+## 1.8.1
+
+Built on 2 December 2026 for review. 1.8.1 is 1.8.0 with the following.
+
+- **Every word the community added is playable again.** Once players had
+  added more than 1 000 words across all languages, the game asked for all of
+  them at once and our server cut the list, so the latest accepted words
+  showed as added but were refused in play. The game now reads its own
+  language's words, page by page.
+
 ## 1.8.0
 
 Sent for review on 29 November 2026. 1.8.0 is 1.7.8 with the following.
