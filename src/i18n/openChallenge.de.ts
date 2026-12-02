@@ -20,7 +20,6 @@ export const openChallengeDe: OpenChallengeMessages = {
     unreachable: 'Der Server antwortet nicht. Versuch es gleich noch einmal.',
   },
   fromRun: 'Freunde herausfordern',
-  fromRunLead: 'Eine neue Runde, dieselben Buchstaben für alle: Spiel sie und teile dann ihren Link.',
   fromRunFailed: 'Die Herausforderung konnte nicht starten. Versuch es noch einmal.',
   orLink: 'Niemand zum Ankreuzen? Starte die Herausforderung und teile ihren Link: Jeder kann mitmachen, bis zu dreißig.',
   launchLink: 'Starten und Link teilen',

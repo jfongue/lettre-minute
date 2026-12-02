@@ -563,7 +563,7 @@ function ChallengeFriends({ onChallenge }: { onChallenge(): Promise<boolean> }) 
       >
         {busy ? t.wait : t.openChallenge.fromRun}
       </button>
-      <p className="note">{failed ? t.openChallenge.fromRunFailed : t.openChallenge.fromRunLead}</p>
+      {failed && <p className="note">{t.openChallenge.fromRunFailed}</p>}
     </div>
   )
 }

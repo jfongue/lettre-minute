@@ -20,7 +20,6 @@ export const openChallengePt: OpenChallengeMessages = {
     unreachable: 'O servidor não responde. Tenta de novo daqui a pouco.',
   },
   fromRun: 'Desafiar os meus amigos',
-  fromRunLead: 'Uma partida nova, as mesmas letras para todos: joga-a e depois partilha o link.',
   fromRunFailed: 'O desafio não abriu. Tenta de novo.',
   orLink: 'Ninguém para marcar? Lança o desafio e partilha o link: qualquer pessoa entra, até trinta.',
   launchLink: 'Lançar e partilhar o link',
