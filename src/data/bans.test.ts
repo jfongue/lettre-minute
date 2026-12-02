@@ -18,6 +18,11 @@ describe('withoutBanned', () => {
     const rows = [row('chat'), row('chien')]
     expect(withoutBanned(rows, new Set())).toHaveLength(2)
   })
+
+  it('retire un mot de la communauté nommé avec ses accents', () => {
+    const rows = [row('Pâle'), row('pâles', 'pale'), row('Kröte'), row('rose')]
+    expect(withoutBanned(rows, new Set(['pâle', 'kröte'])).map((line) => line[0])).toEqual(['rose'])
+  })
 })
 
 describe('dampingFor', () => {
