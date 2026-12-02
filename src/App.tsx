@@ -6,6 +6,10 @@ import {
   cancelSubmission,
   correctSubmission,
   createChallenge,
+  createOpenChallenge,
+  fetchChallengePreview,
+  joinChallenge,
+  type ChallengePreview,
   deleteAccount,
   fetchAccount,
   followHostAccount,
@@ -93,6 +97,7 @@ import {
   tapFeedback,
   type PushData,
   onInstallTraces,
+  onAppLink,
 } from './lib/native'
 import { configureSound, setHush, setMusic, setPulseStage, sound, tierSound, type SoundPrefs } from './lib/sound'
 import { DEFAULT_AVATAR, isDefaultAvatar, sameAvatar, type AvatarChoice } from './domain/avatar'
@@ -111,7 +116,7 @@ import { completeLeaderboard } from './domain/leaderboards'
 import { withGuest } from './ui/guestBoards'
 import { localBoards } from './ui/localBoards'
 import { NEW_PROFILE, levelFor, markDailyFirst, nameRequired, settleReview, type Profile } from './domain/progression'
-import { hasPower, isHushed, nextPrompt, promptKey, remainingSeconds } from './domain/run'
+import { hasPower, isHushed, nextPrompt, promptKey, remainingSeconds, type Run } from './domain/run'
 import { DAMPED_PROMPTS, type PromptRecord } from './domain/prompts'
 import { DAMPED_WORDS } from './data/damped-words'
 import { sharedCategoryIds } from './domain/catalogue'
@@ -123,6 +128,8 @@ import { standingMove } from './domain/standing'
 import { challengeNotice, settledPushTags } from './state/challenges'
 import { markPushOffered, pushOfferDue } from './state/pushOffer'
 import { clearInviteRef, keepInviteRef, loadInviteRef, refIn, takeAddressRef } from './state/inviteRef'
+import { challengeCodeIn, clearChallengeCode, keepChallengeCode, loadChallengeCode, takeAddressCode } from './state/challengeLink'
+import { guestDetail } from './state/openChallenge'
 import { createJudge } from './state/judge'
 import { todayKey } from './lib/today'
 import { adoptOfferedPlus, banNews, feedbackDue, grantPlus, hiddenAnswers, hiddenAnswersOf, isPlus, playableCategoryIds, plusThanksDue, premiereNews, revealBudget, shareNewsDue } from './domain/perks'
@@ -188,6 +195,8 @@ import { applyTheme, loadTheme, saveTheme, type Theme } from './state/theme'
 import { useElapsed } from './state/useElapsed'
 import type { AccountActions, AccountMode } from './ui/AccountPanel'
 import { ChallengeNotice } from './ui/ChallengeHome'
+import { ChallengeInvite } from './ui/ChallengeInvite'
+import { OpenChallengeContext, type OpenChallengeActions } from './ui/share'
 import { UpdateNotice } from './ui/UpdateNotice'
 import { useLeaving } from './ui/useLeaving'
 import { PowerGiftPop, ShareNewsPop, WordsNewsPop } from './ui/WordsNews'
@@ -503,6 +512,14 @@ setMenuPage(null)
   // The challenge being played, for the race; then what became of the run sent to it.
   const [played, setPlayed] = useState<ChallengeDetail | null>(null)
   const [afterRun, setAfterRun] = useState<ChallengeDetail | 'sending' | 'failed'>('sending')
+  // An open challenge's link (0131), from wherever it came, until its card is answered.
+  const [challengeCode, setChallengeCode] = useState<string | null>(() =>
+    keepChallengeCode(host.challengeLinks?.launched()) ?? takeAddressCode() ?? loadChallengeCode(),
+  )
+  const [invite, setInvite] = useState<{ preview: ChallengePreview; busy: boolean; message: string | null } | null>(null)
+  // A portal's guest who played an open challenge: the run waits for an account to reach it.
+  const [guestRun, setGuestRun] = useState<{ preview: ChallengePreview; run: Run; profile: Profile } | null>(null)
+  const guestPlaying = useRef<ChallengePreview | null>(null)
   // Notices put off with « Plus tard » this session, by challenge id.
   const [heldNotices, setHeldNotices] = useState<readonly string[]>([])
   // 'later' holds until the app is launched again: one nudge per launch is enough.
@@ -1344,13 +1361,14 @@ setStartedAt((at) => at ?? Date.now())
     if (modeLesson?.launching && session.phase !== 'loading') setModeLesson(null)
   }, [tutorial, modeLesson, session.phase])
 
+  // An anonymous player has challenges too, once a link seated them (0131).
   const refreshChallenges = useCallback(() => {
-    if (!named) return setChallenges(null)
+    if (!account) return setChallenges(null)
     fetchChallenges().then((next) => {
       setChallenges(next)
       answer('challenges')
     })
-  }, [named, answer])
+  }, [account, answer])
   useEffect(refreshChallenges, [refreshChallenges])
   // A notification whose challenge was played or whose recap was read, here or
   // elsewhere, would only send the player to what they have already done.
@@ -1414,7 +1432,23 @@ setStartedAt((at) => at ?? Date.now())
     takeAddressRef()
     return loadInviteRef()
   })
-  useEffect(() => onInstallTraces((text) => setInviteRef((kept) => keepInviteRef(refIn(text)) ?? kept)), [])
+  useEffect(
+    () =>
+      onInstallTraces((text) => {
+        setInviteRef((kept) => keepInviteRef(refIn(text)) ?? kept)
+        const code = keepChallengeCode(text)
+        if (code) setChallengeCode(code)
+      }),
+    [],
+  )
+  useEffect(
+    () =>
+      onAppLink((url) => {
+        const code = keepChallengeCode(challengeCodeIn(url))
+        if (code) setChallengeCode(code)
+      }),
+    [],
+  )
   useEffect(() => {
     if (!named || !inviteRef) return
     let live = true
@@ -1434,10 +1468,8 @@ setStartedAt((at) => at ?? Date.now())
   const atHome = session.phase === 'home'
   useEffect(() => {
     if (!atHome) return
-    if (named) {
-      refreshChallenges()
-      refreshFriends()
-    }
+    if (named) refreshFriends()
+    if (account) refreshChallenges()
     const visible = () => document.visibilityState === 'visible'
     const tick = () => {
       if (!visible() || !named) return
@@ -1457,7 +1489,7 @@ setStartedAt((at) => at ?? Date.now())
       clearInterval(timer)
       clearInterval(boardsTimer)
     }
-  }, [atHome, named, refreshChallenges, refreshFriends])
+  }, [atHome, account, named, refreshChallenges, refreshFriends])
 
   // Les invitations à une table de duel : relues à l'accueil, plus souvent que
   // les défis — une table attend ses joueurs, pas une journée.
@@ -1797,7 +1829,11 @@ setStartedAt((at) => at ?? Date.now())
     async (friends: readonly string[], rules: ChallengeRules) => {
       setCreating({ busy: true, message: null, rules, friends })
       const seed = Date.now() >>> 0
-      const id = await createChallenge(lang, seed, rules.categoryIds, friends, rules.powers, rules.name)
+      // Nobody ticked: the challenge goes out by its link alone (0131).
+      const id =
+        friends.length === 0
+          ? ((await createOpenChallenge(lang, seed, rules.categoryIds, rules.powers, rules.name))?.id ?? null)
+          : await createChallenge(lang, seed, rules.categoryIds, friends, rules.powers, rules.name)
       const detail = id ? await fetchChallenge(id) : null
       if (!detail) return setCreating({ busy: false, message: t.challenge.createFailed, rules, friends })
       setCreating(null)
@@ -1819,6 +1855,108 @@ setStartedAt((at) => at ?? Date.now())
       return true
     },
     [refreshChallenges, startChallenge],
+  )
+
+  /**
+   * « Défier mes amis » from a run's summary (0131): a new open challenge on
+   * the player's own categories, played at once; its link is shared from its
+   * board once the run is in.
+   */
+  const challengeFromRun = useCallback(async () => {
+    const seed = Date.now() >>> 0
+    const opened = await createOpenChallenge(lang, seed, challengeLineup(seed, lang), challengePowers(session.profile).length > 0, '')
+    const detail = opened ? await fetchChallenge(opened.id) : null
+    if (!detail) return false
+    dispatch({ type: 'home' })
+    refreshChallenges()
+    startChallenge(detail)
+    return true
+  }, [challengeLineup, lang, refreshChallenges, session.profile, startChallenge])
+
+  // A link's card waits for the home screen, past the first lesson: the
+  // challenge it names is then read, under the public key if need be.
+  const inviteDue = challengeCode !== null && invite === null && session.phase === 'home' && !tutorial && !modeLesson && on('openChallenge')
+  useEffect(() => {
+    if (!inviteDue || !challengeCode) return
+    let live = true
+    fetchChallengePreview(challengeCode).then((preview) => {
+      if (!live) return
+      if (!preview) {
+        clearChallengeCode()
+        setChallengeCode(null)
+        return
+      }
+      if (preview.member) {
+        clearChallengeCode()
+        setChallengeCode(null)
+        setMenuPage(null)
+        setChallengeOpen(preview.id)
+        return
+      }
+      setInvite({ preview, busy: false, message: null })
+    })
+    return () => {
+      live = false
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [inviteDue, challengeCode])
+
+  const closeInvite = useCallback(() => {
+    clearChallengeCode()
+    setChallengeCode(null)
+    setInvite(null)
+  }, [])
+
+  const takeUpChallenge = useCallback(async () => {
+    if (!invite) return
+    const { preview } = invite
+    // A portal's guest has no account to sit with: they play now, and the run
+    // waits for them to sign in (`guestRun`).
+    if (account === null && !host.anonymousAccounts) {
+      closeInvite()
+      guestPlaying.current = preview
+      startChallenge(guestDetail(preview, avatar, null))
+      return
+    }
+    setInvite({ ...invite, busy: true, message: null })
+    const joined = await joinChallenge(preview.code)
+    const detail = joined.id && (joined.status === 'joined' || joined.status === 'already') ? await fetchChallenge(joined.id) : null
+    if (!detail) {
+      const status = joined.status === 'joined' || joined.status === 'already' ? 'unreachable' : joined.status
+      setInvite({ ...invite, busy: false, message: t.openChallenge.joins[status] })
+      return
+    }
+    closeInvite()
+    refreshChallenges()
+    startChallenge(detail)
+  }, [account, avatar, closeInvite, invite, refreshChallenges, startChallenge, t])
+
+  // The guest signed in: their seat is taken and their run sent, then the board reads true.
+  useEffect(() => {
+    if (!guestRun || !account) return
+    let live = true
+    const { preview, run, profile: played } = guestRun
+    setGuestRun(null)
+    joinChallenge(preview.code)
+      .then((joined) => (joined.id && (joined.status === 'joined' || joined.status === 'already') ? pushChallengeRun(joined.id, run, played) : false))
+      .then((ok) => (ok ? fetchChallenge(preview.id) : null))
+      .then((detail) => {
+        if (!live) return
+        refreshChallenges()
+        if (detail) setAfterRun(detail)
+        else setAfterRun('failed')
+      })
+    return () => {
+      live = false
+    }
+  }, [guestRun, account, refreshChallenges])
+
+  const openChallengeActions = useMemo<OpenChallengeActions>(
+    () => ({
+      onSignIn: named ? undefined : duelSignIn,
+      guestPending: guestRun !== null,
+    }),
+    [named, duelSignIn, guestRun],
   )
 
   // Push: the phone's token, saved under the account in the interface's
@@ -1851,7 +1989,7 @@ setStartedAt((at) => at ?? Date.now())
   useEffect(() => {
     if (!tapped || !named || session.phase !== 'home') return
     setTapped(null)
-    if (tapped.kind === 'invite' || tapped.kind === 'recap') {
+    if (tapped.kind === 'invite' || tapped.kind === 'recap' || tapped.kind === 'joined' || tapped.kind === 'passed') {
       const challenge = tapped.challenge
       if (!on('challenges')) return
       setMenuPage(null)
@@ -2160,6 +2298,14 @@ setStartedAt((at) => at ?? Date.now())
       return
     }
     const challengeId = session.challengeId
+    const guest = guestPlaying.current
+    if (challengeId && guest?.id === challengeId && account === null) {
+      guestPlaying.current = null
+      setGuestRun({ preview: guest, run: session.run, profile: session.profile })
+      setAfterRun(guestDetail(guest, avatar, session.run))
+      pushing.current = flushed
+      return
+    }
     if (challengeId) {
       setAfterRun('sending')
       const sent = pushChallengeRun(challengeId, session.run, session.profile)
@@ -2261,7 +2407,7 @@ setStartedAt((at) => at ?? Date.now())
   )
 
   const quietHome =
-    session.phase === 'home' && !tutorial && !modeLesson && !menuOpen && !moderating && !challengeOpen && !creating && !picking && !together && !matching && !modesOpen && !loadout && !duelOpen && !weeklyFlow.covering
+    session.phase === 'home' && !tutorial && !modeLesson && !menuOpen && !moderating && !challengeOpen && !invite && !creating && !picking && !together && !matching && !modesOpen && !loadout && !duelOpen && !weeklyFlow.covering
   // The moderator card may also open over the summary, once the recap has been
   // revealed: moderators are scarce, and a run's end is when a player is most inclined.
   const quietOver = session.phase === 'over' && overSummary && !session.weekly && !menuOpen && !moderating && !loadout
@@ -2366,6 +2512,7 @@ setStartedAt((at) => at ?? Date.now())
     <FeaturesContext value={features}>
     <PlayerActionsContext value={playerActions}>
     <PremiumContext value={premiumDoor}>
+    <OpenChallengeContext value={openChallengeActions}>
     <main className={`stage stage--${tutorial ? 'playing' : session.phase}${modeLesson ? ' stage--lesson' : ''}${muteable ? ' stage--muteable' : ''}`}>
       {tutorial && (session.phase === 'home' || session.phase === 'loading') && <TutorialScreen lang={lang} onDone={endTutorial} />}
       {modeLesson && (session.phase === 'home' || session.phase === 'loading') && (
@@ -2557,7 +2704,10 @@ setStartedAt((at) => at ?? Date.now())
           categoriesNews={banNews(session.profile) ? 1 : 0}
           avatarNews={avatarNews}
           friendRequests={named && on('friends') ? friendRequests : 0}
-          challenges={named && (on('challenges') || on('duel')) ? (on('challenges') ? challenges : []) : null}
+          challenges={
+            // An anonymous player sees the challenges a link seated them in (0131), and nothing more.
+            (named || (challenges?.length ?? 0) > 0) && (on('challenges') || on('duel')) ? (on('challenges') ? challenges : []) : null
+          }
           multiplayerNews={multiplayerNews}
           weekly={weeklyFlow.card}
           invites={
@@ -2610,12 +2760,17 @@ setStartedAt((at) => at ?? Date.now())
         <ScreenBoundary>
           <FriendPicker
             title={t.challenge.create}
-            lead={t.challenge.createLead(CHALLENGE_MAX_PLAYERS - 1)}
+            lead={
+              on('openChallenge')
+                ? `${t.challenge.createLead(CHALLENGE_MAX_PLAYERS - 1)} ${t.openChallenge.orLink}`
+                : t.challenge.createLead(CHALLENGE_MAX_PLAYERS - 1)
+            }
             exclude={[]}
             max={CHALLENGE_MAX_PLAYERS - 1}
             busy={creating.busy}
             message={creating.message}
             confirmLabel={t.challenge.launch}
+            noneLabel={on('openChallenge') ? t.openChallenge.launchLink : undefined}
             initial={creating.friends}
             onConfirm={(friends) => create(friends, creating.rules)}
             onClose={() => setCreating(null)}
@@ -2678,6 +2833,17 @@ setStartedAt((at) => at ?? Date.now())
             setPushOffer(null)
             askPush()
           }}
+        />
+      )}
+
+      {invite && session.phase === 'home' && !tutorial && !modeLesson && (
+        <ChallengeInvite
+          preview={invite.preview}
+          locale={lang}
+          busy={invite.busy}
+          message={invite.message}
+          onAccept={() => void takeUpChallenge()}
+          onLater={closeInvite}
         />
       )}
 
@@ -3054,6 +3220,7 @@ setMenuPage('avatar')
             }}
             ranked={countsForProgress(session.run.mode)}
           challenge={session.challengeId ? afterRun : undefined}
+          onChallengeFriends={!session.challengeId && !session.poolId && account !== null && on('openChallenge') ? challengeFromRun : undefined}
           pool={session.poolId ? (poolAfter ?? 'sending') : undefined}
             onChallengeChanged={() => {
               if (session.challengeId) fetchChallenge(session.challengeId).then((detail) => detail && setAfterRun(detail))
@@ -3064,6 +3231,7 @@ setMenuPage('avatar')
 
       {muteable && <MuteButton muted={soundPrefs.muted} onToggle={() => tune({ ...soundPrefs, muted: !soundPrefs.muted })} />}
     </main>
+    </OpenChallengeContext>
     </PremiumContext>
     </PlayerActionsContext>
     </FeaturesContext>

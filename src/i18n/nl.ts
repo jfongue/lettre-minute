@@ -1,6 +1,7 @@
 import type { Messages } from './fr'
 import { weeklyNl } from './weekly.nl'
 import { rankedNl } from './ranked.nl'
+import { openChallengeNl } from './openChallenge.nl'
 
 const plural = (count: number, one: string, many: string) => (count === 1 ? one : many)
 // One formatter, not one per call: the endurance clock asks ten times a second.
@@ -918,6 +919,7 @@ flawless: ['Foutloos', 'Elke zes goed gespelde woorden leveren meteen 30 bonuspu
 
   weekly: weeklyNl,
   ranked: rankedNl,
+  openChallenge: openChallengeNl,
 
   premiumPage: {
     lead: 'Wat Premium je heeft gebracht boven de gratis grenzen.',

@@ -1,5 +1,5 @@
 import { useState, type PointerEvent } from 'react'
-import { settledScoreAt, type Standing } from '../domain/challenge'
+import { FOLD_ABOVE, racedPlayers, settledScoreAt, type Standing } from '../domain/challenge'
 import { secondsOf } from '../domain/modes'
 import { formatNumber, useT } from '../i18n'
 import type { ChallengePlayer } from '../lib/cloud'
@@ -24,9 +24,17 @@ export function ScoreRace({ standings, player }: { standings: readonly Standing[
   const x = (second: number) => PAD.left + (second / last) * (WIDTH - PAD.left - PAD.right)
   const y = (score: number) => HEIGHT - PAD.bottom - (score / top) * (HEIGHT - PAD.top - PAD.bottom)
   const seconds = Array.from({ length: last + 1 }, (_, second) => second)
+  // A crowd draws its leaders and the player in colour, everyone else faint
+  // behind them: thirty colours would tell no one apart.
+  const crowded = standings.length > FOLD_ABOVE
+  const me = standings.find((standing) => player(standing.playerId)?.me)?.playerId ?? null
+  const raced = crowded ? racedPlayers(standings, me) : new Set(standings.map((standing) => standing.playerId))
   // A colour follows the player, not the rank: overtaking must not repaint the lines.
-  const order = [...standings].sort((a, b) => a.playerId.localeCompare(b.playerId))
-  const color = (id: string) => LINE_COLORS[order.findIndex((standing) => standing.playerId === id) % LINE_COLORS.length]!
+  const order = [...standings].filter((standing) => raced.has(standing.playerId)).sort((a, b) => a.playerId.localeCompare(b.playerId))
+  const color = (id: string) =>
+    raced.has(id) ? LINE_COLORS[order.findIndex((standing) => standing.playerId === id) % LINE_COLORS.length]! : 'var(--ink-faint)'
+  const drawn = [...standings.filter((standing) => !raced.has(standing.playerId)), ...order]
+  const legend = standings.filter((standing) => raced.has(standing.playerId))
 
   const step = (standing: Standing) => {
     let path = `M${x(0)} ${y(0)}`
@@ -49,7 +57,7 @@ export function ScoreRace({ standings, player }: { standings: readonly Standing[
   }
   const name = (id: string) => {
     const who = player(id)
-    return who?.me ? t.challenge.you : (who?.name ?? '')
+    return who?.me ? t.challenge.you : who?.anonymous ? t.openChallenge.anonymous : (who?.name ?? '')
   }
   const ticks = [0, 15, 30, 45, 60].filter((tick) => tick <= last)
 
@@ -82,11 +90,11 @@ export function ScoreRace({ standings, player }: { standings: readonly Standing[
             {tick}s
           </text>
         ))}
-        {order.map((standing) => (
+        {drawn.map((standing) => (
           <path
             key={standing.playerId}
             d={step(standing)}
-            className={`score-race-line${player(standing.playerId)?.me ? ' score-race-line--me' : ''}`}
+            className={`score-race-line${player(standing.playerId)?.me ? ' score-race-line--me' : ''}${raced.has(standing.playerId) ? '' : ' score-race-line--crowd'}`}
             style={{ stroke: color(standing.playerId) }}
           />
         ))}
@@ -95,7 +103,7 @@ export function ScoreRace({ standings, player }: { standings: readonly Standing[
         )}
       </svg>
       <ul className="score-race-legend">
-        {standings.map((standing) => (
+        {legend.map((standing) => (
           <li key={standing.playerId}>
             <span className="score-race-swatch" style={{ background: color(standing.playerId) }} aria-hidden="true" />
             <span className="score-race-name">{name(standing.playerId)}</span>
@@ -105,6 +113,7 @@ export function ScoreRace({ standings, player }: { standings: readonly Standing[
           </li>
         ))}
       </ul>
+      {legend.length < standings.length && <p className="note">{t.openChallenge.hidden(standings.length - legend.length)}</p>}
     </section>
   )
 }

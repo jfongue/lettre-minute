@@ -2,7 +2,11 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import {
   answersTo,
   awardTrophies,
-  CHALLENGE_MAX_PLAYERS,
+  challengeCapacity,
+  FOLD_ABOVE,
+  foldStandings,
+  nextReveal,
+  tallyAnswers,
   UNIQUE_WORD_BONUS,
   mostSharedWords,
   settleChallenge,
@@ -29,6 +33,7 @@ import {
   hideChallengeDetail,
   hoursLeft,
   markRecapRevealed,
+  minutesSince,
   recapRevealed,
   rememberWinner,
   winnerOf,
@@ -42,6 +47,8 @@ import { PlayerName } from './PlayerSheet'
 import { Reactable, useRecapReactions, type RecapReactions } from './Reactions'
 import { ScoreRace } from './ScoreRace'
 import { ShareSoon } from './ShareSoon'
+import { rememberSeenPlayers, seenPlayers } from '../state/challengeLink'
+import { shareChallengeLink, useOpenChallenge, type ShareFeedback } from './share'
 import { TROPHY_TINTS, TrophyIcon } from './TrophyIcon'
 import { reducedMotion } from './useCountUp'
 import { useFeature } from './features'
@@ -58,8 +65,9 @@ const REVEAL_DRUMROLL_MS = 1900
 const CROWNED_RING_MS = 2500
 
 /**
- * How many standings show, counted from the last: one more at each step, and
- * a longer pause before the winner. Whole at once when there is no suspense.
+ * How many standings show, counted from the last: one more at each step — the
+ * tail of a long list all at once (`nextReveal`) —, and a longer pause before
+ * the winner. Whole at once when there is no suspense.
  */
 function useReveal(count: number, suspense: boolean, onDone?: () => void): number {
   const [shown, setShown] = useState(() => (suspense && !reducedMotion() ? 0 : count))
@@ -72,7 +80,7 @@ function useReveal(count: number, suspense: boolean, onDone?: () => void): numbe
       done.current?.()
       return
     }
-    const timer = setTimeout(() => setShown((current) => current + 1), shown === count - 1 ? REVEAL_DRUMROLL_MS : REVEAL_STEP_MS)
+    const timer = setTimeout(() => setShown((current) => nextReveal(current, count)), shown === count - 1 ? REVEAL_DRUMROLL_MS : REVEAL_STEP_MS)
     return () => clearTimeout(timer)
   }, [shown, count])
   return Math.min(shown, count)
@@ -87,19 +95,37 @@ interface StandingsProps {
   crown?: boolean
   /** Each standing rises into place as its veil lifts. */
   lift?: boolean
+  /** Players who arrived since the player last read these standings. */
+  fresh?: ReadonlySet<string>
 }
 
-function Standings({ detail, standings, revealed = standings.length, crown = false, lift = false }: StandingsProps) {
+function Standings({ detail, standings, revealed = standings.length, crown = false, lift = false, fresh }: StandingsProps) {
   const t = useT()
+  const { onSignIn } = useOpenChallenge()
+  const [unfolded, setUnfolded] = useState(false)
   const player = playerOf(detail)
   const veiled = standings.length - revealed
+  const mine = standings.findIndex((standing) => player(standing.playerId)?.me)
+  const rows = unfolded
+    ? standings.map((_, index) => ({ kind: 'row' as const, index }))
+    : foldStandings(standings.length, mine)
   const toMyWords = () => document.getElementById(MY_WORDS_ID)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   return (
     <div className="standings">
       {veiled === 1 && standings.length > 1 && <p className="standings-drumroll">{t.challenge.drumroll}</p>}
-      {standings.map((standing, index) => {
+      {rows.map((row, at) => {
+        if (row.kind === 'gap') {
+          return (
+            <button key={`gap-${at}`} type="button" className="standing-gap" onClick={() => setUnfolded(true)}>
+              {t.openChallenge.hidden(row.hidden)}
+            </button>
+          )
+        }
+        const index = row.index
+        const standing = standings[index]!
         const who = player(standing.playerId)
         const hidden = index < veiled
+        const anonymous = who?.anonymous === true
         return (
           <div
             key={standing.playerId}
@@ -111,16 +137,26 @@ function Standings({ detail, standings, revealed = standings.length, crown = fal
             {who && <Avatar choice={who.avatar} size="sm" />}
             <span className="name challenge-standing-name">
               {who && !who.me ? (
-                <PlayerName name={who.name} avatar={who.avatar}>
-                  {who.name}
-                </PlayerName>
+                anonymous ? (
+                  t.openChallenge.anonymous
+                ) : (
+                  <PlayerName name={who.name} avatar={who.avatar}>
+                    {who.name}
+                  </PlayerName>
+                )
               ) : standing.words.length > 0 ? (
                 <button type="button" className="standing-me-link" onClick={toMyWords}>
-                  {t.challenge.you}
+                  {anonymous ? t.openChallenge.you : t.challenge.you}
                 </button>
               ) : (
                 t.challenge.you
               )}
+              {who?.me && anonymous && onSignIn && (
+                <button type="button" className="standing-sign-in" onClick={onSignIn}>
+                  {t.openChallenge.signIn}
+                </button>
+              )}
+              {fresh?.has(standing.playerId) && !hidden && <span className="tag standing-fresh">{t.openChallenge.fresh}</span>}
               {standing.raw !== standing.score && (
                 <span className="note">{t.challenge.raw(formatNumber(t, standing.raw))}</span>
               )}
@@ -129,6 +165,11 @@ function Standings({ detail, standings, revealed = standings.length, crown = fal
           </div>
         )
       })}
+      {unfolded && standings.length > FOLD_ABOVE && (
+        <button type="button" className="standing-gap" onClick={() => setUnfolded(false)}>
+          {t.openChallenge.showLess}
+        </button>
+      )}
     </div>
   )
 }
@@ -138,6 +179,22 @@ function Answers({ detail, word }: { detail: ChallengeDetail; word: SettledWord 
   const t = useT()
   const player = playerOf(detail)
   const others = answersTo(detail.players, word).filter((answer) => !player(answer.playerId)?.me)
+  // Past a handful of players, one line per word: « Brésil ×12 » reads where twelve lines would not.
+  if (others.length > 6) {
+    const { words, silent } = tallyAnswers(others)
+    return (
+      <ul className="challenge-answers challenge-answers--tally">
+        {words.map((found) => (
+          <li key={found.key} className={`challenge-answer-word${found.key === word.key ? ' challenge-answer-word--same' : ''}`}>
+            {found.approximate && <span className="note">≈ </span>}
+            {capitalized(found.display)}
+            <span className="note"> {t.openChallenge.tally(found.players.length)}</span>
+          </li>
+        ))}
+        {silent > 0 && <li className="note">{t.openChallenge.silent(silent)}</li>}
+      </ul>
+    )
+  }
   return (
     <ul className="challenge-answers">
       {others.map((answer) => {
@@ -145,7 +202,7 @@ function Answers({ detail, word }: { detail: ChallengeDetail; word: SettledWord 
         return (
           <li key={answer.playerId} className="challenge-answer">
             {who && <Avatar choice={who.avatar} size="sm" />}
-            <span className="challenge-answer-name">{who?.name}</span>
+            <span className="challenge-answer-name">{who?.anonymous ? t.openChallenge.anonymous : who?.name}</span>
             <span className="challenge-answer-words">
               {answer.words.length === 0 ? (
                 <span className="note">{t.challenge.nothing}</span>
@@ -235,6 +292,8 @@ function Pending({ detail }: { detail: ChallengeDetail }) {
   const t = useT()
   const waiting = detail.players.filter((player) => player.playedAt === null)
   if (waiting.length === 0 || detail.finished) return null
+  // An open challenge's seats fill from its link: who has yet to play is no one in particular.
+  if (detail.open && detail.players.length > FOLD_ABOVE) return null
   return (
     <section className="stack">
       <p className="note">{t.challenge.waitingFor(waiting.length, hoursLeft(detail.expiresAt))}</p>
@@ -242,7 +301,7 @@ function Pending({ detail }: { detail: ChallengeDetail }) {
         {waiting.map((player) => (
           <li key={player.playerId} className="friend challenge-waiting">
             <Avatar choice={player.avatar} size="sm" />
-            <span className="friend-name">{player.me ? t.challenge.you : player.name}</span>
+            <span className="friend-name">{player.me ? t.challenge.you : player.anonymous ? t.openChallenge.anonymous : player.name}</span>
             <span className="note">{t.challenge.notYet}</span>
           </li>
         ))}
@@ -257,7 +316,7 @@ function InviteMore({ detail, onChanged }: { detail: ChallengeDetail; onChanged(
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
-  const seats = CHALLENGE_MAX_PLAYERS - detail.players.length
+  const seats = challengeCapacity(detail.open) - detail.players.length
   if (!detail.owned || detail.finished || seats <= 0) return null
 
   return (
@@ -303,19 +362,28 @@ interface ChallengeBoardProps {
 /** The standings as they stand: settled again each time a player joins. */
 export function ChallengeBoard({ detail, onChanged, onOpenFinal }: ChallengeBoardProps) {
   const t = useT()
+  const { guestPending } = useOpenChallenge()
   const standings = settleChallenge(detail.players)
   const mine = standings.find((standing) => playerOf(detail)(standing.playerId)?.me)
+  const fresh = useFreshPlayers(detail)
+  const last = Math.max(0, ...detail.players.map((player) => player.playedAt ?? 0))
 
   return (
     <>
       <section className="panel">
         <div className="spread">
           <p className="section-title">{detail.finished ? t.challenge.final : t.challenge.provisional}</p>
-          <p className="note">{t.challenge.playedCount(standings.length, detail.players.length)}</p>
+          <p className="note">
+            {detail.open && last > 0
+              ? t.openChallenge.arrivals(standings.length, t.openChallenge.ago(minutesSince(last)))
+              : t.challenge.playedCount(standings.length, detail.players.length)}
+          </p>
         </div>
-        <Standings detail={detail} standings={standings} />
+        <Standings detail={detail} standings={standings} fresh={fresh} />
         <p className="note">{t.challenge.rules}</p>
       </section>
+      {guestPending && <GuestScore />}
+      {!detail.finished && <ShareLink detail={detail} />}
       {onOpenFinal && (
         <button type="button" className="btn btn--blue btn--block" onClick={onOpenFinal}>
           {t.challenge.overPop.open}
@@ -325,6 +393,86 @@ export function ChallengeBoard({ detail, onChanged, onOpenFinal }: ChallengeBoar
       <InviteMore detail={detail} onChanged={onChanged} />
       {mine && <MyWords detail={detail} standing={mine} />}
     </>
+  )
+}
+
+/**
+ * Who stood in these standings when the player last read them, kept from the
+ * opening of the screen: anyone who played since wears « nouveau » until the
+ * next visit.
+ */
+function useFreshPlayers(detail: ChallengeDetail): ReadonlySet<string> {
+  const [seen] = useState(() => seenPlayers(detail.id))
+  const played = detail.players.filter((player) => player.playedAt !== null && !player.me).map((player) => player.playerId)
+  const key = played.join()
+  useEffect(() => {
+    rememberSeenPlayers(detail.id, played)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [detail.id, key])
+  // A first visit has nothing to compare with: nobody is new to it.
+  return new Set(seen ? played.filter((id) => !seen.has(id)) : [])
+}
+
+/** The feedback a share leaves under its button: copied, or why nothing left. */
+function useShareNote(): [string | null, (feedback: ShareFeedback) => void] {
+  const t = useT()
+  const [note, setNote] = useState<string | null>(null)
+  return [
+    note,
+    (feedback) =>
+      setNote(
+        feedback === 'copied'
+          ? t.openChallenge.copied
+          : feedback === 'failed'
+            ? t.openChallenge.shareFailed
+            : feedback === 'closed'
+              ? t.openChallenge.joins.finished
+              : null,
+      ),
+  ]
+}
+
+/** The challenge's link, for any of its players while it runs: the first share opens it to whoever gets it. */
+function ShareLink({ detail }: { detail: ChallengeDetail }) {
+  const t = useT()
+  const open = useFeature('openChallenge')
+  const [busy, setBusy] = useState(false)
+  const [note, tell] = useShareNote()
+  if (!open) return null
+  const played = detail.players.some((player) => player.me && player.playedAt !== null)
+  return (
+    <div className="stack">
+      <button
+        type="button"
+        className="btn btn--blue btn--block"
+        data-track="challenge-share-link"
+        disabled={busy}
+        onClick={async () => {
+          setBusy(true)
+          tell(await shareChallengeLink(t, detail, played))
+          setBusy(false)
+        }}
+      >
+        {busy ? t.openChallenge.sharing : played ? t.openChallenge.shareResult : t.openChallenge.shareLink}
+      </button>
+      {note && <p className="note">{note}</p>}
+    </div>
+  )
+}
+
+/** A portal's guest played before having an account: the score waits for one. */
+function GuestScore() {
+  const t = useT()
+  const { onSignIn } = useOpenChallenge()
+  return (
+    <section className="panel stack guest-score">
+      <p className="note">{t.openChallenge.guestLead}</p>
+      {onSignIn && (
+        <button type="button" className="btn btn--play btn--block" onClick={onSignIn}>
+          {t.openChallenge.signInScore}
+        </button>
+      )}
+    </section>
   )
 }
 
@@ -506,7 +654,7 @@ export function ChallengeRecap({ detail, suspense = false, onRevealed, onRematch
       <Trophies detail={detail} reactions={reactions} />
       {mine && <MyWords detail={detail} standing={mine} />}
       <MoreStats detail={detail} reactions={reactions} />
-      <ShareSoon />
+      <ShareRecap detail={detail} />
       {me?.playedAt !== null && me !== undefined && (
         <div className="stack">
           {failed && <p className="note note--warn">{t.challenge.rematchFailed}</p>}
@@ -532,6 +680,34 @@ export function ChallengeRecap({ detail, suspense = false, onRevealed, onRematch
         </div>
       )}
     </>
+  )
+}
+
+/** Once over, the result alone: the link of a finished challenge leads nowhere. */
+function ShareRecap({ detail }: { detail: ChallengeDetail }) {
+  const t = useT()
+  const open = useFeature('openChallenge')
+  const [busy, setBusy] = useState(false)
+  const [note, tell] = useShareNote()
+  if (!open) return <ShareSoon />
+  if (!detail.players.some((player) => player.me && player.playedAt !== null)) return null
+  return (
+    <div className="stack">
+      <button
+        type="button"
+        className="btn btn--ghost btn--block"
+        data-track="challenge-share-recap"
+        disabled={busy}
+        onClick={async () => {
+          setBusy(true)
+          tell(await shareChallengeLink(t, detail, true))
+          setBusy(false)
+        }}
+      >
+        {busy ? t.openChallenge.sharing : t.openChallenge.shareResult}
+      </button>
+      {note && <p className="note">{note}</p>}
+    </div>
   )
 }
 
@@ -676,16 +852,23 @@ export function ChallengeView({
               <section className="panel">
                 <p className="note">{t.challenge.invitePop.lead(detail.players.length, hoursLeft(detail.expiresAt))}</p>
                 <ul className="friends">
-                  {detail.players.map((player) => (
+                  {/* Thirty seats would push « Jouer » off the screen: the best scores first, the rest counted. */}
+                  {[...detail.players]
+                    .sort((a, b) => Number(b.playedAt !== null) - Number(a.playedAt !== null) || b.score - a.score)
+                    .slice(0, FOLD_ABOVE)
+                    .map((player) => (
                     <li key={player.playerId} className="friend challenge-waiting">
                       <Avatar choice={player.avatar} size="sm" />
-                      <span className="friend-name">{player.me ? t.challenge.you : player.name}</span>
+                      <span className="friend-name">{player.me ? t.challenge.you : player.anonymous ? t.openChallenge.anonymous : player.name}</span>
                       <span className="note">
                         {player.playedAt === null ? t.challenge.notYet : `${formatNumber(t, player.score)} ${t.over.points}`}
                       </span>
                     </li>
                   ))}
                 </ul>
+                {detail.players.length > FOLD_ABOVE && (
+                  <p className="note">{t.openChallenge.hidden(detail.players.length - FOLD_ABOVE)}</p>
+                )}
               </section>
               <button type="button" className="btn btn--play btn--block" onClick={() => onPlay(detail)}>
                 <span>{t.challenge.play}</span>

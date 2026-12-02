@@ -25,6 +25,7 @@ import { powerPicksOwed } from '../domain/powers'
 import { bonusesOwed, type BonusId } from '../domain/bonus'
 import { reducedMotion, useTween } from './useCountUp'
 import { ShareSoon } from './ShareSoon'
+import { shareRunResult } from './share'
 import { RequestRow, type RequestEntry } from './RequestsPage'
 import { todayKey } from '../lib/today'
 import { isPlus, revealBudget, type HiddenAnswer } from '../domain/perks'
@@ -79,6 +80,8 @@ onAvatar(design?: number): void
   barredBonuses?: readonly BonusId[]
   onReplay(): void
   onHome(): void
+  /** A new open challenge, played at once (0131); resolves false when it could not open. Absent where it cannot. */
+  onChallengeFriends?(): Promise<boolean>
   /**
    * Set for a challenge run: its board takes the summary's place. `sending`
    * until the run has reached the challenge, `failed` if it never did.
@@ -253,6 +256,7 @@ function Summary({
   onAvatar,
   onReplay,
   onHome,
+  onChallengeFriends,
 }: SummaryProps) {
   const t = useT()
   const leaderboards = useFeature('leaderboards')
@@ -308,7 +312,7 @@ function Summary({
             {...accountActions}
           />
         )}
-        <ShareSoon />
+        <RunShare run={run} record={record} />
       </div>
 
       <div className="stack over-actions">
@@ -321,6 +325,7 @@ function Summary({
             </span>
           </span>
         </button>
+        {onChallengeFriends && <ChallengeFriends onChallenge={onChallengeFriends} />}
         <button type="button" className="btn btn--ghost btn--block" onClick={onHome}>
           {t.over.home}
         </button>
@@ -533,5 +538,62 @@ function XpGain({ from, to }: { from: number; to: number }) {
         </div>
       )}
     </section>
+  )
+}
+
+/** « Défier mes amis »: a new run that everyone else plays too, its link shared once it is in (0131). */
+function ChallengeFriends({ onChallenge }: { onChallenge(): Promise<boolean> }) {
+  const t = useT()
+  const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState(false)
+  return (
+    <div className="stack challenge-friends">
+      <button
+        type="button"
+        className="btn btn--blue btn--block"
+        data-track="over-challenge-friends"
+        disabled={busy}
+        onClick={async () => {
+          setBusy(true)
+          setFailed(false)
+          const ok = await onChallenge()
+          setBusy(false)
+          setFailed(!ok)
+        }}
+      >
+        {busy ? t.wait : t.openChallenge.fromRun}
+      </button>
+      <p className="note">{failed ? t.openChallenge.fromRunFailed : t.openChallenge.fromRunLead}</p>
+    </div>
+  )
+}
+
+/** The run's card to share; the old « coming soon » button where the open challenge is closed. */
+function RunShare({ run, record }: { run: Run; record: boolean }) {
+  const t = useT()
+  const open = useFeature('openChallenge')
+  const share = useFeature('share')
+  const [busy, setBusy] = useState(false)
+  const [note, setNote] = useState<string | null>(null)
+  if (!open) return <ShareSoon />
+  if (!share || run.score <= 0) return null
+  return (
+    <div className="stack">
+      <button
+        type="button"
+        className="btn btn--ghost btn--block"
+        data-track="over-share-result"
+        disabled={busy}
+        onClick={async () => {
+          setBusy(true)
+          const feedback = await shareRunResult(t, run, record)
+          setBusy(false)
+          setNote(feedback === 'copied' ? t.openChallenge.copied : feedback === 'failed' ? t.openChallenge.shareFailed : null)
+        }}
+      >
+        {busy ? t.openChallenge.sharing : t.openChallenge.shareResult}
+      </button>
+      {note && <p className="note">{note}</p>}
+    </div>
   )
 }

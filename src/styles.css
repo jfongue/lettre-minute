@@ -1087,6 +1087,49 @@ sont donc posées sur la pièce, pas sur la tuile. */
   }
 }
 
+/* Un défi ouvert (0131) : trente lignes repliées, chaque trou dit combien il
+   cache et se déplie d'une touche. */
+.standing-gap {
+  padding: 0.55rem 0.5rem;
+  border: 0;
+  border-bottom: 1px dashed var(--rule);
+  background: none;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+}
+
+.standing-fresh {
+  margin-left: 0.4rem;
+  background: var(--green);
+  color: var(--paper);
+  vertical-align: 0.1em;
+}
+
+/* Sous « C’est toi » d'un anonyme : le nom qu'il n'affiche pas encore. */
+.standing-sign-in {
+  display: block;
+  margin-top: 0.15rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--red);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  cursor: pointer;
+}
+
+.standing--leader .standing-sign-in {
+  color: var(--black);
+}
+
 .standings-drumroll {
   margin: 0 0 0.4rem;
   font-weight: 800;
@@ -7359,6 +7402,28 @@ rien d’autre — aucun point, aucune rareté ne bouge. */
   gap: 0.35rem;
 }
 
+/* La carte d'un lien de défi (0131) : qui défie, le score à battre, en grand. */
+.challenge-invite .challenge-lineup {
+  justify-content: center;
+}
+
+.challenge-invite-name {
+  margin: -0.4rem 0 0;
+  font-weight: 600;
+}
+
+.challenge-invite-score {
+  margin: 0;
+  color: var(--red);
+  font-size: 1.5rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.challenge-friends .note {
+  text-align: center;
+}
+
 .challenge-standing-name {
   display: grid;
   min-width: 0;
@@ -8032,6 +8097,11 @@ li:has(> .reactable--open),
   stroke-linejoin: round;
 }
 
+.score-race-line--crowd {
+  stroke-width: 1;
+  opacity: 0.4;
+}
+
 .score-race-line--me {
   stroke-width: 3.5;
 }
@@ -8397,6 +8467,14 @@ button.challenge-word[aria-expanded='true'] {
   border-bottom: 1px solid var(--rule);
   animation: word-land 260ms var(--ease-spring) both;
 }
+
+.challenge-answers--tally {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.9rem;
+  padding-top: 0.4rem;
+}
+
 
 .challenge-answer {
   display: grid;

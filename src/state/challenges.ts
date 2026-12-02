@@ -8,6 +8,11 @@ export function hoursLeft(expiresAt: number): number {
   return Math.max(1, Math.ceil((expiresAt - Date.now()) / 3_600_000))
 }
 
+/** Whole minutes since a time in the past. */
+export function minutesSince(at: number): number {
+  return Math.max(0, Math.floor((Date.now() - at) / 60_000))
+}
+
 export type ChallengeStatus = 'to-play' | 'waiting' | 'finished' | 'missed'
 
 export function challengeStatus(challenge: ChallengeSummary): ChallengeStatus {

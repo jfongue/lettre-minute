@@ -13,6 +13,8 @@ interface FriendPickerProps {
   busy: boolean
   message: string | null
   confirmLabel(count: number): string
+  /** Set when nobody ticked still goes (an open challenge, 0131): the button's words then. */
+  noneLabel?: string
   onConfirm(ids: readonly string[]): void
   onClose(): void
   /** Shown above the friends: the new challenge's own rules. */
@@ -22,7 +24,7 @@ interface FriendPickerProps {
 }
 
 /** Friends to tick, up to `max`: who a challenge goes to. */
-export function FriendPicker({ title, lead, exclude, max, busy, message, confirmLabel, onConfirm, onClose, children, initial = [] }: FriendPickerProps) {
+export function FriendPicker({ title, lead, exclude, max, busy, message, confirmLabel, noneLabel, onConfirm, onClose, children, initial = [] }: FriendPickerProps) {
   const t = useT()
   const [friends, setFriends] = useState<Friend[] | null | 'loading'>('loading')
   const [picked, setPicked] = useState<readonly string[]>(initial)
@@ -92,10 +94,10 @@ export function FriendPicker({ title, lead, exclude, max, busy, message, confirm
           <button
             type="button"
             className="btn btn--blue"
-            disabled={busy || picked.length === 0}
+            disabled={busy || (picked.length === 0 && !noneLabel)}
             onClick={() => onConfirm(picked)}
           >
-            {busy ? t.wait : picked.length === 0 ? t.challenge.pickFirst : confirmLabel(picked.length)}
+            {busy ? t.wait : picked.length === 0 ? (noneLabel ?? t.challenge.pickFirst) : confirmLabel(picked.length)}
           </button>
         </div>
       </div>
