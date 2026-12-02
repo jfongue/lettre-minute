@@ -2,6 +2,12 @@ import { describe, expect, it } from 'vitest'
 import {
   answersTo,
   applyChallengeRun,
+  challengeCapacity,
+  foldStandings,
+  nextReveal,
+  OPEN_CHALLENGE_MAX_PLAYERS,
+  racedPlayers,
+  tallyAnswers,
   awardTrophies,
   challengeXp,
   defaultChallengePowers,
@@ -180,5 +186,68 @@ describe('challenge progression', () => {
     expect(needsPowerPick(three)).toBe(false)
     expect(defaultChallengePowers(three)).toEqual(['dodge', 'joker'])
     expect(needsPowerPick({ ...three, powers: [...three.powers, 'magic'] })).toBe(true)
+  })
+})
+
+describe('open challenges', () => {
+  it('seats thirty when open, eight otherwise', () => {
+    expect(challengeCapacity(true)).toBe(OPEN_CHALLENGE_MAX_PLAYERS)
+    expect(challengeCapacity(false)).toBe(8)
+  })
+
+  it('shows every standing of a short list', () => {
+    expect(foldStandings(8, 7)).toEqual(Array.from({ length: 8 }, (_, index) => ({ kind: 'row', index })))
+  })
+
+  it('folds a long list to the top five, the player and their neighbours, and friends', () => {
+    const rows = foldStandings(30, 14, [22])
+    expect(rows).toEqual([
+      ...[0, 1, 2, 3, 4].map((index) => ({ kind: 'row', index })),
+      { kind: 'gap', hidden: 8 },
+      { kind: 'row', index: 13 },
+      { kind: 'row', index: 14 },
+      { kind: 'row', index: 15 },
+      { kind: 'gap', hidden: 6 },
+      { kind: 'row', index: 22 },
+      { kind: 'gap', hidden: 7 },
+    ])
+  })
+
+  it('joins the player to the podium when they stand next to it', () => {
+    const rows = foldStandings(12, 5)
+    expect(rows.filter((row) => row.kind === 'row').map((row) => (row.kind === 'row' ? row.index : -1))).toEqual([0, 1, 2, 3, 4, 5, 6])
+    expect(rows.at(-1)).toEqual({ kind: 'gap', hidden: 5 })
+  })
+
+  it('lifts the tail of a long reveal at once, then the last five one by one', () => {
+    const steps = [0]
+    while (steps.at(-1)! < 30) steps.push(nextReveal(steps.at(-1)!, 30))
+    expect(steps).toEqual([0, 25, 26, 27, 28, 29, 30])
+    const short = [0]
+    while (short.at(-1)! < 4) short.push(nextReveal(short.at(-1)!, 4))
+    expect(short).toEqual([0, 1, 2, 3, 4])
+  })
+
+  it('colours the leaders and the player in a crowded race', () => {
+    const standings = settleChallenge(
+      Array.from({ length: 10 }, (_, index) => entry(`p${index}`, index + 1, [word(`w${index}`, 100 - index)])),
+    )
+    const raced = racedPlayers(standings, 'p9')
+    expect([...raced].sort()).toEqual(['p0', 'p1', 'p2', 'p3', 'p4', 'p9'])
+  })
+
+  it('tallies answers word by word, the most found first', () => {
+    const { words, silent } = tallyAnswers([
+      { playerId: 'a', words: [word('brésil', 10)] },
+      { playerId: 'b', words: [word('belgique', 10), word('brésil', 10)] },
+      { playerId: 'c', words: [word('brésil', 10, { approximate: true })] },
+      { playerId: 'd', words: [] },
+    ])
+    expect(words.map((tallied) => [tallied.key, tallied.players.length])).toEqual([
+      ['brésil', 3],
+      ['belgique', 1],
+    ])
+    expect(words[0]!.approximate).toBe(false)
+    expect(silent).toBe(1)
   })
 })

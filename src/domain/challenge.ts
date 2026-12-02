@@ -13,6 +13,16 @@ import type { Run } from './run'
  */
 
 export const CHALLENGE_MAX_PLAYERS = 8
+/**
+ * An open challenge, joined by its link (0131): a WhatsApp group fills more
+ * than eight seats. It closes a day after its last run rather than once
+ * everyone has played, since the link may still bring someone in.
+ */
+export const OPEN_CHALLENGE_MAX_PLAYERS = 30
+
+export function challengeCapacity(open: boolean): number {
+  return open ? OPEN_CHALLENGE_MAX_PLAYERS : CHALLENGE_MAX_PLAYERS
+}
 /** The XP a challenge run pays on top of its points: playing with friends is worth a little more. */
 export const CHALLENGE_XP_BONUS = DEFAULT_TUNING['xp.challengeBonus']
 /** What a word no other player found is worth, against its points. */
@@ -308,4 +318,86 @@ export function applyChallengeRun(profile: Profile, outcome: RunOutcome): Profil
     bestScore: profile.bestScore,
     challengesFinished: profile.challengesFinished + 1,
   }
+}
+
+/** Up to this many standings, the list shows them all. */
+export const FOLD_ABOVE = 8
+/** The podium and two more always show in a folded list. */
+export const FOLDED_TOP = 5
+
+export type StandingRow = { kind: 'row'; index: number } | { kind: 'gap'; hidden: number }
+
+/**
+ * A long list of standings, folded to what a player reads: the top five, the
+ * player with one neighbour on each side, and their friends; each run of
+ * standings left out becomes one gap that says how many. `me` is the player's
+ * index, or -1 when they have not played.
+ */
+export function foldStandings(count: number, me: number, friends: readonly number[] = []): StandingRow[] {
+  if (count <= FOLD_ABOVE) return Array.from({ length: count }, (_, index) => ({ kind: 'row', index }))
+  const kept = new Set<number>()
+  for (let index = 0; index < Math.min(FOLDED_TOP, count); index++) kept.add(index)
+  if (me >= 0) for (const index of [me - 1, me, me + 1]) if (index >= 0 && index < count) kept.add(index)
+  for (const index of friends) if (index >= 0 && index < count) kept.add(index)
+  const rows: StandingRow[] = []
+  let hidden = 0
+  for (let index = 0; index < count; index++) {
+    if (!kept.has(index)) {
+      hidden++
+      continue
+    }
+    if (hidden > 0) rows.push({ kind: 'gap', hidden })
+    hidden = 0
+    rows.push({ kind: 'row', index })
+  }
+  if (hidden > 0) rows.push({ kind: 'gap', hidden })
+  return rows
+}
+
+/** The standings the reveal lifts one at a time, the winner's last: the rest lift together first. */
+export const REVEALED_ONE_BY_ONE = 5
+
+/**
+ * How many standings show after the next step of the reveal, from the last:
+ * thirty players lifted one by one would hold the recap half a minute.
+ */
+export function nextReveal(shown: number, count: number): number {
+  return shown < count - REVEALED_ONE_BY_ONE ? count - REVEALED_ONE_BY_ONE : shown + 1
+}
+
+/** The players a race draws in colour: the leaders and the player; the others are drawn faint. */
+export function racedPlayers(standings: readonly Standing[], me: string | null, limit = FOLDED_TOP): Set<string> {
+  const raced = new Set(standings.slice(0, limit).map((standing) => standing.playerId))
+  if (me) raced.add(me)
+  return raced
+}
+
+export interface AnswerTally {
+  key: string
+  display: string
+  approximate: boolean
+  /** Who found it, in the order they played. */
+  players: readonly string[]
+}
+
+/**
+ * What the others answered on one prompt, word by word, the most found first:
+ * thirty players' answers read as « Brésil ×12 », not thirty lines. `silent`
+ * counts who found nothing there.
+ */
+export function tallyAnswers(answers: readonly Answer[]): { words: AnswerTally[]; silent: number } {
+  const words = new Map<string, AnswerTally>()
+  let silent = 0
+  for (const answer of answers) {
+    if (answer.words.length === 0) silent++
+    for (const word of answer.words) {
+      const known = words.get(word.key)
+      if (!known) words.set(word.key, { key: word.key, display: word.display, approximate: word.approximate, players: [answer.playerId] })
+      else if (!known.players.includes(answer.playerId)) {
+        words.set(word.key, { ...known, approximate: known.approximate && word.approximate, players: [...known.players, answer.playerId] })
+      }
+    }
+  }
+  const sorted = [...words.values()].sort((a, b) => b.players.length - a.players.length || a.display.localeCompare(b.display))
+  return { words: sorted, silent }
 }

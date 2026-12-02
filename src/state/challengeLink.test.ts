@@ -1,0 +1,65 @@
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import {
+  challengeCodeIn,
+  challengeUrl,
+  clippedCode,
+  keepChallengeCode,
+  loadChallengeCode,
+  rememberSeenPlayers,
+  seenPlayers,
+} from './challengeLink'
+
+describe('challengeCodeIn', () => {
+  it('reads a code from every way it travels', () => {
+    expect(challengeCodeIn('lettreminute://defi/K7X2Q9')).toBe('K7X2Q9')
+    expect(challengeCodeIn('defi=K7X2Q9')).toBe('K7X2Q9')
+    expect(challengeCodeIn('utm_source=x&defi=k7x2q9')).toBe('K7X2Q9')
+    expect(challengeCodeIn('https://jfongue.github.io/lettre-minute/invite.html?d=K7X2Q9')).toBe('K7X2Q9')
+    expect(challengeCodeIn('Défi Lettre Minute : LM-D-K7X2Q9')).toBe('K7X2Q9')
+    expect(challengeCodeIn(challengeUrl('K7X2Q9'))).toBe('K7X2Q9')
+    expect(challengeCodeIn(clippedCode('K7X2Q9'))).toBe('K7X2Q9')
+  })
+
+  it('refuses what a code cannot be', () => {
+    expect(challengeCodeIn('defi=K7X2O9')).toBeNull()
+    expect(challengeCodeIn('defi=K7X2Q')).toBeNull()
+    expect(challengeCodeIn('ref=0123456789ab')).toBeNull()
+    expect(challengeCodeIn('LM-0123456789ab')).toBeNull()
+    expect(challengeCodeIn('BONJ23')).toBeNull()
+    expect(challengeCodeIn('')).toBeNull()
+    expect(challengeCodeIn(null)).toBeNull()
+  })
+})
+
+const store = new Map<string, string>()
+const memory = {
+  getItem: (key: string) => store.get(key) ?? null,
+  setItem: (key: string, value: string) => void store.set(key, value),
+  removeItem: (key: string) => void store.delete(key),
+}
+
+describe('kept codes', () => {
+  beforeEach(() => {
+    store.clear()
+    Object.defineProperty(globalThis, 'localStorage', { value: memory, configurable: true })
+  })
+  afterEach(() => {
+    Reflect.deleteProperty(globalThis, 'localStorage')
+  })
+
+  it('keeps a well-formed code only', () => {
+    expect(keepChallengeCode('nonsense')).toBeNull()
+    expect(loadChallengeCode()).toBeNull()
+    expect(keepChallengeCode('defi=K7X2Q9')).toBe('K7X2Q9')
+    expect(loadChallengeCode()).toBe('K7X2Q9')
+  })
+
+  it('remembers who stood in a challenge, the latest twenty only', () => {
+    expect(seenPlayers('a')).toBeNull()
+    rememberSeenPlayers('a', ['p1', 'p2'])
+    expect([...seenPlayers('a')!]).toEqual(['p1', 'p2'])
+    for (let index = 0; index < 20; index++) rememberSeenPlayers(`c${index}`, ['x'])
+    expect(seenPlayers('a')).toBeNull()
+    expect(seenPlayers('c19')).not.toBeNull()
+  })
+})

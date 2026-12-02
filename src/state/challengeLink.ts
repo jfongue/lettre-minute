@@ -1,0 +1,110 @@
+import { WEB_URL } from '../../supabase/functions/invite/mail'
+
+/**
+ * An open challenge's code (0131), and every way it reaches the game: the
+ * page its link opens (`invite.html?d=…`), which hands it on to the app by
+ * Android's own address (`lettreminute://defi/…`), Play's install referrer
+ * (`defi=…`) or the clipboard (`LM-D-…`); the portal's invitation parameter
+ * (`defi`); the web version's address. Kept on the device until the player
+ * answers its card: an install, a tutorial or a sign-in may stand between.
+ */
+const KEY = 'challenge-code'
+const CODE = /^[A-HJ-NP-Z2-9]{6}$/
+
+export function isChallengeCode(text: string): boolean {
+  return CODE.test(text)
+}
+
+/** The code inside any of the texts that carry one, upper-cased; null when none does. */
+export function challengeCodeIn(text: string | null | undefined): string | null {
+  if (!text) return null
+  const loose = (found: string | null | undefined) => {
+    const code = (found ?? '').trim().toUpperCase()
+    return CODE.test(code) ? code : null
+  }
+  const copied = /\bLM-D-([A-Za-z0-9]{6})\b/.exec(text)
+  if (copied) return loose(copied[1])
+  const path = /(?:^|[/:])defi\/([A-Za-z0-9]{6})(?:$|[/?#])/.exec(text)
+  if (path) return loose(path[1])
+  const query = text.includes('?') ? text.slice(text.indexOf('?') + 1) : text
+  const params = new URLSearchParams(query.split('#')[0])
+  return loose(params.get('defi')) ?? loose(params.get('d'))
+}
+
+/** The link a player shares: the invitation page, which sends each device its own way. */
+export function challengeUrl(code: string): string {
+  return `${WEB_URL}invite.html?d=${code}`
+}
+
+/** What the clipboard keeps for an install that went round the store's link. */
+export function clippedCode(code: string): string {
+  return `LM-D-${code}`
+}
+
+export function loadChallengeCode(): string | null {
+  try {
+    const code = localStorage.getItem(KEY)
+    return code && CODE.test(code) ? code : null
+  } catch {
+    return null
+  }
+}
+
+/** Keeps a code arrived by any way; resolves to it when well formed. */
+export function keepChallengeCode(text: string | null | undefined): string | null {
+  const code = challengeCodeIn(text)
+  if (!code) return null
+  try {
+    localStorage.setItem(KEY, code)
+  } catch {
+    // Lost with the storage: the card simply shows this once.
+  }
+  return code
+}
+
+export function clearChallengeCode(): void {
+  try {
+    localStorage.removeItem(KEY)
+  } catch {
+    // Nothing kept, nothing to forget.
+  }
+}
+
+/** The web version's `?defi=` or `?d=`, taken off the address once kept. */
+export function takeAddressCode(): string | null {
+  const query = new URLSearchParams(window.location.search)
+  const code = keepChallengeCode(query.get('defi') ?? query.get('d'))
+  if (!code) return null
+  query.delete('defi')
+  query.delete('d')
+  const rest = query.toString()
+  window.history.replaceState(null, '', window.location.pathname + (rest ? `?${rest}` : '') + window.location.hash)
+  return code
+}
+
+const SEEN = 'challenge-seen-players'
+
+/**
+ * Who stood in a challenge's standings when the player last read them: the
+ * others are new, and say so. Kept per challenge on the device, the last
+ * twenty challenges only.
+ */
+export function seenPlayers(id: string): ReadonlySet<string> | null {
+  try {
+    const all = JSON.parse(localStorage.getItem(SEEN) ?? '{}') as Record<string, string[]>
+    return all[id] ? new Set(all[id]) : null
+  } catch {
+    return null
+  }
+}
+
+export function rememberSeenPlayers(id: string, players: readonly string[]): void {
+  try {
+    const all = JSON.parse(localStorage.getItem(SEEN) ?? '{}') as Record<string, string[]>
+    delete all[id]
+    const kept = Object.entries(all).slice(-19)
+    localStorage.setItem(SEEN, JSON.stringify(Object.fromEntries([...kept, [id, [...players]]])))
+  } catch {
+    // Everyone reads as known next time: no badge rather than a wrong one.
+  }
+}

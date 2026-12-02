@@ -1849,6 +1849,10 @@ export interface ChallengeSummary {
    * out of the list on the phone and in the browser.
    */
   hiddenStamp: string | null
+  /** Joined by its link (0131): thirty seats, and no closing before a day without a run. */
+  open: boolean
+  /** The link's code, once someone asked for it. */
+  code: string | null
 }
 
 export interface ChallengePlayer extends ChallengeEntry {
@@ -1857,6 +1861,8 @@ export interface ChallengePlayer extends ChallengeEntry {
   me: boolean
   /** A house bot: its run is played on this device (`withBotRuns`). */
   bot: boolean
+  /** No named account yet: shown as « Anonyme » to everyone (0131). */
+  anonymous: boolean
 }
 
 export const REACTIONS = ['👏', '😂', '😮', '🔥', '❤️', '🏆'] as const
@@ -1887,6 +1893,10 @@ export interface ChallengeDetail {
   reactions: readonly Reaction[]
   /** The run settings the server froze at creation (0125); null for an older challenge, played on the defaults. */
   tuning?: Record<string, unknown> | null
+  /** Joined by its link (0131). */
+  open: boolean
+  /** The link's code, once someone asked for it. */
+  code: string | null
 }
 
 const time = (value: unknown) => (typeof value === 'string' ? Date.parse(value) || 0 : 0)
@@ -1935,6 +1945,8 @@ export function fetchChallenges(): Promise<ChallengeSummary[] | null> {
       nextId: (row.next_id as string | null) ?? null,
       name: text(row.name) || null,
       hiddenStamp: (row.hidden_stamp as string | null) ?? null,
+      open: row.open === true,
+      code: text(row.code) || null,
     }))
   }, null)
 }
@@ -1985,12 +1997,15 @@ export function fetchChallenge(id: string): Promise<ChallengeDetail | null> {
       powersAllowed: row.powers_allowed !== false,
       tuning: row.tuning && typeof row.tuning === 'object' && !Array.isArray(row.tuning) ? (row.tuning as Record<string, unknown>) : null,
       name: text(row.name) || null,
+      open: row.open === true,
+      code: text(row.code) || null,
       players: ((row.players ?? []) as Record<string, unknown>[]).map((player) => ({
         playerId: player.id as string,
         name: text(player.name),
         avatar: parseAvatar(player.avatar),
         me: player.me === true,
         bot: player.bot === true,
+        anonymous: player.anonymous === true,
         playedAt: player.played_at ? time(player.played_at) : null,
         score: Number(player.score) || 0,
         skips: Number(player.skips) || 0,
@@ -2019,6 +2034,105 @@ export function createChallenge(
     if (error && named) ({ data, error } = await supabase!.rpc('create_challenge', args))
     return error ? null : ((data as string | null) ?? null)
   }, null)
+}
+
+/** A challenge opened without anyone to invite, joined by its link (0131); null offline or over the day's twenty. */
+export function createOpenChallenge(
+  lang: string,
+  seed: number,
+  categoryIds: readonly string[],
+  powersAllowed: boolean,
+  name: string,
+): Promise<{ id: string; code: string } | null> {
+  return guard(async () => {
+    const { data, error } = await supabase!.rpc('create_open_challenge', {
+      p_lang: lang,
+      p_seed: seed,
+      p_categories: categoryIds,
+      p_powers: powersAllowed,
+      p_name: name.trim() || null,
+    })
+    const row = (data ?? null) as { id?: unknown; code?: unknown } | null
+    if (error || typeof row?.id !== 'string' || typeof row.code !== 'string') return null
+    return { id: row.id, code: row.code }
+  }, null)
+}
+
+/** The challenge's link code, which opens it to whoever has the link; null once it is over, or offline. */
+export function shareChallenge(id: string): Promise<string | null> {
+  return guard(async () => {
+    const { data, error } = await supabase!.rpc('share_challenge', { p_challenge: id })
+    return error || typeof data !== 'string' ? null : data
+  }, null)
+}
+
+/** What an invitation card shows, and what a guest of a portal needs to play before signing in. */
+export interface ChallengePreview {
+  id: string
+  code: string
+  ownerName: string
+  name: string | null
+  lang: string
+  seed: number
+  categoryIds: readonly string[]
+  powersAllowed: boolean
+  tuning: Record<string, unknown> | null
+  expiresAt: number
+  finished: boolean
+  players: number
+  played: number
+  capacity: number
+  /** The owner's points once they played, else null. */
+  ownerScore: number | null
+  bestScore: number | null
+  /** This account already sits in it. */
+  member: boolean
+}
+
+/** Read under the `anon` role too: a portal's guest has no account yet. Null for an unknown code, or offline. */
+export function fetchChallengePreview(code: string): Promise<ChallengePreview | null> {
+  return openGuard(async () => {
+    const { data, error } = await supabase!.rpc('challenge_preview', { p_code: code })
+    if (error || !data) return null
+    const row = data as Record<string, unknown>
+    const score = (value: unknown) => (value === null || value === undefined ? null : Number(value) || 0)
+    return {
+      id: row.id as string,
+      code: text(row.code),
+      ownerName: text(row.owner_name),
+      name: text(row.name) || null,
+      lang: text(row.lang) || 'fr',
+      seed: Number(row.seed) >>> 0,
+      categoryIds: (row.category_ids as string[] | null) ?? [],
+      powersAllowed: row.powers_allowed !== false,
+      tuning: row.tuning && typeof row.tuning === 'object' && !Array.isArray(row.tuning) ? (row.tuning as Record<string, unknown>) : null,
+      expiresAt: time(row.expires_at),
+      finished: row.finished === true,
+      players: Number(row.players) || 0,
+      played: Number(row.played) || 0,
+      capacity: Number(row.capacity) || 30,
+      ownerScore: score(row.owner_score),
+      bestScore: score(row.best_score),
+      member: row.member === true,
+    }
+  }, null)
+}
+
+export type JoinOutcome = 'joined' | 'already' | 'finished' | 'full' | 'unknown' | 'forbidden' | 'unreachable'
+
+/** Takes a seat by the link's code; `id` names the challenge whenever the code did. */
+export function joinChallenge(code: string): Promise<{ status: JoinOutcome; id: string | null }> {
+  return guard(
+    async () => {
+      const { data, error } = await supabase!.rpc('join_challenge', { p_code: code })
+      if (error || !data) return { status: 'unreachable' as const, id: null }
+      const row = data as { status?: unknown; id?: unknown }
+      const known: readonly JoinOutcome[] = ['joined', 'already', 'finished', 'full', 'unknown', 'forbidden']
+      const status = known.includes(row.status as JoinOutcome) ? (row.status as JoinOutcome) : 'unreachable'
+      return { status, id: typeof row.id === 'string' ? row.id : null }
+    },
+    { status: 'unreachable', id: null },
+  )
 }
 
 export type ChallengeInviteOutcome = 'sent' | 'full' | 'finished' | 'forbidden' | 'unreachable'

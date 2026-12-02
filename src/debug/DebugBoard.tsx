@@ -466,6 +466,7 @@ function player(
     avatar,
     me: false,
     bot: false,
+    anonymous: false,
     playedAt: words ? Date.now() - HOUR : null,
     score: list.reduce((sum, word) => sum + word.points, 0),
     skips: 1,
@@ -508,6 +509,8 @@ function challenge(state: 'to-play' | 'waiting' | 'finished'): ChallengeDetail {
     nextId: null,
     powersAllowed: true,
     name: null,
+    open: false,
+    code: null,
     players,
     reactions:
       state === 'finished'
@@ -539,6 +542,8 @@ function summaryOf(detail: ChallengeDetail): ChallengeSummary {
     name: detail.name,
     nextId: null,
     hiddenStamp: null,
+    open: detail.open,
+    code: detail.code,
   }
 }
 

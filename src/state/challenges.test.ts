@@ -21,6 +21,8 @@ function summary(id: string, extra: Partial<ChallengeSummary> = {}): ChallengeSu
     name: null,
     nextId: null,
     hiddenStamp: null,
+    open: false,
+    code: null,
     ...extra,
   }
 }
