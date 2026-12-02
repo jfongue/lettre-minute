@@ -32,7 +32,7 @@ const GUEST = {
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms))
 
 mkdirSync(OUT, { recursive: true })
-const chrome = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', [
+const chrome = spawn(process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', [
   '--headless=new', '--no-sandbox', '--disable-gpu', '--disable-crash-reporter',
   `--remote-debugging-port=${PORT}`, `--user-data-dir=${join(ROOT, `.cache/crazygames-flows-chrome-${PORT}`)}`,
   '--no-first-run', '--mute-audio',

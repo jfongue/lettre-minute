@@ -28,7 +28,7 @@ copyFileSync(join(ASSETS, 'cover-landscape-1920x1080.png'), join(MEDIA, 'cover-l
 // drawn at 1.35×, not a stretched picture.
 async function portraitCover() {
   const port = 9388
-  const chrome = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', [
+  const chrome = spawn(process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', [
     '--headless=new', '--no-sandbox', '--disable-gpu', '--disable-crash-reporter',
     `--remote-debugging-port=${port}`, `--user-data-dir=${join(ROOT, '.cache/crazygames-video-chrome')}`, '--hide-scrollbars', '--no-first-run',
   ])

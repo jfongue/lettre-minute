@@ -6,6 +6,9 @@ Repère pour un LLM qui reprend ce dépôt à froid.
 
 - [`README.md`](README.md) — le jeu, le barème, les commandes, l'architecture
 - [`supabase/README.md`](supabase/README.md) — schéma et conventions RLS
+- [`docs/cloud.md`](docs/cloud.md) — session dans le cloud : ce que
+  `scripts/cloud-setup.sh` rebâtit des variables de l'environnement, et ce
+  qui reste au Mac
 
 Source de vérité ; ne pas les dupliquer ici, seulement les compléter par ce
 qu'un nouvel arrivant casserait sans le savoir.

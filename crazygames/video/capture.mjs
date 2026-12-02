@@ -27,7 +27,7 @@ const OUT = join(HERE, LANDSCAPE ? 'capture-landscape' : 'capture')
 const FRAMES = join(OUT, 'frames')
 const origin = process.argv.slice(2).find((arg) => !arg.startsWith('--')) ?? 'http://localhost:5747'
 const VIEW = LANDSCAPE ? { width: 1280, height: 720, deviceScaleFactor: 1.5, out: [1920, 1080] } : { width: 432, height: 768, deviceScaleFactor: 2.5, out: [1080, 1920] }
-const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+const CHROME = process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 const PORT = 9377
 const FPS = 30
 

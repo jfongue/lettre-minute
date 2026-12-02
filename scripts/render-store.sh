@@ -6,7 +6,7 @@
 # Demande Google Chrome, comme render-assets.sh.
 set -e
 cd "$(dirname "$0")/.."
-chrome="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+chrome="${CHROME:-/Applications/Google Chrome.app/Contents/MacOS/Google Chrome}"
 mkdir -p store/android
 "$chrome" --headless --disable-gpu --hide-scrollbars --force-device-scale-factor=1 \
   --allow-file-access-from-files --virtual-time-budget=2000 --window-size=1024,500 \

@@ -14,7 +14,7 @@
 set -eu
 OUT=y8/assets
 SRC=crazygames/assets
-CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+CHROME="${CHROME:-/Applications/Google Chrome.app/Contents/MacOS/Google Chrome}"
 PROFILE="$(pwd)/.cache/y8-media-chrome"
 mkdir -p "$PROFILE"
 

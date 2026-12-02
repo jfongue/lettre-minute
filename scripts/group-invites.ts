@@ -19,7 +19,7 @@ import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
 
-const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+const CHROME = process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 const PROFILE = join(homedir(), '.cache', 'lettre-minute-play-chrome')
 const MEMBERS_URL = 'https://groups.google.com/g/lettre-minute/members'
 const PORT = 9343

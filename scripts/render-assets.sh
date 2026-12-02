@@ -6,7 +6,7 @@
 # Les couleurs suivent la palette de src/styles.css.
 set -e
 cd "$(dirname "$0")/.."
-chrome="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+chrome="${CHROME:-/Applications/Google Chrome.app/Contents/MacOS/Google Chrome}"
 source="file://$PWD/assets/source/mark.html"
 
 shot() { # sortie, taille, paramètres

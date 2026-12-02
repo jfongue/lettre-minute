@@ -20,7 +20,7 @@ import { CATALOGUE } from '../src/domain/catalogue.ts'
 import { compactWord } from '../src/domain/text.ts'
 import { loadFrequencies } from './wordfreq.ts'
 
-const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+const CHROME = process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 const PORT = 9333
 const OUT = 'store/android/screenshots'
 

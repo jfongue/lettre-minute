@@ -60,7 +60,7 @@ const dir = join(OUT, `${width}x${height}`)
 mkdirSync(dir, { recursive: true })
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms))
 
-const chrome = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', [
+const chrome = spawn(process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', [
   '--headless=new', '--no-sandbox', '--disable-gpu', '--disable-crash-reporter',
   `--remote-debugging-port=${PORT}`, `--user-data-dir=${join(ROOT, `.cache/crazygames-sweep-chrome-${PORT}`)}`,
   '--no-first-run', '--mute-audio',
