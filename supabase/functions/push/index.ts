@@ -4,7 +4,8 @@
 // `x-push-secret` it drew itself rather than a user's token.
 //
 // A line of the queue either names a challenge (`challenge_id`) or a duel table
-// (`table_id`, migration 0060). A `duel_cancel` carries no text: it is the
+// (`table_id`, migration 0060). `joined` and `passed` (0131) name whoever
+// played an open challenge, and carry their points. A `duel_cancel` carries no text: it is the
 // silent message that takes the invitation's notification back down.
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { accessToken, send, sendSilent, type Outcome, type ServiceAccount } from './fcm.ts'
@@ -19,6 +20,8 @@ interface Row {
   lang: string
   owner_name: string
   players: number
+  /** The points of whoever played, for `joined` and `passed` (0131). */
+  score: number | null
 }
 
 /** What Android files a notification under — and the handle that removes it. */
@@ -59,13 +62,14 @@ Deno.serve(async (request) => {
             data: { kind: row.kind, table: table ?? '', tag: table ? duelTag(table) : '' },
           })
         } else {
-          const { title, body } = pushText(row.kind, row.lang, row.owner_name, row.players)
+          const { title, body } = pushText(row.kind, row.lang, row.owner_name, row.players, row.score ?? 0)
           outcome = await send(account, bearer, {
             token: row.token,
             title,
             body,
             data: table ? { kind: row.kind, table } : { kind: row.kind, challenge: row.challenge_id ?? '' },
-            tag: table ? duelTag(table) : `${row.kind}:${row.challenge_id}`,
+            // A challenge's arrivals fold into one notification: the latest says it all.
+            tag: table ? duelTag(table) : row.kind === 'joined' || row.kind === 'passed' ? `open:${row.challenge_id}` : `${row.kind}:${row.challenge_id}`,
           })
         }
       } catch {
