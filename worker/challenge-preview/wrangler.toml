@@ -1,0 +1,13 @@
+# Not deployed yet: see README.md for the domain and the steps.
+name = "lettre-minute-challenge-preview"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+
+# The fonts travel inside the Worker, read as ArrayBuffers.
+rules = [{ type = "Data", globs = ["**/*.woff"], fallthrough = true }]
+
+# routes = [{ pattern = "defi.example.com", custom_domain = true }]
+
+[vars]
+INVITE_URL = "https://jfongue.github.io/lettre-minute/invite.html"
+# SUPABASE_URL and SUPABASE_ANON_KEY: `wrangler secret put` (README.md).

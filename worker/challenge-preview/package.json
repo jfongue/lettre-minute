@@ -1,0 +1,21 @@
+{
+  "private": true,
+  "name": "lettre-minute-challenge-preview",
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "render": "node --experimental-strip-types scripts/render.ts",
+    "check": "tsc -p . && wrangler deploy --dry-run --outdir .wrangler/dry"
+  },
+  "dependencies": {
+    "@resvg/resvg-wasm": "2.6.2",
+    "satori": "0.32.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261201.1",
+    "@fontsource/jost": "^5.3.0",
+    "wrangler": "^4.170.0"
+  }
+}

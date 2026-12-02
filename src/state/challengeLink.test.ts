@@ -20,6 +20,12 @@ describe('challengeCodeIn', () => {
     expect(challengeCodeIn(clippedCode('K7X2Q9'))).toBe('K7X2Q9')
   })
 
+  it('leads through the preview Worker once its address is set, and reads back from it', () => {
+    expect(challengeUrl('K7X2Q9', '')).toBe('https://jfongue.github.io/lettre-minute/invite.html?d=K7X2Q9')
+    expect(challengeUrl('K7X2Q9', 'https://defi.example.org/')).toBe('https://defi.example.org/defi/K7X2Q9')
+    expect(challengeCodeIn(challengeUrl('K7X2Q9', 'https://defi.example.org'))).toBe('K7X2Q9')
+  })
+
   it('refuses what a code cannot be', () => {
     expect(challengeCodeIn('defi=K7X2O9')).toBeNull()
     expect(challengeCodeIn('defi=K7X2Q')).toBeNull()

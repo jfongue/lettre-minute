@@ -31,9 +31,15 @@ export function challengeCodeIn(text: string | null | undefined): string | null 
   return loose(params.get('defi')) ?? loose(params.get('d'))
 }
 
-/** The link a player shares: the invitation page, which sends each device its own way. */
-export function challengeUrl(code: string): string {
-  return `${WEB_URL}invite.html?d=${code}`
+/**
+ * The link a player shares: the invitation page, which sends each device its
+ * own way — or, once deployed, the preview Worker in front of it
+ * (`VITE_CHALLENGE_LINK_BASE`, worker/challenge-preview), which shows chat
+ * apps this challenge's own card and sends people on to the same page.
+ */
+export function challengeUrl(code: string, base: string | undefined = import.meta.env.VITE_CHALLENGE_LINK_BASE): string {
+  const preview = base?.trim().replace(/\/+$/, '')
+  return preview ? `${preview}/defi/${code}` : `${WEB_URL}invite.html?d=${code}`
 }
 
 /** What the clipboard keeps for an install that went round the store's link. */
