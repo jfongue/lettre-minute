@@ -30,6 +30,8 @@ import { todayKey } from '../lib/today'
 import { isPlus, revealBudget, type HiddenAnswer } from '../domain/perks'
 import { FlagWordCard, type FlagWord } from './StatsPage'
 import { Reveal } from './Reveal'
+import { PoolSummary } from './PoolResult'
+import type { PoolResult } from '../lib/cloud'
 import { useFeature } from './features'
 import { host } from '../platform'
 
@@ -83,6 +85,8 @@ onAvatar(design?: number): void
    */
   challenge?: ChallengeDetail | 'sending' | 'failed'
   onChallengeChanged?(): void
+  /** Set for a run in a ranked pool (0130): its settled pairs take the summary's place, like a challenge's board. */
+  pool?: PoolResult | 'sending' | 'failed'
   /** The prompts the run skipped, each hiding a word it could have taken. */
   hidden?: readonly HiddenAnswer[]
   /** One hidden word uncovered: spends one of the day's reveals. */
@@ -118,7 +122,7 @@ export function OverScreen({ run, revealed, onRevealed, onSummary, lang, ...summ
   const t = useT()
 
   // A challenge run beats no record: it does not count for one.
-  const previousBest = ranked && profileBefore.runs > 0 && !summary.challenge ? profileBefore.bestScore : null
+  const previousBest = ranked && profileBefore.runs > 0 && !summary.challenge && !summary.pool ? profileBefore.bestScore : null
   if (!revealed) {
     return (
       <Reveal
@@ -213,7 +217,7 @@ export function OverScreen({ run, revealed, onRevealed, onSummary, lang, ...summ
   }
   return (
     <>
-      {summary.challenge ? <ChallengeSummary {...summary} challenge={summary.challenge} /> : <Summary run={run} {...summary} />}
+      {summary.challenge || summary.pool ? <ChallengeSummary {...summary} challenge={summary.challenge} /> : <Summary run={run} {...summary} />}
       {onSummary && <SummaryMark onSummary={onSummary} />}
     </>
   )
@@ -459,7 +463,8 @@ function ChallengeSummary({
   onWithdrawProposal,
   challenge,
   onChallengeChanged,
-}: Omit<SummaryProps, 'run' | 'challenge'> & { challenge: ChallengeDetail | 'sending' | 'failed' }) {
+  pool,
+}: Omit<SummaryProps, 'run' | 'challenge'> & { challenge?: ChallengeDetail | 'sending' | 'failed' }) {
   const t = useT()
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -471,6 +476,7 @@ function ChallengeSummary({
       <p className="note challenge-xp-note">{t.challenge.xpBonus(Math.round(TUNING['xp.challengeBonus'] * 100))}</p>
       <Earned profileBefore={profileBefore} profile={profile} avatar={avatar} onAvatar={onAvatar} />
 
+      {pool ? <PoolSummary result={pool} /> : null}
       {challenge === 'sending' && <p className="note">{t.challenge.sending}</p>}
       {challenge === 'failed' && <p className="note note--warn">{t.challenge.pushFailed}</p>}
       {typeof challenge === 'object' && <ChallengeBoard detail={challenge} onChanged={() => onChallengeChanged?.()} />}

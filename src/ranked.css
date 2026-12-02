@@ -112,6 +112,23 @@
   letter-spacing: 0.06em;
 }
 
+/* La partie en différé : un titre et une phrase qui passe à la ligne, à 375 px comme dans le cadre du portail. */
+.duel-search__pool .duel-cta__label > span:first-child {
+  font-size: 0.95rem;
+  line-height: 1.15;
+  letter-spacing: 0.06em;
+}
+
+.duel-search__pool.duel-cta small {
+  letter-spacing: 0.02em;
+  text-transform: none;
+  white-space: normal;
+}
+
+.duel-search__pool .duel-cta__label {
+  min-width: 0;
+}
+
 .duel-search__public {
   flex-direction: column;
   gap: 0.1rem;
@@ -697,4 +714,92 @@
 .duel-feed__line--echoed .duel-feed__text {
   color: var(--green);
   font-weight: 700;
+}
+
+/* ---------------------------------------- les files classées en différé - */
+
+.pool-summary,
+.pool-board {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.pool-summary .section-title {
+  margin: 0;
+}
+
+.pool-pairs {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Un adversaire : son avatar, son nom, les deux scores réglés, puis l'issue. */
+.pool-pair {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.4rem 0.55rem;
+  border: var(--line) solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  animation: pop-in 360ms var(--ease-spring) both;
+  animation-delay: calc(var(--i, 0) * 90ms + 300ms);
+}
+
+.pool-pair__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pool-pair__score {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.pool-pair__outcome {
+  padding: 0.1rem 0.45rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  border: var(--line) solid var(--ink);
+}
+
+.pool-pair--win .pool-pair__outcome {
+  background: var(--green);
+  color: var(--cream);
+}
+
+.pool-pair--loss .pool-pair__outcome {
+  background: var(--red);
+  color: var(--black);
+}
+
+.pool-news .pool-board {
+  margin: 0.3rem 0 0.6rem;
+  text-align: left;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pool-pair {
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* Dans la pop-up de l'accueil, plus étroite que le bilan : le titre du classement et sa tendance passent l'un sous l'autre plutôt que d'élargir la carte. */
+.pool-board,
+.pool-board > * {
+  min-width: 0;
+}
+
+.pool-board .duel-elo .spread {
+  flex-wrap: wrap;
+  row-gap: 0.3rem;
 }

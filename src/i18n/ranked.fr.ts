@@ -91,6 +91,20 @@ export const rankedFr = {
   resumeLead: 'Tu as quitté une partie en cours : reviens avant que ta réserve s’épuise.',
   resume: 'Reprendre',
   resumeGone: 'Cette partie est déjà finie.',
+  poolSoon: (clock: string) => `Sans adversaire en direct, une partie classée en différé t’attend dans ${clock}.`,
+  poolReady: 'Personne en direct pour l’instant.',
+  poolCta: 'Partie classée en différé',
+  poolCtaNote: 'Joue maintenant contre les parties de joueurs de ton niveau.',
+  poolTitle: 'Partie en différé',
+  poolSending: 'Ta partie rejoint le classement…',
+  poolFailed: 'Ta partie n’a pas pu être envoyée.',
+  poolAlone: 'Tu ouvres cette grille : ton bilan arrivera quand d’autres joueurs de ton niveau l’auront jouée.',
+  poolWin: 'Gagné',
+  poolDraw: 'Égalité',
+  poolLoss: 'Perdu',
+  poolNewsTitle: (count: number) => (count > 1 ? `${count} joueurs ont joué ta grille` : 'Un joueur a joué ta grille'),
+  poolNewsLead: 'Ta partie classée en différé a son bilan.',
+  poolNewsOk: 'Continuer',
 }
 
 export type RankedMessages = typeof rankedFr

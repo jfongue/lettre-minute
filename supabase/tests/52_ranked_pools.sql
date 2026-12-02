@@ -90,7 +90,8 @@ create temp table pool_b as select public.duel_pool_join('fr', 99, array['animau
 select tests.is((select j->>'pool' from pool_b), (select j->>'pool' from pool_a), 'a close rating joins the open pool');
 select tests.is((select (j->>'seed')::bigint from pool_b), 42::bigint, 'with its seed, not the one it offered');
 select tests.is((select jsonb_array_length(j->'ghosts') from pool_b), 1, 'and races the first run');
-select tests.is((select j->'ghosts'->0->'words'->0->>'key' from pool_b), 'chat', 'whose timed words it receives');
+select tests.is((select j->'ghosts'->0->'words'->0->>'at' from pool_b), '5', 'whose words come timed');
+select tests.ok((select j->'ghosts'->0->'words'->0->'key' from pool_b) is null, 'but without their letters, which would hand over the answers');
 create temp table result_b as select public.duel_pool_submit(
   (select (j->>'pool')::uuid from pool_b), 30,
   '[{"categoryId":"animaux","key":"chat","points":10,"at":3},{"categoryId":"animaux","key":"lion","points":20,"at":9}]'

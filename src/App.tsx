@@ -37,6 +37,12 @@ import {
   pushAvatar,
   pushChallengeRun,
   pushRun,
+  joinRankedPool,
+  submitPoolRun,
+  fetchPoolResults,
+  markPoolSeen,
+  type PoolResult,
+  type PoolSeat,
   pushSubmissions,
   register,
   requestPasswordReset,
@@ -109,7 +115,7 @@ import { hasPower, isHushed, nextPrompt, promptKey, remainingSeconds } from './d
 import { DAMPED_PROMPTS, type PromptRecord } from './domain/prompts'
 import { DAMPED_WORDS } from './data/damped-words'
 import { sharedCategoryIds } from './domain/catalogue'
-import { adsDue, dealLineup, ownedCategoryIds, swapCategory, unlockEverything } from './domain/unlocks'
+import { adsDue, dealLineup, MAX_CATEGORIES_PER_RUN, ownedCategoryIds, swapCategory, unlockEverything } from './domain/unlocks'
 import { compactWord, normalizeWord } from './domain/text'
 import { commonWord, withExtraWords } from './domain/words'
 import { categoryText, loadMessages, MessagesContext, messagesFor, type Locale } from './i18n'
@@ -220,6 +226,7 @@ const DebugBoard = lazyScreen(() => import('./debug/DebugBoard').then((module) =
 const ChallengePowers = lazyScreen(() => import('./ui/ChallengePowers').then((module) => module.ChallengePowers))
 const ChallengeSetup = lazyScreen(() => import('./ui/ChallengeSetup').then((module) => module.ChallengeSetup))
 const ChallengeScreen = lazyScreen(() => import('./ui/ChallengeScreen').then((module) => module.ChallengeScreen))
+const PoolNewsPop = lazyScreen(() => import('./ui/PoolResult').then((module) => module.PoolNewsPop))
 const FriendPicker = lazyScreen(() => import('./ui/FriendPicker').then((module) => module.FriendPicker))
 const CountdownScreen = lazyScreen(() => import('./ui/CountdownScreen').then((module) => module.CountdownScreen))
 const Menu = lazyScreen(() => import('./ui/Menu').then((module) => module.Menu))
@@ -579,7 +586,13 @@ setMenuPage(null)
   // Le duel en direct : l'écran de choix, la table ouverte (neuve ou rejointe),
   // les invitations qui attendent, et ce que la table a dit en renvoyant le joueur.
   const [together, setTogether] = useState(false)
-  const [duelOpen, setDuelOpen] = useState<{ join: string | null; quick?: boolean; local?: boolean; room?: boolean; resume?: boolean; bot?: number } | null>(null)
+  // `casual` : la table du bot de niveau lancée faute de file classée en différé (serveur muet) — elle ne compte jamais.
+  const [duelOpen, setDuelOpen] = useState<{ join: string | null; quick?: boolean; local?: boolean; room?: boolean; resume?: boolean; bot?: number; casual?: boolean } | null>(null)
+  // La place prise dans une file classée en différé (0130) : ses fantômes courent pendant la partie.
+  const [poolSeat, setPoolSeat] = useState<PoolSeat | null>(null)
+  const [poolAfter, setPoolAfter] = useState<PoolResult | 'sending' | 'failed' | null>(null)
+  // Les files que d'autres ont jouées après moi, dont le bilan attend à l'accueil.
+  const [poolNews, setPoolNews] = useState<readonly PoolResult[]>([])
   // The host's rooms (CrazyGames): a friend's table the portal launched the
   // game for or brings the player to while it runs, or the portal's « play
   // with friends » that wants a joinable table at once. A guest is first
@@ -1133,11 +1146,15 @@ setStartedAt((at) => at ?? Date.now())
   )
 
   const rivals = useMemo<Racer[] | undefined>(() => {
-    if (!played || session.phase !== 'playing') return undefined
+    if (session.phase !== 'playing') return undefined
+    if (poolSeat && session.poolId === poolSeat.pool) {
+      return poolSeat.ghosts.map((ghost) => ({ id: ghost.player, name: ghost.name, avatar: ghost.avatar, score: scoreAt(ghost.words, elapsed) }))
+    }
+    if (!played) return undefined
     return played.players
       .filter((player) => !player.me && player.playedAt !== null)
       .map((player) => ({ id: player.playerId, name: player.name, avatar: player.avatar, score: scoreAt(player.words, elapsed) }))
-  }, [played, session.phase, elapsed])
+  }, [played, poolSeat, session.poolId, session.phase, elapsed])
 
   useEffect(() => {
     if (session.phase === 'playing' && remaining <= 0) dispatch({ type: 'time-up', at: elapsed })
@@ -1555,12 +1572,25 @@ setStartedAt((at) => at ?? Date.now())
     !searchingInfo.offline &&
     duelQueue.now - searchingInfo.since >= botMatchAfter(searchingInfo.info?.estimate ?? null)
   const botRating = searchingInfo?.info?.me.rating ?? EARLY_START
+  // Les files en différé remplacent le bot : la recherche propose son bouton, rien ne part tout seul.
+  const poolsOn = named && on('rankedPools')
+  // Au retour à l'accueil, les files que d'autres ont jouées depuis : leur bilan attend en pop-up.
   useEffect(() => {
-    if (!botDue) return
+    if (!poolsOn || session.phase !== 'home') return
+    let live = true
+    void fetchPoolResults().then((results) => {
+      if (live && results) setPoolNews(results.filter((result) => result.unseen && result.pairs.length > 0))
+    })
+    return () => {
+      live = false
+    }
+  }, [poolsOn, session.phase])
+  useEffect(() => {
+    if (!botDue || poolsOn) return
     cancelQueue()
     setMatching(false)
     setDuelOpen({ join: null, local: true, bot: botRating })
-  }, [botDue, botRating, cancelQueue])
+  }, [botDue, botRating, cancelQueue, poolsOn])
 
   // La carte de l'adversaire trouvé se charge dès qu'on entre dans la file.
   const queueActive = queueState.kind === 'searching' || queueState.kind === 'found'
@@ -1671,6 +1701,40 @@ setStartedAt((at) => at ?? Date.now())
     },
     [judgeFor, rememberMultiplayer, session.profile, t],
   )
+
+  /**
+   * Une partie classée en différé : une place dans une file de mon niveau, ou
+   * une file neuve sur une graine et un tirage du catalogue partagé, comme le
+   * défi du moment. Sans réponse du serveur, le bot de niveau, sans enjeu.
+   */
+  const launchPool = useCallback(async () => {
+    cancelQueue()
+    setMatching(false)
+    const seed = Date.now() >>> 0
+    const lineup = [...dealLineup(seed, [...sharedCategoryIds(availableCategoryIds(lang))].sort()).dealt].slice(0, MAX_CATEGORIES_PER_RUN)
+    const answer = await joinRankedPool(lang, seed, lineup)
+    if (answer?.status !== 'joined') {
+      setDuelOpen({ join: null, local: true, bot: botRating, casual: true })
+      return
+    }
+    const seat = answer.seat
+    await host.midgame(isPlus(session.profile) || !featuresNow.current.has('adBreaks'))
+    rememberMultiplayer()
+    setMenuPage(null)
+    setPlayed(null)
+    setPoolSeat(seat)
+    setPoolAfter(null)
+    setRunLang(seat.lang)
+    dispatch({ type: 'play' })
+    setBoardsBefore(null)
+    setBoardsAfter(null)
+    try {
+      const [judge] = await Promise.all([judgeFor(seat.categories, seat.lang, true), preloadRunScreens()])
+      dispatch({ type: 'ready', judge, seed: seat.seed, categoryIds: seat.categories, reserve: [], pool: { id: seat.pool }, noPowers: true })
+    } catch {
+      dispatch({ type: 'load-failed', message: t.loadFailed })
+    }
+  }, [botRating, cancelQueue, judgeFor, lang, rememberMultiplayer, session.profile, t])
 
   /** Straight into the run, unless the player has more allowed powers than slots to fill. */
   const startChallenge = useCallback(
@@ -2082,6 +2146,19 @@ setStartedAt((at) => at ?? Date.now())
       reportRun(session.run)
       reportAchievements(session.profile)
     }
+    // Une partie de file part à sa file, jamais aux classements ni aux records.
+    const poolId = session.poolId
+    if (poolId) {
+      setPoolAfter('sending')
+      const sent = submitPoolRun(poolId, session.run)
+      pushing.current = Promise.all([sent, flushed])
+      sent.then((result) => {
+        setPoolAfter(result ?? 'failed')
+        // Une promotion gagnée en différé ouvre sa tuile d'avatar comme une gagnée en duel.
+        if (result) notePeakLeague(result.rating)
+      })
+      return
+    }
     const challengeId = session.challengeId
     if (challengeId) {
       setAfterRun('sending')
@@ -2227,6 +2304,8 @@ setStartedAt((at) => at ?? Date.now())
       update: quietHome && updateDue,
       // One notice per challenge: the next one closes and opens like any other pop-up.
       challenge: notice?.challenge.id ?? false,
+      // Le bilan des files classées en différé que d'autres ont jouées après moi.
+      poolNews: quietHome && poolNews.length > 0,
       weeklyRecap: quietHome && weeklyFlow.recap !== null,
       weeklyPrize: quietHome && weeklyFlow.prizePop !== null,
       name: atHome && nameAsk !== null,
@@ -2342,7 +2421,7 @@ setStartedAt((at) => at ?? Date.now())
             room={duelOpen.room}
             resume={duelOpen.resume}
             levelBot={duelOpen.bot ?? null}
-            rankedBot={named && on('rankedBots')}
+            rankedBot={named && on('rankedBots') && !duelOpen.casual}
             onTable={onSeated}
             onExit={leaveDuel}
             onProfile={duelProfile}
@@ -2404,6 +2483,7 @@ setStartedAt((at) => at ?? Date.now())
               setMatching(false)
               setDuelOpen({ join: null })
             }}
+            onPool={poolsOn ? () => void launchPool() : undefined}
             onPublic={(table) => {
               cancelQueue()
               setMatching(false)
@@ -2676,6 +2756,12 @@ setStartedAt((at) => at ?? Date.now())
       {pop === 'gift' && (
           <PowerGiftPop powerId="complication" onClose={() => dispatch({ type: 'grant-power', powerId: 'complication' })} />
         )}
+
+      {pop === 'poolNews' && (
+        <ScreenBoundary>
+          <PoolNewsPop results={poolNews} onSeen={(pool) => void markPoolSeen(pool)} onClose={() => setPoolNews([])} />
+        </ScreenBoundary>
+      )}
 
       {pop === 'rankedNews' && (
         <RankedNewsPop
@@ -2961,9 +3047,14 @@ setMenuPage('avatar')
                 setPlayed(null)
                 refreshChallenges()
               }
+              if (session.poolId) {
+                setPoolSeat(null)
+                setPoolAfter(null)
+              }
             }}
             ranked={countsForProgress(session.run.mode)}
           challenge={session.challengeId ? afterRun : undefined}
+          pool={session.poolId ? (poolAfter ?? 'sending') : undefined}
             onChallengeChanged={() => {
               if (session.challengeId) fetchChallenge(session.challengeId).then((detail) => detail && setAfterRun(detail))
             }}

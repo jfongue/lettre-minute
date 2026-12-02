@@ -6,6 +6,7 @@
 export const POP_ORDER = [
   'update',
   'challenge',
+  'poolNews',
   'weeklyRecap',
   'weeklyPrize',
   'name',

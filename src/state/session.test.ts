@@ -89,6 +89,34 @@ describe('challenge runs', () => {
   })
 })
 
+describe('ranked pool runs', () => {
+  const veteran = { ...NEW_PROFILE, bestScore: 999, lastPrompts: ['animaux:A'], powers: ['permutation'], equipped: ['permutation'] }
+  const ready = () =>
+    sessionReducer(initialSession(veteran), { type: 'ready', judge, seed: 7, categoryIds: ['animaux'], reserve: ['pays'], pool: { id: 'p1' } })
+
+  it('plays the pool’s seed alone, without the powers the player wears', () => {
+    const session = ready()
+    const solo = sessionReducer(initialSession(NEW_PROFILE), { type: 'ready', judge, seed: 7, categoryIds: ['animaux'], reserve: [] })
+
+    expect(session.poolId).toBe('p1')
+    expect(session.challengeId).toBeNull()
+    expect(session.run!.avoid).toEqual([])
+    expect(session.run!.prompt).toEqual(solo.run!.prompt)
+    expect(session.run!.powers).toEqual([])
+    expect(session.swapsLeft).toBe(0)
+    expect(session.reserve).toEqual([])
+  })
+
+  it('pays like a challenge and leaves the record alone', () => {
+    const started = sessionReducer(ready(), { type: 'start' })
+    const typed = sessionReducer(started, { type: 'type', draft: `${started.run!.prompt.letter}nimal0` })
+    const over = sessionReducer(typed, { type: 'time-up', at: 60 })
+
+    expect(over.profile.bestScore).toBe(999)
+    expect(over.profile.xp).toBeGreaterThan(over.run!.score)
+  })
+})
+
 describe('permutation', () => {
   const swapper = { ...NEW_PROFILE, powers: ['permutation'], equipped: ['permutation'] }
   const countdown = sessionReducer(initialSession(swapper), {

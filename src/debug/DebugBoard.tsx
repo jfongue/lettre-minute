@@ -9,7 +9,7 @@ import type { PlayedWord, RunRecord } from '../domain/history'
 import type { RarityTier } from '../domain/rarity'
 import type { KeptWord, Run, Verdict } from '../domain/run'
 import { chooseCategory } from '../domain/unlocks'
-import type { Account, ChallengeDetail, ChallengePlayer, ChallengeSummary, ModerationStatus, ProfileReview, ReviewCard, SpiedProfile, Submission, SubmissionStatus } from '../lib/cloud'
+import type { Account, ChallengeDetail, ChallengePlayer, ChallengeSummary, ModerationStatus, PoolResult, ProfileReview, ReviewCard, SpiedProfile, Submission, SubmissionStatus } from '../lib/cloud'
 import type { ModeratorOfferReason } from '../domain/moderation'
 import type { AccountActions } from '../ui/AccountPanel'
 import { AchievementsPanel } from '../ui/AchievementsPanel'
@@ -75,7 +75,8 @@ import { IdeasAdminView } from './IdeasAdmin'
 import { FeaturesBoardView } from './FeaturesBoard'
 import { DuelScreen, Draft, Lobby, Over } from '../ui/DuelScreen'
 import { RankedNewsPop } from '../ui/RankedNewsPop'
-import { badgesStub, AwayScenario, FlowFoundScenario, FlowOverScenario, FlowPlayScenario, FlowSearchScenario, LadderScenario, MatchFoundScenario, MatchmakingScenario, QueuePillScenario, RankedOverScenario, ResumeScenario } from './rankedScenarios'
+import { badgesStub, AwayScenario, FlowFoundScenario, FlowOverScenario, FlowPlayScenario, FlowSearchScenario, LadderScenario, MatchFoundScenario, MatchmakingScenario, poolResult, QueuePillScenario, RankedOverScenario, ResumeScenario } from './rankedScenarios'
+import { PoolNewsPop } from '../ui/PoolResult'
 import { DuelBanner, DuelInviteCard, PlayTogether } from '../ui/PlayTogether'
 import { FEATURES, type FlagRow } from '../domain/features'
 import type { AdminIdea } from '../lib/cloud'
@@ -1078,6 +1079,7 @@ function OverScenario({
   after,
   account = NAMED,
   challengeState,
+  poolState,
   mine,
   requests = [],
   failing = false,
@@ -1090,6 +1092,8 @@ function OverScenario({
   after: Profile
   account?: Account
   challengeState?: ChallengeDetail | 'sending' | 'failed'
+  /** Le bilan d'une partie classée en différé, à la place de celui d'un défi. */
+  poolState?: PoolResult | 'sending' | 'failed'
   /** Les mots que le joueur a lui-même fait entrer, pour la marque discrète. */
   mine?: ReadonlySet<string>
   /** Les mots proposés pendant la partie, corrigés et retirés comme en vrai. */
@@ -1149,6 +1153,7 @@ function OverScenario({
       onReplay={onBack}
       onHome={onBack}
       challenge={challengeState}
+      pool={poolState}
       onChallengeChanged={noop}
       hidden={hidden}
       onPeek={() => setProfile((current) => spendReveal(current, todayKey()))}
@@ -2816,6 +2821,52 @@ const SCENARIOS: readonly Scenario[] = [
     how: 'Le joueur n’a pas accepté dans les vingt secondes : la file s’est arrêtée, « Relancer » la reprend',
     phase: 'home',
     render: (back) => <MatchmakingScenario kind="missed" onBack={back} />,
+  },
+  {
+    id: 'ranked-pool-search',
+    group: 'Duel classé',
+    title: 'Matchmaking : partie classée en différé proposée',
+    how: 'Fonctionnalité rankedPools ouverte : à l’heure où le bot partait, la recherche propose une partie contre ceux de ton niveau qui ont déjà joué, sans quitter la file',
+    phase: 'home',
+    render: (back) => <MatchmakingScenario kind="pool" onBack={back} />,
+  },
+  {
+    id: 'ranked-pool-over',
+    group: 'Duel classé',
+    title: 'Fin de partie en différé : bilan de la file',
+    how: 'Trois adversaires déjà passés : une victoire, une égalité, une défaite, et le rang qui monte',
+    phase: 'over',
+    render: (back) => <OverScenario after={afterRun(PROFILE, RUN)} poolState={poolResult()} onBack={back} />,
+  },
+  {
+    id: 'ranked-pool-alone',
+    group: 'Duel classé',
+    title: 'Fin de partie en différé : file ouverte',
+    how: 'Personne n’a encore joué cette grille : le bilan arrivera à l’accueil',
+    phase: 'over',
+    render: (back) => <OverScenario after={afterRun(PROFILE, RUN)} poolState={poolResult({ pairs: [] })} onBack={back} />,
+  },
+  {
+    id: 'ranked-pool-sending',
+    group: 'Duel classé',
+    title: 'Fin de partie en différé : envoi',
+    how: 'La partie n’a pas encore atteint sa file',
+    phase: 'over',
+    render: (back) => <OverScenario after={afterRun(PROFILE, RUN)} poolState="sending" onBack={back} />,
+  },
+  {
+    id: 'ranked-pool-news',
+    group: 'Duel classé',
+    title: 'Accueil : ta grille a été jouée',
+    how: 'Deux files dont d’autres ont joué la grille après toi, une à la fois ; « Continuer » passe à la suivante',
+    phase: 'home',
+    render: (back) => (
+      <PoolNewsPop
+        results={[poolResult(), poolResult({ pool: 'board-pool-2', pairs: poolResult().pairs.slice(2) })]}
+        onSeen={noop}
+        onClose={back}
+      />
+    ),
   },
   {
     id: 'duel-match-found',

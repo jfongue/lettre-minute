@@ -146,6 +146,7 @@ export type AdBreak = 'none' | 'spared' | 'shown' | 'unavailable'
 export const SERVER_FEATURES: readonly FeatureId[] = [
   'challenges',
   'duel',
+  'rankedPools',
   'realtime',
   'friends',
   'friendInvite',

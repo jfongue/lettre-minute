@@ -11,7 +11,7 @@ import type { DuelFact } from '../domain/duelLog'
 import { NO_USAGE } from '../domain/rarity'
 import type { Judge } from '../domain/run'
 import { buildWordPack, commonWord, findWord, lettersWithEnough, type WordPack } from '../domain/words'
-import type { DuelLadderRow, DuelLadderView, DuelOpponent, DuelRatingInfo } from '../lib/cloud'
+import type { DuelLadderRow, DuelLadderView, DuelOpponent, DuelRatingInfo, PoolResult } from '../lib/cloud'
 import { standing } from '../domain/ranked'
 import type { DuelTable, Seat } from '../state/duel'
 import type { DuelQueue, QueueState, WaitingInfo } from '../state/duelQueue'
@@ -46,7 +46,7 @@ function useBoardClock(start: number): number {
   return now
 }
 
-export type MatchmakingCase = 'searching' | 'long' | 'cooldown' | 'missed'
+export type MatchmakingCase = 'searching' | 'long' | 'cooldown' | 'missed' | 'pool' | 'poolSoon'
 
 /** La recherche, dans l'un de ses états ; « Annuler » et « Relancer » basculent pour de vrai. */
 export function MatchmakingScenario({ kind, onBack }: { kind: MatchmakingCase; onBack(): void }) {
@@ -55,14 +55,42 @@ export function MatchmakingScenario({ kind, onBack }: { kind: MatchmakingCase; o
   let state: QueueState
   if (stopped) state = { kind: 'idle', notice: kind === 'missed' ? 'missed' : null }
   else if (kind === 'cooldown') state = { kind: 'cooldown', until: 1000 + 3870 }
+  // L'heure du bot est passée (trois minutes au plus) : la partie en différé est proposée.
+  else if (kind === 'pool') state = { kind: 'searching', since: 1000 - 200, info: waiting(), offline: false, bounced: false }
   else if (kind === 'long') state = { kind: 'searching', since: 1000 - 74, info: waiting({ estimate: 40, searching: 0, playing: 3, publicTable: { id: 'public', seats: 2 } }), offline: false, bounced: true }
   else state = { kind: 'searching', since: 1000 - 12, info: waiting(), offline: false, bounced: false }
   const queue = boardQueue(state, now, { cancel: () => setStopped(true), start: () => setStopped(false) })
   return (
     <>
-      <DuelMatchmaking queue={queue} onBots={onBack} onPublic={onBack} onHome={onBack} onLadder={onBack} />
+      <DuelMatchmaking
+        queue={queue}
+        onBots={onBack}
+        onPool={kind === 'pool' || kind === 'poolSoon' ? onBack : undefined}
+        onPublic={onBack}
+        onHome={onBack}
+        onLadder={onBack}
+      />
     </>
   )
+}
+
+const AUBIN: AvatarChoice = { design: 12, ground: 'vert', shape: 'rouge', accent: 'creme' }
+const SELMA: AvatarChoice = { design: 30, ground: 'jaune', shape: 'bleu', accent: 'noir' }
+
+/** Le bilan d'une file classée en différé : trois adversaires, une promotion d'Argent II à Argent I. */
+export function poolResult(over: Partial<PoolResult> = {}): PoolResult {
+  return {
+    pool: 'board-pool',
+    score: 142,
+    pairs: [
+      { player: 'ondine', name: 'Ondine', avatar: ONDINE, mine: 158, theirs: 131, before: 1084, after: 1096 },
+      { player: 'aubin', name: 'Aubin', avatar: AUBIN, mine: 150, theirs: 150, before: 1096, after: 1097 },
+      { player: 'selma', name: 'Selma', avatar: SELMA, mine: 147, theirs: 176, before: 1097, after: 1091 },
+    ],
+    unseen: true,
+    rating: { ...ME_RATING, rating: 1091, games: 24 },
+    ...over,
+  }
 }
 
 /** L'adversaire trouvé : « Accepter » passe à l'attente de l'autre, qui accepte deux secondes plus tard. */

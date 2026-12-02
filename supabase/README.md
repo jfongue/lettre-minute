@@ -106,6 +106,9 @@ pris par `feature_flags` : cette migration-là a été renumérotée, jamais rej
 | `duel_ratings` | L'Elo de duel classé d'un compte : Elo, parties, victoires, record. Créé à 1000 au premier besoin, écrit par le seul `duel_settle`. Aucune politique. |
 | `duel_reports` | L'ordre d'arrivée qu'un appareil a rejoué à la fin d'une table classée (`duel_report`). Aucune politique. |
 | `duel_rating_changes` | Ce que le règlement d'une table a fait à chaque joueur : place, Elo avant et après. `duel_sync` le relit pour le bilan. Aucune politique. |
+| `duel_pools` | Une file classée en différé (0130) : langue, graine, catégories, Elo de référence de son ouvreur. Dix joueurs au plus, vingt-quatre heures. Aucune politique. |
+| `duel_pool_entries` | Une place prise dans une file : la partie envoyée (score, mots horodatés), ou un forfait à 0 point passé cinq minutes. Aucune politique. |
+| `duel_pool_pairs` | Chaque paire réglée d'une file, une fois pour toutes : scores réglés et Elo avant et après des deux joueurs. Aucune politique. |
 | `premium_grants` | Premium offert par un super modérateur depuis la page d'espionnage (`grant_premium`, 0091) : à part de `purchases`, pour que le revenu ne le compte pas et qu'il se reprenne sans toucher à un achat. Le client le lit par `my_premium_origin`. Aucune politique. |
 
 Fonctions d'écriture : `report_prompts(graine, langue, couples)` — le rapport

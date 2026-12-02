@@ -58,13 +58,6 @@ export function poolDeltas(first: number, second: number, firstK: number, second
   return [roundAway((firstK * (result - expectedScore(first, second))) / share), roundAway((secondK * (1 - result - expectedScore(second, first))) / share)]
 }
 
-/** Le score d'un fantôme à cette seconde de la partie : ce que la course montre. */
-export function ghostScoreAt(words: readonly Pick<ChallengeWord, 'points' | 'at'>[], seconds: number): number {
-  let score = 0
-  for (const word of words) if (word.at <= seconds) score += word.points
-  return score
-}
-
 /** Une paire réglée, vue par moi. */
 export interface PoolPair {
   player: string

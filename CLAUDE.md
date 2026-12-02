@@ -662,6 +662,21 @@ propre téléphone.
   rang (`standing`, `LeagueChip`) — Bronze III à Diamant I, et « Maître
   n° 1 à 10 » pour le top 10 du classement. Jamais de joueur ordinateur ni de
   table d'amis classés.
+- **Les files classées en différé remplacent le bot de niveau** (0130,
+  `src/domain/pool.ts`, fonctionnalité `rankedPools`) : à l'heure où le bot
+  partait, la recherche propose un bouton — rien ne part tout seul. Une file
+  est une graine du catalogue partagé, jouée en partie solo de 60 s sans
+  pouvoir, par des joueurs dont l'Elo est près de celui de son ouvreur ;
+  chacun court contre les parties déjà jouées (`rivals`, comme un défi).
+  Chaque partie qui arrive se règle **par paires, une fois pour toutes**,
+  contre chaque partie déjà là : un mot que l'autre n'a pas vaut ×1,25, et
+  l'Elo du duel bouge de `K × (résultat − attendu) / n`, `n` les adversaires
+  rencontrés à l'arrivée. `pool.ts` est le double de `duel_pool_pair_scores`
+  et `duel_pool_deltas` (`pool.test.ts` et `supabase/tests/52_ranked_pools.sql`
+  tiennent les mêmes cas). Seul l'arrivant compte une partie ; une place pas
+  jouée en cinq minutes se règle à 0 point. Le premier d'une file retrouve son
+  bilan à l'accueil (`poolNews`). Sans réponse du serveur, le bot de niveau
+  revient, sans enjeu (`casual`).
 - **Un mot trouvé pendant le tour d'un autre rend du temps** (`echo`,
   `echoWord`) : +1 s au premier de la table, +0,5 s ensuite, trois par joueur
   et par tour ; le mot reste caché à celui qui a la main. C'est une règle du

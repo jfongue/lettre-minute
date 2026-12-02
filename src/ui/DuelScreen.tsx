@@ -30,10 +30,10 @@ import { achievementIcon, achievementReward, newlyEarnedAchievements } from '../
 import { inGround, type AvatarChoice } from '../domain/avatar'
 import { levelFor, levelProgress, type Profile } from '../domain/progression'
 import { categoryText, formatNumber, useT } from '../i18n'
-import { botMatchAfter, overdue, standing, tierOrder } from '../domain/ranked'
+import { botMatchAfter, overdue } from '../domain/ranked'
 import { clockOf, estimateText } from './rankedText'
 import type { DuelQueue } from '../state/duelQueue'
-import { LeagueChip, LeagueMark, TierMark, tierText } from './League'
+import { LeagueChip, LeagueMark } from './League'
 import { capitalized } from '../domain/text'
 import { armSound, sound, tierSound } from '../lib/sound'
 import { host } from '../platform'
@@ -43,6 +43,7 @@ import { Burst, LetterMark, Shape, TierTag } from './bauhaus'
 import { CategoryIcon } from './CategoryIcon'
 import { achievementText } from './achievementText'
 import { categoryMotif, motifAt, onTint, type Motif, type Tint } from './motifs'
+import { RankShift } from './RankShift'
 import { reducedMotion, useTween } from './useCountUp'
 import { useLongPress } from './useLongPress'
 import { DuelTutorial } from './DuelTutorial'
@@ -1166,7 +1167,7 @@ export function Over({ table }: { table: DuelTable }) {
               )
             })}
           </ol>
-          {table.ranked ? <DuelRank table={table} show={done} /> : null}
+          {table.ranked ? <RankShift rating={table.rating} show={done} /> : null}
           {table.payout ? <DuelXp payout={table.payout} avatar={me?.avatar ?? null} show={done} /> : null}
         </div>
         <div className={`stack duel-actions${done ? ' duel-actions--in' : ''}`}>
@@ -1200,66 +1201,6 @@ export function Over({ table }: { table: DuelTable }) {
 
 const XP_MS = 1100
 const XP_DELAY_MS = 300
-
-/**
- * Ce que le duel classé a fait de mon rang, au bilan — jamais l'Elo, qui reste
- * le calcul du serveur : le rang atteint, la jauge de sa division qui avance
- * ou recule, et une promotion ou une rétrogradation dite en clair. Le serveur
- * règle la table un instant après la fin — d'ici là, « le classement se
- * règle » ; une table annulée le dit aussi.
- */
-function DuelRank({ table, show }: { table: DuelTable; show: boolean }) {
-  const t = useT()
-  const rating = table.rating
-  const settled = !!rating?.settled && !rating.voided
-  const from = rating?.before ?? 0
-  const to = settled ? rating!.after : from
-  const games = rating?.games ?? 0
-  const value = useTween(show && settled ? to : from, XP_MS, from, XP_DELAY_MS)
-  const before = standing({ rating: from, games: Math.max(0, games - 1) })
-  const after = standing({ rating: to, games }, rating?.rank ?? null)
-  const moved = tierOrder(after.tier) - tierOrder(before.tier)
-  const shown = standing({ rating: Math.round(value), games }, rating?.rank ?? null)
-  useEffect(() => {
-    if (show && settled && moved > 0) sound.levelUp()
-  }, [moved, settled, show])
-  return (
-    <section className={`duel-elo${show ? ' duel-elo--in' : ''}`} aria-label={t.ranked.overTitle}>
-      <div className="spread">
-        <p className="section-title">{t.ranked.overTitle}</p>
-        {settled && to !== from ? (
-          <p className={`duel-elo__delta${to < from ? ' duel-elo__delta--loss' : ''}`}>
-            <span aria-hidden="true">{to > from ? '▲' : '▼'}</span> {to > from ? t.ranked.rising : t.ranked.falling}
-          </p>
-        ) : null}
-      </div>
-      {settled ? (
-        <>
-          <div className="duel-elo__row">
-            <TierMark tier={shown.tier} className="duel-elo__mark" />
-            <b className="duel-elo__value">{tierText(t, after.tier)}</b>
-          </div>
-          <div className="progress duel-elo__bar" aria-hidden="true">
-            <span style={{ '--ratio': shown.progress } as CSSProperties} />
-          </div>
-          {moved > 0 ? (
-            <p className="duel-elo__news">
-              <b>{t.ranked.promoted(tierText(t, after.tier))}</b>
-            </p>
-          ) : moved < 0 ? (
-            <p className="duel-elo__news duel-elo__news--down">
-              <b>{t.ranked.demoted(tierText(t, after.tier))}</b>
-            </p>
-          ) : null}
-        </>
-      ) : (
-        <p className="note" role="status">
-          {rating?.voided ? t.ranked.overVoided : t.ranked.overSettling}
-        </p>
-      )}
-    </section>
-  )
-}
 
 /**
  * Ce que le duel m'a rapporté, comme au bilan d'une partie seule : l'XP qui
@@ -1432,12 +1373,19 @@ function Notice({
 export function DuelMatchmaking({
   queue,
   onBots,
+  onPool,
   onPublic,
   onHome,
   onLadder,
 }: {
   queue: DuelQueue
   onBots(): void
+  /**
+   * Les files classées en différé (0130) : à l'heure où le bot partait, la
+   * recherche propose une partie contre ceux de ton niveau qui ont déjà joué,
+   * sans quitter la file tant que le joueur n'a pas choisi. Absent, le bot.
+   */
+  onPool?(): void
   /** Une table publique attend du monde : on s'y assoit d'un geste, hors classement. */
   onPublic(table: string): void
   /** Revenir à l'accueil en gardant sa place dans la file. */
@@ -1463,6 +1411,7 @@ export function DuelMatchmaking({
   const late = overdue(waited, estimate)
   // Sans adversaire, un bot de ton niveau prend la place à cette heure-là.
   const botIn = Math.max(0, botMatchAfter(estimate) - waited)
+  const poolDue = !!onPool && state.kind === 'searching' && !state.offline && botIn <= 0
 
   return (
     <main className="stage stage--duel">
@@ -1532,7 +1481,10 @@ export function DuelMatchmaking({
                   : t.duel.matchLead}
             </p>
             {state.kind === 'searching' && state.bounced ? <p className="duel-wait__bounced">{t.ranked.bounced}</p> : null}
-            {state.kind === 'searching' && !state.offline ? <p className="note duel-wait__bot">{t.ranked.botSoon(clockOf(botIn))}</p> : null}
+            {state.kind === 'searching' && !state.offline && !poolDue ? (
+              <p className="note duel-wait__bot">{onPool ? t.ranked.poolSoon(clockOf(botIn)) : t.ranked.botSoon(clockOf(botIn))}</p>
+            ) : null}
+            {poolDue ? <p className="note duel-wait__bot">{t.ranked.poolReady}</p> : null}
           </section>
         )}
         </div>
@@ -1550,6 +1502,23 @@ export function DuelMatchmaking({
             >
               <span className="duel-cta__label">
                 <span>{t.duel.playBots}</span>
+              </span>
+              <PlayGlyph />
+            </button>
+          ) : null}
+          {poolDue ? (
+            <button
+              type="button"
+              className="btn btn--play btn--block duel-cta duel-search__pool"
+              onClick={() => {
+                armSound()
+                sound.go()
+                onPool!()
+              }}
+            >
+              <span className="duel-cta__label">
+                <span>{t.ranked.poolCta}</span>
+                <small>{t.ranked.poolCtaNote}</small>
               </span>
               <PlayGlyph />
             </button>

@@ -13,6 +13,7 @@ import { backfillCounters, type Profile } from '../domain/progression'
 import type { PromptRecord } from '../domain/prompts'
 import type { RarityTier } from '../domain/rarity'
 import { promptKey, promptOutcomes, type Run } from '../domain/run'
+import type { PoolPair } from '../domain/pool'
 import { acceptable } from '../domain/wordShape'
 import { parseMetric, weeklyValue, type WeeklyMeasures, type WeeklyMetric } from '../domain/weekly'
 import { withBotRuns } from '../state/botRuns'
@@ -2703,6 +2704,105 @@ export function fetchDuelRating(): Promise<DuelRatingInfo | null> {
     const { data, error } = await supabase!.rpc('duel_my_rating')
     return error || !data ? null : parseRatingInfo(data)
   }, null)
+}
+
+/** Une partie déjà jouée d'une file classée, que la mienne affronte (0130). */
+export interface PoolGhost {
+  player: string
+  name: string
+  avatar: AvatarChoice
+  score: number
+  /** Ses mots sans leurs lettres : la course n'en montre que les points, à leur heure. */
+  words: Pick<ChallengeWord, 'points' | 'at'>[]
+}
+
+export interface PoolSeat {
+  pool: string
+  seed: number
+  lang: string
+  categories: string[]
+  ghosts: PoolGhost[]
+}
+
+/** `refused` : pas de place à prendre (pause, trop tôt, fermé) — l'écran retombe sur le bot sans enjeu. */
+export type PoolJoinAnswer = { status: 'joined'; seat: PoolSeat } | { status: 'refused' }
+
+export interface PoolResult {
+  pool: string
+  score: number
+  pairs: (PoolPair & { avatar: AvatarChoice })[]
+  /** Un règlement que je n'ai pas encore lu. */
+  unseen: boolean
+  rating: DuelRatingInfo
+}
+
+function parsePoolResult(value: unknown): PoolResult {
+  const row = (value ?? {}) as Record<string, unknown>
+  return {
+    pool: text(row.pool),
+    score: Number(row.score) || 0,
+    pairs: ((row.pairs ?? []) as Record<string, unknown>[]).map((pair) => ({
+      player: text(pair.player),
+      name: text(pair.name),
+      avatar: parseAvatar(pair.avatar),
+      mine: Number(pair.mine) || 0,
+      theirs: Number(pair.theirs) || 0,
+      before: Number(pair.before) || 0,
+      after: Number(pair.after) || 0,
+    })),
+    unseen: row.unseen === true,
+    rating: parseRatingInfo(row),
+  }
+}
+
+/** Prendre une place dans une file de mon niveau, ou en ouvrir une sur cette graine. Null sans serveur. */
+export function joinRankedPool(lang: string, seed: number, categories: readonly string[]): Promise<PoolJoinAnswer | null> {
+  return guard(async () => {
+    const { data, error } = await supabase!.rpc('duel_pool_join', { p_lang: lang, p_seed: seed, p_categories: categories })
+    const row = data as Record<string, unknown> | null
+    if (error || !row) return null
+    if (row.status !== 'joined') return { status: 'refused' as const }
+    return {
+      status: 'joined' as const,
+      seat: {
+        pool: text(row.pool),
+        seed: Number(row.seed) || 0,
+        lang: text(row.lang),
+        categories: ((row.categories ?? []) as unknown[]).map(text),
+        ghosts: ((row.ghosts ?? []) as Record<string, unknown>[]).map((ghost) => ({
+          player: text(ghost.player),
+          name: text(ghost.name),
+          avatar: parseAvatar(ghost.avatar),
+          score: Number(ghost.score) || 0,
+          words: ((ghost.words ?? []) as Record<string, unknown>[]).map((word) => ({ points: Number(word.points) || 0, at: Number(word.at) || 0 })),
+        })),
+      },
+    }
+  }, null)
+}
+
+/** La partie jouée dans sa file : le serveur la règle contre chaque partie déjà là et rend mon bilan. */
+export function submitPoolRun(pool: string, run: Run): Promise<PoolResult | null> {
+  return guard(async () => {
+    const { data, error } = await supabase!.rpc('duel_pool_submit', { p_pool: pool, p_score: run.score, p_words: challengeWordsOf(run) })
+    const row = data as Record<string, unknown> | null
+    return error || !row || row.status !== 'settled' ? null : parsePoolResult(row)
+  }, null)
+}
+
+/** Mes files dont un règlement attend d'être lu : ceux qui ont joué après moi. */
+export function fetchPoolResults(): Promise<PoolResult[] | null> {
+  return guard(async () => {
+    const { data, error } = await supabase!.rpc('duel_pool_results')
+    return error ? null : ((data ?? []) as unknown[]).map(parsePoolResult)
+  }, null)
+}
+
+export function markPoolSeen(pool: string): Promise<boolean> {
+  return guard(async () => {
+    const { error } = await supabase!.rpc('duel_pool_seen', { p_pool: pool })
+    return !error
+  }, false)
 }
 
 export interface DuelLadderRow extends DuelRatingInfo {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ghostScoreAt, pairOutcome, pairScores, poolDeltas, poolTally } from './pool'
+import { pairOutcome, pairScores, poolDeltas, poolTally } from './pool'
 
 const word = (categoryId: string, key: string, points: number, at = 0) => ({ categoryId, key, points, at })
 
@@ -37,13 +37,7 @@ describe('poolDeltas', () => {
   })
 })
 
-describe('the race and the recap', () => {
-  it('shows a ghost’s score as its words came', () => {
-    const words = [word('a', 'x', 10, 4), word('a', 'y', 5, 12)]
-    expect(ghostScoreAt(words, 3)).toBe(0)
-    expect(ghostScoreAt(words, 4)).toBe(10)
-    expect(ghostScoreAt(words, 60)).toBe(15)
-  })
+describe('the recap', () => {
   it('tallies a pool from its pairs', () => {
     expect(pairOutcome(3, 3)).toBe('draw')
     const pairs = [

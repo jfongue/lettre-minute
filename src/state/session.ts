@@ -39,6 +39,8 @@ export interface Session {
   swapsLeft: number
   /** The challenge this run is played for, or null for a solo run. */
   challengeId: string | null
+  /** La file classée en différé où cette partie a pris sa place (0130), ou null. */
+  poolId: string | null
   /** The run is an attempt at the challenge of the moment: shared, never pushed, never counted for progress. */
   weekly: boolean
   /** What is in the field right now, judged on every keystroke. */
@@ -99,6 +101,8 @@ export type SessionAction =
        * settings the server froze for it (`challenges.tuning`, 0125).
        */
       challenge?: { id: string; powers: readonly PowerId[]; tuning?: RunTuning }
+      /** Une place dans une file classée : la graine de tous, sans pouvoir, aux réglages par défaut. */
+      pool?: { id: string }
       /** Les pouvoirs sont fermés à ce joueur : la partie se joue sans, même portés. */
       noPowers?: boolean
       /**
@@ -166,6 +170,7 @@ export function initialSession(profile: Profile): Session {
     reserve: [],
     swapsLeft: 0,
     challengeId: null,
+    poolId: null,
     weekly: false,
     draft: '',
     live: null,
@@ -189,9 +194,10 @@ export function sessionReducer(session: Session, action: SessionAction): Session
       const { challenge } = action
       const mode = action.mode ?? 'solo'
       // Un mode de la réserve ne se joue pas avec un pouvoir.
-      const powers = action.noPowers || !countsForProgress(mode) ? [] : challenge ? challenge.powers : equippedPowers(session.profile)
+      const pool = action.pool ?? null
+      const powers = action.noPowers || pool || !countsForProgress(mode) ? [] : challenge ? challenge.powers : equippedPowers(session.profile)
       // A challenge avoids nothing: every player's draw must follow the seed alone.
-      const shared = Boolean(challenge) || action.weekly === true
+      const shared = Boolean(challenge) || Boolean(pool) || action.weekly === true
       const avoid = shared ? [] : session.profile.lastPrompts
       // Un mode de la réserve ne compte pour rien : la mémoire du Professeur
       // ne s'y joue ni ne s'y consomme.
@@ -206,6 +212,7 @@ export function sessionReducer(session: Session, action: SessionAction): Session
         reserve: shared || !countsForProgress(mode) ? [] : action.reserve,
         swapsLeft: !challenge && powers.includes('permutation') ? (POWER_CHARGES.permutation ?? 0) : 0,
         challengeId: challenge?.id ?? null,
+        poolId: pool?.id ?? null,
         weekly: action.weekly === true,
         levelBefore: levelFor(session.profile.xp),
         profileBefore: session.profile,
@@ -400,7 +407,7 @@ case 'rating-asked': {
         // historique — son score ne vit qu'à l'écran.
         profile: professorLearned(session, run, !countsForProgress(run.mode) || session.weekly
           ? session.profile
-          : (session.challengeId ? applyChallengeRun : applyRun)(plusRunCounted(session, run), {
+          : (session.challengeId || session.poolId ? applyChallengeRun : applyRun)(plusRunCounted(session, run), {
               score: run.score,
               words: run.found.map((found) => found.word),
               bestCombo: run.bestCombo,
@@ -445,7 +452,7 @@ function professorLearned(session: Session, run: Run, profile: Profile): Profile
 
 /** A solo run is what shows Premium's filters and previews at work: a challenge deals its own categories. */
 function plusRunCounted(session: Session, run: Run): Profile {
-  if (session.challengeId) return session.profile
+  if (session.challengeId || session.poolId) return session.profile
   const premieres = premiereCategoryIds()
   return countPlusRun(session.profile, {
     filtersActive: bannedOf(session.profile, ownedCategoryIds(session.profile)).length,

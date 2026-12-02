@@ -276,7 +276,7 @@ export function awardTrophies(entries: readonly ChallengeEntry[]): Trophy[] {
 }
 
 /** A rival's score at this second of their run: the race replays them as if they were playing now. */
-export function scoreAt(words: readonly ChallengeWord[], seconds: number): number {
+export function scoreAt(words: readonly Pick<ChallengeWord, 'points' | 'at'>[], seconds: number): number {
   let score = 0
   for (const word of words) if (word.at <= seconds) score += word.points
   return score

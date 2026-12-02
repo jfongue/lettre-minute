@@ -104,9 +104,14 @@ language sql immutable as $$
   ]
 $$;
 
+-- Le serveur ne connaît ni Premium ni le défaut du code : il ne refuse que la
+-- fonctionnalité fermée à tous les publics, et l'écran garde le reste.
 create function public.duel_pools_closed() returns boolean
 language sql stable security definer set search_path = public as $$
-  select exists (select 1 from public.feature_flags where feature = 'rankedPools' and everyone = 'off')
+  select exists (
+    select 1 from public.feature_flags
+     where feature = 'rankedPools' and everyone = 'off' and moderator = 'off' and premium = 'off' and super_moderator = 'off'
+  )
 $$;
 
 -- Règle la partie de `p_player` contre chaque partie arrivée de la file qui ne
@@ -211,7 +216,9 @@ end;
 $$;
 
 -- Ce qu'un joueur voit d'une file : sa graine, ses catégories et les parties
--- déjà arrivées des autres (les fantômes), mots horodatés compris.
+-- déjà arrivées des autres (les fantômes). D'un mot, seulement ses points et
+-- son heure, ce que la course montre : ses lettres donneraient les réponses
+-- de la grille à qui ne l'a pas encore jouée.
 create function public.duel_pool_json(p_pool uuid) returns jsonb
 language sql stable security definer set search_path = public as $$
   select jsonb_build_object(
@@ -222,7 +229,8 @@ language sql stable security definer set search_path = public as $$
     'categories', to_jsonb(p.categories),
     'ghosts', coalesce((
       select jsonb_agg(jsonb_build_object(
-        'player', e.player, 'name', pr.display_name, 'avatar', pr.avatar, 'score', e.score, 'words', e.words
+        'player', e.player, 'name', pr.display_name, 'avatar', pr.avatar, 'score', e.score,
+        'words', coalesce((select jsonb_agg(jsonb_build_object('points', w->'points', 'at', w->'at')) from jsonb_array_elements(e.words) w), '[]'::jsonb)
       ) order by e.played_at)
       from public.duel_pool_entries e join public.profiles pr on pr.id = e.player
       where e.pool = p.id and e.player <> auth.uid() and e.played_at is not null and not e.forfeited
