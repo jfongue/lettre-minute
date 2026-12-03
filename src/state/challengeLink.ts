@@ -34,12 +34,30 @@ export function challengeCodeIn(text: string | null | undefined): string | null 
 /**
  * The link a player shares: the invitation page, which sends each device its
  * own way — or, once deployed, the preview Worker in front of it
- * (`VITE_CHALLENGE_LINK_BASE`, worker/challenge-preview), which shows chat
- * apps this challenge's own card and sends people on to the same page.
+ * (`VITE_CHALLENGE_LINK_BASE`, worker/challenge-preview), whose card in a chat
+ * app reads « Viens jouer à Lettre Minute avec <from> ». The Worker reads no
+ * server: the sharer's name and the challenge's language ride in the link
+ * (`de`, `l`), and the invitation page ignores them.
  */
-export function challengeUrl(code: string, base: string | undefined = import.meta.env.VITE_CHALLENGE_LINK_BASE): string {
+export function challengeUrl(
+  code: string,
+  sharer: { from?: string | null; lang?: string | null } = {},
+  base: string | undefined = import.meta.env.VITE_CHALLENGE_LINK_BASE,
+): string {
   const preview = base?.trim().replace(/\/+$/, '')
-  return preview ? `${preview}/defi/${code}` : `${WEB_URL}invite.html?d=${code}`
+  if (!preview) return `${WEB_URL}invite.html?d=${code}`
+  const params = new URLSearchParams()
+  const from = sharerName(sharer.from)
+  if (from) params.set('de', from)
+  if (sharer.lang && /^[a-z]{2}$/.test(sharer.lang)) params.set('l', sharer.lang)
+  const query = params.toString()
+  return `${preview}/defi/${code}${query ? `?${query}` : ''}`
+}
+
+/** A name fit for a link and a card's title; the Worker trims it the same way. */
+export function sharerName(name: string | null | undefined): string | null {
+  const clean = (name ?? '').replace(/[\p{C}<>]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 24).trim()
+  return clean || null
 }
 
 /** What the clipboard keeps for an install that went round the store's link. */

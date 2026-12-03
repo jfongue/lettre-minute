@@ -7,6 +7,7 @@ import {
   loadChallengeCode,
   rememberSeenPlayers,
   seenPlayers,
+  sharerName,
 } from './challengeLink'
 
 describe('challengeCodeIn', () => {
@@ -21,9 +22,18 @@ describe('challengeCodeIn', () => {
   })
 
   it('leads through the preview Worker once its address is set, and reads back from it', () => {
-    expect(challengeUrl('K7X2Q9', '')).toBe('https://jfongue.github.io/lettre-minute/invite.html?d=K7X2Q9')
-    expect(challengeUrl('K7X2Q9', 'https://defi.example.org/')).toBe('https://defi.example.org/defi/K7X2Q9')
-    expect(challengeCodeIn(challengeUrl('K7X2Q9', 'https://defi.example.org'))).toBe('K7X2Q9')
+    expect(challengeUrl('K7X2Q9', { from: 'Jérémy' }, '')).toBe('https://jfongue.github.io/lettre-minute/invite.html?d=K7X2Q9')
+    expect(challengeUrl('K7X2Q9', {}, 'https://defi.example.org/')).toBe('https://defi.example.org/defi/K7X2Q9')
+    expect(challengeUrl('K7X2Q9', { from: 'Jérémy D.', lang: 'fr' }, 'https://defi.example.org')).toBe(
+      'https://defi.example.org/defi/K7X2Q9?de=J%C3%A9r%C3%A9my+D.&l=fr',
+    )
+    expect(challengeCodeIn(challengeUrl('K7X2Q9', { from: 'Jérémy', lang: 'fr' }, 'https://defi.example.org'))).toBe('K7X2Q9')
+  })
+
+  it('keeps a sharer’s name short and harmless', () => {
+    expect(sharerName('  <b>Jé\u0000rémy</b>  ')).toBe('bJérémy/b')
+    expect(sharerName('x'.repeat(40))).toHaveLength(24)
+    expect(sharerName('   ')).toBeNull()
   })
 
   it('refuses what a code cannot be', () => {

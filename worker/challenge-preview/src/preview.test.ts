@@ -1,23 +1,20 @@
 import { describe, expect, it } from 'vitest'
-import { cardTree } from './card'
-import { descriptionOf, inviteUrl, isCrawler, ogPage, routeOf, titleOf, type Preview } from './preview'
+import { fr } from '../../../src/i18n/fr'
+import { en } from '../../../src/i18n/en'
+import { de } from '../../../src/i18n/de'
+import { es } from '../../../src/i18n/es'
+import { it as italian } from '../../../src/i18n/it'
+import { nl } from '../../../src/i18n/nl'
+import { pt } from '../../../src/i18n/pt'
+import { challengeUrl } from '../../../src/state/challengeLink'
+import { fromOf, inviteUrl, isCrawler, ogPage, routeOf, TEXTS, titleOf } from './preview'
 
-const preview: Preview = {
-  code: 'ABC234',
-  owner_name: 'Jérémy',
-  lang: 'fr',
-  category_ids: ['pays', 'couleurs'],
-  owner_score: 1234,
-  best_score: 1500,
-  played: 3,
-  finished: false,
-}
+const link = (query: string) => new URL(`https://defi.example/defi/ABC234${query}`)
 
 describe('routeOf', () => {
   it('reads the code from every shape of link', () => {
-    for (const path of ['/defi/ABC234', '/d/abc234', '/ABC234', '/?d=ABC234', '/?defi=abc234', '/defi/ABC234/'])
-      expect(routeOf(new URL(`https://defi.example${path}`))).toEqual({ code: 'ABC234', image: false })
-    expect(routeOf(new URL('https://defi.example/defi/ABC234.png?v=1'))).toEqual({ code: 'ABC234', image: true })
+    for (const path of ['/defi/ABC234', '/d/abc234', '/ABC234', '/?d=ABC234', '/?defi=abc234', '/defi/ABC234/', '/defi/ABC234?de=X&l=en'])
+      expect(routeOf(new URL(`https://defi.example${path}`))).toEqual({ code: 'ABC234' })
   })
 
   it('refuses what no challenge could be called', () => {
@@ -36,50 +33,45 @@ describe('isCrawler', () => {
   })
 })
 
+describe('the title', () => {
+  it('invites to play with the sharer, in the challenge’s language', () => {
+    expect(titleOf(link('?de=J%C3%A9r%C3%A9my&l=fr'))).toBe('Viens jouer à Lettre Minute avec Jérémy')
+    expect(titleOf(link('?de=Sam&l=en'))).toBe('Come play Letter Minute with Sam')
+    expect(titleOf(link('?de=Sam&l=xx'))).toBe('Viens jouer à Lettre Minute avec Sam')
+  })
+
+  it('reads the link the game builds', () => {
+    const url = new URL(challengeUrl('ABC234', { from: 'Jérémy D.', lang: 'it' }, 'https://defi.example'))
+    expect(routeOf(url)).toEqual({ code: 'ABC234' })
+    expect(titleOf(url)).toBe('Vieni a giocare a Lettera Minuto con Jérémy D.')
+  })
+
+  it('invites alone without a name, or with the anonymous one', () => {
+    expect(titleOf(link(''))).toBe('Viens jouer à Lettre Minute')
+    expect(titleOf(link('?de=Anonyme'))).toBe('Viens jouer à Lettre Minute')
+    expect(fromOf(link(`?de=${'x'.repeat(60)}`))).toHaveLength(24)
+  })
+
+  it('names the game as the game does', () => {
+    const names = { fr, en, de, es, it: italian, nl, pt }
+    for (const [lang, messages] of Object.entries(names)) expect(TEXTS[lang]!.appName).toBe(messages.appName.join(' '))
+  })
+})
+
 describe('the page', () => {
-  it('names who challenges and the score to beat, in the challenge’s language', () => {
-    expect(titleOf(preview, 'Lettre Minute')).toBe('Jérémy te défie · 1 234 pts à battre')
-    expect(titleOf({ ...preview, lang: 'en', owner_name: 'Anonyme' }, 'Letter Minute')).toBe('A challenge awaits you · 1,234 pts to beat')
-    expect(titleOf({ ...preview, owner_score: null, best_score: null }, 'Lettre Minute')).toBe('Jérémy te défie · Lettre Minute')
-  })
-
-  it('lists the categories, and says when the challenge is over', () => {
-    expect(descriptionOf(preview, ['Pays', 'Couleurs'])).toBe('Pays · Couleurs — 3 joueurs l’ont déjà relevé')
-    expect(descriptionOf({ ...preview, finished: true }, ['Pays'])).toBe('Ce défi est terminé.')
-  })
-
   it('escapes a name typed by a player', () => {
     const html = ogPage({
-      title: titleOf({ ...preview, owner_name: '<b>"x"</b>' }, 'Lettre Minute'),
+      title: titleOf(link('?de=%22x%22%20%26%20<b>')),
       description: 'd',
       url: 'https://defi.example/defi/ABC234',
-      image: 'https://defi.example/defi/ABC234.png',
+      image: 'https://example.org/invite-card.png',
       lang: 'fr',
       appName: 'Lettre Minute',
       invite: inviteUrl('https://example.org/invite.html', 'ABC234'),
     })
-    expect(html).toContain('&lt;b&gt;&quot;x&quot;&lt;/b&gt;')
+    expect(html).toContain('avec &quot;x&quot; &amp; b')
     expect(html).not.toContain('<b>')
     expect(html).toContain('<meta property="og:image:width" content="1200">')
     expect(html).toContain('href="https://example.org/invite.html?d=ABC234"')
-  })
-})
-
-describe('the picture', () => {
-  it('says who challenges, the score and the categories', () => {
-    const text = JSON.stringify(
-      cardTree({
-        appName: ['Lettre', 'Minute'],
-        lead: ['', ' te défie'],
-        owner: 'Jérémy',
-        leadAnonymous: 'Un défi t’attend',
-        points: '1 234',
-        pts: 'pts',
-        inSeconds: 'à battre en 60 secondes',
-        categories: ['Pays', 'Couleurs'],
-        footer: '3 joueurs l’ont déjà relevé',
-      }),
-    )
-    for (const part of ['LETTRE MINUTE', 'Jérémy', 'te défie', '1 234', 'Pays', 'Couleurs', '3 joueurs']) expect(text).toContain(part)
   })
 })

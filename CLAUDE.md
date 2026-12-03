@@ -628,10 +628,11 @@ propre téléphone.
   sur un canvas (`resultCard.ts`), ne nomme aucun mot d'un défi, et part par le
   plugin natif `ShareImage` (pas de module Filesystem). L'aperçu d'un lien
   dans une messagerie vient d'un Worker Cloudflare (`worker/challenge-preview/`,
-  son README) : page Open Graph et image 1200 × 630 propres au défi pour les
-  robots, redirection vers `invite.html?d=…` pour les personnes. Le lien ne
-  passe par lui que si `VITE_CHALLENGE_LINK_BASE` est posée ; ses noms de
-  catégories sont une copie (`names.json`) que `names.test.ts` tient à l'i18n.
+  son README) : « Viens jouer à Lettre Minute avec <nom> » pour les robots,
+  redirection vers `invite.html?d=…` pour les personnes. **Il ne lit jamais
+  Supabase** : le nom et la langue voyagent dans le lien (`?de=…&l=…`,
+  `challengeUrl`), l'image est `invite-card.png`. Le lien ne passe par lui que
+  si `VITE_CHALLENGE_LINK_BASE` est posée.
 - **Le duel est dans l'app, derrière le bouton des défis** : quand la
   fonctionnalité `duel` est ouverte, « Créer un défi » passe par l'écran de choix
   (`PlayTogether`) entre le duel en direct et le défi 24 h. Une invitation à une

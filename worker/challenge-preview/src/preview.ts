@@ -1,119 +1,76 @@
 /**
  * What a chat app's crawler reads behind a challenge's link: an Open Graph
- * page per code, its title naming who challenges and the score to beat, its
- * picture drawn for that challenge (card.ts). A person never sees it: they go
- * on to the invitation page (`invite.html?d=…`), which sends each device its
- * own way. Pure, so that the main suite tests it without the Worker.
+ * page whose title invites to play with the one who shared it, « Viens jouer
+ * à Lettre Minute avec Jérémy », under the game's own picture. Nothing is
+ * asked of the game's server: the name and the language ride in the link
+ * (`?de=…&l=…`, challengeUrl in src/state/challengeLink.ts), so a link sent to
+ * a thousand chats costs Supabase nothing. A person never sees this page: they
+ * go on to the invitation page (`invite.html?d=…`), which sends each device
+ * its own way. Pure, so that the main suite tests it without the Worker.
  */
 
-/** `challenge_preview` (0133) as the public REST endpoint returns it; only what the preview reads. */
-export interface Preview {
-  code: string
-  owner_name?: string | null
-  lang?: string | null
-  category_ids?: string[] | null
-  owner_score?: number | null
-  best_score?: number | null
-  played?: number | null
-  finished?: boolean | null
-}
-
 export interface PageText {
-  /** « <owner> te défie » around the name. */
-  lead: readonly [string, string]
-  leadAnonymous: string
-  /** The points to beat, already formatted, then « en 60 secondes ». */
-  toBeat(points: string): string
-  pts: string
-  inSeconds: string
-  players(count: number): string
-  finished: string
-  /** When the code leads to nothing: the game's own pitch. */
-  pitch: string
+  /** The game's name in this language. */
+  appName: string
+  invite(appName: string, from: string): string
+  inviteAlone(appName: string): string
+  description: string
 }
 
-// The invitation page's words (src/invite.ts), split for a title and a picture.
+// The game's own names (src/i18n/*.ts, appName); CrazyGames calls it Letter Minute everywhere.
 export const TEXTS: Record<string, PageText> = {
   fr: {
-    lead: ['', ' te défie'],
-    leadAnonymous: 'Un défi t’attend',
-    toBeat: (points) => `${points} pts à battre`,
-    pts: 'pts',
-    inSeconds: 'à battre en 60 secondes',
-    players: (count) => (count > 1 ? `${count} joueurs l’ont déjà relevé` : 'Sois le premier à le relever'),
-    finished: 'Ce défi est terminé.',
-    pitch: 'Une lettre, une catégorie, une minute.',
+    appName: 'Lettre Minute',
+    invite: (app, from) => `Viens jouer à ${app} avec ${from}`,
+    inviteAlone: (app) => `Viens jouer à ${app}`,
+    description: 'Une lettre, une catégorie, une minute. Relève le défi et vois qui finit premier.',
   },
   en: {
-    lead: ['', ' challenges you'],
-    leadAnonymous: 'A challenge awaits you',
-    toBeat: (points) => `${points} pts to beat`,
-    pts: 'pts',
-    inSeconds: 'to beat in 60 seconds',
-    players: (count) => (count > 1 ? `${count} players have taken it up` : 'Be the first to take it up'),
-    finished: 'This challenge is over.',
-    pitch: 'One letter, one category, one minute.',
+    appName: 'Letter Minute',
+    invite: (app, from) => `Come play ${app} with ${from}`,
+    inviteAlone: (app) => `Come play ${app}`,
+    description: 'One letter, one category, one minute. Take up the challenge and see who comes out on top.',
   },
   de: {
-    lead: ['', ' fordert dich heraus'],
-    leadAnonymous: 'Eine Herausforderung wartet auf dich',
-    toBeat: (points) => `${points} Pkt. zu schlagen`,
-    pts: 'Pkt.',
-    inSeconds: 'in 60 Sekunden zu schlagen',
-    players: (count) => (count > 1 ? `${count} Spieler haben sie schon angenommen` : 'Nimm sie als Erster an'),
-    finished: 'Diese Herausforderung ist vorbei.',
-    pitch: 'Ein Buchstabe, eine Kategorie, eine Minute.',
+    appName: 'Letter Minute',
+    invite: (app, from) => `Spiel ${app} mit ${from}`,
+    inviteAlone: (app) => `Spiel ${app}`,
+    description: 'Ein Buchstabe, eine Kategorie, eine Minute. Nimm die Herausforderung an und sieh, wer gewinnt.',
   },
   es: {
-    lead: ['', ' te reta'],
-    leadAnonymous: 'Un reto te espera',
-    toBeat: (points) => `${points} pts que superar`,
-    pts: 'pts',
-    inSeconds: 'que superar en 60 segundos',
-    players: (count) => (count > 1 ? `${count} jugadores ya lo han aceptado` : 'Sé el primero en aceptarlo'),
-    finished: 'Este reto ha terminado.',
-    pitch: 'Una letra, una categoría, un minuto.',
+    appName: 'Letra Minuto',
+    invite: (app, from) => `Ven a jugar a ${app} con ${from}`,
+    inviteAlone: (app) => `Ven a jugar a ${app}`,
+    description: 'Una letra, una categoría, un minuto. Acepta el reto y mira quién queda primero.',
   },
   it: {
-    lead: ['', ' ti sfida'],
-    leadAnonymous: 'Una sfida ti aspetta',
-    toBeat: (points) => `${points} pt da battere`,
-    pts: 'pt',
-    inSeconds: 'da battere in 60 secondi',
-    players: (count) => (count > 1 ? `${count} giocatori l’hanno già accettata` : 'Sii il primo ad accettarla'),
-    finished: 'Questa sfida è finita.',
-    pitch: 'Una lettera, una categoria, un minuto.',
+    appName: 'Lettera Minuto',
+    invite: (app, from) => `Vieni a giocare a ${app} con ${from}`,
+    inviteAlone: (app) => `Vieni a giocare a ${app}`,
+    description: 'Una lettera, una categoria, un minuto. Accetta la sfida e scopri chi arriva primo.',
   },
   nl: {
-    lead: ['', ' daagt je uit'],
-    leadAnonymous: 'Er wacht een uitdaging op je',
-    toBeat: (points) => `${points} ptn te verslaan`,
-    pts: 'ptn',
-    inSeconds: 'te verslaan in 60 seconden',
-    players: (count) => (count > 1 ? `${count} spelers gingen je al voor` : 'Wees de eerste'),
-    finished: 'Deze uitdaging is voorbij.',
-    pitch: 'Eén letter, één categorie, één minuut.',
+    appName: 'Letter Minuut',
+    invite: (app, from) => `Kom ${app} spelen met ${from}`,
+    inviteAlone: (app) => `Kom ${app} spelen`,
+    description: 'Eén letter, één categorie, één minuut. Ga de uitdaging aan en zie wie er wint.',
   },
   pt: {
-    lead: ['', ' desafia você'],
-    leadAnonymous: 'Um desafio espera por você',
-    toBeat: (points) => `${points} pts para bater`,
-    pts: 'pts',
-    inSeconds: 'para bater em 60 segundos',
-    players: (count) => (count > 1 ? `${count} jogadores já aceitaram` : 'Seja o primeiro a aceitar'),
-    finished: 'Este desafio terminou.',
-    pitch: 'Uma letra, uma categoria, um minuto.',
+    appName: 'Letra Minuto',
+    invite: (app, from) => `Vem jogar ${app} com ${from}`,
+    inviteAlone: (app) => `Vem jogar ${app}`,
+    description: 'Uma letra, uma categoria, um minuto. Aceite o desafio e veja quem fica em primeiro.',
   },
 }
 
 const CODE = /^[A-HJ-NP-Z2-9]{6}$/
 
-/** The code a link carries: `/defi/CODE`, `/d/CODE`, `/CODE`, `?d=` or `?defi=`; `.png` marks the picture. */
-export function routeOf(url: URL): { code: string; image: boolean } | null {
-  const path = /^\/(?:(?:defi|d)\/)?([A-Za-z0-9]{6})(\.png)?\/?$/.exec(url.pathname)
+/** The code a link carries: `/defi/CODE`, `/d/CODE`, `/CODE`, `?d=` or `?defi=`. */
+export function routeOf(url: URL): { code: string } | null {
+  const path = /^\/(?:(?:defi|d)\/)?([A-Za-z0-9]{6})\/?$/.exec(url.pathname)
   const raw = path?.[1] ?? url.searchParams.get('d') ?? url.searchParams.get('defi') ?? ''
   const code = raw.trim().toUpperCase()
-  return CODE.test(code) ? { code, image: Boolean(path?.[2]) } : null
+  return CODE.test(code) ? { code } : null
 }
 
 // The link-preview robots of the chat apps a challenge is sent through; iMessage
@@ -129,39 +86,21 @@ export function textOf(lang: string | null | undefined): PageText {
   return TEXTS[lang ?? ''] ?? TEXTS.fr!
 }
 
-/** The owner's name as the game would show it to a stranger; null for an anonymous one. */
-export function ownerOf(preview: Preview): string | null {
-  const owner = (preview.owner_name ?? '').trim().slice(0, 24)
-  return owner && owner !== 'Anonyme' ? owner : null
+/** The sharer's name as the link gives it, trimmed as the game trims it (sharerName); null without one. */
+export function fromOf(url: URL): string | null {
+  const from = (url.searchParams.get('de') ?? '').replace(/[\p{C}<>]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 24).trim()
+  return from && from !== 'Anonyme' ? from : null
 }
 
-/** As the invitation page: the owner's score, else the best one; null before anyone has played. */
-export function pointsOf(preview: Preview): number | null {
-  return preview.owner_score ?? preview.best_score ?? null
+export function langOf(url: URL): string {
+  const lang = url.searchParams.get('l') ?? ''
+  return TEXTS[lang] ? lang : 'fr'
 }
 
-export function formatPoints(points: number, lang: string | null | undefined): string {
-  try {
-    return points.toLocaleString(lang ?? 'fr')
-  } catch {
-    return String(points)
-  }
-}
-
-export function titleOf(preview: Preview, appName: string): string {
-  const t = textOf(preview.lang)
-  const owner = ownerOf(preview)
-  const head = owner ? `${t.lead[0]}${owner}${t.lead[1]}` : t.leadAnonymous
-  const points = pointsOf(preview)
-  if (points === null) return `${head} · ${appName}`
-  return `${head} · ${t.toBeat(formatPoints(points, preview.lang))}`
-}
-
-export function descriptionOf(preview: Preview, categories: readonly string[]): string {
-  const t = textOf(preview.lang)
-  if (preview.finished) return t.finished
-  const lineup = categories.join(' · ')
-  return lineup ? `${lineup} — ${t.players(preview.played ?? 0)}` : t.players(preview.played ?? 0)
+export function titleOf(url: URL): string {
+  const t = textOf(langOf(url))
+  const from = fromOf(url)
+  return from ? t.invite(t.appName, from) : t.inviteAlone(t.appName)
 }
 
 export function escapeHtml(text: string): string {
