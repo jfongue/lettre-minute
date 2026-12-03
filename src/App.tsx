@@ -1840,7 +1840,8 @@ setStartedAt((at) => at ?? Date.now())
       setCreating({
         busy: false,
         message: null,
-        rules: { categoryIds: challengeLineup(seed, lang), powers: challengePowers(session.profile).length > 0, name: '' },
+        // Powers off unless the owner turns them on: everyone plays the same bare-handed game by default.
+        rules: { categoryIds: challengeLineup(seed, lang), powers: false, name: '' },
         friends,
       })
     },
@@ -1886,7 +1887,7 @@ setStartedAt((at) => at ?? Date.now())
    */
   const challengeFromRun = useCallback(async () => {
     const seed = Date.now() >>> 0
-    const opened = await createOpenChallenge(lang, seed, challengeLineup(seed, lang), challengePowers(session.profile).length > 0, '')
+    const opened = await createOpenChallenge(lang, seed, challengeLineup(seed, lang), false, '')
     const detail = opened ? await fetchChallenge(opened.id) : null
     if (!detail) return false
     dispatch({ type: 'home' })
@@ -1979,7 +1980,7 @@ setStartedAt((at) => at ?? Date.now())
   // challenge of one's own, played at once and shared from its board.
   const ownChallenge = useCallback(async (preview: ChallengePreview) => {
     setInvite({ preview, busy: true, message: null })
-    const opened = await createOpenChallenge(lang, Date.now() >>> 0, preview.categoryIds, preview.powersAllowed, '')
+    const opened = await createOpenChallenge(lang, Date.now() >>> 0, preview.categoryIds, false, '')
     const detail = opened ? await fetchChallenge(opened.id) : null
     if (!detail) {
       setInvite({ preview, busy: false, message: t.openChallenge.fromRunFailed })

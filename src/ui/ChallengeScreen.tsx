@@ -408,17 +408,16 @@ export function ChallengeBoard({ detail, onChanged, onOpenFinal }: ChallengeBoar
         <p className="note">{t.challenge.rules}</p>
       </section>
       {guestPending && <GuestScore />}
-      {!detail.finished && <ShareLink detail={detail} />}
+      {!detail.finished && <Bring detail={detail} onChanged={onChanged} />}
       {onOpenFinal && (
         <button type="button" className="btn btn--blue btn--block" onClick={onOpenFinal}>
           {t.challenge.overPop.open}
         </button>
       )}
       <Pending detail={detail} />
-      <InviteMore detail={detail} onChanged={onChanged} />
       {mine && <MyWords detail={detail} standing={mine} />}
       {/* Again at the foot: whoever scrolled down the words is the one ready to send it on. */}
-      {!detail.finished && mine && <ShareLink detail={detail} />}
+      {!detail.finished && mine && <Bring detail={detail} onChanged={onChanged} />}
     </>
   )
 }
@@ -457,6 +456,20 @@ function useShareNote(): [string | null, (feedback: ShareFeedback) => void] {
               : null,
       ),
   ]
+}
+
+/**
+ * Both ways to bring players in, side by side: the link for anyone, friends
+ * ticked for whoever owns it. A challenge launched with nobody ticked fills
+ * up from here.
+ */
+function Bring({ detail, onChanged }: { detail: ChallengeDetail; onChanged(): void }) {
+  return (
+    <div className="challenge-bring">
+      <ShareLink detail={detail} />
+      <InviteMore detail={detail} onChanged={onChanged} />
+    </div>
+  )
 }
 
 /** The challenge's link, for any of its players while it runs: the first share opens it to whoever gets it. */

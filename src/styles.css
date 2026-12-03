@@ -7440,6 +7440,14 @@ rien d’autre — aucun point, aucune rareté ne bouge. */
   font-variant-numeric: tabular-nums;
 }
 
+/* Le lien et les amis côte à côte, dès que la largeur le permet. */
+.challenge-bring {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.6rem;
+  align-items: start;
+}
+
 /* Complet ou fini : la carte invite à lancer le sien, sur les mêmes catégories. */
 .challenge-invite-own {
   margin: 0;
