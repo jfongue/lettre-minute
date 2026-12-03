@@ -8,7 +8,7 @@ import { loadWeeklyStatus, type WeeklyStatus } from '../state/weeklyPlay'
 import { Shape } from './bauhaus'
 import { onTint } from './motifs'
 import { PlusSeal } from './premium'
-import { MODE_TINTS, ModeGlyph, Ticket, WeeklyStat, ModeName, timeLeft, useNow, valueText, type SlotLook } from './WeeklyParts'
+import { MODE_TINTS, ModeGlyph, Ticket, WeeklyStat, ModeName, modeRule, timeLeft, useNow, valueText, type SlotLook } from './WeeklyParts'
 import { useBackDismiss } from './useBackDismiss'
 
 export interface WeeklyViewProps {
@@ -117,7 +117,7 @@ export function WeeklyView({
           <span className="wk-hero-time">{t.weekly.ends(timeLeft(t, clock, closesAt))}</span>
         </div>
         <h2 className="wk-hero-mode"><ModeName t={t} mode={mode} specialty={specialty} /></h2>
-        <p className="wk-hero-rule">{t.weekly.rules[mode]}</p>
+        <p className="wk-hero-rule">{modeRule(t, mode, specialty)}</p>
       </section>
 
       <div className="wk-stats wk-stats--line">

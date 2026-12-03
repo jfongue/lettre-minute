@@ -62,7 +62,7 @@ export const de: Messages = {
     reversedHint: 'Ein Wort, das mit diesem Buchstaben endet. Ein Land mit M am Ende? Vietnam!',
     race: 'Rennen',
     raceHint: 'Zehn richtige Wörter, so schnell du kannst.',
-    specialist: 'Spezialist',
+    specialist: 'Fokus',
     specialistHint: 'Eine Kategorie, alle Buchstaben.',
     seconds: (seconds: number) => `${seconds} s`,
     answerTo: 'Ausfüllen',

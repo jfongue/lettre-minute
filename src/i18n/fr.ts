@@ -88,7 +88,7 @@ export const fr = {
     reversedHint: 'Un mot qui se termine par cette lettre. Pays qui se termine en M ? Vietnam !',
     race: 'Course',
     raceHint: 'Dix mots justes, le plus vite possible.',
-    specialist: 'Spécialiste',
+    specialist: 'Focus',
     specialistHint: 'Une seule catégorie, toutes les lettres.',
     seconds: (seconds: number) => `${seconds} s`,
     answerTo: 'À remplir',

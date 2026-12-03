@@ -68,7 +68,7 @@ export const en: Messages = {
     reversedHint: 'A word that ends with this letter. A country ending in M? Vietnam!',
     race: 'Race',
     raceHint: 'Ten right words, as fast as you can.',
-    specialist: 'Specialist',
+    specialist: 'Focus',
     specialistHint: 'One category, every letter.',
     seconds: (seconds: number) => `${seconds} s`,
     answerTo: 'To fill in',

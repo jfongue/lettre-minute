@@ -1,7 +1,7 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import { enduranceBonus, secondsOf, type ArcadeMode } from '../domain/modes'
 import type { RarityTier } from '../domain/rarity'
-import type { SpecialtyId } from '../domain/weekly'
+import { isSpecialtyGroup, type SpecialtyId } from '../domain/weekly'
 import { useT } from '../i18n'
 import { sound } from '../lib/sound'
 import { TierTag } from './bauhaus'
@@ -32,7 +32,7 @@ export function ModeIntro({
 }) {
   const t = useT()
   const tint = MODE_TINTS[mode]
-  const text = t.weekly.intro[mode]
+  const text = mode === 'specialist' && specialty && isSpecialtyGroup(specialty) ? t.weekly.intro.specialistGroup : t.weekly.intro[mode]
 
   useEffect(() => {
     sound.tile('marimba', 2, 0.1)

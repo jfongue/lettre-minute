@@ -62,7 +62,7 @@ export const pt: Messages = {
     reversedHint: 'Uma palavra que termina nesta letra. Um país que termina em M? Vietname!',
     race: 'Corrida',
     raceHint: 'Dez palavras certas, o mais depressa possível.',
-    specialist: 'Especialista',
+    specialist: 'Foco',
     specialistHint: 'Uma só categoria, todas as letras.',
     seconds: (seconds: number) => `${seconds} s`,
     answerTo: 'A preencher',
