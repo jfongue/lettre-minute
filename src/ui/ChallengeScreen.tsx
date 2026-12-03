@@ -417,6 +417,8 @@ export function ChallengeBoard({ detail, onChanged, onOpenFinal }: ChallengeBoar
       <Pending detail={detail} />
       <InviteMore detail={detail} onChanged={onChanged} />
       {mine && <MyWords detail={detail} standing={mine} />}
+      {/* Again at the foot: whoever scrolled down the words is the one ready to send it on. */}
+      {!detail.finished && mine && <ShareLink detail={detail} />}
     </>
   )
 }
@@ -626,7 +628,7 @@ interface ChallengeRecapProps {
 
 /** The closing débrief: final standings, the words everyone had and nobody had, and the trophies. */
 export function ChallengeRecap({ detail, suspense = false, onRevealed, onRematch, onReact }: ChallengeRecapProps) {
-  // A rematch is a friends' challenge: where only links are open (CrazyGames), none starts.
+  // A rematch is a friends' challenge: closed with them, by a host or the table of features.
   const rematching = useFeature('challenges')
   const t = useT()
   const [busy, setBusy] = useState(false)
