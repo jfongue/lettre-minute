@@ -604,10 +604,14 @@ propre téléphone.
   Un défi entre amis s'ouvre dès qu'un joueur en demande le lien
   (`share_challenge`) ; « Défier mes amis » au bilan ou un défi sans invité
   (`create_open_challenge`) l'est d'emblée. Le lien est la page d'invitation
-  (`invite.html?d=…`, `challengeUrl`) : Android y passe à l'app
-  (`lettreminute://defi/…`, `onAppLink`) ou au Play Store, le code dans le
-  referrer (`defi=`) et le presse-papiers (`LM-D-…`) ; le reste part vers la page
-  CrazyGames (`VITE_CRAZYGAMES_GAME_URL`), où le lien partagé est celui du
+  (`invite.html?d=…`, `challengeUrl`), qui offre deux boutons, l'appareil du
+  visiteur en premier, et **jamais la version web** : « Sur Android », l'app
+  (`lettreminute://defi/…`, `onAppLink`) ou le Play Store, le code dans le
+  referrer (`defi=`) et le presse-papiers (`LM-D-…`) ; « Sur iPhone ou
+  ordinateur », la page du jeu sur CrazyGames sous la forme de sa propre
+  invitation (`czy_invite_params=defi%3D<code>`), sans nommer le portail. Un
+  nouveau joueur fait d'abord le tutoriel, puis la partie du défi se lance
+  seule, sans carte (`challengeAfterLesson`). Sur le portail, le lien partagé est celui du
   portail (`host.challengeLinks`, paramètre `defi`) et va au presse-papiers,
   jamais à une feuille de partage. La carte (`ChallengeInvite`) lit
   `challenge_preview` sous le rôle `anon` : l'invité du portail joue sur cet

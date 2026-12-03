@@ -529,6 +529,10 @@ setMenuPage(null)
     keepChallengeCode(host.challengeLinks?.launched()) ?? takeAddressCode() ?? loadChallengeCode(),
   )
   const [invite, setInvite] = useState<{ preview: ChallengePreview; busy: boolean; message: string | null } | null>(null)
+  // A newcomer who came by a link plays the first lesson, then the challenge at once, without its card.
+  const challengeAfterLesson = useRef(false)
+  const challengeCodeNow = useRef(challengeCode)
+  challengeCodeNow.current = challengeCode
   // A portal's guest who played an open challenge: the run waits for an account to reach it.
   const [guestRun, setGuestRun] = useState<{ preview: ChallengePreview; run: Run; profile: Profile } | null>(null)
   const guestPlaying = useRef<ChallengePreview | null>(null)
@@ -1331,6 +1335,12 @@ setStartedAt((at) => at ?? Date.now())
   // replace it once it ends.
   const endTutorial = useCallback(() => {
     saveTutorialDone()
+    // Come by a challenge's link: the lesson leads to that challenge, not to a run of one's own.
+    if (challengeCodeNow.current) {
+      challengeAfterLesson.current = true
+      setTutorial(null)
+      return
+    }
     setTutorial('launching')
     const banned = promptKey(tutorialPrompt(t))
     const { lastPrompts } = profile.current
@@ -1890,6 +1900,11 @@ setStartedAt((at) => at ?? Date.now())
   const inviteDue = challengeCode !== null && invite === null && session.phase === 'home' && !tutorial && !modeLesson && on('openChallenge')
   useEffect(() => {
     if (!inviteDue || !challengeCode) return
+    // A newcomer learns first: the lesson ends on the challenge itself (`endTutorial`).
+    if (!challengeAfterLesson.current && session.profile.runs === 0 && !loadTutorialDone() && on('tutorial')) {
+      startFirstRun()
+      return
+    }
     let live = true
     fetchChallengePreview(challengeCode).then((preview) => {
       if (!live) return
@@ -1905,6 +1920,12 @@ setStartedAt((at) => at ?? Date.now())
         setChallengeOpen(preview.id)
         return
       }
+      if (challengeAfterLesson.current && !preview.finished) {
+        challengeAfterLesson.current = false
+        void takeUp(preview, true)
+        return
+      }
+      challengeAfterLesson.current = false
       setInvite({ preview, busy: false, message: null })
     })
     return () => {
@@ -1919,9 +1940,7 @@ setStartedAt((at) => at ?? Date.now())
     setInvite(null)
   }, [])
 
-  const takeUpChallenge = useCallback(async () => {
-    if (!invite) return
-    const { preview } = invite
+  const takeUp = useCallback(async (preview: ChallengePreview, quiet = false) => {
     // A portal's guest has no account to sit with: they play now, and the run
     // waits for them to sign in (`guestRun`).
     if (account === null && !host.anonymousAccounts) {
@@ -1930,18 +1949,22 @@ setStartedAt((at) => at ?? Date.now())
       startChallenge(guestDetail(preview, avatar, null))
       return
     }
-    setInvite({ ...invite, busy: true, message: null })
+    // Straight from the lesson, the card stays out of the way unless taking the seat fails.
+    if (!quiet) setInvite({ preview, busy: true, message: null })
     const joined = await joinChallenge(preview.code)
     const detail = joined.id && (joined.status === 'joined' || joined.status === 'already') ? await fetchChallenge(joined.id) : null
     if (!detail) {
       const status = joined.status === 'joined' || joined.status === 'already' ? 'unreachable' : joined.status
-      setInvite({ ...invite, busy: false, message: t.openChallenge.joins[status] })
+      setInvite({ preview, busy: false, message: t.openChallenge.joins[status] })
       return
     }
     closeInvite()
     refreshChallenges()
     startChallenge(detail)
-  }, [account, avatar, closeInvite, invite, refreshChallenges, startChallenge, t])
+  }, [account, avatar, closeInvite, refreshChallenges, startChallenge, t])
+  const takeUpChallenge = useCallback(() => {
+    if (invite) void takeUp(invite.preview)
+  }, [invite, takeUp])
 
   // The guest signed in: their seat is taken and their run sent, then the board reads true.
   useEffect(() => {
