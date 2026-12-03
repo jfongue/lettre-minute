@@ -223,6 +223,35 @@
         letter-spacing: 0.08em;
         text-transform: uppercase;
       }
+      .board ol {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        border-top: 2px solid var(--ink);
+      }
+      .board li {
+        display: grid;
+        grid-template-columns: 1.5rem 1fr auto;
+        align-items: center;
+        gap: 0.6rem;
+        padding: 0.6rem 0.5rem;
+        border-bottom: 1px solid rgba(21, 21, 21, 0.15);
+        font-weight: 600;
+      }
+      .board li.board-lead {
+        background: var(--yellow);
+      }
+      .board-rank {
+        font-size: 0.8rem;
+        font-weight: 700;
+      }
+      .board-name {
+        overflow-wrap: anywhere;
+      }
+      .board-score {
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+      }
       .challenge-score {
         margin-top: -0.75rem;
         font-size: 1.35rem;

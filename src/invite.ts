@@ -33,9 +33,12 @@ interface PageText {
     lead: readonly [string, string]
     leadAnonymous: string
     score(points: number): string
-    players(count: number): string
     accept: string
     clip(code: string): string
+    /** The standings under the buttons (0135): who has played, and how high. */
+    board: string
+    anonymous: string
+    more(count: number): string
   }
 }
 
@@ -58,9 +61,11 @@ const TEXTS: Record<string, PageText> = {
       lead: ['', ' te défie.'],
       leadAnonymous: 'Un défi t’attend.',
       score: (points) => `${points} pts à battre en 60 secondes`,
-      players: (count) => (count > 1 ? `${count} joueurs l’ont déjà relevé` : 'Sois le premier à le relever'),
       accept: 'Relever le défi',
       clip: (code) => `Défi Lettre Minute : ${code}`,
+      board: 'Classement',
+      anonymous: 'Anonyme',
+      more: (count) => `${count} de plus`,
     },
   },
   en: {
@@ -81,9 +86,11 @@ const TEXTS: Record<string, PageText> = {
       lead: ['', ' challenges you.'],
       leadAnonymous: 'A challenge awaits you.',
       score: (points) => `${points} pts to beat in 60 seconds`,
-      players: (count) => (count > 1 ? `${count} players have taken it up` : 'Be the first to take it up'),
       accept: 'Take up the challenge',
       clip: (code) => `Letter Minute challenge: ${code}`,
+      board: 'Standings',
+      anonymous: 'Anonymous',
+      more: (count) => `${count} more`,
     },
   },
   de: {
@@ -104,9 +111,11 @@ const TEXTS: Record<string, PageText> = {
       lead: ['', ' fordert dich heraus.'],
       leadAnonymous: 'Eine Herausforderung wartet auf dich.',
       score: (points) => `${points} Pkt. in 60 Sekunden zu schlagen`,
-      players: (count) => (count > 1 ? `${count} Spieler haben sie schon angenommen` : 'Nimm sie als Erster an'),
       accept: 'Herausforderung annehmen',
       clip: (code) => `Letter-Minute-Herausforderung: ${code}`,
+      board: 'Rangliste',
+      anonymous: 'Anonym',
+      more: (count) => `${count} weitere`,
     },
   },
   es: {
@@ -127,9 +136,11 @@ const TEXTS: Record<string, PageText> = {
       lead: ['', ' te reta.'],
       leadAnonymous: 'Un reto te espera.',
       score: (points) => `${points} pts que superar en 60 segundos`,
-      players: (count) => (count > 1 ? `${count} jugadores ya lo han aceptado` : 'Sé el primero en aceptarlo'),
       accept: 'Aceptar el reto',
       clip: (code) => `Reto de Letra Minuto: ${code}`,
+      board: 'Clasificación',
+      anonymous: 'Anónimo',
+      more: (count) => `${count} más`,
     },
   },
   it: {
@@ -150,9 +161,11 @@ const TEXTS: Record<string, PageText> = {
       lead: ['', ' ti sfida.'],
       leadAnonymous: 'Una sfida ti aspetta.',
       score: (points) => `${points} pt da battere in 60 secondi`,
-      players: (count) => (count > 1 ? `${count} giocatori l’hanno già accettata` : 'Sii il primo ad accettarla'),
       accept: 'Accetta la sfida',
       clip: (code) => `Sfida a Lettera Minuto: ${code}`,
+      board: 'Classifica',
+      anonymous: 'Anonimo',
+      more: (count) => `altri ${count}`,
     },
   },
   nl: {
@@ -173,9 +186,11 @@ const TEXTS: Record<string, PageText> = {
       lead: ['', ' daagt je uit.'],
       leadAnonymous: 'Er wacht een uitdaging op je.',
       score: (points) => `${points} ptn te verslaan in 60 seconden`,
-      players: (count) => (count > 1 ? `${count} spelers gingen je al voor` : 'Wees de eerste'),
       accept: 'Uitdaging aangaan',
       clip: (code) => `Letter Minuut-uitdaging: ${code}`,
+      board: 'Stand',
+      anonymous: 'Anoniem',
+      more: (count) => `nog ${count}`,
     },
   },
   pt: {
@@ -196,9 +211,11 @@ const TEXTS: Record<string, PageText> = {
       lead: ['', ' desafia você.'],
       leadAnonymous: 'Um desafio espera por você.',
       score: (points) => `${points} pts para bater em 60 segundos`,
-      players: (count) => (count > 1 ? `${count} jogadores já aceitaram` : 'Seja o primeiro a aceitar'),
       accept: 'Aceitar o desafio',
       clip: (code) => `Desafio Letra Minuto: ${code}`,
+      board: 'Classificação',
+      anonymous: 'Anónimo',
+      more: (count) => `mais ${count}`,
     },
   },
 }
@@ -310,20 +327,48 @@ interface Preview {
 }
 
 /** Who challenges, and how high: read under the public key, as anyone may (`challenge_preview`). */
-async function fetchPreview(code: string): Promise<Preview | null> {
+async function readPublic<T>(name: string, code: string): Promise<T | null> {
   const url: string | undefined = import.meta.env.VITE_SUPABASE_URL
   const key: string | undefined = import.meta.env.VITE_SUPABASE_ANON_KEY
   if (!url || !key) return null
   try {
-    const response = await fetch(`${url}/rest/v1/rpc/challenge_preview`, {
+    const response = await fetch(`${url}/rest/v1/rpc/${name}`, {
       method: 'POST',
       headers: { apikey: key, authorization: `Bearer ${key}`, 'content-type': 'application/json' },
       body: JSON.stringify({ p_code: code }),
     })
-    return response.ok ? ((await response.json()) as Preview | null) : null
+    return response.ok ? ((await response.json()) as T | null) : null
   } catch {
     return null
   }
+}
+
+const fetchPreview = (code: string) => readPublic<Preview>('challenge_preview', code)
+
+interface Board {
+  played: number
+  players: { rank: number; name: string | null; score: number }[]
+}
+
+/** The standings as they stand, settled as in the game, no word given away (`challenge_board`, 0135). */
+const fetchBoard = (code: string) => readPublic<Board>('challenge_board', code)
+
+// The podium alone: the game has the full standings, the page only shows who leads.
+const BOARD_ROWS = 3
+
+function boardHtml(board: Board | null): string {
+  if (!board || board.players.length === 0) return ''
+  const rows = board.players.slice(0, BOARD_ROWS)
+  return `<section class="board">
+    <p class="label">${escapeHtml(t.challenge.board)}</p>
+    <ol>${rows
+      .map(
+        (row) =>
+          `<li${row.rank === 1 ? ' class="board-lead"' : ''}><span class="board-rank">${row.rank}</span><span class="board-name">${escapeHtml((row.name ?? t.challenge.anonymous).slice(0, 24))}</span><span class="board-score">${row.score}</span></li>`,
+      )
+      .join('')}</ol>
+    ${board.played > rows.length ? `<p class="hint">${escapeHtml(t.challenge.more(board.played - rows.length))}</p>` : ''}
+  </section>`
 }
 
 // Only the visitor's language is fetched, and only for a challenge's link.
@@ -359,21 +404,22 @@ function countUp(line: Element | null, points: number | null): void {
   requestAnimationFrame(step)
 }
 
-function challengePage(code: string, preview: Preview | null, categories: readonly string[] = []): string {
+function challengePage(code: string, preview: Preview | null, categories: readonly string[] = [], board: Board | null = null): string {
   const owner = (preview?.owner_name ?? '').trim().slice(0, 24)
   const named = owner && owner !== 'Anonyme'
   const points = preview?.owner_score ?? preview?.best_score ?? null
+  // The way in, on the first screen and again under the standings: whoever
+  // read down to them has made up their mind.
+  const buttons = (android ? [androidButton(code, true), portalButton(code, false)] : [portalButton(code, true), androidButton(code, false)]).join('')
   return `
   <div class="poster" aria-hidden="true">${poster}</div>
   <p class="brand">${escapeHtml(t.appName)}</p>
   <h1>${named ? `${escapeHtml(t.challenge.lead[0])}<span>${escapeHtml(owner)}</span>${escapeHtml(t.challenge.lead[1])}` : escapeHtml(t.challenge.leadAnonymous)}</h1>
   ${points !== null ? `<p class="challenge-score">${escapeHtml(t.challenge.score(points))}</p>` : ''}
-  ${preview ? `<p class="hint">${escapeHtml(t.challenge.players(preview.played ?? 0))}</p>` : ''}
+  <section class="steps steps--single">${buttons}</section>
   ${categories.length > 0 ? `<p class="lineup">${categories.map((label) => `<span>${escapeHtml(label)}</span>`).join('')}</p>` : ''}
-  <section class="steps steps--single">
-    <p class="label">${escapeHtml(t.challenge.accept)}</p>
-    ${(android ? [androidButton(code, true), portalButton(code, false)] : [portalButton(code, true), androidButton(code, false)]).join('')}
-  </section>
+  ${boardHtml(board)}
+  ${board && board.players.length > 0 ? `<section class="steps steps--single">${buttons}</section>` : ''}
 `
 }
 
@@ -383,7 +429,8 @@ if (challengeCode) {
   page.innerHTML = challengePage(challengeCode, null)
   void fetchPreview(challengeCode).then(async (preview) => {
     if (!preview) return
-    page.innerHTML = challengePage(challengeCode, preview, await categoryLabels(preview.category_ids ?? []))
+    const [labels, board] = await Promise.all([categoryLabels(preview.category_ids ?? []), fetchBoard(challengeCode)])
+    page.innerHTML = challengePage(challengeCode, preview, labels, board)
     countUp(page.querySelector('.challenge-score'), preview.owner_score ?? preview.best_score ?? null)
   })
   // The code on the clipboard too: an install that went round the store's link still finds it.
