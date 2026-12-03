@@ -124,11 +124,12 @@ export interface Host {
    */
   onAdBreak(listener: (covered: boolean) => void): void
   /**
-   * Whether the host may show its banner now: the run and the screens that
-   * close it ask for one, every other screen takes it away. A host without
-   * banners ignores both.
+   * Where a banner may show now: `run` during the countdown and the run,
+   * `over` on the screens that close it (word recap and summary), null on
+   * every other screen, which takes it away. Each host keeps the places its
+   * portal allows; a host without banners ignores them all.
    */
-  setBanner(wanted: boolean): void
+  setBanner(screen: BannerScreen | null): void
   /** Every achievement the player holds, at launch and after each change; the host sends each new one once. */
   unlockAchievements(ids: readonly AchievementId[]): void
 }
@@ -207,6 +208,8 @@ export const SUPER_MODERATOR_FEATURES: readonly FeatureId[] = [
   'proposeWord',
   'wordFlag',
 ]
+
+export type BannerScreen = 'run' | 'over'
 
 export const quiet = {
   setGameplay(): void {},

@@ -1,5 +1,5 @@
 import { fitHistory, HISTORY_KEY, SAVED_KEYS } from './saves'
-import { APP_ONLY_FEATURES, SERVER_FEATURES, SUPER_MODERATOR_FEATURES, type AdBreak, type Host, type HostChallengeLinks, type HostRooms, type RewardedResult } from './host'
+import { APP_ONLY_FEATURES, SERVER_FEATURES, SUPER_MODERATOR_FEATURES, type AdBreak, type BannerScreen, type Host, type HostChallengeLinks, type HostRooms, type RewardedResult } from './host'
 
 /**
  * The CrazyGames shell, as `native.ts` is the phone's: everything the portal's
@@ -39,6 +39,12 @@ interface CrazySdk {
   }
   // Answers by its callbacks, but may also throw or hand back a rejected promise.
   ad: { requestAd(type: 'midgame' | 'rewarded', callbacks: AdCallbacks): void | Promise<void> }
+  // Rejects with { code } when it shows nothing: unfilled, bannerCooldown,
+  // bannersDisabled (the portal's mobile app, Kids mode)…
+  banner?: {
+    requestBanner(banner: { id: string; width: number; height: number }): Promise<void>
+    clearBanner(id: string): void
+  }
   data?: {
     getItem(key: string): string | null
     setItem(key: string, value: string): void
@@ -597,6 +603,103 @@ function tableOf(params: Record<string, string> | null | undefined): string | nu
 }
 
 /**
+ * The portal's banner, on the screens that close a run only: its rules forbid
+ * one during play, and a tap on it there would cost the run. A fixed box at
+ * the bottom of the frame, of one of the sizes the SDK serves — the largest
+ * that fits, 468×60 in the laptop's 926×476 frame —, that lets no tap through
+ * until the ad is in; only then does the page keep its band free below the
+ * game (`data-portal-banner`, `--portal-banner`, `crazygames.css`), so a
+ * banner the portal does not fill leaves no empty strip.
+ */
+const BANNER_ID = 'portal-banner'
+// The SDK refuses a refresh within 20 s; a minute keeps well clear of its
+// per-session cap on a summary someone lingers over.
+const BANNER_REFRESH_MS = 60_000
+const BANNER_GAP = 6
+let bannerShown = false
+let bannerTurn = 0
+let bannerRefresh: ReturnType<typeof setInterval> | null = null
+
+export function bannerSize(width: number, height: number): { width: number; height: number } {
+  if (width >= 748 && height >= 600) return { width: 728, height: 90 }
+  if (width >= 488) return { width: 468, height: 60 }
+  return { width: 320, height: 50 }
+}
+
+function bannerBox(size: { width: number; height: number }): HTMLElement {
+  let box = document.getElementById(BANNER_ID)
+  if (!box) {
+    box = document.createElement('div')
+    box.id = BANNER_ID
+    document.body.appendChild(box)
+  }
+  Object.assign(box.style, {
+    position: 'fixed',
+    left: '50%',
+    bottom: `${BANNER_GAP}px`,
+    transform: 'translateX(-50%)',
+    width: `${size.width}px`,
+    height: `${size.height}px`,
+    zIndex: '1',
+    pointerEvents: 'none',
+    display: 'block',
+  })
+  return box
+}
+
+function reserveBand(height: number | null): void {
+  const root = document.documentElement
+  if (height === null) {
+    delete root.dataset.portalBanner
+    root.style.removeProperty('--portal-banner')
+  } else {
+    root.style.setProperty('--portal-banner', `${height + BANNER_GAP}px`)
+    root.dataset.portalBanner = ''
+  }
+}
+
+async function showBanner(turn: number): Promise<void> {
+  const banners = sdk?.banner
+  if (!banners) return
+  try {
+    const size = bannerSize(window.innerWidth, window.innerHeight)
+    const box = bannerBox(size)
+    await banners.requestBanner({ id: BANNER_ID, ...size })
+    if (turn !== bannerTurn) return
+    box.style.pointerEvents = 'auto'
+    reserveBand(size.height)
+    bannerRefresh = setInterval(() => {
+      // A refresh the portal leaves unfilled keeps the banner already there.
+      banners.requestBanner({ id: BANNER_ID, ...size }).catch(() => {})
+    }, BANNER_REFRESH_MS)
+  } catch {
+    if (turn === bannerTurn) hideBanner()
+  }
+}
+
+function hideBanner(): void {
+  if (bannerRefresh !== null) clearInterval(bannerRefresh)
+  bannerRefresh = null
+  safely((s) => s.banner?.clearBanner(BANNER_ID))
+  try {
+    const box = document.getElementById(BANNER_ID)
+    if (box) box.style.display = 'none'
+    reserveBand(null)
+  } catch {
+    /* no document: nothing laid out */
+  }
+}
+
+function setBanner(screen: BannerScreen | null): void {
+  const wanted = screen === 'over'
+  if (wanted === bannerShown) return
+  bannerShown = wanted
+  bannerTurn += 1
+  if (wanted) void showBanner(bannerTurn)
+  else hideBanner()
+}
+
+/**
  * The table the launch's invitation names. The SDK's `inviteParams` can be
  * empty where the portal's page still carries the invitation (the QA preview),
  * so `getInviteParam` and the page's own `czy_invite_params` (`duel=<uuid>`,
@@ -806,8 +909,7 @@ export const crazyGamesHost: Host = {
   midgame,
   onMute: onPlatformMute,
   onAdBreak,
-  // The portal's banners come through its own SDK, not wired yet; its
-  // achievements are the game's own, shown in the game.
-  setBanner(): void {},
+  setBanner,
+  // The portal's achievements are the game's own, shown in the game.
   unlockAchievements(): void {},
 }
