@@ -247,7 +247,7 @@ describe('the weekly challenge', () => {
   it('plays one category on its specialist weeks, ranked in points', () => {
     expect(weeklyMode('2026-12-20')).toBe('specialist')
     expect(weeklySpecialty('2026-12-20')).toBe('prenoms')
-    expect(weeklySpecialty('2026-12-13')).toBeNull()
+    expect(weeklySpecialty('2026-12-27')).toBeNull()
     const challenge = weeklyChallenge('2026-12-20', 'fr', [...IDS, 'prenoms'])
     expect(challenge.specialty).toBe('prenoms')
     expect(challenge.lineup).toEqual(['prenoms'])
@@ -256,10 +256,11 @@ describe('the weekly challenge', () => {
     expect(weeklyChallenge('2027-01-31', 'fr', IDS).lineup).toEqual(['metiers'])
   })
 
-  it('plays the animals and the plants together on 21 February', () => {
+  it('plays the animals and the plants together on 13 December, the week after the race', () => {
     const nature = ['animaux', 'animaux-marins', 'oiseaux-reptiles', 'plantes']
-    expect(weeklyMode('2027-02-21')).toBe('specialist')
-    expect(weeklyChallenge('2027-02-21', 'fr', [...IDS, 'animaux-marins', 'oiseaux-reptiles', 'plantes']).lineup).toEqual(nature)
+    expect(weeklyMode('2026-12-13')).toBe('specialist')
+    expect(weeklyMode('2026-12-06')).toBe('race')
+    expect(weeklyChallenge('2026-12-13', 'fr', [...IDS, 'animaux-marins', 'oiseaux-reptiles', 'plantes']).lineup).toEqual(nature)
     expect(isSpecialtyGroup('nature')).toBe(true)
     expect(isSpecialtyGroup('pays')).toBe(false)
   })

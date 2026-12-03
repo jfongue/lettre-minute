@@ -75,10 +75,10 @@ export function isSpecialtyGroup(id: SpecialtyId): id is SpecialtyGroupId {
  * temps d'arriver.
  */
 export const WEEKLY_SPECIALTIES: Readonly<Record<string, SpecialtyId>> = {
+  '2026-12-13': 'nature',
   '2026-12-20': 'prenoms',
   '2027-01-10': 'pays',
   '2027-01-31': 'metiers',
-  '2027-02-21': 'nature',
 }
 
 /**

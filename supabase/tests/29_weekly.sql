@@ -273,9 +273,10 @@ select tests.logout();
 -- Le spécialiste (0134) : ses semaines ne prennent que le résultat qui le
 -- nomme, et il n'est rendu nulle part ailleurs.
 select tests.is(public.weekly_mode('2026-12-20'), 'specialist', 'the specialist holds 20 December');
-select tests.is(public.weekly_mode('2026-12-13'), null, 'and not the week before');
-select tests.is(public.weekly_mode('2027-02-21'), 'specialist', 'the animals hold 21 February (0136)');
-create temp table specialist as select tests.attempt_in('wc', '2026-12-20') as old, tests.attempt_in('wc', '2026-12-20') as fresh, tests.attempt_in('wc', '2026-12-13') as other;
+select tests.is(public.weekly_mode('2026-12-27'), null, 'and not the week after');
+select tests.is(public.weekly_mode('2026-12-13'), 'specialist', 'Focus Nature holds 13 December (0137)');
+select tests.is(public.weekly_mode('2027-02-21'), null, 'and no longer 21 February');
+create temp table specialist as select tests.attempt_in('wc', '2026-12-20') as old, tests.attempt_in('wc', '2026-12-20') as fresh, tests.attempt_in('wc', '2026-11-22') as other;
 grant select on specialist to public;
 select tests.login('wc');
 select tests.is(public.weekly_finish((select old from specialist), 40, '[]'::jsonb, 'score'), false, 'an older client''s points are refused that week');

@@ -2071,7 +2071,7 @@ const SCENARIOS: readonly Scenario[] = [
     id: 'weekly-screen-specialist-nature',
     group: 'Défi du moment',
     title: 'Écran du défi : Focus Nature',
-    how: 'Le groupe du 21 février : animaux et plantes, son nom et sa règle à lui',
+    how: 'Le groupe du 13 décembre : animaux et plantes, son nom et sa règle à lui',
     phase: 'home',
     render: (back) => <WeeklyScreenScenario mode="specialist" specialty="nature" used={0} plus={false} onBack={back} />,
   },
