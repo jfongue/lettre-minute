@@ -2115,6 +2115,81 @@ animation: clock-bonus 500ms var(--ease-out);
   text-align: start;
 }
 
+/* Une ligne de classement se lit comme un tableau : rang, tuile, nom, rang de
+   duel, valeur, chacun dans sa colonne. Le rang de duel a la sienne dès qu'un
+   nom du tableau en porte un, vide pour les autres : collé au nom, il sautait
+   d'une ligne à l'autre et décalait les noms des joueurs classés. Le nom tient
+   sur une ligne et s'achève en points de suspension ; la fiche le porte entier. */
+.leaderboard .standing {
+  grid-template-columns: 1.7rem auto minmax(0, 1fr) auto;
+  gap: 0.65rem;
+}
+
+.leaderboard .standing--ranked {
+  grid-template-columns: 1.7rem auto minmax(0, 1fr) 2.2rem auto;
+}
+
+.leaderboard .standing .rank {
+  text-align: center;
+}
+
+/* Sa propre ligne se trouve d'un coup d'œil, pas au seul liseré. */
+.leaderboard .standing--me {
+  background: var(--paper-2);
+  background: color-mix(in srgb, var(--yellow) 24%, transparent);
+  font-weight: 800;
+}
+
+.leaderboard .standing .name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow-wrap: normal;
+}
+
+/* Le nom est un bouton, boîte atomique : c'est lui qui porte la coupure. Le
+   pied en plus garde son soulignement hors de la zone rognée. */
+.leaderboard .standing .name .player-link {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-bottom: 0.25em;
+  margin-bottom: -0.25em;
+}
+
+.leaderboard .standing .name .player-link:focus-visible {
+  outline-offset: -0.15rem;
+}
+
+.leaderboard .standing .points {
+  text-align: end;
+  white-space: nowrap;
+}
+
+.standing-badge {
+  display: flex;
+  justify-content: center;
+  min-height: 1.1rem;
+}
+
+.standing-badge .rank-badge {
+  margin-left: 0;
+}
+
+/* Sur le podium, la case du rang de duel garde sa hauteur vide : une marche
+   sans rang n'est pas plus basse que sa voisine. Les marches portent plus que
+   leur hauteur minimale, si bien que l'escalier s'aplatissait en trois cartes
+   égales ; un socle sous chacune lui rend ses trois niveaux. */
+.leaderboard-podium .podium-step--1 {
+  padding-bottom: 1.6rem;
+}
+
+.leaderboard-podium .podium-step--2 {
+  padding-bottom: 1rem;
+}
+
 /* ------------------------------------------------------------------ menu - */
 .poster-menu {
   appearance: none;
