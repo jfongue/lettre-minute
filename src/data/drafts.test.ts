@@ -100,7 +100,9 @@ const hurried = (word: string) =>
 describe('draft dictionaries', () => {
   it('prepares each announced category in every language, and nothing else', () => {
     for (const lang of LANGS) {
-      const ids = readdirSync(join(DIR, lang))
+      // With nothing announced, git keeps no empty folder: a missing one holds no draft.
+      const folder = join(DIR, lang)
+      const ids = (existsSync(folder) ? readdirSync(folder) : [])
         .filter((file) => file.endsWith('.json'))
         .map((file) => file.replace('.json', ''))
       expect(ids.sort(), lang).toEqual([...DRAFTS].sort())

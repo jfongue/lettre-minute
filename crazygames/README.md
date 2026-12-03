@@ -8,11 +8,15 @@ passe par l'hôte `crazyGamesHost` (`src/platform/crazygames.ts`), que seul ce
 build choisit (`VITE_PLATFORM`, `src/platform/index.ts`), et Vite retire le code
 mort — le build web ne contient ni le SDK ni ses appels.
 
+Pour conduire le portail lui-même (dépôt du build, QA, Details, Submit, ce
+qu'un agent peut faire ou non) : [`portal-process.md`](portal-process.md).
+
 ## Commandes
 
 | Commande | Effet |
 |---|---|
-| `npm run crazygames:build` | `tsc -b`, `vite build --mode crazygames` dans `dist-crazygames/` (`index.html` à la racine, chemins relatifs), zip dans `crazygames/lettre-minute-crazygames.zip`, puis contrôle des tailles contre les limites du portail |
+| `npm run crazygames:verify` | build, harnais sur un port libre, puis `check` et `flows` en une commande, une ligne par étape, journaux sous `.cache/crazygames-verify/` ; `--quick` (sans `flows`), `--sweep`, `--no-build`. C'est la vérification par défaut ; les commandes ci-dessous servent à creuser un échec |
+| `npm run crazygames:build` | refusé si `main` manque à `HEAD` (`npm run release:status`), puis `tsc -b`, `vite build --mode crazygames` dans `dist-crazygames/` (`index.html` à la racine, chemins relatifs), zip dans `crazygames/lettre-minute-crazygames.zip`, puis contrôle des tailles contre les limites du portail |
 | `npm run crazygames:harness` | sert `dist-crazygames/` sur http://localhost:5747 — le SDK y démarre en mode `local` (pubs simulées par un texte, journal dans la console) ; `/frame.html?size=desktop\|laptop\|small\|phone` (ou `?w=926&h=476`) montre le jeu dans une iframe aux tailles du portail |
 | `npm run crazygames:check` | (harnais lancé) à 926×476, 800×450, 1280×720 et 390×844, pour un nouveau venu et un habitué : « Play » dans le cadre et au premier plan (`elementFromPoint`), un vrai clic souris CDP qui lance la leçon ou la partie, champ, Passer et Valider dans le cadre ; avec une adresse du réseau local en second argument, vérifie aussi que le jeu démarre hors du portail, SDK `disabled` |
 | `npm run crazygames:sweep` | (harnais lancé) ouvre chaque planche debug dans le vrai build, comme un super modérateur, à neuf tailles de cadre (640×360 à 1920×1080, 478×510, 390×844) et refuse : une scène plus large ou plus haute que son cadre, un bouton coupé par une boîte qui ne défile pas, une boîte qui défile sans barre, un mot coupé en son milieu ; `--lang=fr`, `--size=926x476`, `--only=stats`, `--shots` (captures et planches-contact sous `.cache/crazygames-sweep/`) |
@@ -312,8 +316,9 @@ sinon `dataModuleDisabled`.
 **Couvertures.** Trois images obligatoires : paysage 1920×1080 (16:9),
 portrait 800×1200 (2:3), carré 800×800 (1:1). Même visuel sur les trois ; le
 titre seul comme texte ; ni bordure, ni icône, ni logo de store ; pas de flou.
-Vidéos (facultatives à la soumission) : 15–20 s, 50 Mo max, paysage 1080p et
-portrait 1080p, sans son, sans écran noir ni texte promotionnel, première image
+Vidéos (obligatoires à la soumission depuis décembre 2026, voir
+`portal-process.md`) : 15–20 s, 50 Mo max, paysage 1080p et
+portrait 2:3 (1080×1620), sans son, sans écran noir ni texte promotionnel, première image
 = la couverture.
 
 **Qualité (recommandé).** Arriver vite dans la partie, onboarding court et

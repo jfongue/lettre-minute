@@ -82,8 +82,7 @@ import { OpenChallengeNewsPop } from '../ui/OpenChallengeNewsPop'
 import { badgesStub, AwayScenario, FlowFoundScenario, FlowOverScenario, FlowPlayScenario, FlowSearchScenario, LadderScenario, MatchFoundScenario, MatchmakingScenario, poolResult, QueuePillScenario, RankedOverScenario, ResumeScenario } from './rankedScenarios'
 import { PoolNewsPop } from '../ui/PoolResult'
 import { DuelBanner, DuelInviteCard, PlayTogether } from '../ui/PlayTogether'
-import { ALL_FEATURES, FEATURES, type FlagRow } from '../domain/features'
-import { FeaturesContext } from '../ui/features'
+import { FEATURES, type FlagRow } from '../domain/features'
 import type { AdminIdea } from '../lib/cloud'
 import { DuelTutorial } from '../ui/DuelTutorial'
 import { DUEL_XP_BONUS, pickCategory, type Duel, type DuelPlayer } from '../domain/duel'
@@ -573,9 +572,6 @@ function crowdChallenge(state: 'waiting' | 'finished'): ChallengeDetail {
   return { ...base, id: `debug-crowd-${state}`, owned: false, open: true, code: 'K7X2Q9', finished: state === 'finished', players }
 }
 
-/** Ce que CrazyGames ouvre d'un défi : le lien, pas les défis entre amis. */
-const PORTAL_FEATURES: ReadonlySet<string> = new Set([...ALL_FEATURES].filter((id) => id !== 'challenges'))
-
 /** Ce qu'un lien montre avant de rejoindre : Léa, son score à battre, douze joueurs. */
 const PREVIEW: ChallengePreview = {
   id: 'debug-preview',
@@ -604,6 +600,11 @@ const LEADERBOARD_SIZES: Record<StatId, number> = { best: 24, points: 60, runs: 
 
 /** A name past the podium's width: the top 3 must trim it rather than grow a step. */
 const LONG_PLAYER = 'MaximilienDeRobespierre'
+/** Past the podium, a name too long for its line: it trims, the badge and the points keep their columns. */
+const LONG_LINE_PLAYER = 'Anne-Charlotte-Évangéline'
+
+/** Duel ranks for two names in three: the boards mix ranked players and players who never played a ranked duel. */
+const mixedBadges: typeof badgesStub = (names) => badgesStub(names.filter((_, index) => index % 3 !== 2))
 
 function fakeLeaderboard(stat: StatId, period: PeriodId, mineAt = 14): Promise<Leaderboard | null> {
   if (stat === 'combo' && period === 'week') return later(null, 700)
@@ -612,7 +613,7 @@ function fakeLeaderboard(stat: StatId, period: PeriodId, mineAt = 14): Promise<L
   const count = Math.min(LEADERBOARD_SIZES[stat], 50)
   const far = LEADERBOARD_SIZES[stat] > 50
   const rows = Array.from({ length: count }, (_, index) => ({
-    name: index === 0 ? LONG_PLAYER : index === mineAt && !far ? 'Testeur' : `Joueur ${index + 1}`,
+    name: index === 0 ? LONG_PLAYER : index === mineAt && !far ? 'Testeur' : index === 4 ? LONG_LINE_PLAYER : `Joueur ${index + 1}`,
     avatar: avatarOf((index * 7 + top) % 100, index % 2 ? 'jaune' : 'bleu', 'noir', 'rouge'),
     value: Math.max(1, Math.round((top - index * (top / 60)) * scale)),
     place: index + 1,
@@ -850,7 +851,7 @@ function AvatarScenario() {
 function LeaderboardsScenario({ named, moderator = false, mineAt }: { named: boolean; moderator?: boolean; mineAt?: number }) {
   return (
     <div className="sheet">
-      <LeaderboardsPage named={named} moderator={moderator} load={(stat, period) => fakeLeaderboard(stat, period, mineAt)} badges={badgesStub} />
+      <LeaderboardsPage named={named} moderator={moderator} load={(stat, period) => fakeLeaderboard(stat, period, mineAt)} badges={mixedBadges} />
     </div>
   )
 }
@@ -2054,7 +2055,7 @@ const SCENARIOS: readonly Scenario[] = [
   {
     id: 'weekly-tutorial-specialist',
     group: 'Défi du moment',
-    title: 'Tutoriel du spécialiste',
+    title: 'Tutoriel du Focus',
     how: 'Une seule catégorie toute la partie, seule la lettre change : le titre nomme la spécialité',
     phase: 'home',
     render: (back) => <ModeIntro mode="specialist" specialty="pays" onDone={back} />,
@@ -2062,16 +2063,32 @@ const SCENARIOS: readonly Scenario[] = [
   {
     id: 'weekly-screen-specialist',
     group: 'Défi du moment',
-    title: 'Écran du défi : spécialiste',
-    how: 'Le défi Spécialiste Pays, la cible jaune, le record en points',
+    title: 'Écran du défi : Focus',
+    how: 'Le défi Focus Pays, la cible jaune, le record en points',
     phase: 'home',
     render: (back) => <WeeklyScreenScenario mode="specialist" specialty="pays" used={1} plus={false} onBack={back} />,
   },
   {
+    id: 'weekly-screen-specialist-nature',
+    group: 'Défi du moment',
+    title: 'Écran du défi : Focus Nature',
+    how: 'Le groupe du 13 décembre : animaux et plantes, son nom et sa règle à lui',
+    phase: 'home',
+    render: (back) => <WeeklyScreenScenario mode="specialist" specialty="nature" used={0} plus={false} onBack={back} />,
+  },
+  {
+    id: 'weekly-tutorial-specialist-nature',
+    group: 'Défi du moment',
+    title: 'Tutoriel du Focus Nature',
+    how: 'Un thème, la catégorie qui change à chaque question',
+    phase: 'home',
+    render: (back) => <ModeIntro mode="specialist" specialty="nature" onDone={back} />,
+  },
+  {
     id: 'weekly-results-specialist',
     group: 'Défi du moment',
-    title: 'Classement du défi : spécialiste',
-    how: 'Les mêmes soixante joueurs sous le titre Spécialiste · Prénoms (sans serveur)',
+    title: 'Classement du défi : Focus',
+    how: 'Les mêmes soixante joueurs sous le titre Focus Prénoms (sans serveur)',
     phase: 'home',
     render: (back) => <WeeklyResultsScenario closed={false} mode="specialist" specialty="prenoms" onBack={back} />,
   },
@@ -2382,20 +2399,6 @@ const SCENARIOS: readonly Scenario[] = [
     ),
   },
   {
-    id: 'open-challenge-portal',
-    group: 'Défi ouvert',
-    title: 'Défi ouvert clos, sur CrazyGames',
-    how: 'Les défis entre amis fermés : le bilan sans bouton de revanche',
-    phase: 'home',
-    render: (back) => (
-      <FeaturesContext value={PORTAL_FEATURES}>
-        <OpenChallengeContext value={{ onSignIn: noop }}>
-          <ChallengeView detail={crowdChallenge('finished')} onPlay={noop} onRematch={() => later(false)} onReact={() => later(true)} onBack={back} onChanged={noop} />
-        </OpenChallengeContext>
-      </FeaturesContext>
-    ),
-  },
-  {
     id: 'open-challenge-invite',
     group: 'Défi ouvert',
     title: 'Carte d’un lien de défi',
@@ -2418,6 +2421,16 @@ const SCENARIOS: readonly Scenario[] = [
         onAccept={back}
         onLater={back}
       />
+    ),
+  },
+  {
+    id: 'open-challenge-invite-full',
+    group: 'Défi ouvert',
+    title: 'Carte d’un lien, défi complet',
+    how: 'Trente joueurs déjà assis : la carte propose de lancer le sien, sur les mêmes catégories',
+    phase: 'home',
+    render: (back) => (
+      <ChallengeInvite preview={{ ...PREVIEW, players: PREVIEW.capacity }} locale="fr" busy={false} message={null} onAccept={back} onLater={back} onOwn={back} />
     ),
   },
   {

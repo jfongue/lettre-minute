@@ -3,10 +3,13 @@ import {
   challengeCodeIn,
   challengeUrl,
   clippedCode,
+  guestPlayed,
+  rememberGuestPlayed,
   keepChallengeCode,
   loadChallengeCode,
   rememberSeenPlayers,
   seenPlayers,
+  sharerName,
 } from './challengeLink'
 
 describe('challengeCodeIn', () => {
@@ -21,9 +24,18 @@ describe('challengeCodeIn', () => {
   })
 
   it('leads through the preview Worker once its address is set, and reads back from it', () => {
-    expect(challengeUrl('K7X2Q9', '')).toBe('https://jfongue.github.io/lettre-minute/invite.html?d=K7X2Q9')
-    expect(challengeUrl('K7X2Q9', 'https://defi.example.org/')).toBe('https://defi.example.org/defi/K7X2Q9')
-    expect(challengeCodeIn(challengeUrl('K7X2Q9', 'https://defi.example.org'))).toBe('K7X2Q9')
+    expect(challengeUrl('K7X2Q9', { from: 'Jérémy' }, '')).toBe('https://jfongue.github.io/lettre-minute/invite.html?d=K7X2Q9')
+    expect(challengeUrl('K7X2Q9', {}, 'https://defi.example.org/')).toBe('https://defi.example.org/defi/K7X2Q9')
+    expect(challengeUrl('K7X2Q9', { from: 'Jérémy D.', lang: 'fr' }, 'https://defi.example.org')).toBe(
+      'https://defi.example.org/defi/K7X2Q9?de=J%C3%A9r%C3%A9my+D.&l=fr',
+    )
+    expect(challengeCodeIn(challengeUrl('K7X2Q9', { from: 'Jérémy', lang: 'fr' }, 'https://defi.example.org'))).toBe('K7X2Q9')
+  })
+
+  it('keeps a sharer’s name short and harmless', () => {
+    expect(sharerName('  <b>Jé\u0000rémy</b>  ')).toBe('bJérémy/b')
+    expect(sharerName('x'.repeat(40))).toHaveLength(24)
+    expect(sharerName('   ')).toBeNull()
   })
 
   it('refuses what a code cannot be', () => {
@@ -58,6 +70,15 @@ describe('kept codes', () => {
     expect(loadChallengeCode()).toBeNull()
     expect(keepChallengeCode('defi=K7X2Q9')).toBe('K7X2Q9')
     expect(loadChallengeCode()).toBe('K7X2Q9')
+  })
+
+  it('remembers a guest’s challenges, so that none is rehearsed', () => {
+    expect(guestPlayed('a')).toBe(false)
+    rememberGuestPlayed('a')
+    expect(guestPlayed('a')).toBe(true)
+    for (let index = 0; index < 30; index++) rememberGuestPlayed(`c${index}`)
+    expect(guestPlayed('a')).toBe(false)
+    expect(guestPlayed('c29')).toBe(true)
   })
 
   it('remembers who stood in a challenge, the latest twenty only', () => {

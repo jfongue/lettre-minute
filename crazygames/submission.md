@@ -1,7 +1,9 @@
 # CrazyGames submission — Letter Minute
 
 Ready-to-paste answers for https://developer.crazygames.com/submit (Basic
-launch). The build and its choices are explained in `crazygames/README.md`.
+launch). The build and its choices are explained in `crazygames/README.md`;
+how the portal behaves at each step, and who does what, in
+`crazygames/portal-process.md`.
 
 ## Step 1 — Upload
 

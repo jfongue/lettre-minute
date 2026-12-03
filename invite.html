@@ -38,11 +38,69 @@
         font-family: 'Jost Variable', Futura, 'Century Gothic', system-ui, sans-serif;
       }
       main {
-        max-width: 26rem;
+        max-width: 28rem;
         margin: 0 auto;
-        padding: max(2.5rem, env(safe-area-inset-top)) 1.5rem 3rem;
+        padding: max(2.5rem, env(safe-area-inset-top)) max(1.5rem, env(safe-area-inset-right)) 3rem max(1.5rem, env(safe-area-inset-left));
         display: grid;
         gap: 1.75rem;
+        grid-template-areas: 'poster' 'head' 'play' 'demo' 'board';
+        align-content: start;
+      }
+      .poster {
+        grid-area: poster;
+      }
+      .head {
+        grid-area: head;
+        display: grid;
+        gap: 0.9rem;
+      }
+      .play,
+      .way {
+        grid-area: play;
+      }
+      .way {
+        display: grid;
+        gap: 1.25rem;
+      }
+      .demo {
+        grid-area: demo;
+      }
+      .board {
+        grid-area: board;
+      }
+      /* Room beside the way in, from a tablet or a phone on its side: the demo takes the other column. */
+      @media (min-width: 760px), (min-width: 600px) and (orientation: landscape) {
+        main {
+          max-width: 62rem;
+          padding-top: max(3rem, env(safe-area-inset-top));
+          column-gap: clamp(2rem, 6vw, 4.5rem);
+          row-gap: 1.75rem;
+          grid-template-columns: minmax(0, 1fr) minmax(16rem, 24rem);
+          grid-template-areas: 'head poster' 'play demo' 'board demo';
+          align-items: start;
+          /* Centred on a tall screen rather than hanging from its top. */
+          min-height: 100dvh;
+          align-content: center;
+        }
+        .head {
+          align-self: end;
+        }
+        h1 {
+          font-size: clamp(1.9rem, 3.6vw, 2.75rem);
+        }
+        .demo {
+          position: sticky;
+          top: 1.5rem;
+        }
+      }
+      @media (orientation: landscape) and (max-height: 520px) {
+        main {
+          padding-top: max(1.5rem, env(safe-area-inset-top));
+          row-gap: 1.25rem;
+        }
+        h1 {
+          font-size: 1.6rem;
+        }
       }
       .poster {
         display: grid;
@@ -118,15 +176,25 @@
       h1 span {
         color: var(--red);
       }
-      .round {
+      .demo {
         display: grid;
-        grid-template-columns: auto 1fr;
-        align-items: center;
-        gap: 0.9rem;
-        padding: 0.9rem 0;
-        border-block: 2px solid var(--ink);
+        gap: 0.6rem;
       }
-      .letter {
+      .demo-card {
+        display: grid;
+        gap: 0.75rem;
+        padding: 1rem;
+        border: 2px solid var(--ink);
+        background: var(--paper);
+        box-shadow: 0.45rem 0.45rem 0 var(--blue);
+      }
+      .demo-top {
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        align-items: center;
+        gap: 0.75rem;
+      }
+      .demo-letter {
         width: 2.75rem;
         height: 2.75rem;
         display: grid;
@@ -136,22 +204,116 @@
         font-size: 1.75rem;
         font-weight: 800;
       }
-      .round b {
+      .demo-flip {
+        animation: demo-flip 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+      .demo-category {
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+      }
+      .demo-clock {
+        font-size: 1.1rem;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+      }
+      .demo-bar {
         display: block;
-        font-size: 1.05rem;
+        height: 0.35rem;
+        background: var(--paper-2);
+        overflow: hidden;
+      }
+      .demo-bar span {
+        display: block;
+        height: 100%;
+        background: var(--ink);
+        transform-origin: left;
+      }
+      .demo-card--still .demo-bar span {
+        transform: scaleX(0.35);
+      }
+      .demo-field {
+        display: flex;
+        align-items: center;
+        min-height: 3.1rem;
+        padding: 0.5rem 0.8rem;
+        border: 2px solid var(--ink);
+        font-size: 1.3rem;
+        font-weight: 700;
+        transition: background-color 160ms, color 160ms, border-color 160ms;
+      }
+      .demo-field--ok {
+        background: var(--green);
+        border-color: var(--green);
+        color: var(--paper);
+      }
+      .demo-caret {
+        width: 2px;
+        height: 1.4rem;
+        margin-left: 2px;
+        background: currentColor;
+        animation: demo-blink 1s steps(1) infinite;
+      }
+      .demo-found {
+        display: flex;
+        flex-wrap: wrap;
+        align-content: flex-start;
+        gap: 0.4rem;
+        min-height: 4.3rem;
+        padding: 0;
+        list-style: none;
+      }
+      .demo-found li {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        height: 1.95rem;
+        padding: 0 0.6rem;
+        background: var(--paper-2);
+        font-size: 0.88rem;
+        font-weight: 600;
+        animation: pop-in 380ms cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+      .demo-found b {
+        color: var(--red);
         font-weight: 800;
       }
-      .round small {
-        display: block;
-        color: var(--ink-faint);
-        font-size: 0.68rem;
+      .demo-score {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        padding-top: 0.6rem;
+        border-top: 2px solid var(--ink);
+      }
+      .demo-score small {
+        font-size: 0.7rem;
         font-weight: 700;
         letter-spacing: 0.2em;
         text-transform: uppercase;
       }
-      .round em {
-        font-style: normal;
+      .demo-score b {
+        font-size: 1.6rem;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
         color: var(--red);
+      }
+      @keyframes demo-flip {
+        from {
+          transform: rotateX(90deg) scale(0.6);
+        }
+      }
+      @keyframes demo-blink {
+        50% {
+          opacity: 0;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .demo-flip,
+        .demo-caret,
+        .demo-found li {
+          animation: none;
+        }
       }
       .steps {
         display: grid;
@@ -210,24 +372,75 @@
       .steps--single a.btn::before {
         content: none;
       }
-      .lineup {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.4rem;
+      .play {
+        display: grid;
+        gap: 0.6rem;
       }
-      .lineup span {
-        padding: 0.2rem 0.5rem;
-        border: 2px solid var(--ink);
-        font-size: 0.75rem;
+      .play a.btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.6rem;
+      }
+      a.btn--play {
+        padding: 1.15rem 1rem;
+        font-size: 1.1rem;
+      }
+      .play-others {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.6rem;
+      }
+      a.btn--small {
+        padding: 0.7rem 0.5rem;
+        font-size: 0.72rem;
+      }
+      .device-mark {
+        display: inline-flex;
+        width: 1.3em;
+        height: 1.3em;
+      }
+      .device-mark svg {
+        width: 100%;
+        height: 100%;
+        fill: currentColor;
+      }
+      .board ol {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        border-top: 2px solid var(--ink);
+      }
+      .board li {
+        display: grid;
+        grid-template-columns: 1.5rem 1fr auto;
+        align-items: center;
+        gap: 0.6rem;
+        padding: 0.6rem 0.5rem;
+        border-bottom: 1px solid rgba(21, 21, 21, 0.15);
+        font-weight: 600;
+      }
+      .board li.board-lead {
+        background: var(--yellow);
+      }
+      .board-rank {
+        font-size: 0.8rem;
         font-weight: 700;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
+      }
+      .board-name {
+        overflow-wrap: anywhere;
+      }
+      .board-score {
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
       }
       .challenge-score {
-        margin-top: -0.75rem;
         font-size: 1.35rem;
         font-weight: 700;
         color: var(--red);
+      }
+      .challenge-closed {
+        font-weight: 700;
       }
       .steps a.btn--done::before {
         content: '✓';

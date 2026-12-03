@@ -1,5 +1,5 @@
 import { isNamed, type AchievementId } from '../domain/achievements'
-import { APP_ONLY_FEATURES, SERVER_FEATURES, SUPER_MODERATOR_FEATURES, type AdBreak, type Host, type RewardedResult } from './host'
+import { APP_ONLY_FEATURES, SERVER_FEATURES, SUPER_MODERATOR_FEATURES, type AdBreak, type BannerScreen, type Host, type RewardedResult } from './host'
 import { fitHistory, HISTORY_KEY, SAVED_KEYS } from './saves'
 
 /**
@@ -418,7 +418,9 @@ function reserveBanner(state: BannerState): void {
   }
 }
 
-function setBanner(wanted: boolean): void {
+function setBanner(screen: BannerScreen | null): void {
+  // On the screens that close a run only: a tap on it during play would cost the run.
+  const wanted = screen === 'over'
   if (wanted === bannerWanted) return
   bannerWanted = wanted
   safely((b) => {

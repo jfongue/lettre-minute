@@ -3,12 +3,8 @@ name = "lettre-minute-challenge-preview"
 main = "src/index.ts"
 compatibility_date = "2026-11-01"
 
-# The fonts travel inside the Worker, read as ArrayBuffers.
-rules = [{ type = "Data", globs = ["**/*.woff"], fallthrough = true }]
-
 # fongue.net is on Cloudflare: the Worker takes this host as a Custom Domain.
 routes = [{ pattern = "defi.fongue.net", custom_domain = true }]
 
 [vars]
 INVITE_URL = "https://minute.fongue.net/invite.html"
-# SUPABASE_URL and SUPABASE_ANON_KEY: `wrangler secret put` (README.md).

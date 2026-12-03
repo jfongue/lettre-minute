@@ -1,5 +1,31 @@
 # Update notes for CrazyGames review
 
+## 1.9.0
+
+Sent for review on 3 December 2026. 1.9.0 is 1.8.1 with the following.
+
+- **Challenges by link.** At the end of a run, « Challenge my friends » opens a
+  challenge on the player's categories and plays it at once; its link is the
+  portal's own invite link, copied to the clipboard, never a link off the
+  page. Up to thirty players share one standings, which closes a day after its
+  last new run. A guest who follows a link plays first (the first lesson
+  before, for a newcomer) and signs in with the portal to post the score; a
+  guest plays a given challenge once per device. A full or finished challenge
+  offers to start one's own on the same categories.
+- **24-hour challenges with friends** for players signed in to the portal: a
+  challenge from a friend's page or launched alone and filled afterwards, the
+  link and the friend invites side by side, a rematch on the recap, reactions,
+  and each friend's results on their page. Powers start off.
+- **Focus, a new mode for the challenge of the moment**: one category for the
+  whole run, only the letter changing.
+- **A banner on the screens that close a run** (word recap and summary), never
+  during play; the page makes room for it only once the portal has filled it.
+- **Leaderboards read like a table**, and the landscape home shows its
+  leaderboard rows at full height.
+
+The portal leaderboard is unchanged (« The game has a leaderboard », POINTS,
+DESC, 0 to 9999, 30 s between submissions), built with the same key.
+
 ## 1.8.1
 
 Sent for review on 2 December 2026. 1.8.1 is 1.8.0 with the following.

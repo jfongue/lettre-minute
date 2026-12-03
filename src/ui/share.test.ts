@@ -8,7 +8,7 @@ import type { ChallengeDetail, ChallengePlayer } from '../lib/cloud'
 import { challengeUrl } from '../state/challengeLink'
 
 const mocks = vi.hoisted(() => ({
-  host: {} as { challengeLinks?: { link(code: string): string } },
+  host: {} as { challengeLinks?: { link(code: string): string | null } },
   shareImage: vi.fn(),
   shareText: vi.fn(),
   shareChallenge: vi.fn(),
@@ -134,6 +134,12 @@ describe('shareChallengeLink', () => {
 
       writeText.mockRejectedValue(new Error('denied'))
       expect(await shareChallengeLink(fr, detail(), true)).toBe('failed')
+
+      // Its SDK makes no link: nothing is copied rather than a link off the portal.
+      writeText.mockClear()
+      mocks.host.challengeLinks = { link: () => null }
+      expect(await shareChallengeLink(fr, detail(), true)).toBe('failed')
+      expect(writeText).not.toHaveBeenCalled()
     } finally {
       vi.unstubAllGlobals()
     }

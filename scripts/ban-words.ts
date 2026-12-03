@@ -52,7 +52,10 @@ export function bannedByLang(rows: readonly Decided[]): Map<string, Map<string, 
  * l'est — c'est sous elle que l'import range une forme.
  */
 export function withoutBanned(rows: readonly Row[], banned: ReadonlySet<string>): Row[] {
-  return rows.filter((row) => !banned.has(keyOf(row)) && !banned.has(normalizeWord(row[0])))
+  // Un retrait nomme un mot de la communauté tel que `dictionary_words` le range,
+  // accents compris (« pâle ») ; la clé d'une ligne est repliée (« pale »).
+  const keys = new Set([...banned].map(normalizeWord))
+  return rows.filter((row) => !keys.has(keyOf(row)) && !keys.has(normalizeWord(row[0])))
 }
 
 /** Assez de lignes pour qu'une proportion veuille dire quelque chose. */

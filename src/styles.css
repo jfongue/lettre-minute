@@ -1494,7 +1494,9 @@ animation: clock-bonus 500ms var(--ease-out);
 
 .answer-actions {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  /* minmax(0, …): « ÜBERSPRINGEN −5 S » is wider than half a 360 dp phone,
+     and a plain 1fr grew past the screen, the score cut off on the right. */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.6rem;
   margin-top: 0.4rem;
 }
@@ -1502,7 +1504,8 @@ animation: clock-bonus 500ms var(--ease-out);
 .answer-actions .btn {
   padding-inline: 0.75rem;
   letter-spacing: 0.08em;
-  white-space: nowrap;
+  text-wrap: balance;
+  line-height: 1.15;
 }
 
 .verdict {
@@ -2110,6 +2113,81 @@ animation: clock-bonus 500ms var(--ease-out);
   min-height: 2.5rem;
   border-bottom: 0;
   text-align: start;
+}
+
+/* Une ligne de classement se lit comme un tableau : rang, tuile, nom, rang de
+   duel, valeur, chacun dans sa colonne. Le rang de duel a la sienne dès qu'un
+   nom du tableau en porte un, vide pour les autres : collé au nom, il sautait
+   d'une ligne à l'autre et décalait les noms des joueurs classés. Le nom tient
+   sur une ligne et s'achève en points de suspension ; la fiche le porte entier. */
+.leaderboard .standing {
+  grid-template-columns: 1.7rem auto minmax(0, 1fr) auto;
+  gap: 0.65rem;
+}
+
+.leaderboard .standing--ranked {
+  grid-template-columns: 1.7rem auto minmax(0, 1fr) 2.2rem auto;
+}
+
+.leaderboard .standing .rank {
+  text-align: center;
+}
+
+/* Sa propre ligne se trouve d'un coup d'œil, pas au seul liseré. */
+.leaderboard .standing--me {
+  background: var(--paper-2);
+  background: color-mix(in srgb, var(--yellow) 24%, transparent);
+  font-weight: 800;
+}
+
+.leaderboard .standing .name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow-wrap: normal;
+}
+
+/* Le nom est un bouton, boîte atomique : c'est lui qui porte la coupure. Le
+   pied en plus garde son soulignement hors de la zone rognée. */
+.leaderboard .standing .name .player-link {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-bottom: 0.25em;
+  margin-bottom: -0.25em;
+}
+
+.leaderboard .standing .name .player-link:focus-visible {
+  outline-offset: -0.15rem;
+}
+
+.leaderboard .standing .points {
+  text-align: end;
+  white-space: nowrap;
+}
+
+.standing-badge {
+  display: flex;
+  justify-content: center;
+  min-height: 1.1rem;
+}
+
+.standing-badge .rank-badge {
+  margin-left: 0;
+}
+
+/* Sur le podium, la case du rang de duel garde sa hauteur vide : une marche
+   sans rang n'est pas plus basse que sa voisine. Les marches portent plus que
+   leur hauteur minimale, si bien que l'escalier s'aplatissait en trois cartes
+   égales ; un socle sous chacune lui rend ses trois niveaux. */
+.leaderboard-podium .podium-step--1 {
+  padding-bottom: 1.6rem;
+}
+
+.leaderboard-podium .podium-step--2 {
+  padding-bottom: 1rem;
 }
 
 /* ------------------------------------------------------------------ menu - */
@@ -7437,6 +7515,21 @@ rien d’autre — aucun point, aucune rareté ne bouge. */
   font-variant-numeric: tabular-nums;
 }
 
+/* Le lien et les amis côte à côte, dès que la largeur le permet. */
+.challenge-bring {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.6rem;
+  align-items: start;
+}
+
+/* Complet ou fini : la carte invite à lancer le sien, sur les mêmes catégories. */
+.challenge-invite-own {
+  margin: 0;
+  font-weight: 500;
+  text-wrap: balance;
+}
+
 .challenge-friends .note {
   text-align: center;
 }
@@ -7499,6 +7592,20 @@ rien d’autre — aucun point, aucune rareté ne bouge. */
 .friend-picker--setup .friend-picks {
   overflow: visible;
   min-height: auto;
+}
+
+/* Sur un écran bas (cadre paysage du portail, clavier ouvert), les boutons
+   restent posés au pied de la fiche qui défile au-dessus d'eux. */
+@media (max-height: 640px) {
+  .friend-picker--setup .offer-pop-actions {
+    position: sticky;
+    bottom: -1.2rem;
+    z-index: 1;
+    margin-inline: -1.2rem;
+    padding: 0.6rem 1.2rem 1.2rem;
+    border-top: 1px solid var(--rule);
+    background: var(--paper);
+  }
 }
 
 .challenge-setup {

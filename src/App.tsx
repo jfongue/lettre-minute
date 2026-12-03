@@ -129,7 +129,7 @@ import { standingMove } from './domain/standing'
 import { challengeNotice, challengesShown, settledPushTags } from './state/challenges'
 import { markPushOffered, pushOfferDue } from './state/pushOffer'
 import { clearInviteRef, keepInviteRef, loadInviteRef, refIn, takeAddressRef } from './state/inviteRef'
-import { challengeCodeIn, clearChallengeCode, keepChallengeCode, loadChallengeCode, takeAddressCode } from './state/challengeLink'
+import { challengeCodeIn, clearChallengeCode, guestPlayed, keepChallengeCode, loadChallengeCode, rememberGuestPlayed, takeAddressCode } from './state/challengeLink'
 import { guestDetail } from './state/openChallenge'
 import { createJudge } from './state/judge'
 import { todayKey } from './lib/today'
@@ -138,7 +138,7 @@ import { enabledFeatures, type FeatureId, type Roles } from './domain/features'
 import { ratingDue } from './domain/rating'
 import { weeklyUnlocked } from './domain/weekly'
 import { cloudConfigured } from './lib/supabase'
-import { host, hostFeatures, premiumStoreOpen, rewardedAdsOpen } from './platform'
+import { host, hostFeatures, premiumStoreOpen, rewardedAdsOpen, type BannerScreen } from './platform'
 import { buyPremium, premiumOwned, premiumPrice, restorePremium } from './lib/billing'
 import { PremiumSheet, type PremiumReason } from './ui/PremiumSheet'
 import { PremiumContext, type PremiumDoor } from './ui/premiumContext'
@@ -1118,14 +1118,18 @@ setStartedAt((at) => at ?? Date.now())
 
   usePlatformGameplay(session.phase, session.run?.score ?? null, session.profile.bestScore, tutorial === 'teaching')
 
-  // The host's banner, on the run and the screens that close it: never for
-  // Premium, nor when the ads between runs are closed.
-  const bannerWanted =
-    (session.phase === 'countdown' || session.phase === 'playing' || session.phase === 'over') &&
-    tutorial !== 'teaching' &&
-    !isPlus(session.profile) &&
-    on('adBreaks')
-  useEffect(() => host.setBanner(bannerWanted), [bannerWanted])
+  // The host's banner, on the run and the screens that close it — each host
+  // keeps the places its portal allows: never for Premium, nor when the ads
+  // between runs are closed.
+  const bannerScreen: BannerScreen | null =
+    tutorial === 'teaching' || isPlus(session.profile) || !on('adBreaks')
+      ? null
+      : session.phase === 'over'
+        ? 'over'
+        : session.phase === 'countdown' || session.phase === 'playing'
+          ? 'run'
+          : null
+  useEffect(() => host.setBanner(bannerScreen), [bannerScreen])
 
   // Every achievement held, for a host that keeps them (Playgama's Bridge): at
   // launch and after each change, the host sending only the new ones.
@@ -1840,7 +1844,8 @@ setStartedAt((at) => at ?? Date.now())
       setCreating({
         busy: false,
         message: null,
-        rules: { categoryIds: challengeLineup(seed, lang), powers: challengePowers(session.profile).length > 0, name: '' },
+        // Powers off unless the owner turns them on: everyone plays the same bare-handed game by default.
+        rules: { categoryIds: challengeLineup(seed, lang), powers: false, name: '' },
         friends,
       })
     },
@@ -1886,7 +1891,7 @@ setStartedAt((at) => at ?? Date.now())
    */
   const challengeFromRun = useCallback(async () => {
     const seed = Date.now() >>> 0
-    const opened = await createOpenChallenge(lang, seed, challengeLineup(seed, lang), challengePowers(session.profile).length > 0, '')
+    const opened = await createOpenChallenge(lang, seed, challengeLineup(seed, lang), false, '')
     const detail = opened ? await fetchChallenge(opened.id) : null
     if (!detail) return false
     dispatch({ type: 'home' })
@@ -1944,6 +1949,13 @@ setStartedAt((at) => at ?? Date.now())
     // A portal's guest has no account to sit with: they play now, and the run
     // waits for them to sign in (`guestRun`).
     if (account === null && !host.anonymousAccounts) {
+      // Played once already on this device: a second try would let a guest
+      // rehearse the same draw before posting it.
+      if (guestPlayed(preview.id)) {
+        setInvite({ preview, busy: false, message: t.openChallenge.joins.forbidden })
+        return
+      }
+      rememberGuestPlayed(preview.id)
       closeInvite()
       guestPlaying.current = preview
       startChallenge(guestDetail(preview, avatar, null))
@@ -1955,6 +1967,12 @@ setStartedAt((at) => at ?? Date.now())
     const detail = joined.id && (joined.status === 'joined' || joined.status === 'already') ? await fetchChallenge(joined.id) : null
     if (!detail) {
       const status = joined.status === 'joined' || joined.status === 'already' ? 'unreachable' : joined.status
+      // Full or over since the card was read: the card turns to a challenge of one's own.
+      if (status === 'full' || status === 'finished') {
+        const closed = status === 'full' ? { players: preview.capacity } : { finished: true }
+        setInvite({ preview: { ...preview, ...closed }, busy: false, message: null })
+        return
+      }
       setInvite({ preview, busy: false, message: t.openChallenge.joins[status] })
       return
     }
@@ -1962,6 +1980,20 @@ setStartedAt((at) => at ?? Date.now())
     refreshChallenges()
     startChallenge(detail)
   }, [account, avatar, closeInvite, refreshChallenges, startChallenge, t])
+  // A link that came too late still starts something: the same categories, a
+  // challenge of one's own, played at once and shared from its board.
+  const ownChallenge = useCallback(async (preview: ChallengePreview) => {
+    setInvite({ preview, busy: true, message: null })
+    const opened = await createOpenChallenge(lang, Date.now() >>> 0, preview.categoryIds, false, '')
+    const detail = opened ? await fetchChallenge(opened.id) : null
+    if (!detail) {
+      setInvite({ preview, busy: false, message: t.openChallenge.fromRunFailed })
+      return
+    }
+    closeInvite()
+    refreshChallenges()
+    startChallenge(detail)
+  }, [closeInvite, lang, refreshChallenges, startChallenge, t])
   const takeUpChallenge = useCallback(() => {
     if (invite) void takeUp(invite.preview)
   }, [invite, takeUp])
@@ -2147,6 +2179,7 @@ setStartedAt((at) => at ?? Date.now())
     preloadRun: preloadRunScreens,
     home: session.phase === 'home' && !tutorial && !modeLesson,
     online: cloudConfigured() || signedIn,
+    signedIn,
   })
   const peek = useCallback(() => {
     dispatch({ type: 'peek', day: todayKey() })
@@ -2892,6 +2925,7 @@ setStartedAt((at) => at ?? Date.now())
           message={invite.message}
           onAccept={() => void takeUpChallenge()}
           onLater={closeInvite}
+          onOwn={account !== null || host.anonymousAccounts ? () => void ownChallenge(invite.preview) : undefined}
         />
       )}
 

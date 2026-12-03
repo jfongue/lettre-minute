@@ -311,6 +311,7 @@ export function WeeklyResults({
   closed,
   closesAt,
   played,
+  signedIn,
   onBack,
   onPlay,
 }: {
@@ -321,6 +322,7 @@ export function WeeklyResults({
   closesAt: number
   /** Le joueur a une tentative cette semaine : lui seul réagit. */
   played: boolean
+  signedIn: boolean
   onBack(): void
   onPlay?(): void
 }) {
@@ -368,7 +370,7 @@ export function WeeklyResults({
       rows={rows}
       measures={measures}
       counts={counts}
-      canReact={reacting && played}
+      canReact={reacting && played && signedIn}
       onReact={react}
       onRetry={load}
       onBack={onBack}

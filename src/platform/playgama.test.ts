@@ -92,21 +92,27 @@ describe('les pubs du Bridge', () => {
 })
 
 describe('la bannière du Bridge', () => {
+  it('ne sort jamais pendant la partie', async () => {
+    const { host, advertisement } = await withBridge()
+    host.setBanner('run')
+    expect(advertisement.showAdvancedBanners).not.toHaveBeenCalled()
+  })
+
   it('ne réserve sa bande qu’une fois la bannière affichée, et la rend à son retrait', async () => {
     const { host, advertisement, banner, root } = await withBridge()
-    host.setBanner(true)
+    host.setBanner('over')
     expect(advertisement.showAdvancedBanners).toHaveBeenCalledWith('run')
     expect('portalBanner' in root.dataset).toBe(false)
     banner('shown')
     expect('portalBanner' in root.dataset).toBe(true)
-    host.setBanner(false)
+    host.setBanner(null)
     expect(advertisement.hideAdvancedBanners).toHaveBeenCalledTimes(1)
     expect('portalBanner' in root.dataset).toBe(false)
   })
 
   it('ne laisse pas de bande vide pour une bannière qui échoue', async () => {
     const { host, banner, root } = await withBridge()
-    host.setBanner(true)
+    host.setBanner('over')
     banner('failed')
     expect('portalBanner' in root.dataset).toBe(false)
   })

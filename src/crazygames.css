@@ -260,13 +260,9 @@ textarea {
     align-content: start;
   }
 
-  /* The main menu never scrolls (portal review): the leaderboard keeps its
-     own height and gives rows back only when the column must fit, down to
-     the frame's bottom now that the pages' row lives in the left column, and
-     no blank stretched under its last row. Its rows alone scroll, under a
-     visible bar. The column keeps its own scroll, and its bar, only for the
-     day it carries more than any frame holds (a duel invitation above the
-     challenges and the week). */
+  /* The leaderboard shows all its rows at its own height, and the whole right
+     column scrolls under them, with its bar: a board cut to a few rows that
+     scrolled inside the column hid the ranks below the first two. */
   .sheet--home > .home-body:not(.home-body--alone) {
     display: flex;
     flex-direction: column;
@@ -274,46 +270,6 @@ textarea {
 
   .sheet--home > .home-body:not(.home-body--alone) > * {
     flex: none;
-  }
-
-  .sheet--home > .home-body:not(.home-body--alone) > .boards {
-    flex: 0 1 auto;
-    min-height: 7.5rem;
-    grid-template-rows: auto auto minmax(0, 1fr) auto;
-  }
-
-  /* The track never outgrows its row, whatever height Boards measured: a page
-     measured before its rows had their room set the track to all of them,
-     which then ran under the tiles, cut, with nothing left to scroll
-     (review, Android). */
-  .home-body > .boards > .board-track {
-    max-height: 100%;
-    min-height: 0;
-    overflow-y: hidden;
-  }
-
-  /* Ses lignes défilent sous une barre visible : sans elle, rien ne disait
-     qu'il y en avait d'autres (revue). La barre est fixe, son rail toujours
-     tracé : en `auto`, elle surgissait à l'arrivée des lignes puis changeait
-     de taille le temps que la piste prenne sa hauteur, et clignotait. */
-  .home-body > .boards .board {
-    min-height: 0;
-    max-height: 100%;
-    overflow-x: hidden;
-    overflow-y: scroll;
-    overscroll-behavior: contain;
-    padding-right: 4px;
-  }
-
-  .home-body > .boards .board::-webkit-scrollbar-track {
-    background: var(--rule);
-    border: 3px solid transparent;
-    background-clip: padding-box;
-  }
-
-  /* La page « Tous les classements › » n'a rien à faire défiler. */
-  .home-body > .boards .board-onward {
-    overflow-y: hidden;
   }
 
   /* Rien d'autre à montrer que « Jouer » — un appareil neuf : une seule
@@ -2014,18 +1970,19 @@ ligne d'ordre, le tour et la tuile elle-même — plutôt que de faire défiler.
   }
 }
 
-/* A partner portal's banner strip (Playgama's advanced banners, `run` in
-   playgama-bridge-config.json) lies over the bottom 12 % of the window: while
-   one shows (`data-portal-banner`, set by src/platform/playgama.ts), every
-   screen keeps that band free, so it never covers a button. */
+/* A portal's banner lies over the bottom of the window — Playgama's advanced
+   banners (`run` in playgama-bridge-config.json) over its bottom 12 %,
+   CrazyGames' over the height it sets in `--portal-banner`: while one shows
+   (`data-portal-banner`, set by src/platform/playgama.ts and crazygames.ts),
+   every screen keeps that band free, so it never covers a button. */
 :root[data-portal-banner] .stage {
-  padding-bottom: calc(12vh + 0.75rem);
+  padding-bottom: calc(var(--portal-banner, 12vh) + 0.75rem);
 }
 
 :root[data-portal-banner] .mute {
-  bottom: calc(12vh + 0.75rem);
+  bottom: calc(var(--portal-banner, 12vh) + 0.75rem);
 }
 
 :root[data-portal-banner] .offer-pop-layer {
-  --pop-bottom: calc(12vh + var(--gutter));
+  --pop-bottom: calc(var(--portal-banner, 12vh) + var(--gutter));
 }

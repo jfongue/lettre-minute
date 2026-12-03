@@ -83,6 +83,8 @@ interface FlowInput {
    * portail — son invité n'a aucun compte.
    */
   online: boolean
+  /** A session on the server: only it may react to the results (`react_in_weekly`), never a portal's guest. */
+  signedIn: boolean
 }
 
 /** Pour la planche debug et le tutoriel : les modes que le défi peut prendre sont ceux de la réserve. */
@@ -94,7 +96,7 @@ const arcade = (mode: GameMode): ArcadeMode | null => (mode === 'solo' ? null : 
  * fiche Premium qu'il ouvre. `App.tsx` n'en garde qu'un appel, ce qu'il pose
  * à l'accueil et ce qu'il montre en fin de partie.
  */
-export function useWeeklyFlow({ enabled, lang, t, session, dispatch, judgeFor, profile, joinPlus, openPremium, premiumOpen, preloadRun, home, online }: FlowInput) {
+export function useWeeklyFlow({ enabled, lang, t, session, dispatch, judgeFor, profile, joinPlus, openPremium, premiumOpen, preloadRun, home, online, signedIn }: FlowInput) {
   const plus = isPlus(session.profile)
   const week = weekOf(Date.now())
   const challenge = useMemo(
@@ -370,6 +372,7 @@ export function useWeeklyFlow({ enabled, lang, t, session, dispatch, judgeFor, p
             closed={view.closed}
             closesAt={weekById(view.weekId).closesAt}
             played={played}
+            signedIn={signedIn}
             onBack={() => setView(view.closed ? null : { kind: 'screen' })}
             onPlay={view.closed ? undefined : () => setView({ kind: 'screen' })}
           />

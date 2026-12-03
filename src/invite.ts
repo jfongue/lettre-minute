@@ -12,9 +12,12 @@ interface PageText {
   appName: string
   lead: readonly [string, string]
   leadAnonymous: string
-  category: string
-  /** Around the letter, set in red: the game's own way of asking. */
-  find: readonly [string, string]
+  /** A run that plays itself beside the way in: letter, category, the word typed, its points. */
+  demo: {
+    caption: string
+    score: string
+    rounds: readonly (readonly [letter: string, category: string, word: string, points: number])[]
+  }
   android: string
   install: string
   /**
@@ -24,8 +27,10 @@ interface PageText {
    hints: { install: string }
   /** A quiet line under the steps: the game on the portal, for everyone not on Android. */
   iphone: readonly [string, string]
-  /** The button to the portal's game, beside Android's: never called the web version. */
-  other: string
+  /** The big button of a challenge's page, on the visitor's own device. */
+  play: string
+  /** The three devices a challenge is played on, the portal's two never called the web version. */
+  devices: { android: string; iphone: string; computer: string }
   /** What the buttons leave on the clipboard, for the app to read at its first launch. */
   clip(inviter: string, code: string): string
   /** An open challenge's link (`?d=`, 0133). */
@@ -33,9 +38,15 @@ interface PageText {
     lead: readonly [string, string]
     leadAnonymous: string
     score(points: number): string
-    players(count: number): string
     accept: string
     clip(code: string): string
+    /** The standings under the buttons (0135): who has played, and how high. */
+    board: string
+    anonymous: string
+    more(count: number): string
+    /** Full or over: the way in stays, the game then offers a challenge of one's own. */
+    full: string
+    finished: string
   }
 }
 
@@ -44,161 +55,217 @@ const TEXTS: Record<string, PageText> = {
     appName: 'Lettre Minute',
     lead: ['', ' t’invite à jouer.'],
     leadAnonymous: 'Viens jouer à Lettre Minute.',
-    category: 'Couleurs',
-    find: ['Trouve une couleur en ', ''],
+    demo: {
+      caption: 'Une lettre, une catégorie, 60 secondes',
+      score: 'Score',
+      rounds: [['P', 'Pays', 'Pérou', 12], ['C', 'Mammifères', 'Chameau', 18], ['B', 'Couleurs', 'Bleu', 6], ['M', 'Métiers', 'Médecin', 9]],
+    },
     android: 'Sur Android',
     install: 'Installer le jeu',
     hints: {
       install: 'Installe le jeu depuis le Play Store, puis ouvre-le.',
     },
     iphone: ['Tu as un iPhone ? ', 'Clique ici'],
-    other: 'Sur iPhone ou ordinateur',
+    play: 'Jouer',
+    devices: { android: 'Android', iphone: 'iPhone', computer: 'Ordinateur' },
     clip: (inviter, code) => `Invitation Lettre Minute${inviter ? ` de ${inviter}` : ''} : ${code}`,
     challenge: {
       lead: ['', ' te défie.'],
       leadAnonymous: 'Un défi t’attend.',
       score: (points) => `${points} pts à battre en 60 secondes`,
-      players: (count) => (count > 1 ? `${count} joueurs l’ont déjà relevé` : 'Sois le premier à le relever'),
       accept: 'Relever le défi',
       clip: (code) => `Défi Lettre Minute : ${code}`,
+      board: 'Classement',
+      anonymous: 'Anonyme',
+      more: (count) => `${count} de plus`,
+      full: 'Ce défi est complet : ouvre le jeu et lance le tien.',
+      finished: 'Ce défi est terminé : ouvre le jeu et lance le tien.',
     },
   },
   en: {
     appName: 'Letter Minute',
     lead: ['', ' invites you to play.'],
     leadAnonymous: 'Come play Letter Minute.',
-    category: 'Colours',
-    find: ['Find a colour starting with ', ''],
+    demo: {
+      caption: 'One letter, one category, 60 seconds',
+      score: 'Score',
+      rounds: [['P', 'Countries', 'Peru', 12], ['C', 'Mammals', 'Camel', 18], ['B', 'Colours', 'Blue', 6], ['D', 'Jobs', 'Doctor', 9]],
+    },
     android: 'On Android',
     install: 'Install the game',
     hints: {
       install: 'Install the game from the Play Store, then open it.',
     },
     iphone: ['Got an iPhone? ', 'Tap here'],
-    other: 'On iPhone or computer',
+    play: 'Play',
+    devices: { android: 'Android', iphone: 'iPhone', computer: 'Computer' },
     clip: (inviter, code) => `Letter Minute invitation${inviter ? ` from ${inviter}` : ''}: ${code}`,
     challenge: {
       lead: ['', ' challenges you.'],
       leadAnonymous: 'A challenge awaits you.',
       score: (points) => `${points} pts to beat in 60 seconds`,
-      players: (count) => (count > 1 ? `${count} players have taken it up` : 'Be the first to take it up'),
       accept: 'Take up the challenge',
       clip: (code) => `Letter Minute challenge: ${code}`,
+      board: 'Standings',
+      anonymous: 'Anonymous',
+      more: (count) => `${count} more`,
+      full: 'This challenge is full: open the game and start your own.',
+      finished: 'This challenge is over: open the game and start your own.',
     },
   },
   de: {
     appName: 'Letter Minute',
     lead: ['', ' lädt dich zum Spielen ein.'],
     leadAnonymous: 'Spiel Letter Minute.',
-    category: 'Farben',
-    find: ['Finde eine Farbe mit ', ''],
+    demo: {
+      caption: 'Ein Buchstabe, eine Kategorie, 60 Sekunden',
+      score: 'Punkte',
+      rounds: [['P', 'Länder', 'Peru', 12], ['K', 'Säugetiere', 'Kamel', 18], ['B', 'Farben', 'Blau', 6], ['A', 'Berufe', 'Arzt', 9]],
+    },
     android: 'Auf Android',
     install: 'Spiel installieren',
     hints: {
       install: 'Installiere das Spiel aus dem Play Store und öffne es.',
     },
     iphone: ['Du hast ein iPhone? ', 'Hier tippen'],
-    other: 'Auf iPhone oder Computer',
+    play: 'Spielen',
+    devices: { android: 'Android', iphone: 'iPhone', computer: 'Computer' },
     clip: (inviter, code) => `Letter-Minute-Einladung${inviter ? ` von ${inviter}` : ''}: ${code}`,
     challenge: {
       lead: ['', ' fordert dich heraus.'],
       leadAnonymous: 'Eine Herausforderung wartet auf dich.',
       score: (points) => `${points} Pkt. in 60 Sekunden zu schlagen`,
-      players: (count) => (count > 1 ? `${count} Spieler haben sie schon angenommen` : 'Nimm sie als Erster an'),
       accept: 'Herausforderung annehmen',
       clip: (code) => `Letter-Minute-Herausforderung: ${code}`,
+      board: 'Rangliste',
+      anonymous: 'Anonym',
+      more: (count) => `${count} weitere`,
+      full: 'Diese Herausforderung ist voll: Öffne das Spiel und starte deine eigene.',
+      finished: 'Diese Herausforderung ist vorbei: Öffne das Spiel und starte deine eigene.',
     },
   },
   es: {
     appName: 'Letra Minuto',
     lead: ['', ' te invita a jugar.'],
     leadAnonymous: 'Ven a jugar a Letra Minuto.',
-    category: 'Colores',
-    find: ['Encuentra un color con ', ''],
+    demo: {
+      caption: 'Una letra, una categoría, 60 segundos',
+      score: 'Puntos',
+      rounds: [['P', 'Países', 'Perú', 12], ['C', 'Mamíferos', 'Camello', 18], ['A', 'Colores', 'Azul', 6], ['M', 'Oficios', 'Médico', 9]],
+    },
     android: 'En Android',
     install: 'Instalar el juego',
     hints: {
       install: 'Instala el juego desde Play Store y ábrelo.',
     },
     iphone: ['¿Tienes un iPhone? ', 'Pulsa aquí'],
-    other: 'En iPhone u ordenador',
+    play: 'Jugar',
+    devices: { android: 'Android', iphone: 'iPhone', computer: 'Ordenador' },
     clip: (inviter, code) => `Invitación a Letra Minuto${inviter ? ` de ${inviter}` : ''}: ${code}`,
     challenge: {
       lead: ['', ' te reta.'],
       leadAnonymous: 'Un reto te espera.',
       score: (points) => `${points} pts que superar en 60 segundos`,
-      players: (count) => (count > 1 ? `${count} jugadores ya lo han aceptado` : 'Sé el primero en aceptarlo'),
       accept: 'Aceptar el reto',
       clip: (code) => `Reto de Letra Minuto: ${code}`,
+      board: 'Clasificación',
+      anonymous: 'Anónimo',
+      more: (count) => `${count} más`,
+      full: 'Este reto está completo: abre el juego y lanza el tuyo.',
+      finished: 'Este reto ha terminado: abre el juego y lanza el tuyo.',
     },
   },
   it: {
     appName: 'Lettera Minuto',
     lead: ['', ' ti invita a giocare.'],
     leadAnonymous: 'Vieni a giocare a Lettera Minuto.',
-    category: 'Colori',
-    find: ['Trova un colore con la ', ''],
+    demo: {
+      caption: 'Una lettera, una categoria, 60 secondi',
+      score: 'Punti',
+      rounds: [['P', 'Paesi', 'Perù', 12], ['C', 'Mammiferi', 'Cammello', 18], ['B', 'Colori', 'Blu', 6], ['M', 'Mestieri', 'Medico', 9]],
+    },
     android: 'Su Android',
     install: 'Installa il gioco',
     hints: {
       install: 'Installa il gioco dal Play Store, poi aprilo.',
     },
     iphone: ['Hai un iPhone? ', 'Tocca qui'],
-    other: 'Su iPhone o computer',
+    play: 'Gioca',
+    devices: { android: 'Android', iphone: 'iPhone', computer: 'Computer' },
     clip: (inviter, code) => `Invito a Lettera Minuto${inviter ? ` di ${inviter}` : ''}: ${code}`,
     challenge: {
       lead: ['', ' ti sfida.'],
       leadAnonymous: 'Una sfida ti aspetta.',
       score: (points) => `${points} pt da battere in 60 secondi`,
-      players: (count) => (count > 1 ? `${count} giocatori l’hanno già accettata` : 'Sii il primo ad accettarla'),
       accept: 'Accetta la sfida',
       clip: (code) => `Sfida a Lettera Minuto: ${code}`,
+      board: 'Classifica',
+      anonymous: 'Anonimo',
+      more: (count) => `altri ${count}`,
+      full: 'Questa sfida è al completo: apri il gioco e lancia la tua.',
+      finished: 'Questa sfida è finita: apri il gioco e lancia la tua.',
     },
   },
   nl: {
     appName: 'Letter Minuut',
     lead: ['', ' nodigt je uit om te spelen.'],
     leadAnonymous: 'Kom Letter Minuut spelen.',
-    category: 'Kleuren',
-    find: ['Vind een kleur met een ', ''],
+    demo: {
+      caption: 'Eén letter, één categorie, 60 seconden',
+      score: 'Score',
+      rounds: [['P', 'Landen', 'Peru', 12], ['K', 'Zoogdieren', 'Kameel', 18], ['B', 'Kleuren', 'Blauw', 6], ['D', 'Beroepen', 'Dokter', 9]],
+    },
     android: 'Op Android',
     install: 'Spel installeren',
     hints: {
       install: 'Installeer het spel via de Play Store en open het.',
     },
     iphone: ['Heb je een iPhone? ', 'Tik hier'],
-    other: 'Op iPhone of computer',
+    play: 'Spelen',
+    devices: { android: 'Android', iphone: 'iPhone', computer: 'Computer' },
     clip: (inviter, code) => `Uitnodiging voor Letter Minuut${inviter ? ` van ${inviter}` : ''}: ${code}`,
     challenge: {
       lead: ['', ' daagt je uit.'],
       leadAnonymous: 'Er wacht een uitdaging op je.',
       score: (points) => `${points} ptn te verslaan in 60 seconden`,
-      players: (count) => (count > 1 ? `${count} spelers gingen je al voor` : 'Wees de eerste'),
       accept: 'Uitdaging aangaan',
       clip: (code) => `Letter Minuut-uitdaging: ${code}`,
+      board: 'Stand',
+      anonymous: 'Anoniem',
+      more: (count) => `nog ${count}`,
+      full: 'Deze uitdaging is vol: open het spel en start je eigen.',
+      finished: 'Deze uitdaging is voorbij: open het spel en start je eigen.',
     },
   },
   pt: {
     appName: 'Letra Minuto',
     lead: ['', ' convida você para jogar.'],
     leadAnonymous: 'Venha jogar Letra Minuto.',
-    category: 'Cores',
-    find: ['Encontra uma cor com ', ''],
+    demo: {
+      caption: 'Uma letra, uma categoria, 60 segundos',
+      score: 'Pontos',
+      rounds: [['P', 'Países', 'Peru', 12], ['C', 'Mamíferos', 'Camelo', 18], ['A', 'Cores', 'Azul', 6], ['M', 'Profissões', 'Médico', 9]],
+    },
     android: 'No Android',
     install: 'Instalar o jogo',
     hints: {
       install: 'Instale o jogo pela Play Store e abra.',
     },
     iphone: ['Tem um iPhone? ', 'Toque aqui'],
-    other: 'No iPhone ou computador',
+    play: 'Jogar',
+    devices: { android: 'Android', iphone: 'iPhone', computer: 'Computador' },
     clip: (inviter, code) => `Convite para Letra Minuto${inviter ? ` de ${inviter}` : ''}: ${code}`,
     challenge: {
       lead: ['', ' desafia você.'],
       leadAnonymous: 'Um desafio espera por você.',
       score: (points) => `${points} pts para bater em 60 segundos`,
-      players: (count) => (count > 1 ? `${count} jogadores já aceitaram` : 'Seja o primeiro a aceitar'),
       accept: 'Aceitar o desafio',
       clip: (code) => `Desafio Letra Minuto: ${code}`,
+      board: 'Classificação',
+      anonymous: 'Anónimo',
+      more: (count) => `mais ${count}`,
+      full: 'Este desafio está completo: abra o jogo e lance o seu.',
+      finished: 'Este desafio terminou: abra o jogo e lance o seu.',
     },
   },
 }
@@ -225,6 +292,10 @@ const ref = /^[0-9a-f]{12}$/.test(query.get('ref') ?? '') ? query.get('ref')! : 
 // web version is never offered: it is only for debugging.
 const challengeCode = /^[A-HJ-NP-Z2-9]{6}$/.test((query.get('d') ?? '').toUpperCase()) ? query.get('d')!.toUpperCase() : null
 const android = /Android/i.test(navigator.userAgent)
+// iPadOS presents itself as a Mac; its touch screen gives it away.
+const iphone = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
+type Device = 'android' | 'iphone' | 'computer'
+const device: Device = android ? 'android' : iphone ? 'iphone' : 'computer'
 const PORTAL_URL = 'https://www.crazygames.com/game/letter-minute'
 
 /** The portal's game; with a code, in the form of its own invitation link (`czy_invite_params`). */
@@ -294,57 +365,90 @@ function androidHref(code: string): string {
     : store
 }
 
-// The visitor's own device first, as the main button.
-const androidButton = (code: string, main: boolean) =>
-  `<a class="btn${main ? ' btn--main' : ''}" href="${androidHref(code)}" data-challenge="${code}">${escapeHtml(t.android)}</a>`
-const portalButton = (code: string, main: boolean) =>
-  `<a class="btn${main ? ' btn--main' : ''}" href="${portalHref(code)}" data-challenge="${code}">${escapeHtml(t.other)}</a>`
+// Each device's mark, drawn flat in the page's ink: Android's robot, an apple, a screen.
+const DEVICE_MARKS: Record<Device, string> = {
+  android:
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 6.3 5.8 3.9a.4.4 0 0 1 .7-.4l1.4 2.4A9 9 0 0 1 12 5c1.5 0 2.9.3 4.1.9l1.4-2.4a.4.4 0 0 1 .7.4l-1.4 2.4A7.6 7.6 0 0 1 20.5 12h-17a7.6 7.6 0 0 1 3.7-5.7ZM8.5 9.2a1 1 0 1 0 0-2 1 1 0 0 0 0 2Zm7 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2ZM3.5 13h17v7a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 20Z"/></svg>',
+  iphone:
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.6 2.5c.1 1.2-.4 2.4-1.1 3.2-.8.9-1.9 1.5-3 1.4-.1-1.2.4-2.4 1.1-3.1.8-.9 2-1.5 3-1.5Zm3.6 15c-.5 1.1-.8 1.6-1.4 2.6-.9 1.4-2.2 3.1-3.8 3.1-1.4 0-1.8-.9-3.7-.9s-2.3.9-3.7.9c-1.6 0-2.8-1.6-3.7-3C.4 16.3.1 11.6 1.7 9.1c1.1-1.8 2.9-2.8 4.6-2.8s2.8.9 4.3.9c1.4 0 2.2-.9 4.3-.9 1.5 0 3.1.8 4.2 2.2-3.7 2-3.1 7.3.1 9Z"/></svg>',
+  computer:
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-7v2h3v2H7v-2h3v-2H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Zm1 2v9h16V6Z"/></svg>',
+}
+
+const deviceHref = (code: string, on: Device) => (on === 'android' ? androidHref(code) : portalHref(code))
+
+/**
+ * The way into a challenge: one big « Jouer » on the device the visitor holds,
+ * its mark beside it, and the two other devices below it, smaller.
+ */
+function playChoices(code: string): string {
+  const others = (['android', 'iphone', 'computer'] as const).filter((on) => on !== device)
+  return `<section class="play">
+    <a class="btn btn--main btn--play" href="${deviceHref(code, device)}" data-challenge="${code}">
+      <span class="device-mark">${DEVICE_MARKS[device]}</span>${escapeHtml(t.play)}
+    </a>
+    <div class="play-others">${others
+      .map(
+        (on) =>
+          `<a class="btn btn--small" href="${deviceHref(code, on)}" data-challenge="${code}"><span class="device-mark">${DEVICE_MARKS[on]}</span>${escapeHtml(t.devices[on])}</a>`,
+      )
+      .join('')}</div>
+  </section>`
+}
 
 interface Preview {
-  category_ids?: string[]
   owner_name?: string
   owner_score?: number | null
   best_score?: number | null
   played?: number
+  players?: number
+  capacity?: number
   finished?: boolean
 }
 
 /** Who challenges, and how high: read under the public key, as anyone may (`challenge_preview`). */
-async function fetchPreview(code: string): Promise<Preview | null> {
+async function readPublic<T>(name: string, code: string): Promise<T | null> {
   const url: string | undefined = import.meta.env.VITE_SUPABASE_URL
   const key: string | undefined = import.meta.env.VITE_SUPABASE_ANON_KEY
   if (!url || !key) return null
   try {
-    const response = await fetch(`${url}/rest/v1/rpc/challenge_preview`, {
+    const response = await fetch(`${url}/rest/v1/rpc/${name}`, {
       method: 'POST',
       headers: { apikey: key, authorization: `Bearer ${key}`, 'content-type': 'application/json' },
       body: JSON.stringify({ p_code: code }),
     })
-    return response.ok ? ((await response.json()) as Preview | null) : null
+    return response.ok ? ((await response.json()) as T | null) : null
   } catch {
     return null
   }
 }
 
-// Only the visitor's language is fetched, and only for a challenge's link.
-const MESSAGES: Record<string, () => Promise<{ categories: Record<string, readonly [string, string]> }>> = {
-  fr: () => import('./i18n/fr').then((module) => module.fr),
-  en: () => import('./i18n/en').then((module) => module.en),
-  de: () => import('./i18n/de').then((module) => module.de),
-  es: () => import('./i18n/es').then((module) => module.es),
-  it: () => import('./i18n/it').then((module) => module.it),
-  nl: () => import('./i18n/nl').then((module) => module.nl),
-  pt: () => import('./i18n/pt').then((module) => module.pt),
+const fetchPreview = (code: string) => readPublic<Preview>('challenge_preview', code)
+
+interface Board {
+  played: number
+  players: { rank: number; name: string | null; score: number }[]
 }
 
-/** The challenge's categories as the game names them in the visitor's language; ids where it cannot. */
-async function categoryLabels(ids: readonly string[]): Promise<string[]> {
-  try {
-    const messages = await MESSAGES[lang]!()
-    return ids.map((id) => messages.categories[id]?.[0] ?? id)
-  } catch {
-    return [...ids]
-  }
+/** The standings as they stand, settled as in the game, no word given away (`challenge_board`, 0135). */
+const fetchBoard = (code: string) => readPublic<Board>('challenge_board', code)
+
+// The podium alone: the game has the full standings, the page only shows who leads.
+const BOARD_ROWS = 3
+
+function boardHtml(board: Board | null): string {
+  if (!board || board.players.length === 0) return ''
+  const rows = board.players.slice(0, BOARD_ROWS)
+  return `<section class="board">
+    <p class="label">${escapeHtml(t.challenge.board)}</p>
+    <ol>${rows
+      .map(
+        (row) =>
+          `<li${row.rank === 1 ? ' class="board-lead"' : ''}><span class="board-rank">${row.rank}</span><span class="board-name">${escapeHtml((row.name ?? t.challenge.anonymous).slice(0, 24))}</span><span class="board-score">${row.score}</span></li>`,
+      )
+      .join('')}</ol>
+    ${board.played > rows.length ? `<p class="hint">${escapeHtml(t.challenge.more(board.played - rows.length))}</p>` : ''}
+  </section>`
 }
 
 /** The score to beat climbs into place, as in the game; at once where motion is reduced. */
@@ -359,31 +463,132 @@ function countUp(line: Element | null, points: number | null): void {
   requestAnimationFrame(step)
 }
 
-function challengePage(code: string, preview: Preview | null, categories: readonly string[] = []): string {
+function challengePage(code: string, preview: Preview | null, board: Board | null = null): string {
   const owner = (preview?.owner_name ?? '').trim().slice(0, 24)
   const named = owner && owner !== 'Anonyme'
   const points = preview?.owner_score ?? preview?.best_score ?? null
+  const full = !preview?.finished && (preview?.players ?? 0) >= (preview?.capacity ?? Infinity)
+  const closed = preview?.finished ? t.challenge.finished : full ? t.challenge.full : null
+  // The way in, on the first screen, above the standings.
+  const buttons = playChoices(code)
   return `
   <div class="poster" aria-hidden="true">${poster}</div>
-  <p class="brand">${escapeHtml(t.appName)}</p>
-  <h1>${named ? `${escapeHtml(t.challenge.lead[0])}<span>${escapeHtml(owner)}</span>${escapeHtml(t.challenge.lead[1])}` : escapeHtml(t.challenge.leadAnonymous)}</h1>
-  ${points !== null ? `<p class="challenge-score">${escapeHtml(t.challenge.score(points))}</p>` : ''}
-  ${preview ? `<p class="hint">${escapeHtml(t.challenge.players(preview.played ?? 0))}</p>` : ''}
-  ${categories.length > 0 ? `<p class="lineup">${categories.map((label) => `<span>${escapeHtml(label)}</span>`).join('')}</p>` : ''}
-  <section class="steps steps--single">
-    <p class="label">${escapeHtml(t.challenge.accept)}</p>
-    ${(android ? [androidButton(code, true), portalButton(code, false)] : [portalButton(code, true), androidButton(code, false)]).join('')}
-  </section>
+  <header class="head">
+    <p class="brand">${escapeHtml(t.appName)}</p>
+    <h1>${named ? `${escapeHtml(t.challenge.lead[0])}<span>${escapeHtml(owner)}</span>${escapeHtml(t.challenge.lead[1])}` : escapeHtml(t.challenge.leadAnonymous)}</h1>
+    ${closed ? `<p class="challenge-closed">${escapeHtml(closed)}</p>` : points !== null ? `<p class="challenge-score">${escapeHtml(t.challenge.score(points))}</p>` : ''}
+  </header>
+  ${buttons}
+  ${demoHtml()}
+  ${boardHtml(board)}
 `
+}
+
+/**
+ * A run playing itself, so that a stranger sees the game before choosing:
+ * a letter, a category, a word typed and paid, the next one. The markup is
+ * the run's last state, which is what reduced motion keeps.
+ */
+function demoHtml(): string {
+  const [letter, category] = t.demo.rounds[0]!
+  return `<section class="demo" aria-label="${escapeHtml(t.demo.caption)}">
+    <p class="label">${escapeHtml(t.demo.caption)}</p>
+    <div class="demo-card" aria-hidden="true">
+      <div class="demo-top">
+        <span class="demo-letter">${escapeHtml(letter)}</span>
+        <span class="demo-category">${escapeHtml(category)}</span>
+        <span class="demo-clock">1:00</span>
+      </div>
+      <span class="demo-bar"><span></span></span>
+      <span class="demo-field"><span class="demo-typed"></span><span class="demo-caret"></span></span>
+      <ul class="demo-found"></ul>
+      <p class="demo-score"><small>${escapeHtml(t.demo.score)}</small><b>0</b></p>
+    </div>
+  </section>`
+}
+
+const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
+
+/** Plays the demo in a loop while it is on screen; at once to its end where motion is reduced. */
+function playDemo(root: ParentNode): void {
+  const card = root.querySelector<HTMLElement>('.demo-card')
+  if (!card) return
+  const letter = card.querySelector('.demo-letter')!
+  const category = card.querySelector('.demo-category')!
+  const clock = card.querySelector('.demo-clock')!
+  const bar = card.querySelector<HTMLElement>('.demo-bar span')!
+  const typed = card.querySelector('.demo-typed')!
+  const field = card.querySelector('.demo-field')!
+  const found = card.querySelector('.demo-found')!
+  const score = card.querySelector('.demo-score b')!
+  const chip = (word: string, points: number) => {
+    const item = document.createElement('li')
+    item.innerHTML = `${escapeHtml(word)}<b>+${points}</b>`
+    found.append(item)
+  }
+  const rounds = t.demo.rounds
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const [lastLetter, lastCategory] = rounds[rounds.length - 1]!
+    letter.textContent = lastLetter
+    category.textContent = lastCategory
+    clock.textContent = '0:21'
+    for (const [, , word, points] of rounds) chip(word, points)
+    score.textContent = String(rounds.reduce((sum, round) => sum + round[3], 0))
+    card.classList.add('demo-card--still')
+    return
+  }
+  // One loop of the demo stands for one minute of a run: the clock runs down as it plays.
+  const LOOP = 9600
+  let started = performance.now()
+  const tick = () => {
+    if (!card.isConnected) return
+    const spent = Math.min(1, (performance.now() - started) / LOOP)
+    const left = 60 - Math.floor(spent * 40)
+    clock.textContent = left === 60 ? '1:00' : `0:${String(left).padStart(2, '0')}`
+    bar.style.transform = `scaleX(${left / 60})`
+    requestAnimationFrame(tick)
+  }
+  requestAnimationFrame(tick)
+  void (async () => {
+    while (card.isConnected) {
+      started = performance.now()
+      found.innerHTML = ''
+      score.textContent = '0'
+      let total = 0
+      for (const [nextLetter, nextCategory, word, points] of rounds) {
+        letter.textContent = nextLetter
+        category.textContent = nextCategory
+        letter.classList.remove('demo-flip')
+        void (letter as HTMLElement).offsetWidth
+        letter.classList.add('demo-flip')
+        typed.textContent = ''
+        await wait(520)
+        for (const char of word) {
+          typed.textContent += char
+          await wait(115)
+        }
+        await wait(260)
+        field.classList.add('demo-field--ok')
+        chip(word, points)
+        total += points
+        score.textContent = String(total)
+        await wait(560)
+        field.classList.remove('demo-field--ok')
+      }
+      await wait(Math.max(400, LOOP - (performance.now() - started)))
+    }
+  })()
 }
 
 document.documentElement.lang = lang
 if (challengeCode) {
   const page = document.getElementById('invite')!
   page.innerHTML = challengePage(challengeCode, null)
+  playDemo(page)
   void fetchPreview(challengeCode).then(async (preview) => {
     if (!preview) return
-    page.innerHTML = challengePage(challengeCode, preview, await categoryLabels(preview.category_ids ?? []))
+    page.innerHTML = challengePage(challengeCode, preview, await fetchBoard(challengeCode))
+    playDemo(page)
     countUp(page.querySelector('.challenge-score'), preview.owner_score ?? preview.best_score ?? null)
   })
   // The code on the clipboard too: an install that went round the store's link still finds it.
@@ -396,15 +601,17 @@ if (challengeCode) {
   document.title = inviter ? `${inviter}${t.lead[1].replace(/\.$/, '')} · ${t.appName}` : t.appName
   document.getElementById('invite')!.innerHTML = `
     <div class="poster" aria-hidden="true">${poster}</div>
-    <p class="brand">${escapeHtml(t.appName)}</p>
-    <h1>${inviter ? `${escapeHtml(t.lead[0])}<span>${escapeHtml(inviter)}</span>${escapeHtml(t.lead[1])}` : escapeHtml(t.leadAnonymous)}</h1>
-    <div class="round" aria-hidden="true">
-      <span class="letter">R</span>
-      <span><small>${escapeHtml(t.category)}</small><b>${escapeHtml(t.find[0])}<em>R</em>${escapeHtml(t.find[1])}</b></span>
+    <header class="head">
+      <p class="brand">${escapeHtml(t.appName)}</p>
+      <h1>${inviter ? `${escapeHtml(t.lead[0])}<span>${escapeHtml(inviter)}</span>${escapeHtml(t.lead[1])}` : escapeHtml(t.leadAnonymous)}</h1>
+    </header>
+    <div class="way">
+      <div id="steps">${androidSteps()}</div>
+      <p class="other">${escapeHtml(t.iphone[0])}<a href="${portalHref(null)}">${escapeHtml(t.iphone[1])}</a></p>
     </div>
-    <div id="steps">${androidSteps()}</div>
-    <p class="other">${escapeHtml(t.iphone[0])}<a href="${portalHref(null)}">${escapeHtml(t.iphone[1])}</a></p>
+    ${demoHtml()}
   `
+  playDemo(document.getElementById('invite')!)
 
   const refreshSteps = () => (document.getElementById('steps')!.innerHTML = androidSteps())
   window.addEventListener('pageshow', refreshSteps)

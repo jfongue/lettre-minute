@@ -20,6 +20,8 @@ export const weeklyNl: WeeklyMessages = {
     play: 'Spelen',
     attempts: (left) => (left > 0 ? `${left} ${plural(left, 'poging', 'pogingen')} vandaag` : 'Vandaag geen pogingen meer'),
   },
+  /** Une spécialité de plusieurs catégories : son nom, et ce qu'elle joue. */
+  groups: { nature: { name: 'Natuur', rule: 'Zoogdieren, zeedieren, vogels en reptielen, planten: de hele ronde speel je in deze vier categorieën.' } },
   rules: {
     solo: 'De ronde van de dag, voor iedereen dezelfde.',
     endurance: 'Je start met dertig seconden en elk woord geeft tijd terug. Houd het zo lang mogelijk vol.',
@@ -93,6 +95,14 @@ export const weeklyNl: WeeklyMessages = {
       steps: [
         ['Eén categorie', 'De hele ronde speel je in dezelfde categorie, vooraf aangekondigd.'],
         ['Alle letters', 'Alleen de letter verandert van vraag tot vraag, nooit twee keer dezelfde na elkaar.'],
+        ['Zestig seconden', 'De rest is een ronde als alle andere.'],
+      ],
+      score: 'Je score telt in punten, zoals bij een gewone ronde.',
+    },
+    specialistGroup: {
+      steps: [
+        ['Eén thema', 'De hele ronde speel je in meerdere categorieën van hetzelfde thema, vooraf aangekondigd.'],
+        ['De categorie wisselt', 'Elke vraag gaat naar een andere categorie van het thema, met een nieuwe letter.'],
         ['Zestig seconden', 'De rest is een ronde als alle andere.'],
       ],
       score: 'Je score telt in punten, zoals bij een gewone ronde.',

@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import type { GameMode } from '../domain/modes'
-import { SPECIALTIES, raceTime, type SpecialtyId, type WeeklyMetric } from '../domain/weekly'
+import { SPECIALTIES, isSpecialtyGroup, raceTime, type SpecialtyId, type WeeklyMetric } from '../domain/weekly'
 import { categoryText, formatNumber, type Messages } from '../i18n'
 import type { Tint } from './motifs'
 import '../weekly.css'
@@ -15,18 +15,16 @@ export const MODE_TINTS: Record<GameMode, Tint> = {
   specialist: 'yellow',
 }
 
-/**
- * Le nom d'un mode ; sous celui du spécialiste, sa catégorie — ou son groupe —,
- * sur une ligne à elle pour qu'un titre étroit ne la coupe jamais au milieu.
- */
+/** Le nom d'un mode ; celui du spécialiste dit sa catégorie, ou son groupe : « Focus Pays ». */
 export function ModeName({ t, mode, specialty = null }: { t: Messages; mode: GameMode; specialty?: SpecialtyId | null }) {
   if (mode !== 'specialist' || !specialty) return <>{t.modes[mode]}</>
-  return (
-    <>
-      {t.modes.specialist}{' '}
-      <span className="wk-specialty">{SPECIALTIES[specialty].map((id) => categoryText(t, id).label).join(' + ')}</span>
-    </>
-  )
+  const label = isSpecialtyGroup(specialty) ? t.weekly.groups[specialty].name : categoryText(t, SPECIALTIES[specialty][0]).label
+  return <>{`${t.modes.specialist} ${label}`}</>
+}
+
+/** La règle d'un mode en une phrase ; celle d'un groupe dit ce qu'il joue. */
+export function modeRule(t: Messages, mode: GameMode, specialty: SpecialtyId | null = null): string {
+  return mode === 'specialist' && specialty && isSpecialtyGroup(specialty) ? t.weekly.groups[specialty].rule : t.weekly.rules[mode]
 }
 
 const MINUTE_MS = 60_000

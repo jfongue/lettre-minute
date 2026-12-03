@@ -16,6 +16,11 @@ interface ChallengeInviteProps {
   message: string | null
   onAccept(): void
   onLater(): void
+  /**
+   * A challenge of the player's own on the same categories, played at once,
+   * when this one is full or over; absent without an account to open it with.
+   */
+  onOwn?(): void
 }
 
 /**
@@ -23,12 +28,14 @@ interface ChallengeInviteProps {
  * challenges, the score to beat, and the way in. Shown to anyone, a guest
  * without an account included — they play first, and sign in to post it.
  */
-export function ChallengeInvite({ preview, locale, busy, message, onAccept, onLater }: ChallengeInviteProps) {
+export function ChallengeInvite({ preview, locale, busy, message, onAccept, onLater, onOwn }: ChallengeInviteProps) {
   const t = useT()
   useBackDismiss(onLater)
   useEffect(() => sound.pop(), [])
   const owner = preview.ownerName && preview.ownerName !== 'Anonyme' ? preview.ownerName : null
   const target = preview.ownerScore ?? preview.bestScore
+  const full = !preview.finished && preview.players >= preview.capacity
+  const closed = preview.finished || full
   // The score to beat climbs into place, as a run's score does on its recap.
   const shown = useCountUp(target ?? 0, 900, 0, 250)
   let language: string | null = null
@@ -52,8 +59,11 @@ export function ChallengeInvite({ preview, locale, busy, message, onAccept, onLa
           {owner ? t.openChallenge.inviteTitle(owner) : t.openChallenge.inviteTitleAnonymous}
         </h2>
         {preview.name && <p className="challenge-invite-name">{preview.name}</p>}
-        {preview.finished ? (
-          <p className="note note--warn">{t.openChallenge.joins.finished}</p>
+        {closed ? (
+          <>
+            <p className="note note--warn">{full ? t.openChallenge.joins.full : t.openChallenge.joins.finished}</p>
+            {onOwn && <p className="challenge-invite-own">{t.openChallenge.ownLead}</p>}
+          </>
         ) : (
           <>
             <p className="challenge-invite-score">
@@ -73,9 +83,14 @@ export function ChallengeInvite({ preview, locale, busy, message, onAccept, onLa
         {message && <p className="note note--warn">{message}</p>}
         <div className="offer-pop-actions">
           <button type="button" className="btn btn--ghost" onClick={onLater}>
-            {preview.finished ? t.openChallenge.close : t.openChallenge.later}
+            {closed ? t.openChallenge.close : t.openChallenge.later}
           </button>
-          {!preview.finished && (
+          {closed && onOwn && (
+            <button type="button" className="btn btn--blue" data-track="challenge-invite-own" disabled={busy} onClick={onOwn}>
+              {busy ? t.wait : t.openChallenge.own}
+            </button>
+          )}
+          {!closed && (
             <button type="button" className="btn btn--blue" data-track="challenge-invite-accept" disabled={busy} onClick={onAccept}>
               {busy ? t.wait : t.openChallenge.accept}
             </button>
