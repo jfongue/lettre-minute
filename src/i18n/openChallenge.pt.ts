@@ -28,7 +28,7 @@ export const openChallengePt: OpenChallengeMessages = {
   shareLink: 'Partilhar o link do desafio',
   shareResult: 'Partilhar o meu resultado',
   sharing: 'A preparar…',
-  copied: 'Link copiado: cola-o onde quiseres.',
+  copied: 'Copiado: cola-o onde quiseres.',
   shareFailed: 'Não foi possível abrir a partilha.',
   message: (points: string, link: string) => `Fiz ${points} pts no Letra Minuto. Fazes melhor em 60 segundos? ${link}`,
   messageFresh: (link: string) => `Desafio-te no Letra Minuto: uma letra, uma categoria, 60 segundos. ${link}`,

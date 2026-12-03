@@ -28,7 +28,7 @@ export const openChallengeEs: OpenChallengeMessages = {
   shareLink: 'Compartir el enlace del reto',
   shareResult: 'Compartir mi resultado',
   sharing: 'Preparando…',
-  copied: 'Enlace copiado: pégalo donde quieras.',
+  copied: 'Copiado: pégalo donde quieras.',
   shareFailed: 'No se pudo abrir el menú de compartir.',
   message: (points: string, link: string) => `He hecho ${points} pts en Letra Minuto. ¿Lo superas en 60 segundos? ${link}`,
   messageFresh: (link: string) => `Te reto a Letra Minuto: una letra, una categoría, 60 segundos. ${link}`,

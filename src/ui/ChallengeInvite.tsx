@@ -1,10 +1,11 @@
-import { useEffect } from 'react'
+import { useEffect, type CSSProperties } from 'react'
 import { categoryText, formatNumber, useT } from '../i18n'
 import type { ChallengePreview } from '../lib/cloud'
 import { sound } from '../lib/sound'
 import { hoursLeft } from '../state/challenges'
 import { Shape } from './bauhaus'
 import { useBackDismiss } from './useBackDismiss'
+import { useCountUp } from './useCountUp'
 
 interface ChallengeInviteProps {
   preview: ChallengePreview
@@ -28,6 +29,8 @@ export function ChallengeInvite({ preview, locale, busy, message, onAccept, onLa
   useEffect(() => sound.pop(), [])
   const owner = preview.ownerName && preview.ownerName !== 'Anonyme' ? preview.ownerName : null
   const target = preview.ownerScore ?? preview.bestScore
+  // The score to beat climbs into place, as a run's score does on its recap.
+  const shown = useCountUp(target ?? 0, 900, 0, 250)
   let language: string | null = null
   if (preview.lang !== locale) {
     try {
@@ -54,14 +57,14 @@ export function ChallengeInvite({ preview, locale, busy, message, onAccept, onLa
         ) : (
           <>
             <p className="challenge-invite-score">
-              {target !== null ? t.openChallenge.toBeat(formatNumber(t, target)) : t.openChallenge.first}
+              {target !== null ? t.openChallenge.toBeat(formatNumber(t, shown)) : t.openChallenge.first}
             </p>
             <p className="note">{t.openChallenge.seats(preview.played, hoursLeft(preview.expiresAt))}</p>
           </>
         )}
         <p className="challenge-lineup">
-          {preview.categoryIds.map((id) => (
-            <span key={id} className="tag tag--plain">
+          {preview.categoryIds.map((id, index) => (
+            <span key={id} className="tag tag--plain" style={{ '--i': index } as CSSProperties}>
               {categoryText(t, id).label}
             </span>
           ))}

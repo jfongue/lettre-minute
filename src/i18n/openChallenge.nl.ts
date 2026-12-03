@@ -28,7 +28,7 @@ export const openChallengeNl: OpenChallengeMessages = {
   shareLink: 'Link van de uitdaging delen',
   shareResult: 'Mijn resultaat delen',
   sharing: 'Bezig…',
-  copied: 'Link gekopieerd: plak hem waar je wilt.',
+  copied: 'Gekopieerd: plak het waar je wilt.',
   shareFailed: 'Delen kon niet openen.',
   message: (points: string, link: string) => `Ik haalde ${points} ptn in Letter Minuut. Doe jij beter in 60 seconden? ${link}`,
   messageFresh: (link: string) => `Ik daag je uit in Letter Minuut: één letter, één categorie, 60 seconden. ${link}`,

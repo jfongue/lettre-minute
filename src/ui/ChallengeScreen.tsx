@@ -50,6 +50,7 @@ import { ScoreRace } from './ScoreRace'
 import { ShareSoon } from './ShareSoon'
 import { rememberSeenPlayers, seenPlayers } from '../state/challengeLink'
 import { shareChallengeLink, useOpenChallenge, type ShareFeedback } from './share'
+import { ShareCheer, useShareCheer } from './ShareCheer'
 import { TROPHY_TINTS, TrophyIcon } from './TrophyIcon'
 import { reducedMotion } from './useCountUp'
 import { useFeature } from './features'
@@ -152,7 +153,7 @@ function Standings({ detail, standings, revealed = standings.length, crown = fal
         return (
           <div
             key={standing.playerId}
-            className={`standing${index === 0 ? ' standing--leader' : ''}${who?.me ? ' standing--me' : ''}${hidden ? ' standing--veiled' : lift ? ' standing--lifted' : ''}`}
+            className={`standing${index === 0 ? ' standing--leader' : ''}${who?.me ? ' standing--me' : ''}${fresh?.has(standing.playerId) && !hidden ? ' standing--fresh' : ''}${hidden ? ' standing--veiled' : lift ? ' standing--lifted' : ''}`}
             aria-hidden={hidden || undefined}
           >
             {index === 0 && crown && veiled === 0 && <Burst />}
@@ -397,6 +398,7 @@ export function ChallengeBoard({ detail, onChanged, onOpenFinal }: ChallengeBoar
         <div className="spread">
           <p className="section-title">{detail.finished ? t.challenge.final : t.challenge.provisional}</p>
           <p className="note">
+            {detail.open && !detail.finished && <span className="live-dot" aria-hidden="true" />}
             {detail.open && last > 0
               ? t.openChallenge.arrivals(standings.length, t.openChallenge.ago(minutesSince(last)))
               : t.challenge.playedCount(standings.length, detail.players.length)}
@@ -461,6 +463,7 @@ function ShareLink({ detail }: { detail: ChallengeDetail }) {
   const open = useFeature('openChallenge')
   const [busy, setBusy] = useState(false)
   const [note, tell] = useShareNote()
+  const [cheer, celebrate] = useShareCheer()
   if (!open) return null
   const played = detail.players.some((player) => player.me && player.playedAt !== null)
   return (
@@ -472,11 +475,14 @@ function ShareLink({ detail }: { detail: ChallengeDetail }) {
         disabled={busy}
         onClick={async () => {
           setBusy(true)
-          tell(await shareChallengeLink(t, detail, played))
+          const feedback = await shareChallengeLink(t, detail, played)
+          tell(feedback)
+          celebrate(feedback)
           setBusy(false)
         }}
       >
         {busy ? t.openChallenge.sharing : played ? t.openChallenge.shareResult : t.openChallenge.shareLink}
+        <ShareCheer cheer={cheer} />
       </button>
       {note && <p className="note">{note}</p>}
     </div>
@@ -714,6 +720,7 @@ function ShareRecap({ detail }: { detail: ChallengeDetail }) {
   const open = useFeature('openChallenge')
   const [busy, setBusy] = useState(false)
   const [note, tell] = useShareNote()
+  const [cheer, celebrate] = useShareCheer()
   if (!open) return <ShareSoon />
   if (!detail.players.some((player) => player.me && player.playedAt !== null)) return null
   return (
@@ -725,11 +732,14 @@ function ShareRecap({ detail }: { detail: ChallengeDetail }) {
         disabled={busy}
         onClick={async () => {
           setBusy(true)
-          tell(await shareChallengeLink(t, detail, true))
+          const feedback = await shareChallengeLink(t, detail, true)
+          tell(feedback)
+          celebrate(feedback)
           setBusy(false)
         }}
       >
         {busy ? t.openChallenge.sharing : t.openChallenge.shareResult}
+        <ShareCheer cheer={cheer} />
       </button>
       {note && <p className="note">{note}</p>}
     </div>

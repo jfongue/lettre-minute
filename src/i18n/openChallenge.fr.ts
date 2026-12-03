@@ -34,7 +34,7 @@ export const openChallengeFr = {
   shareLink: 'Partager le lien du défi',
   shareResult: 'Partager mon résultat',
   sharing: 'Préparation…',
-  copied: 'Lien copié : colle-le où tu veux.',
+  copied: 'Copié : colle-le où tu veux.',
   shareFailed: 'Le partage n’a pas pu s’ouvrir.',
   message: (points: string, link: string) => `J’ai fait ${points} pts à Lettre Minute. Tu fais mieux en 60 secondes ? ${link}`,
   messageFresh: (link: string) => `Je te défie à Lettre Minute : une lettre, une catégorie, 60 secondes. ${link}`,

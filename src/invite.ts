@@ -325,6 +325,18 @@ async function categoryLabels(ids: readonly string[]): Promise<string[]> {
   }
 }
 
+/** The score to beat climbs into place, as in the game; at once where motion is reduced. */
+function countUp(line: Element | null, points: number | null): void {
+  if (!line || points === null || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  const start = performance.now()
+  const step = (now: number) => {
+    const progress = Math.min(1, (now - start) / 900)
+    line.textContent = t.challenge.score(Math.round(points * (1 - (1 - progress) ** 3)))
+    if (progress < 1) requestAnimationFrame(step)
+  }
+  requestAnimationFrame(step)
+}
+
 function challengePage(code: string, preview: Preview | null, categories: readonly string[] = []): string {
   const owner = (preview?.owner_name ?? '').trim().slice(0, 24)
   const named = owner && owner !== 'Anonyme'
@@ -349,6 +361,7 @@ if (challengeCode) {
   void fetchPreview(challengeCode).then(async (preview) => {
     if (!preview) return
     page.innerHTML = challengePage(challengeCode, preview, await categoryLabels(preview.category_ids ?? []))
+    countUp(page.querySelector('.challenge-score'), preview.owner_score ?? preview.best_score ?? null)
   })
   // The code on the clipboard too: an install that went round the store's link still finds it.
   page.addEventListener('click', (event) => {

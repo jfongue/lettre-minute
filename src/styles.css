@@ -11852,30 +11852,233 @@ ligne, et se referme par une seconde tape. */
   }
 }
 
-/* Le défi ouvert annoncé une fois (0133) : une rangée de joueurs en formes,
-   au-dessus du titre, qui arrivent l'un après l'autre. */
-.open-challenge-news__crowd {
-  display: flex;
-  justify-content: center;
-  gap: 0.45rem;
-  margin: 0.2rem 0 0.4rem;
-  padding: 0;
-  list-style: none;
+/* La foule d'un défi ouvert : quelques joueurs en formes, côte à côte. Sur
+   « Défier mes amis », à droite comme le triangle de « Rejouer » ; dans
+   l'annonce, en grand, chaque forme sautillant à son tour. */
+.btn--crowd {
+  justify-content: space-between;
+  gap: 0.75rem;
 }
 
-.open-challenge-news__crowd li {
-  width: 2rem;
+.crowd-glyph {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 0.2rem;
+  flex: none;
+}
+
+.crowd-glyph__one {
+  display: block;
+  width: 1.05rem;
   aspect-ratio: 1;
-  animation: pop-in 420ms var(--ease-spring) calc(var(--i) * 90ms) both;
 }
 
-.open-challenge-news__crowd .shape {
+.crowd-glyph__one .shape {
   width: 100%;
   height: 100%;
 }
 
+.btn--crowd:not(:disabled):hover .crowd-glyph__one,
+.btn--crowd:focus-visible .crowd-glyph__one {
+  animation: crowd-hop 520ms var(--ease-spring) calc(var(--i) * 70ms);
+}
+
+.btn--crowd:disabled .crowd-glyph {
+  animation: waiting 1.9s ease-in-out infinite;
+}
+
+.open-challenge-news__crowd {
+  justify-content: center;
+  gap: 0.45rem;
+  margin: 0.2rem 0 0.4rem;
+}
+
+.open-challenge-news__crowd .crowd-glyph__one {
+  width: 2rem;
+  animation:
+    pop-in 420ms var(--ease-spring) calc(var(--i) * 90ms) both,
+    crowd-bob 2.4s ease-in-out calc(900ms + var(--i) * 180ms) infinite;
+}
+
+@keyframes crowd-hop {
+  40% {
+    transform: translateY(-0.35rem) rotate(-8deg);
+  }
+}
+
+@keyframes crowd-bob {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: translateY(-0.3rem);
+  }
+}
+
+/* L'annonce montre un classement en petit : la première place est une bande
+   jaune fixe, et la ligne du joueur, partie troisième, y monte en doublant
+   les deux autres. */
+.mini-board {
+  --row: 2.6rem;
+  align-self: stretch;
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1.4rem 1fr;
+  margin: 0.4rem 0 0.2rem;
+  border-top: var(--line) solid var(--ink);
+  text-align: left;
+}
+
+.mini-board ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mini-board__ranks li {
+  display: grid;
+  place-items: center;
+  height: var(--row);
+  font-size: 0.8rem;
+  font-weight: 700;
+  border-bottom: 1px solid var(--rule);
+}
+
+.mini-board__ranks li:first-child {
+  background: var(--yellow);
+  color: var(--black);
+}
+
+.mini-board__rows {
+  position: relative;
+  background: linear-gradient(var(--yellow) 0 var(--row), transparent var(--row));
+}
+
+.mini-board__row {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.6rem;
+  height: var(--row);
+  padding: 0 0.5rem;
+  border-bottom: 1px solid var(--rule);
+  animation: mini-board-climb 700ms var(--ease-spring) 1100ms both;
+}
+
+.mini-board__row:first-child {
+  color: var(--black);
+}
+
+.mini-board__row--me {
+  z-index: 1;
+  box-shadow: inset 4px 0 0 var(--blue);
+}
+
+.mini-board__avatar {
+  width: 1.3rem;
+  aspect-ratio: 1;
+}
+
+.mini-board__avatar .shape {
+  width: 100%;
+  height: 100%;
+}
+
+.mini-board__name {
+  font-weight: 700;
+}
+
+.mini-board__score {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Les confettis de la première place, une fois la ligne arrivée : cachés
+   jusque-là, derrière le texte. */
+.mini-board .burst {
+  z-index: -1;
+  visibility: hidden;
+  animation: burst-late 1ms 1650ms forwards;
+}
+
+.mini-board .burst-piece {
+  animation-delay: 1650ms;
+  animation-fill-mode: both;
+}
+
+@keyframes burst-late {
+  to {
+    visibility: visible;
+  }
+}
+
+@keyframes mini-board-climb {
+  from {
+    transform: translateY(calc(var(--from) * var(--row)));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .open-challenge-news__crowd li {
+  .mini-board__row {
+    animation: none;
+  }
+}
+
+/* Un défi ouvert qui court : le classement est relu en direct. */
+.live-dot {
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: 0.4rem;
+  border-radius: 50%;
+  background: var(--green);
+  vertical-align: 0.08em;
+  animation: live-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes live-pulse {
+  50% {
+    opacity: 0.35;
+    transform: scale(0.8);
+  }
+}
+
+/* Un joueur arrivé depuis la dernière visite : sa ligne s'allume une fois. */
+.standing--fresh {
+  animation: standing-fresh 1.6s ease-out 300ms both;
+}
+
+@keyframes standing-fresh {
+  from {
+    background: color-mix(in srgb, var(--green) 28%, transparent);
+  }
+}
+
+/* La carte d'un lien : ses catégories arrivent l'une après l'autre. */
+.challenge-invite .challenge-lineup .tag {
+  animation: pop-in 380ms var(--ease-spring) calc(300ms + var(--i) * 80ms) both;
+}
+
+/* Un partage parti : les confettis jaillissent du bouton, derrière son texte. */
+.btn:has(> .burst) {
+  position: relative;
+  isolation: isolate;
+}
+
+.btn > .burst {
+  z-index: -1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .open-challenge-news__crowd .crowd-glyph__one,
+  .btn--crowd .crowd-glyph__one,
+  .btn--crowd:disabled .crowd-glyph,
+  .live-dot,
+  .standing--fresh,
+  .challenge-invite .challenge-lineup .tag {
     animation: none;
   }
 }

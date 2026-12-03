@@ -26,6 +26,8 @@ import { bonusesOwed, type BonusId } from '../domain/bonus'
 import { reducedMotion, useTween } from './useCountUp'
 import { ShareSoon } from './ShareSoon'
 import { shareRunResult } from './share'
+import { CrowdGlyph } from './CrowdGlyph'
+import { ShareCheer, useShareCheer } from './ShareCheer'
 import { RequestRow, type RequestEntry } from './RequestsPage'
 import { todayKey } from '../lib/today'
 import { isPlus, revealBudget, type HiddenAnswer } from '../domain/perks'
@@ -550,7 +552,7 @@ function ChallengeFriends({ onChallenge }: { onChallenge(): Promise<boolean> }) 
     <div className="stack challenge-friends">
       <button
         type="button"
-        className="btn btn--blue btn--block"
+        className="btn btn--blue btn--block btn--crowd"
         data-track="over-challenge-friends"
         disabled={busy}
         onClick={async () => {
@@ -561,7 +563,8 @@ function ChallengeFriends({ onChallenge }: { onChallenge(): Promise<boolean> }) 
           setFailed(!ok)
         }}
       >
-        {busy ? t.wait : t.openChallenge.fromRun}
+        <span>{busy ? t.wait : t.openChallenge.fromRun}</span>
+        <CrowdGlyph onBlue />
       </button>
       {failed && <p className="note">{t.openChallenge.fromRunFailed}</p>}
     </div>
@@ -575,6 +578,7 @@ function RunShare({ run, record }: { run: Run; record: boolean }) {
   const share = useFeature('share')
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState<string | null>(null)
+  const [cheer, celebrate] = useShareCheer()
   if (!open) return <ShareSoon />
   if (!share || run.score <= 0) return null
   return (
@@ -588,10 +592,12 @@ function RunShare({ run, record }: { run: Run; record: boolean }) {
           setBusy(true)
           const feedback = await shareRunResult(t, run, record)
           setBusy(false)
+          celebrate(feedback)
           setNote(feedback === 'copied' ? t.openChallenge.copied : feedback === 'failed' ? t.openChallenge.shareFailed : null)
         }}
       >
         {busy ? t.openChallenge.sharing : t.openChallenge.shareResult}
+        <ShareCheer cheer={cheer} />
       </button>
       {note && <p className="note">{note}</p>}
     </div>
