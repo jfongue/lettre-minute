@@ -795,7 +795,7 @@ latecomer: ['Retardataire', 'Valide un mot dans les 10 dernières secondes : +
     pushFailed: 'Ta partie n’a pas pu rejoindre le défi.',
     provisional: 'Classement provisoire',
     final: 'Classement final',
-    rules: 'Un mot que personne d’autre n’a trouvé rapporte 25 % de plus.',
+    rules: 'Un mot que personne d’autre n’a trouvé vaut plus de points !',
     share: 'Partager',
     soon: 'bientôt',
     drumroll: 'Et la victoire revient à…',

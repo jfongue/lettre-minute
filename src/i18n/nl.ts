@@ -745,7 +745,7 @@ flawless: ['Foutloos', 'Elke zes goed gespelde woorden leveren meteen 30 bonuspu
     pushFailed: 'Je spel kon de uitdaging niet bereiken.',
     provisional: 'Voorlopige stand',
     final: 'Eindstand',
-    rules: 'Een woord dat verder niemand vond, telt 25 % meer.',
+    rules: 'Een woord dat verder niemand vond, levert meer punten op!',
     share: 'Delen',
     soon: 'binnenkort',
     drumroll: 'En de winnaar is…',
