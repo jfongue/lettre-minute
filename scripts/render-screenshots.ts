@@ -15,7 +15,7 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { buildWordPack, type WordRow } from '../src/domain/words.ts'
-import { categoryText, LOCALES, messagesFor, type Locale } from '../src/i18n/index.ts'
+import { categoryText, loadMessages, LOCALES, messagesFor, type Locale } from '../src/i18n/index.ts'
 import { CATALOGUE } from '../src/domain/catalogue.ts'
 import { compactWord } from '../src/domain/text.ts'
 import { loadFrequencies } from './wordfreq.ts'
@@ -101,13 +101,16 @@ async function openTab(): Promise<Tab> {
   await tab.send('Page.enable')
   await tab.send('Runtime.enable')
   await tab.send('Emulation.setDeviceMetricsOverride', { width: 360, height: 640, deviceScaleFactor: 3, mobile: true })
+  // A finger, not a mouse: without it the run's buttons draw their Tab and
+  // Enter keycaps, and the longer labels push the row out of the screen.
+  await tab.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 })
   return tab
 }
 
 const frequencies = new Map<Locale, Map<string, number>>()
 
 /** Words the dictionary accepts but a store page should not put forward: a ninja is no Dutch trade. */
-const AVOID = new Set(['ninja', 'kunst', 'feminisme', 'féminisme'])
+const AVOID = new Set(['ninja', 'kunst', 'feminisme', 'féminisme', 'política', 'vegetable', 'vegetal', 'beroep', 'naturfarben', 'feminismo', 'hautfarbe', 'nachhilfe', 'mensch', 'traço'])
 
 /**
  * The words of the prompt's category on its letter that any player would
@@ -159,6 +162,10 @@ async function answer(tab: Tab, lang: Locale, used: Set<string>, submit: boolean
 
 async function render(lang: Locale, dark: boolean) {
   if (!frequencies.has(lang)) frequencies.set(lang, await loadFrequencies(lang))
+  // messagesFor falls back on French until the language is loaded: the
+  // prompt's « Countries » then matched no category, and only « Sports »,
+  // spelt alike, ever got an answer.
+  await loadMessages(lang)
   const tab = await openTab()
   await tab.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: dark ? 'dark' : 'light' }] })
   const suffix = dark ? '-sombre' : ''
@@ -206,9 +213,19 @@ async function render(lang: Locale, dark: boolean) {
   let typed = false
   for (let tries = 0; !typed && tries < 6; tries++) {
     typed = await answer(tab, lang, used, false)
-    if (!typed) await tab.click('.answer-actions .btn--ghost')
+    if (!typed) {
+      // Typed before the next prompt has settled, the word gets no match under the field.
+      await tab.click('.answer-actions .btn--ghost')
+      await sleep(900)
+    }
   }
-  await sleep(400)
+  // Until the last find's cheer has given the line back to the typed word's
+  // match — after a skip it lingers for seconds — and that match has faded up.
+  for (let waited = 0; waited < 6000; waited += 200) {
+    if (await tab.eval<boolean>(`!!document.querySelector('.verdict--valid') && !document.querySelector('.cheer')`)) break
+    await sleep(200)
+  }
+  await sleep(600)
   await tab.shot(`${dir}/3-partie${suffix}.png`)
 
   // A few more finds for the reveal, then the clock is run out by skipping.
