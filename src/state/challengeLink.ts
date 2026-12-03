@@ -132,3 +132,23 @@ export function rememberSeenPlayers(id: string, players: readonly string[]): voi
     // Everyone reads as known next time: no badge rather than a wrong one.
   }
 }
+
+const GUEST_PLAYED = 'challenge-guest-played'
+
+/** A portal's guest has no seat to hold their run: the device remembers they played, so the draw is not rehearsed. */
+export function guestPlayed(id: string): boolean {
+  try {
+    return (JSON.parse(localStorage.getItem(GUEST_PLAYED) ?? '[]') as string[]).includes(id)
+  } catch {
+    return false
+  }
+}
+
+export function rememberGuestPlayed(id: string): void {
+  try {
+    const played = (JSON.parse(localStorage.getItem(GUEST_PLAYED) ?? '[]') as string[]).filter((kept) => kept !== id)
+    localStorage.setItem(GUEST_PLAYED, JSON.stringify([...played.slice(-29), id]))
+  } catch {
+    // Unremembered, the guest may try again: no worse than before.
+  }
+}

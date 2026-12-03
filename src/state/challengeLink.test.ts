@@ -3,6 +3,8 @@ import {
   challengeCodeIn,
   challengeUrl,
   clippedCode,
+  guestPlayed,
+  rememberGuestPlayed,
   keepChallengeCode,
   loadChallengeCode,
   rememberSeenPlayers,
@@ -68,6 +70,15 @@ describe('kept codes', () => {
     expect(loadChallengeCode()).toBeNull()
     expect(keepChallengeCode('defi=K7X2Q9')).toBe('K7X2Q9')
     expect(loadChallengeCode()).toBe('K7X2Q9')
+  })
+
+  it('remembers a guest’s challenges, so that none is rehearsed', () => {
+    expect(guestPlayed('a')).toBe(false)
+    rememberGuestPlayed('a')
+    expect(guestPlayed('a')).toBe(true)
+    for (let index = 0; index < 30; index++) rememberGuestPlayed(`c${index}`)
+    expect(guestPlayed('a')).toBe(false)
+    expect(guestPlayed('c29')).toBe(true)
   })
 
   it('remembers who stood in a challenge, the latest twenty only', () => {

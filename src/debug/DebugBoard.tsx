@@ -572,8 +572,6 @@ function crowdChallenge(state: 'waiting' | 'finished'): ChallengeDetail {
   return { ...base, id: `debug-crowd-${state}`, owned: false, open: true, code: 'K7X2Q9', finished: state === 'finished', players }
 }
 
-/** Ce que CrazyGames ouvre d'un défi : le lien, pas les défis entre amis. */
-
 /** Ce qu'un lien montre avant de rejoindre : Léa, son score à battre, douze joueurs. */
 const PREVIEW: ChallengePreview = {
   id: 'debug-preview',
