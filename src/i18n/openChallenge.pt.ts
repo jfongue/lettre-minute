@@ -20,6 +20,8 @@ export const openChallengePt: OpenChallengeMessages = {
     unreachable: 'O servidor não responde. Tenta de novo daqui a pouco.',
   },
   fromRun: 'Desafiar os meus amigos',
+  newsEyebrow: 'Novidade',
+  newsTitle: 'Desafia os teus próximos e descubram quem é o melhor do grupo.',
   fromRunFailed: 'O desafio não abriu. Tenta de novo.',
   orLink: 'Ninguém para marcar? Lança o desafio e partilha o link: qualquer pessoa entra, até trinta.',
   launchLink: 'Lançar e partilhar o link',

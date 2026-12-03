@@ -78,6 +78,7 @@ import { IdeasAdminView } from './IdeasAdmin'
 import { FeaturesBoardView } from './FeaturesBoard'
 import { DuelScreen, Draft, Lobby, Over } from '../ui/DuelScreen'
 import { RankedNewsPop } from '../ui/RankedNewsPop'
+import { OpenChallengeNewsPop } from '../ui/OpenChallengeNewsPop'
 import { badgesStub, AwayScenario, FlowFoundScenario, FlowOverScenario, FlowPlayScenario, FlowSearchScenario, LadderScenario, MatchFoundScenario, MatchmakingScenario, poolResult, QueuePillScenario, RankedOverScenario, ResumeScenario } from './rankedScenarios'
 import { PoolNewsPop } from '../ui/PoolResult'
 import { DuelBanner, DuelInviteCard, PlayTogether } from '../ui/PlayTogether'
@@ -2406,6 +2407,14 @@ const SCENARIOS: readonly Scenario[] = [
         <OverScenario after={afterRun(PROFILE, RUN)} account={ANONYMOUS} challengeState={guestDetail(PREVIEW, DEFAULT_AVATAR, RUN)} onBack={back} />
       </OpenChallengeContext>
     ),
+  },
+  {
+    id: 'open-challenge-news',
+    group: 'Défi ouvert',
+    title: 'Annonce du défi ouvert au bilan',
+    how: 'Une fois, au bilan de la première partie après la mise à jour, à qui jouait déjà',
+    phase: 'over',
+    render: (back) => <OpenChallengeNewsPop onChallenge={() => later(true)} onLater={back} />,
   },
   {
     id: 'open-challenge-from-run',

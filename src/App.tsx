@@ -108,6 +108,7 @@ import {
   CHALLENGE_MAX_PLAYERS,
   defaultChallengePowers,
   needsPowerPick,
+  openChallengeNewsDue,
   scoreAt,
 } from './domain/challenge'
 import { barredBonuses } from './domain/bonus'
@@ -179,10 +180,20 @@ import {
   saveTutorialDone,
 } from './state/storage'
 import { loadFeatures, loadTuning, saveFeatureFlags, saveFeatureRoles, saveTuning } from './state/storage'
-import { loadActiveDuel, loadAvatarNudgeSeen, loadRankedNewsSeen, saveActiveDuel, saveAvatarNudgeSeen, saveRankedNewsSeen } from './state/storage'
+import {
+  loadActiveDuel,
+  loadAvatarNudgeSeen,
+  loadOpenChallengeNewsSeen,
+  loadRankedNewsSeen,
+  saveActiveDuel,
+  saveAvatarNudgeSeen,
+  saveOpenChallengeNewsSeen,
+  saveRankedNewsSeen,
+} from './state/storage'
 import { useDuelQueue } from './state/duelQueue'
 import { QueuePill } from './ui/QueuePill'
 import { RankedNewsPop } from './ui/RankedNewsPop'
+import { OpenChallengeNewsPop } from './ui/OpenChallengeNewsPop'
 import { AvatarNudgePop } from './ui/AvatarNudgePop'
 import { botMatchAfter, leagueReached, rankedNewsDue, EARLY_START } from './domain/ranked'
 import type { BoardFamily } from './ui/BoardSwitch'
@@ -399,6 +410,7 @@ export function App() {
   }, [menuOpen])
   const [shareNewsSeen, setShareNewsSeen] = useState(loadShareNewsSeen)
   const [rankedNewsSeen, setRankedNewsSeen] = useState(loadRankedNewsSeen)
+  const [openChallengeNewsSeen, setOpenChallengeNewsSeen] = useState(loadOpenChallengeNewsSeen)
   const [avatarNudgeSeen, setAvatarNudgeSeen] = useState(loadAvatarNudgeSeen)
   // Set on the way home after a run, never at launch: CrazyGames wants « Play » free at the first gesture.
   const [avatarNudgeAsk, setAvatarNudgeAsk] = useState(false)
@@ -2426,6 +2438,10 @@ setStartedAt((at) => at ?? Date.now())
   // Premium thanks its new member once, back home, and asks for an opinion in
   // exchange: that ask stands in for the regular one if both are due.
   const thanksDue = cloudConfigured() && plusThanksDue(session.profile)
+  const settleOpenChallengeNews = () => {
+    saveOpenChallengeNewsSeen()
+    setOpenChallengeNewsSeen(true)
+  }
   const settleRankedNews = () => {
     saveRankedNewsSeen()
     setRankedNewsSeen(true)
@@ -2458,6 +2474,14 @@ setStartedAt((at) => at ?? Date.now())
       name: atHome && nameAsk !== null,
       // Over the menu too: the friendship is often made there, and the offer follows it at once.
       push: atHome && pushOffer !== null && on('pushOffer'),
+      // Le défi ouvert annoncé au bilan de la première partie seule après la mise à jour (0133).
+      openChallengeNews:
+        quietOver &&
+        !session.challengeId &&
+        !session.poolId &&
+        account !== null &&
+        on('openChallenge') &&
+        openChallengeNewsDue(session.profileBefore.runs, openChallengeNewsSeen),
       moderator: (quietHome || quietOver) && offerDue && (!!moderation?.offer || bonusOfferDue),
       wordsNews: quietHome && wordsNewsDue,
       gift: quietHome && giftDue,
@@ -2928,6 +2952,17 @@ setStartedAt((at) => at ?? Date.now())
         <ScreenBoundary>
           <PoolNewsPop results={poolNews} onSeen={(pool) => void markPoolSeen(pool)} onClose={() => setPoolNews([])} />
         </ScreenBoundary>
+      )}
+
+      {pop === 'openChallengeNews' && (
+        <OpenChallengeNewsPop
+          onLater={settleOpenChallengeNews}
+          onChallenge={async () => {
+            const ok = await challengeFromRun()
+            if (ok) settleOpenChallengeNews()
+            return ok
+          }}
+        />
       )}
 
       {pop === 'rankedNews' && (

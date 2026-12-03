@@ -6,6 +6,7 @@ import {
   foldStandings,
   friendStandings,
   nextReveal,
+  openChallengeNewsDue,
   OPEN_CHALLENGE_MAX_PLAYERS,
   racedPlayers,
   tallyAnswers,
@@ -259,5 +260,13 @@ describe('open challenges', () => {
     ])
     expect(words[0]!.approximate).toBe(false)
     expect(silent).toBe(1)
+  })
+})
+
+describe('openChallengeNewsDue', () => {
+  it('announces open challenges once, to whoever played before the run', () => {
+    expect(openChallengeNewsDue(0, false)).toBe(false)
+    expect(openChallengeNewsDue(1, false)).toBe(true)
+    expect(openChallengeNewsDue(40, true)).toBe(false)
   })
 })

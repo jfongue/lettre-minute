@@ -11,6 +11,7 @@ export const POP_ORDER = [
   'weeklyPrize',
   'name',
   'push',
+  'openChallengeNews',
   'moderator',
   'wordsNews',
   'gift',

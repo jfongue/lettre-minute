@@ -26,6 +26,8 @@ export const openChallengeFr = {
     unreachable: 'Le serveur ne répond pas. Réessaie dans un instant.',
   } satisfies Record<Exclude<JoinOutcome, 'joined' | 'already'>, string> as Record<Exclude<JoinOutcome, 'joined' | 'already'>, string>,
   fromRun: 'Défier mes amis',
+  newsEyebrow: 'Nouveau',
+  newsTitle: 'Défie tes proches et déterminez le meilleur de votre groupe.',
   fromRunFailed: 'Le défi n’a pas pu s’ouvrir. Réessaie.',
   orLink: 'Personne à cocher ? Lance le défi et partage son lien : n’importe qui le rejoint, jusqu’à trente.',
   launchLink: 'Lancer et partager le lien',

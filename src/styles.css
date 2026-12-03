@@ -11852,6 +11852,34 @@ ligne, et se referme par une seconde tape. */
   }
 }
 
+/* Le défi ouvert annoncé une fois (0133) : une rangée de joueurs en formes,
+   au-dessus du titre, qui arrivent l'un après l'autre. */
+.open-challenge-news__crowd {
+  display: flex;
+  justify-content: center;
+  gap: 0.45rem;
+  margin: 0.2rem 0 0.4rem;
+  padding: 0;
+  list-style: none;
+}
+
+.open-challenge-news__crowd li {
+  width: 2rem;
+  aspect-ratio: 1;
+  animation: pop-in 420ms var(--ease-spring) calc(var(--i) * 90ms) both;
+}
+
+.open-challenge-news__crowd .shape {
+  width: 100%;
+  height: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .open-challenge-news__crowd li {
+    animation: none;
+  }
+}
+
 /* « Ma place » : en tête d'un tableau, il descend jusqu'à ma ligne et la fait briller. */
 .board-me-jump {
   appearance: none;

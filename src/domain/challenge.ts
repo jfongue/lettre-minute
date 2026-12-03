@@ -406,3 +406,12 @@ export function tallyAnswers(answers: readonly Answer[]): { words: AnswerTally[]
   const sorted = [...words.values()].sort((a, b) => b.players.length - a.players.length || a.display.localeCompare(b.display))
   return { words: sorted, silent }
 }
+
+/**
+ * The open challenge announced once, at the summary of the first run since the
+ * update, to whoever played before it: a new player meets it from a link, or
+ * from « Défier mes amis » under « Rejouer ».
+ */
+export function openChallengeNewsDue(runsBefore: number, seen: boolean): boolean {
+  return !seen && runsBefore >= 1
+}

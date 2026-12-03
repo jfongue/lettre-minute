@@ -20,6 +20,8 @@ export const openChallengeEn: OpenChallengeMessages = {
     unreachable: 'The server is not answering. Try again in a moment.',
   },
   fromRun: 'Challenge my friends',
+  newsEyebrow: 'New',
+  newsTitle: 'Challenge your people and find out who’s the best in your group.',
   fromRunFailed: 'The challenge could not open. Try again.',
   orLink: 'Nobody to tick? Launch the challenge and share its link: anyone can join, up to thirty.',
   launchLink: 'Launch and share the link',

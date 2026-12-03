@@ -23,6 +23,8 @@ const SHARE_NEWS_KEY = 'lettre-minute.share-news.v1'
 // Le duel classé présenté une fois à un joueur qui jouait déjà ; gardé par clearLocalData.
 const RANKED_NEWS_KEY = 'lettre-minute.ranked-news.v1'
 const AVATAR_NUDGE_KEY = 'lettre-minute.avatar-nudge.v1'
+// Le défi ouvert annoncé une fois au bilan, comme le duel classé à l'accueil.
+const OPEN_CHALLENGE_NEWS_KEY = 'lettre-minute.open-challenge-news.v1'
 // Les avant-premières déjà annoncées à l'appareil ; gardé par clearLocalData,
 // se déconnecter ne fait pas re-annoncer une catégorie déjà livrée.
 const PREMIERE_NEWS_KEY = 'lettre-minute.premiere-news.v1'
@@ -193,6 +195,14 @@ export function loadRankedNewsSeen(): boolean {
 
 export function saveRankedNewsSeen(): void {
   write(RANKED_NEWS_KEY, true)
+}
+
+export function loadOpenChallengeNewsSeen(): boolean {
+  return parsed(OPEN_CHALLENGE_NEWS_KEY) === true
+}
+
+export function saveOpenChallengeNewsSeen(): void {
+  write(OPEN_CHALLENGE_NEWS_KEY, true)
 }
 
 export function loadAvatarNudgeSeen(): boolean {

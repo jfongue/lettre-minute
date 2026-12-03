@@ -20,6 +20,8 @@ export const openChallengeNl: OpenChallengeMessages = {
     unreachable: 'De server antwoordt niet. Probeer het zo opnieuw.',
   },
   fromRun: 'Mijn vrienden uitdagen',
+  newsEyebrow: 'Nieuw',
+  newsTitle: 'Daag je naasten uit en ontdek wie de beste van jullie groep is.',
   fromRunFailed: 'De uitdaging kon niet starten. Probeer het opnieuw.',
   orLink: 'Niemand om aan te vinken? Start de uitdaging en deel de link: iedereen kan meedoen, tot dertig.',
   launchLink: 'Starten en link delen',
