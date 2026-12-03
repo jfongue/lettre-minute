@@ -24,8 +24,10 @@ interface PageText {
    hints: { install: string }
   /** A quiet line under the steps: the game on the portal, for everyone not on Android. */
   iphone: readonly [string, string]
-  /** The button to the portal's game, beside Android's: never called the web version. */
-  other: string
+  /** The big button of a challenge's page, on the visitor's own device. */
+  play: string
+  /** The three devices a challenge is played on, the portal's two never called the web version. */
+  devices: { android: string; iphone: string; computer: string }
   /** What the buttons leave on the clipboard, for the app to read at its first launch. */
   clip(inviter: string, code: string): string
   /** An open challenge's link (`?d=`, 0133). */
@@ -55,7 +57,8 @@ const TEXTS: Record<string, PageText> = {
       install: 'Installe le jeu depuis le Play Store, puis ouvre-le.',
     },
     iphone: ['Tu as un iPhone ? ', 'Clique ici'],
-    other: 'Sur iPhone ou ordinateur',
+    play: 'Jouer',
+    devices: { android: 'Android', iphone: 'iPhone', computer: 'Ordinateur' },
     clip: (inviter, code) => `Invitation Lettre Minute${inviter ? ` de ${inviter}` : ''} : ${code}`,
     challenge: {
       lead: ['', ' te défie.'],
@@ -80,7 +83,8 @@ const TEXTS: Record<string, PageText> = {
       install: 'Install the game from the Play Store, then open it.',
     },
     iphone: ['Got an iPhone? ', 'Tap here'],
-    other: 'On iPhone or computer',
+    play: 'Play',
+    devices: { android: 'Android', iphone: 'iPhone', computer: 'Computer' },
     clip: (inviter, code) => `Letter Minute invitation${inviter ? ` from ${inviter}` : ''}: ${code}`,
     challenge: {
       lead: ['', ' challenges you.'],
@@ -105,7 +109,8 @@ const TEXTS: Record<string, PageText> = {
       install: 'Installiere das Spiel aus dem Play Store und öffne es.',
     },
     iphone: ['Du hast ein iPhone? ', 'Hier tippen'],
-    other: 'Auf iPhone oder Computer',
+    play: 'Spielen',
+    devices: { android: 'Android', iphone: 'iPhone', computer: 'Computer' },
     clip: (inviter, code) => `Letter-Minute-Einladung${inviter ? ` von ${inviter}` : ''}: ${code}`,
     challenge: {
       lead: ['', ' fordert dich heraus.'],
@@ -130,7 +135,8 @@ const TEXTS: Record<string, PageText> = {
       install: 'Instala el juego desde Play Store y ábrelo.',
     },
     iphone: ['¿Tienes un iPhone? ', 'Pulsa aquí'],
-    other: 'En iPhone u ordenador',
+    play: 'Jugar',
+    devices: { android: 'Android', iphone: 'iPhone', computer: 'Ordenador' },
     clip: (inviter, code) => `Invitación a Letra Minuto${inviter ? ` de ${inviter}` : ''}: ${code}`,
     challenge: {
       lead: ['', ' te reta.'],
@@ -155,7 +161,8 @@ const TEXTS: Record<string, PageText> = {
       install: 'Installa il gioco dal Play Store, poi aprilo.',
     },
     iphone: ['Hai un iPhone? ', 'Tocca qui'],
-    other: 'Su iPhone o computer',
+    play: 'Gioca',
+    devices: { android: 'Android', iphone: 'iPhone', computer: 'Computer' },
     clip: (inviter, code) => `Invito a Lettera Minuto${inviter ? ` di ${inviter}` : ''}: ${code}`,
     challenge: {
       lead: ['', ' ti sfida.'],
@@ -180,7 +187,8 @@ const TEXTS: Record<string, PageText> = {
       install: 'Installeer het spel via de Play Store en open het.',
     },
     iphone: ['Heb je een iPhone? ', 'Tik hier'],
-    other: 'Op iPhone of computer',
+    play: 'Spelen',
+    devices: { android: 'Android', iphone: 'iPhone', computer: 'Computer' },
     clip: (inviter, code) => `Uitnodiging voor Letter Minuut${inviter ? ` van ${inviter}` : ''}: ${code}`,
     challenge: {
       lead: ['', ' daagt je uit.'],
@@ -205,7 +213,8 @@ const TEXTS: Record<string, PageText> = {
       install: 'Instale o jogo pela Play Store e abra.',
     },
     iphone: ['Tem um iPhone? ', 'Toque aqui'],
-    other: 'No iPhone ou computador',
+    play: 'Jogar',
+    devices: { android: 'Android', iphone: 'iPhone', computer: 'Computador' },
     clip: (inviter, code) => `Convite para Letra Minuto${inviter ? ` de ${inviter}` : ''}: ${code}`,
     challenge: {
       lead: ['', ' desafia você.'],
@@ -242,6 +251,10 @@ const ref = /^[0-9a-f]{12}$/.test(query.get('ref') ?? '') ? query.get('ref')! : 
 // web version is never offered: it is only for debugging.
 const challengeCode = /^[A-HJ-NP-Z2-9]{6}$/.test((query.get('d') ?? '').toUpperCase()) ? query.get('d')!.toUpperCase() : null
 const android = /Android/i.test(navigator.userAgent)
+// iPadOS presents itself as a Mac; its touch screen gives it away.
+const iphone = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
+type Device = 'android' | 'iphone' | 'computer'
+const device: Device = android ? 'android' : iphone ? 'iphone' : 'computer'
 const PORTAL_URL = 'https://www.crazygames.com/game/letter-minute'
 
 /** The portal's game; with a code, in the form of its own invitation link (`czy_invite_params`). */
@@ -311,14 +324,38 @@ function androidHref(code: string): string {
     : store
 }
 
-// The visitor's own device first, as the main button.
-const androidButton = (code: string, main: boolean) =>
-  `<a class="btn${main ? ' btn--main' : ''}" href="${androidHref(code)}" data-challenge="${code}">${escapeHtml(t.android)}</a>`
-const portalButton = (code: string, main: boolean) =>
-  `<a class="btn${main ? ' btn--main' : ''}" href="${portalHref(code)}" data-challenge="${code}">${escapeHtml(t.other)}</a>`
+// Each device's mark, drawn flat in the page's ink: Android's robot, an apple, a screen.
+const DEVICE_MARKS: Record<Device, string> = {
+  android:
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 6.3 5.8 3.9a.4.4 0 0 1 .7-.4l1.4 2.4A9 9 0 0 1 12 5c1.5 0 2.9.3 4.1.9l1.4-2.4a.4.4 0 0 1 .7.4l-1.4 2.4A7.6 7.6 0 0 1 20.5 12h-17a7.6 7.6 0 0 1 3.7-5.7ZM8.5 9.2a1 1 0 1 0 0-2 1 1 0 0 0 0 2Zm7 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2ZM3.5 13h17v7a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 20Z"/></svg>',
+  iphone:
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.6 2.5c.1 1.2-.4 2.4-1.1 3.2-.8.9-1.9 1.5-3 1.4-.1-1.2.4-2.4 1.1-3.1.8-.9 2-1.5 3-1.5Zm3.6 15c-.5 1.1-.8 1.6-1.4 2.6-.9 1.4-2.2 3.1-3.8 3.1-1.4 0-1.8-.9-3.7-.9s-2.3.9-3.7.9c-1.6 0-2.8-1.6-3.7-3C.4 16.3.1 11.6 1.7 9.1c1.1-1.8 2.9-2.8 4.6-2.8s2.8.9 4.3.9c1.4 0 2.2-.9 4.3-.9 1.5 0 3.1.8 4.2 2.2-3.7 2-3.1 7.3.1 9Z"/></svg>',
+  computer:
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-7v2h3v2H7v-2h3v-2H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Zm1 2v9h16V6Z"/></svg>',
+}
+
+const deviceHref = (code: string, on: Device) => (on === 'android' ? androidHref(code) : portalHref(code))
+
+/**
+ * The way into a challenge: one big « Jouer » on the device the visitor holds,
+ * its mark beside it, and the two other devices below it, smaller.
+ */
+function playChoices(code: string): string {
+  const others = (['android', 'iphone', 'computer'] as const).filter((on) => on !== device)
+  return `<section class="play">
+    <a class="btn btn--main btn--play" href="${deviceHref(code, device)}" data-challenge="${code}">
+      <span class="device-mark">${DEVICE_MARKS[device]}</span>${escapeHtml(t.play)}
+    </a>
+    <div class="play-others">${others
+      .map(
+        (on) =>
+          `<a class="btn btn--small" href="${deviceHref(code, on)}" data-challenge="${code}"><span class="device-mark">${DEVICE_MARKS[on]}</span>${escapeHtml(t.devices[on])}</a>`,
+      )
+      .join('')}</div>
+  </section>`
+}
 
 interface Preview {
-  category_ids?: string[]
   owner_name?: string
   owner_score?: number | null
   best_score?: number | null
@@ -371,27 +408,6 @@ function boardHtml(board: Board | null): string {
   </section>`
 }
 
-// Only the visitor's language is fetched, and only for a challenge's link.
-const MESSAGES: Record<string, () => Promise<{ categories: Record<string, readonly [string, string]> }>> = {
-  fr: () => import('./i18n/fr').then((module) => module.fr),
-  en: () => import('./i18n/en').then((module) => module.en),
-  de: () => import('./i18n/de').then((module) => module.de),
-  es: () => import('./i18n/es').then((module) => module.es),
-  it: () => import('./i18n/it').then((module) => module.it),
-  nl: () => import('./i18n/nl').then((module) => module.nl),
-  pt: () => import('./i18n/pt').then((module) => module.pt),
-}
-
-/** The challenge's categories as the game names them in the visitor's language; ids where it cannot. */
-async function categoryLabels(ids: readonly string[]): Promise<string[]> {
-  try {
-    const messages = await MESSAGES[lang]!()
-    return ids.map((id) => messages.categories[id]?.[0] ?? id)
-  } catch {
-    return [...ids]
-  }
-}
-
 /** The score to beat climbs into place, as in the game; at once where motion is reduced. */
 function countUp(line: Element | null, points: number | null): void {
   if (!line || points === null || matchMedia('(prefers-reduced-motion: reduce)').matches) return
@@ -404,22 +420,21 @@ function countUp(line: Element | null, points: number | null): void {
   requestAnimationFrame(step)
 }
 
-function challengePage(code: string, preview: Preview | null, categories: readonly string[] = [], board: Board | null = null): string {
+function challengePage(code: string, preview: Preview | null, board: Board | null = null): string {
   const owner = (preview?.owner_name ?? '').trim().slice(0, 24)
   const named = owner && owner !== 'Anonyme'
   const points = preview?.owner_score ?? preview?.best_score ?? null
   // The way in, on the first screen and again under the standings: whoever
   // read down to them has made up their mind.
-  const buttons = (android ? [androidButton(code, true), portalButton(code, false)] : [portalButton(code, true), androidButton(code, false)]).join('')
+  const buttons = playChoices(code)
   return `
   <div class="poster" aria-hidden="true">${poster}</div>
   <p class="brand">${escapeHtml(t.appName)}</p>
   <h1>${named ? `${escapeHtml(t.challenge.lead[0])}<span>${escapeHtml(owner)}</span>${escapeHtml(t.challenge.lead[1])}` : escapeHtml(t.challenge.leadAnonymous)}</h1>
   ${points !== null ? `<p class="challenge-score">${escapeHtml(t.challenge.score(points))}</p>` : ''}
-  <section class="steps steps--single">${buttons}</section>
-  ${categories.length > 0 ? `<p class="lineup">${categories.map((label) => `<span>${escapeHtml(label)}</span>`).join('')}</p>` : ''}
+  ${buttons}
   ${boardHtml(board)}
-  ${board && board.players.length > 0 ? `<section class="steps steps--single">${buttons}</section>` : ''}
+  ${board && board.players.length > 0 ? buttons : ''}
 `
 }
 
@@ -429,8 +444,7 @@ if (challengeCode) {
   page.innerHTML = challengePage(challengeCode, null)
   void fetchPreview(challengeCode).then(async (preview) => {
     if (!preview) return
-    const [labels, board] = await Promise.all([categoryLabels(preview.category_ids ?? []), fetchBoard(challengeCode)])
-    page.innerHTML = challengePage(challengeCode, preview, labels, board)
+    page.innerHTML = challengePage(challengeCode, preview, await fetchBoard(challengeCode))
     countUp(page.querySelector('.challenge-score'), preview.owner_score ?? preview.best_score ?? null)
   })
   // The code on the clipboard too: an install that went round the store's link still finds it.
