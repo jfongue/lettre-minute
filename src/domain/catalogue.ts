@@ -79,7 +79,9 @@ export type SoonCategory = Pick<CategoryMeta, 'id' | 'label' | 'hint'>
  * holds them to the answers each of the seven languages will need, and moving
  * one into `CATALOGUE` is what puts it in play.
  */
-export const SOON: readonly SoonCategory[] = []
+export const SOON: readonly SoonCategory[] = [
+  { id: 'geographie', label: 'Fleuves, mers et montagnes', hint: 'Du Rhin à l’Everest' },
+]
 
 /** Every category the game names, in play or announced — for the menu and the names. */
 export function announcedCategories(): readonly (CategoryMeta | SoonCategory)[] {

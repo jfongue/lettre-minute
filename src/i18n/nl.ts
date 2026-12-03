@@ -1023,6 +1023,7 @@ flawless: ['Foutloos', 'Elke zes goed gespelde woorden leveren meteen 30 bonuspu
     locomotion: ['Vervoermiddelen', 'Van lopen tot hogesnelheidstrein'],
     vetements: ['Kleding en accessoires', 'Van trui tot bril'],
     electronique: ['Elektronische apparaten', 'Van telefoon tot printer'],
+    geographie: ['Rivieren, zeeën en bergen', 'Van de Rijn tot de Everest'],
   },
 
   colours: {

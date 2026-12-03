@@ -1024,6 +1024,7 @@ flawless: ['Senza errori', 'Ogni sei parole valide digitate senza errori danno s
     locomotion: ['Mezzi di trasporto', 'Dai piedi al treno veloce'],
     vetements: ['Vestiti e accessori', 'Dal maglione agli occhiali'],
     electronique: ['Dispositivi elettronici', 'Dal telefono alla stampante'],
+    geographie: ['Fiumi, mari e montagne', 'Dal Reno all’Everest'],
   },
 
   colours: {

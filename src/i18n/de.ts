@@ -1022,6 +1022,7 @@ flawless: ['Fehlerfrei', 'Je sechs fehlerfrei eingegebene Wörter bringen sofort
     locomotion: ['Fortbewegungsmittel', 'Vom Gehen bis zum ICE'],
     vetements: ['Kleidung und Accessoires', 'Vom Pulli bis zur Brille'],
     electronique: ['Elektronische Geräte', 'Vom Telefon bis zum Drucker'],
+    geographie: ['Flüsse, Meere und Berge', 'Vom Rhein bis zum Everest'],
   },
 
   colours: {

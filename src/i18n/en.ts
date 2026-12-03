@@ -1028,6 +1028,7 @@ flawless: ['Flawless', 'Every six valid words typed without a mistake earn 30 bo
     locomotion: ['Ways to get around', 'From walking to the high-speed train'],
     vetements: ['Clothes and accessories', 'From jumper to glasses'],
     electronique: ['Electronic devices', 'From phone to printer'],
+    geographie: ['Rivers, seas and mountains', 'From the Rhine to Everest'],
   },
 
   colours: {

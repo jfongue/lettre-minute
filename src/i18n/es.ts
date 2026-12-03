@@ -1024,6 +1024,7 @@ flawless: ['Impecable', 'Cada seis palabras válidas escritas sin errores te dan
     locomotion: ['Medios de transporte', 'De caminar al tren de alta velocidad'],
     vetements: ['Ropa y complementos', 'Del jersey a las gafas'],
     electronique: ['Aparatos electrónicos', 'Del teléfono a la impresora'],
+    geographie: ['Ríos, mares y montañas', 'Del Rin al Everest'],
   },
 
   colours: {

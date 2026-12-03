@@ -251,6 +251,24 @@ const commonNamesUnder = (roots: readonly string[]) => (scope: Scope) => `SELECT
   ${scope.inLanguage('?label')}
 }`
 
+/**
+ * Rivers, seas and mountains are names, like countries: their instances are
+ * read with their aliases — « Méditerranée » beside « mer Méditerranée » — and
+ * kept to those enough Wikipedias describe, since bots wrote an article for
+ * every stream and hill of some countries. A class's subclasses are walked
+ * from the class down, then matched: the Black Sea is an « adjacent sea » and
+ * the Kilimanjaro a « dormant volcano », never a plain sea or mountain.
+ */
+function landformQuery(roots: readonly string[], minSitelinks: number, subclasses: boolean) {
+  const values = roots.map((id) => `wd:${id}`).join(' ')
+  return (scope: Scope) => `SELECT ?label ?alias ?n WHERE {
+  VALUES ?root { ${values} }
+  ${subclasses ? '?class wdt:P279* ?root .\n  ?item wdt:P31 ?class' : '?item wdt:P31 ?root'} ; wikibase:sitelinks ?n . FILTER(?n >= ${minSitelinks})
+  ${scope.label('?item')}
+  ${scope.aliases('?item')}
+}`
+}
+
 export const PULLS: readonly Pull[] = [
   { id: 'countries', of: 'Q6256', aliases: true, version: 2 },
   // England, Scotland, Wales and Northern Ireland are the country a player
@@ -327,6 +345,14 @@ export const PULLS: readonly Pull[] = [
   { id: 'staple-furniture', of: 'Q15026', version: 3, raw: stapleQuery(STAPLE_FURNITURE) },
   { id: 'staple-electronics', of: 'Q68', raw: stapleQuery(STAPLE_ELECTRONICS) },
   { id: 'staple-transport', of: 'Q1420', raw: stapleQuery(STAPLE_TRANSPORT) },
+  // Draft « Fleuves, mers et montagnes ». Rivers are read without their
+  // subclasses, which time the endpoint out: the Rhine, the Nile and the
+  // Seine are plain instances of « river ». Seas and oceans have far fewer
+  // articles each, hence their lower floor.
+  { id: 'rivers', of: 'Q4022', raw: landformQuery(['Q4022'], 30, false) },
+  { id: 'seas', of: 'Q165', raw: landformQuery(['Q165', 'Q9430'], 10, true) },
+  // Mountains and ranges: the Mont Blanc and the Alps, the Etna and the Andes.
+  { id: 'mountains', of: 'Q8502', raw: landformQuery(['Q8502', 'Q46831'], 30, true) },
   // "Anatomical structure" rather than a "part of the human body" query: most
   // everyday words — tête, main, œil — hang off the generic taxon-wide class,
   // not off a link to the specific human-body item. But that class also
@@ -554,6 +580,10 @@ export const CATEGORY_SOURCES: readonly CategorySource[] = [
  * in the seven languages are already there.
  */
 export const DRAFT_SOURCES: readonly CategorySource[] = [
+  // The « pays, ville, fleuve » the game is named after in German: the
+  // rivers, seas and oceans, mountains and ranges a table would name. Names,
+  // like countries, and a river's short aliases are its codes.
+  { id: 'geographie', pulls: ['rivers', 'seas', 'mountains'], names: true, shortestAlias: 4 },
 ]
 
 export function queryFor(pull: Pull, scope: Scope): string {
