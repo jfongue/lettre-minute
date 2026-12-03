@@ -1,7 +1,7 @@
 import { createContext, use, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
 import { hasPlayers } from '../domain/boards'
 import { completeLeaderboard, myPlace, OPEN_STATS, periodStillCurrent, PERIODS, STATS, type Leaderboard, type PeriodId, type PlacedRow, type StatId } from '../domain/leaderboards'
-import { metricOf, raceTime, weekNumber, weekOf, weeklyMode, type WeeklyMetric } from '../domain/weekly'
+import { inWeeklyHall, metricOf, raceTime, weekOf, weeklyMode, type WeeklyMetric } from '../domain/weekly'
 import { formatNumber, useT, type Messages } from '../i18n'
 import { fetchLeaderboard, fetchWeeklyBoard, fetchWeeklyWinners, type WeeklyBoardRow, type WeeklyWinnerRow } from '../lib/cloud'
 import { Avatar } from './Avatar'
@@ -325,9 +325,7 @@ export function LeaderboardsPage({
             className="board leaderboard"
             aria-label={pane === 'current' ? t.leaderboards.weekly.current : t.leaderboards.weekly.total}
           >
-            <p className="note leaderboard-caption">
-              {pane === 'current' ? t.leaderboards.weekly.currentCaption : t.leaderboards.weekly.totalCaption}
-            </p>
+            {pane === 'current' && <p className="note leaderboard-caption">{t.leaderboards.weekly.currentCaption}</p>}
             {pane === 'current' ? (
               <WeeklyBoardBody board={week} metric={weekMetric} onRetry={() => askWeek('current', true)} />
             ) : (
@@ -489,11 +487,12 @@ function WeeklyBoardBody({
 
 /**
  * Le défi passé : le gagnant de chaque semaine close, la plus récente d'abord.
- * La colonne de gauche est le numéro de la semaine, celle de droite sa valeur
- * et son unité — les points et les secondes ne se rangent pas ensemble.
+ * La colonne de gauche est le numéro du défi, celle de droite le mode
+ * qu'on y jouait — un score n'a de sens qu'à côté des autres de son défi.
  */
-function WinnersBody({ rows, onRetry }: { rows: WeeklyWinnerRow[] | null | undefined; onRetry(): void }) {
+function WinnersBody({ rows: all, onRetry }: { rows: WeeklyWinnerRow[] | null | undefined; onRetry(): void }) {
   const t = useT()
+  const rows = all?.filter((row) => inWeeklyHall(row.weekId))
   if (rows === undefined) return <p className="note board-empty">…</p>
   if (rows === null)
     return (
@@ -509,10 +508,10 @@ function WinnersBody({ rows, onRetry }: { rows: WeeklyWinnerRow[] | null | undef
   return (
     <WithBadges names={rows.map((row) => row.name)}>
     <div className="standings">
-      {rows.map((row) => {
-        // Le premier défi joué est la semaine n° 1 : l'époque compte pour zéro.
-        const week = weekNumber(row.weekId) + 1
-        const unit = row.metric === 'score' ? t.leaderboards.weekly.score : t.leaderboards.weekly.survival
+      {rows.map((row, index) => {
+        // Le plus ancien défi montré est le n° 1 : une semaine prolongée ou tue
+        // ne laisse pas de trou dans la suite.
+        const week = rows.length - index
         return (
           <div className="standing" key={row.weekId}>
             <span className="rank" title={t.leaderboards.weekly.week(week)}>
@@ -522,9 +521,7 @@ function WinnersBody({ rows, onRetry }: { rows: WeeklyWinnerRow[] | null | undef
             <span className="name">
               <Name row={row} />
             </span>
-            <span className="points">
-              {weeklyNumber(t, row.value, row.metric)} <small>{unit}</small>
-            </span>
+            <span className="points">{t.modes[weeklyMode(row.weekId)]}</span>
           </div>
         )
       })}
