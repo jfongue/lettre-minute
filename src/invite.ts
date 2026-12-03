@@ -22,8 +22,10 @@ interface PageText {
   * what to do there, and to come back to this tab.
    */
    hints: { install: string }
-  /** A quiet line under the steps: the web version, for everyone not on Android. */
+  /** A quiet line under the steps: the game on the portal, for everyone not on Android. */
   iphone: readonly [string, string]
+  /** The button to the portal's game, beside Android's: never called the web version. */
+  other: string
   /** What the buttons leave on the clipboard, for the app to read at its first launch. */
   clip(inviter: string, code: string): string
   /** An open challenge's link (`?d=`, 0133). */
@@ -50,6 +52,7 @@ const TEXTS: Record<string, PageText> = {
       install: 'Installe le jeu depuis le Play Store, puis ouvre-le.',
     },
     iphone: ['Tu as un iPhone ? ', 'Clique ici'],
+    other: 'Sur iPhone ou ordinateur',
     clip: (inviter, code) => `Invitation Lettre Minute${inviter ? ` de ${inviter}` : ''} : ${code}`,
     challenge: {
       lead: ['', ' te défie.'],
@@ -72,6 +75,7 @@ const TEXTS: Record<string, PageText> = {
       install: 'Install the game from the Play Store, then open it.',
     },
     iphone: ['Got an iPhone? ', 'Tap here'],
+    other: 'On iPhone or computer',
     clip: (inviter, code) => `Letter Minute invitation${inviter ? ` from ${inviter}` : ''}: ${code}`,
     challenge: {
       lead: ['', ' challenges you.'],
@@ -94,6 +98,7 @@ const TEXTS: Record<string, PageText> = {
       install: 'Installiere das Spiel aus dem Play Store und öffne es.',
     },
     iphone: ['Du hast ein iPhone? ', 'Hier tippen'],
+    other: 'Auf iPhone oder Computer',
     clip: (inviter, code) => `Letter-Minute-Einladung${inviter ? ` von ${inviter}` : ''}: ${code}`,
     challenge: {
       lead: ['', ' fordert dich heraus.'],
@@ -116,6 +121,7 @@ const TEXTS: Record<string, PageText> = {
       install: 'Instala el juego desde Play Store y ábrelo.',
     },
     iphone: ['¿Tienes un iPhone? ', 'Pulsa aquí'],
+    other: 'En iPhone u ordenador',
     clip: (inviter, code) => `Invitación a Letra Minuto${inviter ? ` de ${inviter}` : ''}: ${code}`,
     challenge: {
       lead: ['', ' te reta.'],
@@ -138,6 +144,7 @@ const TEXTS: Record<string, PageText> = {
       install: 'Installa il gioco dal Play Store, poi aprilo.',
     },
     iphone: ['Hai un iPhone? ', 'Tocca qui'],
+    other: 'Su iPhone o computer',
     clip: (inviter, code) => `Invito a Lettera Minuto${inviter ? ` di ${inviter}` : ''}: ${code}`,
     challenge: {
       lead: ['', ' ti sfida.'],
@@ -160,6 +167,7 @@ const TEXTS: Record<string, PageText> = {
       install: 'Installeer het spel via de Play Store en open het.',
     },
     iphone: ['Heb je een iPhone? ', 'Tik hier'],
+    other: 'Op iPhone of computer',
     clip: (inviter, code) => `Uitnodiging voor Letter Minuut${inviter ? ` van ${inviter}` : ''}: ${code}`,
     challenge: {
       lead: ['', ' daagt je uit.'],
@@ -182,6 +190,7 @@ const TEXTS: Record<string, PageText> = {
       install: 'Instale o jogo pela Play Store e abra.',
     },
     iphone: ['Tem um iPhone? ', 'Toque aqui'],
+    other: 'No iPhone ou computador',
     clip: (inviter, code) => `Convite para Letra Minuto${inviter ? ` de ${inviter}` : ''}: ${code}`,
     challenge: {
       lead: ['', ' desafia você.'],
@@ -210,14 +219,19 @@ const inviter = (query.get('from') ?? '').trim().slice(0, 24)
 // Whichever arrives, the account made next befriends the inviter.
 const ref = /^[0-9a-f]{12}$/.test(query.get('ref') ?? '') ? query.get('ref')! : null
 
-// An open challenge's code (0133): the page then sends each device its own way
-// to it — Android to the app, or the store that installs it; any other device
-// to the portal's page, else the game in this browser.
+// An open challenge's code (0133): the page offers both ways to it — Android,
+// the app or the store that installs it; anything else, the game on the
+// portal, which hands the code to the game as its own invitation does. The
+// web version is never offered: it is only for debugging.
 const challengeCode = /^[A-HJ-NP-Z2-9]{6}$/.test((query.get('d') ?? '').toUpperCase()) ? query.get('d')!.toUpperCase() : null
 const android = /Android/i.test(navigator.userAgent)
-const portalUrl: string | undefined = import.meta.env.VITE_CRAZYGAMES_GAME_URL
+const PORTAL_URL = 'https://www.crazygames.com/game/letter-minute'
 
-const gameUrl = ref ? `./?ref=${ref}` : './'
+/** The portal's game; with a code, in the form of its own invitation link (`czy_invite_params`). */
+function portalHref(code: string | null): string {
+  return code ? `${PORTAL_URL}?czy_invite=true&czy_invite_params=${encodeURIComponent(`defi=${code}`)}` : PORTAL_URL
+}
+
 const storeUrl = ref ? `${STORE_URL}&referrer=${encodeURIComponent(`ref=${ref}`)}` : STORE_URL
 
 // The home poster's first row, its menu tile given back its quarter disc: the
@@ -269,14 +283,22 @@ function androidSteps(): string {
     </section>`
 }
 
-/** Android tries the app, and falls back to the store, its referrer carrying the code into the first launch. */
-function challengeHref(code: string): string {
-  if (android) {
-    const store = `${STORE_URL}&referrer=${encodeURIComponent(`defi=${code}`)}`
-    return `intent://defi/${code}#Intent;scheme=lettreminute;package=fr.lettreminute.app;S.browser_fallback_url=${encodeURIComponent(store)};end`
-  }
-  return portalUrl ? `${portalUrl}${portalUrl.includes('?') ? '&' : '?'}defi=${code}` : `./?defi=${code}`
+/**
+ * Android tries the app, and falls back to the store, its referrer carrying the
+ * code into the first launch; from another device, the store page itself.
+ */
+function androidHref(code: string): string {
+  const store = `${STORE_URL}&referrer=${encodeURIComponent(`defi=${code}`)}`
+  return android
+    ? `intent://defi/${code}#Intent;scheme=lettreminute;package=fr.lettreminute.app;S.browser_fallback_url=${encodeURIComponent(store)};end`
+    : store
 }
+
+// The visitor's own device first, as the main button.
+const androidButton = (code: string, main: boolean) =>
+  `<a class="btn${main ? ' btn--main' : ''}" href="${androidHref(code)}" data-challenge="${code}">${escapeHtml(t.android)}</a>`
+const portalButton = (code: string, main: boolean) =>
+  `<a class="btn${main ? ' btn--main' : ''}" href="${portalHref(code)}" data-challenge="${code}">${escapeHtml(t.other)}</a>`
 
 interface Preview {
   category_ids?: string[]
@@ -349,7 +371,8 @@ function challengePage(code: string, preview: Preview | null, categories: readon
   ${preview ? `<p class="hint">${escapeHtml(t.challenge.players(preview.played ?? 0))}</p>` : ''}
   ${categories.length > 0 ? `<p class="lineup">${categories.map((label) => `<span>${escapeHtml(label)}</span>`).join('')}</p>` : ''}
   <section class="steps steps--single">
-    <a class="btn btn--main" href="${challengeHref(code)}" data-challenge="${code}">${escapeHtml(t.challenge.accept)}</a>
+    <p class="label">${escapeHtml(t.challenge.accept)}</p>
+    ${(android ? [androidButton(code, true), portalButton(code, false)] : [portalButton(code, true), androidButton(code, false)]).join('')}
   </section>
 `
 }
@@ -380,7 +403,7 @@ if (challengeCode) {
       <span><small>${escapeHtml(t.category)}</small><b>${escapeHtml(t.find[0])}<em>R</em>${escapeHtml(t.find[1])}</b></span>
     </div>
     <div id="steps">${androidSteps()}</div>
-    <p class="other">${escapeHtml(t.iphone[0])}<a href="${gameUrl}">${escapeHtml(t.iphone[1])}</a></p>
+    <p class="other">${escapeHtml(t.iphone[0])}<a href="${portalHref(null)}">${escapeHtml(t.iphone[1])}</a></p>
   `
 
   const refreshSteps = () => (document.getElementById('steps')!.innerHTML = androidSteps())
