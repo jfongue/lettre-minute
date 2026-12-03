@@ -127,6 +127,46 @@ const ICONS: Record<string, ReactNode> = {
       d="M50 96C50 96 84 56 84 36A34 34 0 1 0 16 36C16 56 50 96 50 96ZM37 36a13 13 0 1 0 26 0a13 13 0 1 0 -26 0Z"
     />
   ),
+  'oiseaux-reptiles': (
+    <>
+      <path d="M10 46A38 38 0 0 0 86 46Z" />
+      <path fillRule="evenodd" d={`${hole(68, 30, 16)}${hole(70, 27, 4)}`} />
+      <path d="M83 22L98 30L83 37Z" />
+      <path d="M12 46L2 26L30 46Z" opacity="0.6" />
+      <g opacity="0.55">
+        <rect x="34" y="82" width="6" height="14" />
+        <rect x="56" y="82" width="6" height="14" />
+      </g>
+    </>
+  ),
+  'animaux-marins': (
+    <>
+      <path fillRule="evenodd" d={`M6 54Q40 14 76 54Q40 94 6 54Z${hole(28, 50, 5)}`} />
+      <path d="M70 54L96 32V76Z" opacity="0.6" />
+      <g opacity="0.55">
+        <circle cx="66" cy="16" r="6" />
+        <circle cx="80" cy="6" r="4" />
+      </g>
+    </>
+  ),
+  vetements: (
+    <path d="M30 8L4 28L16 46L26 40V94H74V40L84 46L96 28L70 8C66 18 58 22 50 22C42 22 34 18 30 8Z" />
+  ),
+  locomotion: (
+    <>
+      <path d="M22 44L34 18H68L82 44Z" opacity="0.6" />
+      <rect x="4" y="44" width="92" height="22" />
+      <circle cx="26" cy="80" r="13" />
+      <circle cx="74" cy="80" r="13" />
+    </>
+  ),
+  geographie: (
+    <>
+      <path d="M4 72L38 12L72 72Z" />
+      <path d="M46 72L72 30L96 72Z" opacity="0.6" />
+      <path d="M4 88Q16 78 28 88T52 88T76 88T100 88" {...ring} strokeWidth="8" opacity="0.55" />
+    </>
+  ),
 }
 
 interface CategoryIconProps {
