@@ -766,6 +766,17 @@ export const ADDED_ALIASES: Readonly<Record<string, Readonly<Record<string, Read
     en: { Kiev: 'Kyiv' },
     de: { Frankfurt: 'Frankfurt am Main' },
   },
+  geographie: {
+    fr: { Andes: 'cordillère des Andes' },
+    es: { Atlántico: 'Océano Atlántico', Pacífico: 'Océano Pacífico' },
+    pt: {
+      Atlântico: 'Oceano Atlântico',
+      Pacífico: 'Oceano Pacífico',
+      Índico: 'Oceano Índico',
+      Ártico: 'Oceano Ártico',
+      Mediterrâneo: 'Mar Mediterrâneo',
+    },
+  },
 }
 
 /**

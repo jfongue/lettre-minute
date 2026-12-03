@@ -1,18 +1,5 @@
 {
   "fr": {
-    "animaux": [
-      "banane",
-      "ecu",
-      "ichneumon",
-      "mauve",
-      "noir",
-      "rouge",
-      "trapeze",
-      "walrus"
-    ],
-    "animaux-marins": [
-      "negre"
-    ],
     "corps-humain": [
       "abdomen de l insecte",
       "abdomen des arthropodes",
@@ -53,51 +40,23 @@
       "winston",
       "zone erogene"
     ],
+    "animaux": [
+      "banane",
+      "ecu",
+      "ichneumon",
+      "mauve",
+      "noir",
+      "rouge",
+      "trapeze",
+      "walrus"
+    ],
+    "marques": [
+      "xxxx"
+    ],
     "couleurs": [
-      "aposematisme",
-      "arc en celeste",
-      "arc en ciel",
-      "bioluminescence",
       "bis",
-      "blancheur",
-      "chatoiement",
-      "chatoyance",
-      "cheveux auburn",
-      "cheveux blancs",
-      "cheveux blonds",
-      "cheveux bruns",
-      "cheveux gris",
-      "cheveux noirs",
-      "cheveux roux",
-      "chromatophore",
-      "coloration animale",
-      "couleur",
-      "couleur chaude",
-      "couleur complementaire",
-      "couleur de l eau",
-      "couleur de l infini",
-      "couleur de la peau humaine",
-      "couleur des cheveux",
       "couleur des yeux",
-      "couleur du web",
-      "couleur froide",
-      "couleur impossible",
-      "couleur liturgique",
-      "couleur politique",
-      "couleur primaire",
-      "couleur pure",
-      "couleur secondaire",
-      "couleur spectrale",
-      "couleur structurale",
-      "couleur tertiaire",
-      "couleurs nationales",
-      "cristal photonique",
       "diapre",
-      "fluorescence",
-      "fourrure",
-      "gene champagne",
-      "gene dun",
-      "gene rouan du cheval",
       "glauque",
       "gomme gutte",
       "guede",
@@ -106,83 +65,14 @@
       "heliotrope",
       "hermine",
       "heterochromie chez le chat",
-      "iridescence",
-      "irise",
-      "leucistisme",
-      "melanisme",
-      "melanocyte",
-      "mimetisme",
-      "monochromie",
-      "natural color system",
-      "negre",
-      "niveau de gris",
-      "nuage iridescent",
-      "nuance",
-      "nuancier de munsell",
-      "peau blanche",
-      "peau noire",
       "pers",
       "phosphorescence",
       "pissouille",
       "plasticite phenotypique",
       "plumage",
       "ponceau",
-      "proteine fluorescente verte",
       "puce",
-      "quadrichrome",
-      "quadrichromie",
-      "quadrichromique",
-      "robe",
-      "robe blanche du cheval",
-      "robe de cheval",
-      "robe de chien",
-      "robe tachetee du cheval",
-      "sapin",
-      "souris",
-      "teint",
-      "teint olive",
-      "trait",
-      "vision des couleurs",
-      "vive"
-    ],
-    "fruits-legumes": [
-      "ajonc de provence",
-      "aliments en saumure",
-      "baguenaudier arborescent",
-      "baptisie blanche",
-      "baptisie des teinturiers",
-      "baptisie leucanthe",
-      "bugrane",
-      "bugrane minuscule",
-      "bugrane tres grele",
-      "calicotome",
-      "calicotome soyeux",
-      "calicotome velu",
-      "capsule",
-      "coronille",
-      "coronille a allure de jonc",
-      "coronille a tiges de jonc",
-      "coronille glauque",
-      "drupe",
-      "faux acacia",
-      "flamboyant",
-      "follicule",
-      "ontario",
-      "sala"
-    ],
-    "ingredients": [
-      "uru"
-    ],
-    "locomotion": [
-      "phase",
-      "vespasienne"
-    ],
-    "marques": [
-      "xxxx"
-    ],
-    "metiers": [
-      "boutage",
-      "negre"
+      "quadrichrome"
     ],
     "objets": [
       "arde",
@@ -200,76 +90,39 @@
       "serieux",
       "tille",
       "tour",
-      "velo",
-      "voiture",
       "voyelle"
     ],
-    "pays": [
-      "turquie"
+    "fruits-legumes": [
+      "ontario"
+    ],
+    "ingredients": [
+      "uru"
     ],
     "sports": [
       "othello"
     ],
-    "vetements": [
-      "salope"
+    "pays": [
+      "turquie"
     ]
   },
   "en": {
+    "metiers": [
+      "yakuza"
+    ],
     "animaux": [
-      "centipede",
-      "hand",
       "labrador retriever",
-      "leech",
-      "toad",
       "unguligrade",
-      "vampire",
-      "yguana"
+      "vampire"
     ],
     "couleurs": [
       "or"
     ],
-    "fruits-legumes": [
-      "drupe",
-      "mashed potatoes"
-    ],
-    "locomotion": [
-      "meander"
-    ],
-    "matieres": [
-      "nytroggine"
-    ],
-    "metiers": [
-      "yakuza"
-    ],
     "objets": [
       "enoch",
-      "frog",
       "icepick"
     ],
     "plantes": [
       "chess"
-    ],
-    "sports": [
-      "monkey bars",
-      "yellow"
-    ],
-    "vetements": [
-      "make up"
-    ]
-  },
-  "es": {
-    "animaux": [
-      "qoull",
-      "uron"
-    ],
-    "couleurs": [
-      "jaijon"
-    ],
-    "objets": [
-      "dornedados"
-    ],
-    "pays": [
-      "tasmania"
     ]
   }
 }

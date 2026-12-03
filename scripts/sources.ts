@@ -1,3 +1,5 @@
+import type { Lang } from './languages.ts'
+
 /**
  * Where the word lists come from. A *pull* is one SPARQL query against
  * Wikidata; a category is a composition of pulls, so a heavy query (the taxon
@@ -29,6 +31,13 @@ export interface Pull {
   female?: boolean
   /** Company names: "Nike, Inc." and "Apple Inc." are answered as Nike and Apple. */
   corporate?: boolean
+  /**
+   * The generic word a language puts before a landform's name, per language:
+   * « Rio Danúbio », « Mount Everest » are answered as Danúbio and Everest,
+   * and filed under their own letter rather than all under R or M. The full
+   * label stays an alias.
+   */
+  generic?: Readonly<Partial<Record<Lang, RegExp>>>
   /**
    * The largest cities of each country, ranked by GeoNames and named by
    * Wikidata through their GeoNames id (P1566): ranking them in SPARQL times
@@ -259,14 +268,34 @@ const commonNamesUnder = (roots: readonly string[]) => (scope: Scope) => `SELECT
  * from the class down, then matched: the Black Sea is an « adjacent sea » and
  * the Kilimanjaro a « dormant volcano », never a plain sea or mountain.
  */
-function landformQuery(roots: readonly string[], minSitelinks: number, subclasses: boolean) {
+function landformQuery(roots: readonly string[], minSitelinks: number) {
   const values = roots.map((id) => `wd:${id}`).join(' ')
   return (scope: Scope) => `SELECT ?label ?alias ?n WHERE {
   VALUES ?root { ${values} }
-  ${subclasses ? '?class wdt:P279* ?root .\n  ?item wdt:P31 ?class' : '?item wdt:P31 ?root'} ; wikibase:sitelinks ?n . FILTER(?n >= ${minSitelinks})
+  ?item wdt:P31 ?root ; wikibase:sitelinks ?n . FILTER(?n >= ${minSitelinks})
   ${scope.label('?item')}
   ${scope.aliases('?item')}
 }`
+}
+
+// French keeps « mont » and the seas keep their « golfe de », « mar do »: the
+// name is the whole phrase there, not the word after the head.
+const RIVER_HEADS = {
+  fr: /^(?:rivière|fleuve) /,
+  en: /^River /,
+  de: /^(?:Río|Rio|River) /,
+  es: /^[Rr]ío /,
+  it: /^[Ff]iume /,
+  nl: /^(?:Río|Rio) /,
+  pt: /^[Rr]io /,
+}
+const MOUNTAIN_HEADS = {
+  en: /^(?:Mount|Mt\.?) /,
+  de: /^Mount /,
+  es: /^(?:Monte|Volcán) /,
+  it: /^[Mm]onte /,
+  nl: /^Mount /,
+  pt: /^(?:Monte|Vulcão) /,
 }
 
 export const PULLS: readonly Pull[] = [
@@ -345,14 +374,26 @@ export const PULLS: readonly Pull[] = [
   { id: 'staple-furniture', of: 'Q15026', version: 3, raw: stapleQuery(STAPLE_FURNITURE) },
   { id: 'staple-electronics', of: 'Q68', raw: stapleQuery(STAPLE_ELECTRONICS) },
   { id: 'staple-transport', of: 'Q1420', raw: stapleQuery(STAPLE_TRANSPORT) },
-  // Draft « Fleuves, mers et montagnes ». Rivers are read without their
-  // subclasses, which time the endpoint out: the Rhine, the Nile and the
-  // Seine are plain instances of « river ». Seas and oceans have far fewer
-  // articles each, hence their lower floor.
-  { id: 'rivers', of: 'Q4022', raw: landformQuery(['Q4022'], 30, false) },
-  { id: 'seas', of: 'Q165', raw: landformQuery(['Q165', 'Q9430'], 10, true) },
-  // Mountains and ranges: the Mont Blanc and the Alps, the Etna and the Andes.
-  { id: 'mountains', of: 'Q8502', raw: landformQuery(['Q8502', 'Q46831'], 30, true) },
+  // Draft « Fleuves, mers et montagnes ». Every landform is read from named
+  // classes, never their subclass tree: millions of hills and coves imported
+  // from GeoNames hang below « mountain » and « sea », and walking them times
+  // the endpoint out. Seas have far fewer articles each, hence their lower
+  // floor; gulfs, bays and straits are the seas a player names (Gascogne,
+  // Gibraltar), volcanoes and massifs the mountains (Etna, Vosges). The
+  // Mediterranean and the Black Sea are « adjacent seas », the Baltic a
+  // « marginal » and « inland » one, the Arno a river's « main stem ».
+  { id: 'rivers', of: 'Q4022', raw: landformQuery(['Q4022', 'Q573344'], 30), generic: RIVER_HEADS },
+  {
+    id: 'seas',
+    of: 'Q165',
+    raw: landformQuery(['Q165', 'Q9430', 'Q1973404', 'Q204894', 'Q2578218', 'Q1322134', 'Q39594', 'Q37901'], 15),
+  },
+  {
+    id: 'mountains',
+    of: 'Q8502',
+    raw: landformQuery(['Q8502', 'Q8072', 'Q169358', 'Q46831', 'Q1061151', 'Q212057'], 30),
+    generic: MOUNTAIN_HEADS,
+  },
   // "Anatomical structure" rather than a "part of the human body" query: most
   // everyday words — tête, main, œil — hang off the generic taxon-wide class,
   // not off a link to the specific human-body item. But that class also

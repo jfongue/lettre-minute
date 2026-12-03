@@ -1210,6 +1210,35 @@ function initials(label: string): string {
 }
 
 /**
+ * A name the head only qualifies — « Monte Branco », « Río Grande » — would
+ * answer as a colour or an adjective: it keeps its head.
+ */
+const QUALIFIER_NAMES = new Set([
+  'blanc', 'bianco', 'blanco', 'branco', 'negro', 'nero', 'noir', 'rouge', 'rojo', 'rosso', 'vermelho', 'verde', 'vert',
+  'grande', 'rosa', 'azul', 'doce', 'bravo', 'santo', 'amarillo', 'amarelo', 'giallo', 'jaune', 'claro', 'preto',
+])
+
+/**
+ * A landform labelled « Rio Danúbio » becomes Danúbio, its full label an
+ * alias (`Pull.generic`); the aliases that named the full label follow it.
+ */
+function bareNames(rows: Row[], head: RegExp | undefined): Row[] {
+  if (!head) return rows
+  const renamed = new Map<string, string>()
+  for (const row of rows) {
+    if (row.alias || !head.test(row.display)) continue
+    const rest = row.display.replace(head, '')
+    if (/^\p{Lu}/u.test(rest) && !QUALIFIER_NAMES.has(rest.toLowerCase())) renamed.set(row.display, rest)
+  }
+  return rows.flatMap((row) => {
+    const bare = renamed.get(row.alias ? (row.of ?? '') : row.display)
+    if (!bare) return [row]
+    if (row.alias) return [{ ...row, of: bare }]
+    return [{ ...row, display: bare }, { ...row, alias: true, of: bare }]
+  })
+}
+
+/**
  * The spellings a Wikidata row gives a player to type, with the title its
  * Wikipedia article goes by.
  */
@@ -1350,7 +1379,7 @@ function main(argv: readonly string[]) {
         // Italian — and the Wiktionary's topics already hold those animals. One
         // try, then the category is built without it.
         const attempts = pull.vernacular && lang !== 'fr' ? 1 : 4
-        byPull.set(pull.id, await pullRows(pull, lang, force && only.has(pull.id), attempts))
+        byPull.set(pull.id, bareNames(await pullRows(pull, lang, force && only.has(pull.id), attempts), pull.generic?.[lang]))
       } catch (error) {
         // One dead query must not cost the whole import: the categories built
         // from it keep the file they already have on disk.

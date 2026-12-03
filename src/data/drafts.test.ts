@@ -37,7 +37,57 @@ for (const lang of existsSync(DIR) ? readdirSync(DIR) : []) {
 const THIN_YET: string[] = []
 
 /** The first answers a table would shout, per language. */
-const OBVIOUS: Record<string, Record<string, readonly string[]>> = {}
+const OBVIOUS: Record<string, Record<string, readonly string[]>> = {
+  fr: {
+    geographie: [
+      'Seine', 'Loire', 'Rhône', 'Rhin', 'Garonne', 'Danube', 'Nil', 'Amazone', 'Tamise', 'Mississippi', 'Méditerranée',
+      'mer du Nord', 'mer Noire', 'Atlantique', 'Pacifique', 'Everest', 'mont Blanc', 'Kilimandjaro', 'Alpes', 'Pyrénées',
+      'Himalaya', 'Andes', 'Vosges', 'Cervin', 'Vésuve', 'Etna',
+    ],
+  },
+  en: {
+    geographie: [
+      'Thames', 'Rhine', 'Danube', 'Nile', 'Amazon', 'Mississippi', 'Seine', 'Mediterranean', 'North Sea', 'Black Sea',
+      'Atlantic', 'Pacific', 'Everest', 'Mont Blanc', 'Kilimanjaro', 'Alps', 'Pyrenees', 'Himalayas', 'Andes', 'Matterhorn',
+      'Vesuvius', 'Etna',
+    ],
+  },
+  de: {
+    geographie: [
+      'Rhein', 'Donau', 'Elbe', 'Main', 'Mosel', 'Nil', 'Amazonas', 'Themse', 'Seine', 'Mittelmeer', 'Nordsee', 'Ostsee',
+      'Schwarzes Meer', 'Atlantik', 'Pazifik', 'Zugspitze', 'Everest', 'Montblanc', 'Kilimandscharo', 'Alpen', 'Pyrenäen',
+      'Himalaya', 'Anden', 'Matterhorn', 'Vesuv', 'Ätna',
+    ],
+  },
+  es: {
+    geographie: [
+      'Ebro', 'Tajo', 'Duero', 'Guadalquivir', 'Danubio', 'Nilo', 'Amazonas', 'Támesis', 'Rin', 'Mediterráneo',
+      'mar del Norte', 'mar Negro', 'Atlántico', 'Pacífico', 'Everest', 'Mont Blanc', 'Kilimanjaro', 'Alpes', 'Pirineos',
+      'Himalaya', 'Andes', 'Teide', 'Vesubio', 'Etna',
+    ],
+  },
+  it: {
+    geographie: [
+      'Po', 'Tevere', 'Arno', 'Adige', 'Danubio', 'Nilo', 'Rio delle Amazzoni', 'Tamigi', 'Reno', 'Mediterraneo',
+      'mare del Nord', 'mar Nero', 'Atlantico', 'Pacifico', 'Adriatico', 'Everest', 'Monte Bianco', 'Kilimangiaro', 'Alpi',
+      'Pirenei', 'Himalaya', 'Ande', 'Appennini', 'Cervino', 'Vesuvio', 'Etna',
+    ],
+  },
+  nl: {
+    geographie: [
+      'Rijn', 'Maas', 'Schelde', 'Donau', 'Nijl', 'Amazone', 'Theems', 'Seine', 'Middellandse Zee', 'Noordzee', 'Zwarte Zee',
+      'Atlantische Oceaan', 'Grote Oceaan', 'Mount Everest', 'Mont Blanc', 'Kilimanjaro', 'Alpen', 'Pyreneeën', 'Himalaya',
+      'Andes', 'Matterhorn', 'Vesuvius', 'Etna',
+    ],
+  },
+  pt: {
+    geographie: [
+      'Tejo', 'Douro', 'Amazonas', 'São Francisco', 'Danúbio', 'Nilo', 'Tâmisa', 'Reno', 'Mediterrâneo', 'mar do Norte',
+      'mar Negro', 'Atlântico', 'Pacífico', 'Everest', 'Monte Branco', 'Kilimanjaro', 'Alpes', 'Pirenéus', 'Himalaia',
+      'Andes', 'Vesúvio', 'Etna',
+    ],
+  },
+}
 
 /** A slip anyone makes at speed: no accents, no capital, no hyphen. */
 const hurried = (word: string) =>

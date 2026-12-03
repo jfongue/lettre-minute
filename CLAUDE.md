@@ -208,10 +208,16 @@ ce n'est pas une raison de renoncer au protocole DevTools.
   *pulls* qu'ils nomment — le français depuis le Wiktionnaire français, les six
   autres langues depuis les thèmes du Wiktionnaire anglais (`TOPICS`,
   `scripts/languages.ts`), dont une entrée nouvelle périme le cache kaikki de
-  chaque langue et fait relire tout son dump. Deux attendent : Meubles et gros
-  objets, Appareils électroniques ; `src/data/drafts.test.ts` les tient
+  chaque langue et fait relire tout son dump. Un attend : Fleuves, mers et
+  montagnes (`geographie`) ; `src/data/drafts.test.ts` les tient
   à leurs réponses évidentes dans chaque langue et à assez de lettres connues
-  pour le tirage. En mettre un en jeu demande une entrée de `CATALOGUE` à la
+  pour le tirage. Le cache d'un *pull* est par langue
+  (`.cache/pulls/<langue>/`, le français à la racine) : changer sa requête
+  demande d'effacer chacun. Ses reliefs se lisent par classes nommées, jamais
+  par l'arbre des sous-classes, que GeoNames a rempli de millions de collines
+  et qui fait expirer le serveur ; le mot générique qui précède le nom
+  (« Rio Danúbio », « Mount Everest ») tombe par `Pull.generic`, le libellé
+  entier restant un alias. En mettre un en jeu demande une entrée de `CATALOGUE` à la
   place de celle de `SOON`, son passage dans `CATEGORY_SOURCES` et le
   déplacement de ses dictionnaires vers `src/data/words/<langue>/`.
   `--category=objets,animaux` ne reconstruit que ces catégories-là : une source
