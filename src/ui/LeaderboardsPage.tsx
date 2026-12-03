@@ -1,7 +1,7 @@
 import { createContext, use, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
 import { hasPlayers } from '../domain/boards'
 import { completeLeaderboard, myPlace, OPEN_STATS, periodStillCurrent, PERIODS, STATS, type Leaderboard, type PeriodId, type PlacedRow, type StatId } from '../domain/leaderboards'
-import { metricOf, raceTime, weekNumber, weekOf, weeklyMode, type WeeklyMetric } from '../domain/weekly'
+import { inWeeklyHall, metricOf, raceTime, weekNumber, weekOf, weeklyMode, type WeeklyMetric } from '../domain/weekly'
 import { formatNumber, useT, type Messages } from '../i18n'
 import { fetchLeaderboard, fetchWeeklyBoard, fetchWeeklyWinners, type WeeklyBoardRow, type WeeklyWinnerRow } from '../lib/cloud'
 import { Avatar } from './Avatar'
@@ -489,11 +489,12 @@ function WeeklyBoardBody({
 
 /**
  * Le défi passé : le gagnant de chaque semaine close, la plus récente d'abord.
- * La colonne de gauche est le numéro de la semaine, celle de droite sa valeur
- * et son unité — les points et les secondes ne se rangent pas ensemble.
+ * La colonne de gauche est le numéro de la semaine, celle de droite le mode
+ * qu'on y jouait — un score n'a de sens qu'à côté des autres de son défi.
  */
-function WinnersBody({ rows, onRetry }: { rows: WeeklyWinnerRow[] | null | undefined; onRetry(): void }) {
+function WinnersBody({ rows: all, onRetry }: { rows: WeeklyWinnerRow[] | null | undefined; onRetry(): void }) {
   const t = useT()
+  const rows = all?.filter((row) => inWeeklyHall(row.weekId))
   if (rows === undefined) return <p className="note board-empty">…</p>
   if (rows === null)
     return (
@@ -512,7 +513,6 @@ function WinnersBody({ rows, onRetry }: { rows: WeeklyWinnerRow[] | null | undef
       {rows.map((row) => {
         // Le premier défi joué est la semaine n° 1 : l'époque compte pour zéro.
         const week = weekNumber(row.weekId) + 1
-        const unit = row.metric === 'score' ? t.leaderboards.weekly.score : t.leaderboards.weekly.survival
         return (
           <div className="standing" key={row.weekId}>
             <span className="rank" title={t.leaderboards.weekly.week(week)}>
@@ -522,9 +522,7 @@ function WinnersBody({ rows, onRetry }: { rows: WeeklyWinnerRow[] | null | undef
             <span className="name">
               <Name row={row} />
             </span>
-            <span className="points">
-              {weeklyNumber(t, row.value, row.metric)} <small>{unit}</small>
-            </span>
+            <span className="points">{t.modes[weeklyMode(row.weekId)]}</span>
           </div>
         )
       })}

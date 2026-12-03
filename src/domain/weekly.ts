@@ -49,6 +49,17 @@ export const WEEKLY_EXCEPTIONS: Readonly<Record<string, GameMode>> = { '2026-12-
  */
 export const WEEKLY_EXTENDED: Readonly<Record<string, number>> = { '2026-10-11': 2, '2026-11-08': 2 }
 
+/**
+ * Le premier défi que le palmarès montre : avant lui, une poignée de joueurs
+ * seulement, et la prolongation du 8 novembre laissait sous le dimanche 15 un
+ * défi fantôme joué dans le mode de la rotation par des clients plus anciens.
+ */
+export const WEEKLY_HALL_FROM = '2026-11-22'
+
+export function inWeeklyHall(weekId: string): boolean {
+  return weekId >= WEEKLY_HALL_FROM
+}
+
 /** 0 pour un dimanche : les jours depuis 1970-01-01, un jeudi, comptent à partir de 4. */
 const sundayIndexOf = (days: number) => (((days + 4) % 7) + 7) % 7
 
