@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import type { GameMode } from '../domain/modes'
-import { SPECIALTIES, raceTime, type SpecialtyId, type WeeklyMetric } from '../domain/weekly'
+import { SPECIALTIES, isSpecialtyGroup, raceTime, type SpecialtyId, type WeeklyMetric } from '../domain/weekly'
 import { categoryText, formatNumber, type Messages } from '../i18n'
 import type { Tint } from './motifs'
 import '../weekly.css'
@@ -24,9 +24,14 @@ export function ModeName({ t, mode, specialty = null }: { t: Messages; mode: Gam
   return (
     <>
       {t.modes.specialist}{' '}
-      <span className="wk-specialty">{SPECIALTIES[specialty].map((id) => categoryText(t, id).label).join(' + ')}</span>
+      <span className="wk-specialty">{isSpecialtyGroup(specialty) ? t.weekly.groups[specialty].name : categoryText(t, SPECIALTIES[specialty][0]).label}</span>
     </>
   )
+}
+
+/** La règle d'un mode en une phrase ; celle d'un groupe dit ce qu'il joue. */
+export function modeRule(t: Messages, mode: GameMode, specialty: SpecialtyId | null = null): string {
+  return mode === 'specialist' && specialty && isSpecialtyGroup(specialty) ? t.weekly.groups[specialty].rule : t.weekly.rules[mode]
 }
 
 const MINUTE_MS = 60_000

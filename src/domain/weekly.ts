@@ -54,9 +54,17 @@ export const SPECIALTIES = {
   prenoms: ['prenoms'],
   pays: ['pays'],
   metiers: ['metiers'],
+  faune: ['animaux', 'animaux-marins', 'oiseaux-reptiles'],
 } as const satisfies Record<string, readonly string[]>
 
 export type SpecialtyId = keyof typeof SPECIALTIES
+
+/** Une spécialité de plusieurs catégories : elle porte son propre nom, et la partie change de catégorie à chaque question. */
+export type SpecialtyGroupId = { [K in SpecialtyId]: (typeof SPECIALTIES)[K]['length'] extends 1 ? never : K }[SpecialtyId]
+
+export function isSpecialtyGroup(id: SpecialtyId): id is SpecialtyGroupId {
+  return SPECIALTIES[id].length > 1
+}
 
 /**
  * Les semaines Spécialiste, choisies à la main comme la course : chacune
@@ -70,6 +78,7 @@ export const WEEKLY_SPECIALTIES: Readonly<Record<string, SpecialtyId>> = {
   '2026-12-20': 'prenoms',
   '2027-01-10': 'pays',
   '2027-01-31': 'metiers',
+  '2027-02-21': 'faune',
 }
 
 /**

@@ -2068,6 +2068,22 @@ const SCENARIOS: readonly Scenario[] = [
     render: (back) => <WeeklyScreenScenario mode="specialist" specialty="pays" used={1} plus={false} onBack={back} />,
   },
   {
+    id: 'weekly-screen-specialist-animals',
+    group: 'Défi du moment',
+    title: 'Écran du défi : spécialiste Animaux',
+    how: 'Le groupe du 21 février : trois catégories d’animaux, son nom et sa règle à lui',
+    phase: 'home',
+    render: (back) => <WeeklyScreenScenario mode="specialist" specialty="faune" used={0} plus={false} onBack={back} />,
+  },
+  {
+    id: 'weekly-tutorial-specialist-animals',
+    group: 'Défi du moment',
+    title: 'Tutoriel du spécialiste Animaux',
+    how: 'Un thème, la catégorie qui change à chaque question',
+    phase: 'home',
+    render: (back) => <ModeIntro mode="specialist" specialty="faune" onDone={back} />,
+  },
+  {
     id: 'weekly-results-specialist',
     group: 'Défi du moment',
     title: 'Classement du défi : spécialiste',

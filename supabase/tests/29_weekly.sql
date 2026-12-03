@@ -274,6 +274,7 @@ select tests.logout();
 -- nomme, et il n'est rendu nulle part ailleurs.
 select tests.is(public.weekly_mode('2026-12-20'), 'specialist', 'the specialist holds 20 December');
 select tests.is(public.weekly_mode('2026-12-13'), null, 'and not the week before');
+select tests.is(public.weekly_mode('2027-02-21'), 'specialist', 'the animals hold 21 February (0136)');
 create temp table specialist as select tests.attempt_in('wc', '2026-12-20') as old, tests.attempt_in('wc', '2026-12-20') as fresh, tests.attempt_in('wc', '2026-12-13') as other;
 grant select on specialist to public;
 select tests.login('wc');

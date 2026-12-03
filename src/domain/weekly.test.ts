@@ -24,6 +24,7 @@ import {
   SPECIALTIES,
   WEEKLY_SPECIALTIES,
   weeklySpecialty,
+  isSpecialtyGroup,
   parisDay,
   parisPeriodStart,
   recordCurve,
@@ -253,6 +254,14 @@ describe('the weekly challenge', () => {
     expect(challenge.metric).toBe('score')
     expect(weeklyChallenge('2027-01-10', 'fr', IDS).lineup).toEqual(['pays'])
     expect(weeklyChallenge('2027-01-31', 'fr', IDS).lineup).toEqual(['metiers'])
+  })
+
+  it('plays the three animal categories together on 21 February', () => {
+    const animals = ['animaux', 'animaux-marins', 'oiseaux-reptiles']
+    expect(weeklyMode('2027-02-21')).toBe('specialist')
+    expect(weeklyChallenge('2027-02-21', 'fr', [...IDS, 'animaux-marins', 'oiseaux-reptiles']).lineup).toEqual(animals)
+    expect(isSpecialtyGroup('faune')).toBe(true)
+    expect(isSpecialtyGroup('pays')).toBe(false)
   })
 
   it('only names categories every player has, and every specialty has its week', () => {
