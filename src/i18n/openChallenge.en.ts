@@ -19,6 +19,8 @@ export const openChallengeEn: OpenChallengeMessages = {
     forbidden: 'Sign in to take up this challenge.',
     unreachable: 'The server is not answering. Try again in a moment.',
   },
+  own: 'Start my own challenge',
+  ownLead: 'Start your own on the same categories: you play right away, then share your link.',
   fromRun: 'Challenge my friends',
   newsEyebrow: 'New',
   newsTitle: 'Challenge your people and find out who’s the best in your group.',

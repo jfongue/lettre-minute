@@ -19,6 +19,8 @@ export const openChallengeDe: OpenChallengeMessages = {
     forbidden: 'Melde dich an, um diese Herausforderung anzunehmen.',
     unreachable: 'Der Server antwortet nicht. Versuch es gleich noch einmal.',
   },
+  own: 'Eigene Herausforderung starten',
+  ownLead: 'Starte deine eigene mit denselben Kategorien: Du spielst sofort und teilst dann deinen Link.',
   fromRun: 'Freunde herausfordern',
   newsEyebrow: 'Neu',
   newsTitle: 'Fordere deine Liebsten heraus und findet heraus, wer in eurer Gruppe der Beste ist.',

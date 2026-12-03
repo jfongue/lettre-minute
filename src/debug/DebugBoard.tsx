@@ -2437,6 +2437,16 @@ const SCENARIOS: readonly Scenario[] = [
     ),
   },
   {
+    id: 'open-challenge-invite-full',
+    group: 'Défi ouvert',
+    title: 'Carte d’un lien, défi complet',
+    how: 'Trente joueurs déjà assis : la carte propose de lancer le sien, sur les mêmes catégories',
+    phase: 'home',
+    render: (back) => (
+      <ChallengeInvite preview={{ ...PREVIEW, players: PREVIEW.capacity }} locale="fr" busy={false} message={null} onAccept={back} onLater={back} onOwn={back} />
+    ),
+  },
+  {
     id: 'open-challenge-guest',
     group: 'Défi ouvert',
     title: 'Invité du portail après sa partie',

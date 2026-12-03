@@ -19,6 +19,8 @@ export const openChallengeIt: OpenChallengeMessages = {
     forbidden: 'Accedi per accettare questa sfida.',
     unreachable: 'Il server non risponde. Riprova tra un attimo.',
   },
+  own: 'Lancia la mia sfida',
+  ownLead: 'Lancia la tua con le stesse categorie: giochi subito, poi condividi il tuo link.',
   fromRun: 'Sfida i miei amici',
   newsEyebrow: 'Novità',
   newsTitle: 'Sfida i tuoi cari e scoprite chi è il migliore del gruppo.',

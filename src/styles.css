@@ -7437,6 +7437,13 @@ rien d’autre — aucun point, aucune rareté ne bouge. */
   font-variant-numeric: tabular-nums;
 }
 
+/* Complet ou fini : la carte invite à lancer le sien, sur les mêmes catégories. */
+.challenge-invite-own {
+  margin: 0;
+  font-weight: 500;
+  text-wrap: balance;
+}
+
 .challenge-friends .note {
   text-align: center;
 }

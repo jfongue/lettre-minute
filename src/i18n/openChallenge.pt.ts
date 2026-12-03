@@ -19,6 +19,8 @@ export const openChallengePt: OpenChallengeMessages = {
     forbidden: 'Inicia sessão para aceitar este desafio.',
     unreachable: 'O servidor não responde. Tenta de novo daqui a pouco.',
   },
+  own: 'Lançar meu próprio desafio',
+  ownLead: 'Lance o seu com as mesmas categorias: você joga agora e depois compartilha o seu link.',
   fromRun: 'Desafiar os meus amigos',
   newsEyebrow: 'Novidade',
   newsTitle: 'Desafia os teus próximos e descubram quem é o melhor do grupo.',

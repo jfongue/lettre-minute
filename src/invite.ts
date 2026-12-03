@@ -41,6 +41,9 @@ interface PageText {
     board: string
     anonymous: string
     more(count: number): string
+    /** Full or over: the way in stays, the game then offers a challenge of one's own. */
+    full: string
+    finished: string
   }
 }
 
@@ -69,6 +72,8 @@ const TEXTS: Record<string, PageText> = {
       board: 'Classement',
       anonymous: 'Anonyme',
       more: (count) => `${count} de plus`,
+      full: 'Ce défi est complet : ouvre le jeu et lance le tien.',
+      finished: 'Ce défi est terminé : ouvre le jeu et lance le tien.',
     },
   },
   en: {
@@ -95,6 +100,8 @@ const TEXTS: Record<string, PageText> = {
       board: 'Standings',
       anonymous: 'Anonymous',
       more: (count) => `${count} more`,
+      full: 'This challenge is full: open the game and start your own.',
+      finished: 'This challenge is over: open the game and start your own.',
     },
   },
   de: {
@@ -121,6 +128,8 @@ const TEXTS: Record<string, PageText> = {
       board: 'Rangliste',
       anonymous: 'Anonym',
       more: (count) => `${count} weitere`,
+      full: 'Diese Herausforderung ist voll: Öffne das Spiel und starte deine eigene.',
+      finished: 'Diese Herausforderung ist vorbei: Öffne das Spiel und starte deine eigene.',
     },
   },
   es: {
@@ -147,6 +156,8 @@ const TEXTS: Record<string, PageText> = {
       board: 'Clasificación',
       anonymous: 'Anónimo',
       more: (count) => `${count} más`,
+      full: 'Este reto está completo: abre el juego y lanza el tuyo.',
+      finished: 'Este reto ha terminado: abre el juego y lanza el tuyo.',
     },
   },
   it: {
@@ -173,6 +184,8 @@ const TEXTS: Record<string, PageText> = {
       board: 'Classifica',
       anonymous: 'Anonimo',
       more: (count) => `altri ${count}`,
+      full: 'Questa sfida è al completo: apri il gioco e lancia la tua.',
+      finished: 'Questa sfida è finita: apri il gioco e lancia la tua.',
     },
   },
   nl: {
@@ -199,6 +212,8 @@ const TEXTS: Record<string, PageText> = {
       board: 'Stand',
       anonymous: 'Anoniem',
       more: (count) => `nog ${count}`,
+      full: 'Deze uitdaging is vol: open het spel en start je eigen.',
+      finished: 'Deze uitdaging is voorbij: open het spel en start je eigen.',
     },
   },
   pt: {
@@ -225,6 +240,8 @@ const TEXTS: Record<string, PageText> = {
       board: 'Classificação',
       anonymous: 'Anónimo',
       more: (count) => `mais ${count}`,
+      full: 'Este desafio está completo: abra o jogo e lance o seu.',
+      finished: 'Este desafio terminou: abra o jogo e lance o seu.',
     },
   },
 }
@@ -360,6 +377,8 @@ interface Preview {
   owner_score?: number | null
   best_score?: number | null
   played?: number
+  players?: number
+  capacity?: number
   finished?: boolean
 }
 
@@ -424,13 +443,15 @@ function challengePage(code: string, preview: Preview | null, board: Board | nul
   const owner = (preview?.owner_name ?? '').trim().slice(0, 24)
   const named = owner && owner !== 'Anonyme'
   const points = preview?.owner_score ?? preview?.best_score ?? null
+  const full = !preview?.finished && (preview?.players ?? 0) >= (preview?.capacity ?? Infinity)
+  const closed = preview?.finished ? t.challenge.finished : full ? t.challenge.full : null
   // The way in, on the first screen, above the standings.
   const buttons = playChoices(code)
   return `
   <div class="poster" aria-hidden="true">${poster}</div>
   <p class="brand">${escapeHtml(t.appName)}</p>
   <h1>${named ? `${escapeHtml(t.challenge.lead[0])}<span>${escapeHtml(owner)}</span>${escapeHtml(t.challenge.lead[1])}` : escapeHtml(t.challenge.leadAnonymous)}</h1>
-  ${points !== null ? `<p class="challenge-score">${escapeHtml(t.challenge.score(points))}</p>` : ''}
+  ${closed ? `<p class="challenge-closed">${escapeHtml(closed)}</p>` : points !== null ? `<p class="challenge-score">${escapeHtml(t.challenge.score(points))}</p>` : ''}
   ${buttons}
   ${boardHtml(board)}
 `

@@ -1955,6 +1955,12 @@ setStartedAt((at) => at ?? Date.now())
     const detail = joined.id && (joined.status === 'joined' || joined.status === 'already') ? await fetchChallenge(joined.id) : null
     if (!detail) {
       const status = joined.status === 'joined' || joined.status === 'already' ? 'unreachable' : joined.status
+      // Full or over since the card was read: the card turns to a challenge of one's own.
+      if (status === 'full' || status === 'finished') {
+        const closed = status === 'full' ? { players: preview.capacity } : { finished: true }
+        setInvite({ preview: { ...preview, ...closed }, busy: false, message: null })
+        return
+      }
       setInvite({ preview, busy: false, message: t.openChallenge.joins[status] })
       return
     }
@@ -1962,6 +1968,20 @@ setStartedAt((at) => at ?? Date.now())
     refreshChallenges()
     startChallenge(detail)
   }, [account, avatar, closeInvite, refreshChallenges, startChallenge, t])
+  // A link that came too late still starts something: the same categories, a
+  // challenge of one's own, played at once and shared from its board.
+  const ownChallenge = useCallback(async (preview: ChallengePreview) => {
+    setInvite({ preview, busy: true, message: null })
+    const opened = await createOpenChallenge(lang, Date.now() >>> 0, preview.categoryIds, preview.powersAllowed, '')
+    const detail = opened ? await fetchChallenge(opened.id) : null
+    if (!detail) {
+      setInvite({ preview, busy: false, message: t.openChallenge.fromRunFailed })
+      return
+    }
+    closeInvite()
+    refreshChallenges()
+    startChallenge(detail)
+  }, [closeInvite, lang, refreshChallenges, startChallenge, t])
   const takeUpChallenge = useCallback(() => {
     if (invite) void takeUp(invite.preview)
   }, [invite, takeUp])
@@ -2892,6 +2912,7 @@ setStartedAt((at) => at ?? Date.now())
           message={invite.message}
           onAccept={() => void takeUpChallenge()}
           onLater={closeInvite}
+          onOwn={account !== null || host.anonymousAccounts ? () => void ownChallenge(invite.preview) : undefined}
         />
       )}
 

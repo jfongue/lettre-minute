@@ -19,6 +19,8 @@ export const openChallengeNl: OpenChallengeMessages = {
     forbidden: 'Log in om deze uitdaging aan te gaan.',
     unreachable: 'De server antwoordt niet. Probeer het zo opnieuw.',
   },
+  own: 'Mijn eigen uitdaging starten',
+  ownLead: 'Start je eigen met dezelfde categorieën: je speelt meteen en deelt daarna je link.',
   fromRun: 'Mijn vrienden uitdagen',
   newsEyebrow: 'Nieuw',
   newsTitle: 'Daag je naasten uit en ontdek wie de beste van jullie groep is.',

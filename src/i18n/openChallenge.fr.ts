@@ -25,6 +25,8 @@ export const openChallengeFr = {
     forbidden: 'Connecte-toi pour relever ce défi.',
     unreachable: 'Le serveur ne répond pas. Réessaie dans un instant.',
   } satisfies Record<Exclude<JoinOutcome, 'joined' | 'already'>, string> as Record<Exclude<JoinOutcome, 'joined' | 'already'>, string>,
+  own: 'Lancer mon propre défi',
+  ownLead: 'Lance le tien sur les mêmes catégories : tu joues tout de suite, puis tu partages ton lien.',
   fromRun: 'Défier mes amis',
   newsEyebrow: 'Nouveau',
   newsTitle: 'Défie tes proches et déterminez le meilleur de votre groupe.',
