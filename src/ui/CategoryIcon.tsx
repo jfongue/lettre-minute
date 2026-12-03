@@ -160,6 +160,25 @@ const ICONS: Record<string, ReactNode> = {
       <circle cx="74" cy="80" r="13" />
     </>
   ),
+  meubles: (
+    <>
+      <rect x="22" y="22" width="56" height="30" opacity="0.6" />
+      <rect x="4" y="40" width="18" height="44" />
+      <rect x="78" y="40" width="18" height="44" />
+      <rect x="22" y="56" width="56" height="28" />
+      <g opacity="0.55">
+        <rect x="8" y="84" width="8" height="10" />
+        <rect x="84" y="84" width="8" height="10" />
+      </g>
+    </>
+  ),
+  electronique: (
+    <>
+      <path fillRule="evenodd" d="M14 10H86V68H14ZM22 18V60H78V18Z" />
+      <rect x="22" y="18" width="56" height="42" opacity="0.3" />
+      <path d="M4 76H96L88 90H12Z" opacity="0.6" />
+    </>
+  ),
   geographie: (
     <>
       <path d="M4 72L38 12L72 72Z" />
