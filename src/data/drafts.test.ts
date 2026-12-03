@@ -13,7 +13,6 @@ import { buildWordPack, findWord, knownByLetter, type WordRow } from '../domain/
  * in each of the seven languages, and enough known letters to be drawn.
  */
 const DIR = join(import.meta.dirname, 'drafts')
-const WORDS = join(import.meta.dirname, 'words')
 const LANGS = ['de', 'en', 'es', 'fr', 'it', 'nl', 'pt']
 const DRAFTS = SOON.map((category) => category.id)
 
