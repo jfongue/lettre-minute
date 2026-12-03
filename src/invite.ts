@@ -424,8 +424,7 @@ function challengePage(code: string, preview: Preview | null, board: Board | nul
   const owner = (preview?.owner_name ?? '').trim().slice(0, 24)
   const named = owner && owner !== 'Anonyme'
   const points = preview?.owner_score ?? preview?.best_score ?? null
-  // The way in, on the first screen and again under the standings: whoever
-  // read down to them has made up their mind.
+  // The way in, on the first screen, above the standings.
   const buttons = playChoices(code)
   return `
   <div class="poster" aria-hidden="true">${poster}</div>
@@ -434,7 +433,6 @@ function challengePage(code: string, preview: Preview | null, board: Board | nul
   ${points !== null ? `<p class="challenge-score">${escapeHtml(t.challenge.score(points))}</p>` : ''}
   ${buttons}
   ${boardHtml(board)}
-  ${board && board.players.length > 0 ? buttons : ''}
 `
 }
 
