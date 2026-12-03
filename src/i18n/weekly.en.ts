@@ -32,6 +32,7 @@ export const weeklyEn: WeeklyMessages = {
     delayed: 'The answer you owe is the one to the previous question.',
     reversed: 'A word that ends with this letter. A country ending in M? Vietnam!',
     race: 'Find ten words as fast as you can: the clock counts up and stops at the tenth.',
+    specialist: 'One category for the whole run: only the letter changes.',
   },
   screen: {
     back: 'Back',
@@ -93,6 +94,14 @@ export const weeklyEn: WeeklyMessages = {
         ['Skipping costs 5 s', 'Each skipped question adds five seconds. After three minutes, the race stops without a finish.'],
       ],
       score: 'Your score is your time: the fastest wins.',
+    },
+    specialist: {
+      steps: [
+        ['One category', 'The whole run is played on the same category, announced in advance.'],
+        ['Every letter', 'Only the letter changes from one question to the next, never the same one twice in a row.'],
+        ['Sixty seconds', 'The rest is a run like any other.'],
+      ],
+      score: 'Your score is counted in points, like a solo run.',
     },
   },
   run: {

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react'
 import type { GameMode } from '../domain/modes'
-import { awardWeeklyTrophies, metricOf, type WeeklyMeasures } from '../domain/weekly'
+import { awardWeeklyTrophies, metricOf, weeklySpecialty, type SpecialtyId, type WeeklyMeasures } from '../domain/weekly'
 import { useT } from '../i18n'
 import {
   REACTIONS,
@@ -18,7 +18,7 @@ import { Avatar } from './Avatar'
 import { Burst } from './bauhaus'
 import { PlayerName } from './PlayerSheet'
 import { onTint } from './motifs'
-import { MODE_TINTS, ModeGlyph, timeLeft, useNow, valueText } from './WeeklyParts'
+import { MODE_TINTS, ModeGlyph, ModeName, timeLeft, useNow, valueText } from './WeeklyParts'
 import { WEEKLY_TROPHY_TINTS, WeeklyTrophyIcon } from './WeeklyTrophyIcon'
 import { useFeature } from './features'
 
@@ -26,6 +26,7 @@ const PAGE = 15
 
 export interface WeeklyResultsViewProps {
   mode: GameMode
+  specialty?: SpecialtyId | null
   closed: boolean
   closesAt: number
   now?: number
@@ -45,6 +46,7 @@ export interface WeeklyResultsViewProps {
 /** Les résultats du défi, provisoires pendant la semaine et définitifs une fois close. */
 export function WeeklyResultsView({
   mode,
+  specialty = null,
   closed,
   closesAt,
   now,
@@ -90,7 +92,7 @@ export function WeeklyResultsView({
           <ModeGlyph mode={mode} />
         </span>
         <div className="wk-results-text">
-          <strong>{t.modes[mode]}</strong>
+          <strong><ModeName t={t} mode={mode} specialty={specialty} /></strong>
           <span>{closed ? t.weekly.results.final : t.weekly.results.provisional}</span>
           {!closed && <span className="wk-hero-time">{t.weekly.ends(timeLeft(t, clock, closesAt))}</span>}
         </div>
@@ -360,6 +362,7 @@ export function WeeklyResults({
   return (
     <WeeklyResultsView
       mode={mode}
+      specialty={weeklySpecialty(weekId)}
       closed={closed}
       closesAt={closesAt}
       rows={rows}

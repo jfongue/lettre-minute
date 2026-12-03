@@ -62,6 +62,8 @@ export const pt: Messages = {
     reversedHint: 'Uma palavra que termina nesta letra. Um país que termina em M? Vietname!',
     race: 'Corrida',
     raceHint: 'Dez palavras certas, o mais depressa possível.',
+    specialist: 'Especialista',
+    specialistHint: 'Uma só categoria, todas as letras.',
     seconds: (seconds: number) => `${seconds} s`,
     answerTo: 'A preencher',
     armNote: 'Valida em vazio: é aí que o cronómetro arranca.',
@@ -84,6 +86,10 @@ export const pt: Messages = {
       race: {
         hello: 'Dez palavras certas, o mais depressa possível: o cronómetro sobe e para na décima.',
         ask: (letter: string) => `Escreve uma cor começada por ${letter}: é a primeira de dez.`,
+      },
+      specialist: {
+        hello: 'Uma só categoria a partida inteira: só a letra muda.',
+        ask: (letter: string) => `Escreve uma cor começada por ${letter}: a pergunta seguinte também será uma cor.`,
       },
     },
   },

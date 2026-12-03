@@ -1,8 +1,9 @@
 import type { CSSProperties } from 'react'
 import type { GameMode } from '../domain/modes'
+import type { SpecialtyId } from '../domain/weekly'
 import { useT } from '../i18n'
 import { onTint } from './motifs'
-import { MODE_TINTS, ModeGlyph, Ticket, timeLeft, useNow } from './WeeklyParts'
+import { MODE_TINTS, ModeGlyph, Ticket, ModeName, timeLeft, useNow } from './WeeklyParts'
 
 /**
  * L'entrée du défi du moment, sous « Jouer » : le mode de la semaine en
@@ -16,8 +17,11 @@ export function WeeklyCard({
   free,
   now,
   onOpen,
+  specialty = null,
 }: {
   mode: GameMode
+  /** La spécialité d'une semaine Spécialiste, que la carte nomme. */
+  specialty?: SpecialtyId | null
   closesAt: number
   /** Tentatives jouées aujourd'hui. */
   used: number
@@ -39,7 +43,7 @@ export function WeeklyCard({
       </span>
       <span className="wk-card-text">
         <span className="wk-kicker">{t.weekly.title}</span>
-        <strong className="wk-card-mode">{t.modes[mode]}</strong>
+        <strong className="wk-card-mode"><ModeName t={t} mode={mode} specialty={specialty} /></strong>
         <span className="wk-card-meta">
           <span>{t.weekly.ends(timeLeft(t, clock, closesAt))}</span>
         </span>

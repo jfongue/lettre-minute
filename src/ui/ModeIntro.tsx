@@ -1,12 +1,13 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import { enduranceBonus, secondsOf, type ArcadeMode } from '../domain/modes'
 import type { RarityTier } from '../domain/rarity'
+import type { SpecialtyId } from '../domain/weekly'
 import { useT } from '../i18n'
 import { sound } from '../lib/sound'
 import { TierTag } from './bauhaus'
 import { onTint } from './motifs'
 import { reducedMotion } from './useCountUp'
-import { MODE_TINTS, ModeGlyph } from './WeeklyParts'
+import { MODE_TINTS, ModeGlyph, ModeName } from './WeeklyParts'
 
 const TIERS: readonly RarityTier[] = ['courant', 'peu commun', 'rare', 'très rare']
 const STEP_TINTS = ['yellow', 'pink', 'blue'] as const
@@ -20,8 +21,11 @@ export function ModeIntro({
   mode,
   onDone,
   onTry,
+  specialty = null,
 }: {
   mode: ArcadeMode
+  /** La spécialité d'une semaine Spécialiste, que le titre nomme. */
+  specialty?: SpecialtyId | null
   onDone(): void
   /** Absent : pas de leçon à jouer derrière. */
   onTry?(): void
@@ -43,7 +47,7 @@ export function ModeIntro({
         </span>
         <div className="wk-intro-title">
           <span className="wk-kicker">{t.weekly.intro.kicker}</span>
-          <h1>{t.modes[mode]}</h1>
+          <h1><ModeName t={t} mode={mode} specialty={specialty} /></h1>
         </div>
       </header>
 

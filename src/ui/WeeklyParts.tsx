@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import type { GameMode } from '../domain/modes'
-import { raceTime, type WeeklyMetric } from '../domain/weekly'
-import { formatNumber, type Messages } from '../i18n'
+import { SPECIALTIES, raceTime, type SpecialtyId, type WeeklyMetric } from '../domain/weekly'
+import { categoryText, formatNumber, type Messages } from '../i18n'
 import type { Tint } from './motifs'
 import '../weekly.css'
 
@@ -12,6 +12,21 @@ export const MODE_TINTS: Record<GameMode, Tint> = {
   delayed: 'blue',
   reversed: 'green',
   race: 'pink',
+  specialist: 'yellow',
+}
+
+/**
+ * Le nom d'un mode ; sous celui du spécialiste, sa catégorie — ou son groupe —,
+ * sur une ligne à elle pour qu'un titre étroit ne la coupe jamais au milieu.
+ */
+export function ModeName({ t, mode, specialty = null }: { t: Messages; mode: GameMode; specialty?: SpecialtyId | null }) {
+  if (mode !== 'specialist' || !specialty) return <>{t.modes[mode]}</>
+  return (
+    <>
+      {t.modes.specialist}{' '}
+      <span className="wk-specialty">{SPECIALTIES[specialty].map((id) => categoryText(t, id).label).join(' + ')}</span>
+    </>
+  )
 }
 
 const MINUTE_MS = 60_000
@@ -66,6 +81,12 @@ export function ModeGlyph({ mode, className = '' }: { mode: GameMode; className?
           <rect x="14" y="6" width="10" height="90" />
           <path d="M24 10H88V58H24Z" fill="none" stroke="currentColor" strokeWidth="8" />
           <path d="M24 10H45V26H24ZM66 10H88V26H66ZM45 26H66V42H45ZM24 42H45V58H24ZM66 42H88V58H66Z" />
+        </>
+      ) : mode === 'specialist' ? (
+        <>
+          <circle cx="50" cy="50" r="40" fill="none" stroke="currentColor" strokeWidth="9" />
+          <circle cx="50" cy="50" r="22" fill="none" stroke="currentColor" strokeWidth="9" />
+          <circle cx="50" cy="50" r="8" />
         </>
       ) : mode === 'reversed' ? (
         <>

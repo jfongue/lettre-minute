@@ -62,6 +62,8 @@ export const nl: Messages = {
     reversedHint: 'Een woord dat op deze letter eindigt. Een land dat op M eindigt? Vietnam!',
     race: 'Race',
     raceHint: 'Tien goede woorden, zo snel als je kunt.',
+    specialist: 'Specialist',
+    specialistHint: 'Eén categorie, alle letters.',
     seconds: (seconds: number) => `${seconds} s`,
     answerTo: 'In te vullen',
     armNote: 'Bevestig leeg: dan start de klok.',
@@ -84,6 +86,10 @@ export const nl: Messages = {
       race: {
         hello: 'Tien goede woorden, zo snel als je kunt: de klok loopt op en stopt bij het tiende.',
         ask: (letter: string) => `Typ een kleur met ${letter}: dat is de eerste van tien.`,
+      },
+      specialist: {
+        hello: 'Eén categorie voor de hele ronde: alleen de letter verandert.',
+        ask: (letter: string) => `Typ een kleur met ${letter}: de volgende vraag is weer een kleur.`,
       },
     },
   },

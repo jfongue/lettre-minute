@@ -14,6 +14,9 @@ language sql stable security definer set search_path = public as $$ select id fr
 -- La métrique que la semaine en cours accepte : la semaine d'une course (0117) n'en prend pas d'autre.
 create function tests.metric() returns text
 language sql stable security definer set search_path = public as $$ select coalesce(public.weekly_metric(tests.week()), 'survival') $$;
+-- Le mode que la semaine en cours impose (0134) : un spécialiste ne prend que le résultat qui le nomme.
+create function tests.mode() returns text
+language sql stable security definer set search_path = public as $$ select public.weekly_mode(tests.week()) $$;
 create function tests.attempts(p_label text) returns integer
 language sql stable security definer set search_path = public as $$
   select count(*)::integer from public.weekly_attempts where player_id = tests.uid(p_label)
@@ -78,12 +81,12 @@ select tests.login('wa');
 select tests.is(public.weekly_finish((select attempt_id from a1), 31.5,
   '[{"categoryId":"animaux","key":"chat","display":"Chat","points":10,"tier":"courant","approximate":false,"seconds":2.4,"at":5},
     {"categoryId":"animaux","key":"okapi","display":"Okapi","points":40,"tier":"rare","approximate":false,"seconds":6.1,"at":14}]'::jsonb,
-  tests.metric(), 4), true, 'a result is taken');
+  tests.metric(), 4, p_mode => tests.mode()), true, 'a result is taken');
 select tests.is(public.weekly_finish((select attempt_id from a1), 99, '[]'::jsonb, tests.metric()), false, 'once only');
 select tests.is(public.weekly_finish((select attempt_id from a2), 44.0,
   '[{"categoryId":"animaux","key":"chat","display":"Chat","points":10,"tier":"courant","approximate":false,"seconds":1.1,"at":3},
     {"categoryId":"animaux","key":"hippopotame","display":"Hippopotame","points":30,"tier":"peu commun","approximate":false,"seconds":9,"at":20}]'::jsonb,
-  tests.metric(), 7), true, 'a second attempt is taken');
+  tests.metric(), 7, p_mode => tests.mode()), true, 'a second attempt is taken');
 select tests.throws($$select public.weekly_finish(gen_random_uuid(), -1, '[]'::jsonb, 'score')$$, 'a negative value is refused', '22023');
 select tests.throws($$select public.weekly_finish(gen_random_uuid(), 5, '[]'::jsonb, 'speed')$$, 'an unknown metric is refused', '22023');
 select tests.throws($$select public.weekly_finish(gen_random_uuid(), 5, '{}'::jsonb, 'score')$$, 'words must be a list', '22023');
@@ -97,13 +100,13 @@ grant select on c1 to public;
 select tests.is(public.weekly_finish((select attempt_id from c1), 20,
   '[{"categoryId":"animaux","key":"chat","display":"Chat","points":10,"tier":"courant","approximate":false,"seconds":1.9,"at":4},
     {"categoryId":"animaux","key":"zebre","display":"Zèbre","points":20,"tier":"courant","approximate":true,"seconds":3,"at":9}]'::jsonb,
-  tests.metric(), 2), true, 'a third player plays');
+  tests.metric(), 2, p_mode => tests.mode()), true, 'a third player plays');
 select tests.logout();
 
 select tests.login('wb');
 create temp table b1 as select * from public.weekly_start(tests.week(), 'fr', tests.today(), 2);
 grant select on b1 to public;
-select tests.is(public.weekly_finish((select attempt_id from b1), 12.0, '[]'::jsonb, tests.metric()), true, 'a fourth plays, with no words');
+select tests.is(public.weekly_finish((select attempt_id from b1), 12.0, '[]'::jsonb, tests.metric(), p_mode => tests.mode()), true, 'a fourth plays, with no words');
 select tests.logout();
 
 -- Une tentative lancée il y a plus d'une demi-heure n'est plus une partie.
@@ -265,4 +268,16 @@ grant select on december to public;
 select tests.login('wc');
 select tests.is(public.weekly_finish((select race from december), 40, '[]'::jsonb, 'score'), false, 'an older client''s points are refused that week');
 select tests.is(public.weekly_finish((select race from december), 133.7, '[]'::jsonb, 'race'), true, 'a race time is taken');
+select tests.logout();
+
+-- Le spécialiste (0134) : ses semaines ne prennent que le résultat qui le
+-- nomme, et il n'est rendu nulle part ailleurs.
+select tests.is(public.weekly_mode('2026-12-20'), 'specialist', 'the specialist holds 20 December');
+select tests.is(public.weekly_mode('2026-12-13'), null, 'and not the week before');
+create temp table specialist as select tests.attempt_in('wc', '2026-12-20') as old, tests.attempt_in('wc', '2026-12-20') as fresh, tests.attempt_in('wc', '2026-12-13') as other;
+grant select on specialist to public;
+select tests.login('wc');
+select tests.is(public.weekly_finish((select old from specialist), 40, '[]'::jsonb, 'score'), false, 'an older client''s points are refused that week');
+select tests.is(public.weekly_finish((select fresh from specialist), 40, '[]'::jsonb, 'score', 3, 'specialist'), true, 'a specialist''s points are taken');
+select tests.is(public.weekly_finish((select other from specialist), 40, '[]'::jsonb, 'score', 3, 'specialist'), false, 'a specialist is refused outside its weeks');
 select tests.logout();

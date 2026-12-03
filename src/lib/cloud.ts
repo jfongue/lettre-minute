@@ -3086,6 +3086,8 @@ export function weeklyFinish(attemptId: string, run: Run, metric: WeeklyMetric):
       p_words: challengeWordsOf(run),
       p_metric: metric,
       p_combo: run.bestCombo,
+      // Seul le spécialiste se nomme (0134) : un serveur sans `p_mode` refuserait sinon chaque résultat.
+      ...(run.mode === 'specialist' ? { p_mode: run.mode } : {}),
     })
     return !error && data === true
   }, false)

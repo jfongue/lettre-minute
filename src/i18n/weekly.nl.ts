@@ -26,6 +26,7 @@ export const weeklyNl: WeeklyMessages = {
     delayed: 'Het gevraagde antwoord is dat op de vorige vraag.',
     reversed: 'Een woord dat op deze letter eindigt. Een land dat op M eindigt? Vietnam!',
     race: 'Vind tien woorden zo snel als je kunt: de klok loopt op en stopt bij het tiende.',
+    specialist: 'Eén categorie voor de hele ronde: alleen de letter verandert.',
   },
   screen: {
     back: 'Terug',
@@ -87,6 +88,14 @@ export const weeklyNl: WeeklyMessages = {
         ['Overslaan kost 5 s', 'Elke overgeslagen vraag telt vijf seconden op. Na drie minuten stopt de race zonder finish.'],
       ],
       score: 'Je score is je tijd: de snelste wint.',
+    },
+    specialist: {
+      steps: [
+        ['Eén categorie', 'De hele ronde speel je in dezelfde categorie, vooraf aangekondigd.'],
+        ['Alle letters', 'Alleen de letter verandert van vraag tot vraag, nooit twee keer dezelfde na elkaar.'],
+        ['Zestig seconden', 'De rest is een ronde als alle andere.'],
+      ],
+      score: 'Je score telt in punten, zoals bij een gewone ronde.',
     },
   },
   run: {
