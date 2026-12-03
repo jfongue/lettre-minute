@@ -7511,6 +7511,20 @@ rien d’autre — aucun point, aucune rareté ne bouge. */
   min-height: auto;
 }
 
+/* Sur un écran bas (cadre paysage du portail, clavier ouvert), les boutons
+   restent posés au pied de la fiche qui défile au-dessus d'eux. */
+@media (max-height: 640px) {
+  .friend-picker--setup .offer-pop-actions {
+    position: sticky;
+    bottom: -1.2rem;
+    z-index: 1;
+    margin-inline: -1.2rem;
+    padding: 0.6rem 1.2rem 1.2rem;
+    border-top: 1px solid var(--rule);
+    background: var(--paper);
+  }
+}
+
 .challenge-setup {
   justify-self: stretch;
   display: grid;
