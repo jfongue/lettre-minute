@@ -159,6 +159,18 @@ ami modérateur) — un joueur connecté au portail a le compte
   saison lundi → lundi 9 h UTC, et valide les scores de son côté. La
   fonctionnalité est réservée aux jeux invités : à demander sur le portail
   développeur. Les tableaux du jeu (jour, semaine, rareté) restent fermés ici.
+  Accordé à Letter Minute en décembre 2026. Les réglages ne sont pas sur la
+  fiche du jeu mais dans le formulaire de version (« Submit new version », case
+  « The game has a leaderboard ») : ils partent avec un build, et la clé
+  du build doit être celle du formulaire. Réglés à : guide « Best score this
+  week in a minute », `POINTS`, `DESC`, non incrémental, 0 à 9999 (une partie
+  énorme approche 1 000, l'endurance n'a pas de durée fixe), 30 s entre deux
+  envois. Le meilleur score de la semaine compte, de tout mode, pour un joueur
+  connecté au portail seulement ; pas de séparation par langue (vues mondiale,
+  pays, amis). La clé vit dans le `.env.local` de l'arbre principal, jamais
+  ailleurs ; une clé neuve exige d'envoyer un build qui la porte. L'outil QA
+  de l'aperçu montre le score arrivé en fin de partie ; un score de test se
+  supprime dans Leaderboard → Moderation.
 - **Pub midgame** : demandée par le bouton qui mène à une partie — « Jouer »
   des pouvoirs (ou « Jouer » / « Rejouer » quand il n'y a pas cet écran), le
   départ d'un défi entre amis —, et au bilan du duel par « Revanche » et
