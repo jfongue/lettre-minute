@@ -24,7 +24,8 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const OUT = join(ROOT, '.cache/crazygames-check')
 const base = process.argv[2] ?? 'http://localhost:5747'
 const elsewhere = process.argv[3]
-const PORT = 9433
+// CDP_PORT lets two trees check at once (crazygames:verify sets it).
+const PORT = Number(process.env.CDP_PORT) || 9433
 const SIZES = [[926, 476], [800, 450], [1280, 720], [390, 844]]
 const REGULAR = {
   xp: 2350, runs: 14, bestScore: 412, wordsFound: 186, bestCombo: 9, usage: {},
@@ -36,7 +37,7 @@ const sleep = (ms) => new Promise((done) => setTimeout(done, ms))
 mkdirSync(OUT, { recursive: true })
 const chrome = spawn(process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', [
   '--headless=new', '--no-sandbox', '--disable-gpu', '--disable-crash-reporter',
-  `--remote-debugging-port=${PORT}`, `--user-data-dir=${join(ROOT, '.cache/crazygames-check-chrome')}`,
+  `--remote-debugging-port=${PORT}`, `--user-data-dir=${join(ROOT, `.cache/crazygames-check-chrome-${PORT}`)}`,
   '--no-first-run', '--mute-audio', '--hide-scrollbars',
 ])
 await sleep(2000)
