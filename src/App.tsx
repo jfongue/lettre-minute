@@ -138,7 +138,7 @@ import { enabledFeatures, type FeatureId, type Roles } from './domain/features'
 import { ratingDue } from './domain/rating'
 import { weeklyUnlocked } from './domain/weekly'
 import { cloudConfigured } from './lib/supabase'
-import { host, hostFeatures, premiumStoreOpen, rewardedAdsOpen } from './platform'
+import { host, hostFeatures, premiumStoreOpen, rewardedAdsOpen, type BannerScreen } from './platform'
 import { buyPremium, premiumOwned, premiumPrice, restorePremium } from './lib/billing'
 import { PremiumSheet, type PremiumReason } from './ui/PremiumSheet'
 import { PremiumContext, type PremiumDoor } from './ui/premiumContext'
@@ -1118,14 +1118,18 @@ setStartedAt((at) => at ?? Date.now())
 
   usePlatformGameplay(session.phase, session.run?.score ?? null, session.profile.bestScore, tutorial === 'teaching')
 
-  // The host's banner, on the run and the screens that close it: never for
-  // Premium, nor when the ads between runs are closed.
-  const bannerWanted =
-    (session.phase === 'countdown' || session.phase === 'playing' || session.phase === 'over') &&
-    tutorial !== 'teaching' &&
-    !isPlus(session.profile) &&
-    on('adBreaks')
-  useEffect(() => host.setBanner(bannerWanted), [bannerWanted])
+  // The host's banner, on the run and the screens that close it — each host
+  // keeps the places its portal allows: never for Premium, nor when the ads
+  // between runs are closed.
+  const bannerScreen: BannerScreen | null =
+    tutorial === 'teaching' || isPlus(session.profile) || !on('adBreaks')
+      ? null
+      : session.phase === 'over'
+        ? 'over'
+        : session.phase === 'countdown' || session.phase === 'playing'
+          ? 'run'
+          : null
+  useEffect(() => host.setBanner(bannerScreen), [bannerScreen])
 
   // Every achievement held, for a host that keeps them (Playgama's Bridge): at
   // launch and after each change, the host sending only the new ones.

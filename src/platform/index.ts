@@ -6,7 +6,7 @@ import { playgamaHost } from './playgama'
 import { redditHost } from './reddit'
 import { y8Host } from './y8'
 
-export type { Host, Platform } from './host'
+export type { BannerScreen, Host, Platform } from './host'
 
 /**
  * The build, fixed by Vite's `define` (`vite.config.ts`, `reddit/vite.config.ts`)

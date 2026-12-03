@@ -305,3 +305,83 @@ describe('une pub qui démarre après l’abandon', () => {
     expect(covered).toEqual([false, true, false])
   })
 })
+
+/** The portal's banner module, answering each request with `answer`, in a 926×476 frame. */
+async function withBanner(answer: () => Promise<void>) {
+  vi.resetModules()
+  const requestBanner = vi.fn(answer)
+  const clearBanner = vi.fn()
+  const SDK = { environment: 'local', init: () => Promise.resolve(), game: {}, ad: {}, banner: { requestBanner, clearBanner } }
+  const box = { id: '', style: {} as Record<string, string> }
+  const properties = new Map<string, string>()
+  const root = {
+    dataset: {} as Record<string, string>,
+    style: {
+      setProperty: (name: string, value: string) => void properties.set(name, value),
+      removeProperty: (name: string) => void properties.delete(name),
+    },
+  }
+  let added = false
+  vi.stubGlobal('location', { hostname: 'localhost' })
+  vi.stubGlobal('document', {
+    referrer: '',
+    documentElement: root,
+    body: { appendChild: () => (added = true) },
+    createElement: () => box,
+    getElementById: () => (added ? box : null),
+  })
+  vi.stubGlobal('window', { location: {}, innerWidth: 926, innerHeight: 476, CrazyGames: { SDK } })
+  const portal = await import('./crazygames')
+  await portal.initCrazyGames()
+  return { host: portal.crazyGamesHost, requestBanner, clearBanner, box, root, properties }
+}
+
+describe('la bannière du portail', () => {
+  it('prend la plus grande taille qui tient dans le cadre', async () => {
+    const { bannerSize } = await import('./crazygames')
+    expect(bannerSize(1920, 1080)).toEqual({ width: 728, height: 90 })
+    expect(bannerSize(926, 476)).toEqual({ width: 468, height: 60 })
+    expect(bannerSize(375, 812)).toEqual({ width: 320, height: 50 })
+  })
+
+  it('ne sort jamais pendant la partie', async () => {
+    const { host, requestBanner } = await withBanner(() => Promise.resolve())
+    host.setBanner('run')
+    expect(requestBanner).not.toHaveBeenCalled()
+  })
+
+  it('ne réserve sa bande, au bilan, qu’une fois la bannière remplie, et la rend à son retrait', async () => {
+    const { host, requestBanner, clearBanner, box, root, properties } = await withBanner(() => Promise.resolve())
+    host.setBanner('over')
+    expect(requestBanner).toHaveBeenCalledWith({ id: 'portal-banner', width: 468, height: 60 })
+    expect(box.style.pointerEvents).toBe('none')
+    expect('portalBanner' in root.dataset).toBe(false)
+    await Promise.resolve()
+    expect('portalBanner' in root.dataset).toBe(true)
+    expect(properties.get('--portal-banner')).toBe('66px')
+    expect(box.style.pointerEvents).toBe('auto')
+    host.setBanner(null)
+    expect(clearBanner).toHaveBeenCalledWith('portal-banner')
+    expect(box.style.display).toBe('none')
+    expect('portalBanner' in root.dataset).toBe(false)
+  })
+
+  it('ne laisse pas de bande vide pour une bannière que le portail ne remplit pas', async () => {
+    const { host, box, root } = await withBanner(() => Promise.reject({ code: 'unfilled' }))
+    host.setBanner('over')
+    await Promise.resolve()
+    await Promise.resolve()
+    expect('portalBanner' in root.dataset).toBe(false)
+    expect(box.style.display).toBe('none')
+  })
+
+  it('ne réserve rien pour une bannière arrivée après le départ du bilan', async () => {
+    let fill = () => {}
+    const { host, root } = await withBanner(() => new Promise<void>((resolve) => (fill = resolve)))
+    host.setBanner('over')
+    host.setBanner(null)
+    fill()
+    await Promise.resolve()
+    expect('portalBanner' in root.dataset).toBe(false)
+  })
+})
