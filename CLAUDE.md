@@ -209,8 +209,8 @@ ce n'est pas une raison de renoncer au protocole DevTools.
   *pulls* qu'ils nomment — le français depuis le Wiktionnaire français, les six
   autres langues depuis les thèmes du Wiktionnaire anglais (`TOPICS`,
   `scripts/languages.ts`), dont une entrée nouvelle périme le cache kaikki de
-  chaque langue et fait relire tout son dump. Un attend : Fleuves, mers et
-  montagnes (`geographie`) ; `src/data/drafts.test.ts` les tient
+  chaque langue et fait relire tout son dump. Aucun n'attend aujourd'hui ;
+  `src/data/drafts.test.ts` les tient
   à leurs réponses évidentes dans chaque langue et à assez de lettres connues
   pour le tirage. Le cache d'un *pull* est par langue
   (`.cache/pulls/<langue>/`, le français à la racine) : changer sa requête
@@ -958,8 +958,9 @@ propre téléphone.
   `ownedCategoryIds` les ajoute d'office à qui a `plusSince`, aucune offre de
   niveau ne les distribue, et tout tirage partagé — défi entre amis, robot,
   duel, défi du moment — passe par `sharedCategoryIds`, qui les écarte : sans
-  quoi un Premium et un autre ne joueraient plus la même partie. Aucune
-  catégorie n'en est une aujourd'hui : Ingrédients et Lieux et bâtiments sont
+  quoi un Premium et un autre ne joueraient plus la même partie. Ce sont
+  Meubles et gros objets, Appareils électroniques et Fleuves, mers et
+  montagnes, d'abord des brouillons. Ingrédients et Lieux et bâtiments sont
   ouvertes à tous (niveaux 16 et 17), et un Premium les garde sans choix
   (`FORMER_PREMIERES`, `src/domain/owned.ts`), hors du compte de
   `ownedPlainCount`.

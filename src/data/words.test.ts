@@ -230,6 +230,11 @@ const OBVIOUS: Record<string, Record<string, readonly string[]>> = {
       'imprimante', 'tablette', 'console', 'écouteurs', 'enceinte', 'appareil photo', 'clavier', 'souris', 'écran',
       'radio', 'télécommande', 'calculatrice', 'scanner', 'micro', 'webcam', 'routeur', 'clé USB', 'chargeur',
     ],
+    geographie: [
+      'Seine', 'Loire', 'Rhône', 'Rhin', 'Garonne', 'Danube', 'Nil', 'Amazone', 'Tamise', 'Mississippi', 'Méditerranée',
+      'mer du Nord', 'mer Noire', 'Atlantique', 'Pacifique', 'Everest', 'mont Blanc', 'Kilimandjaro', 'Alpes', 'Pyrénées',
+      'Himalaya', 'Andes', 'Vosges', 'Cervin', 'Vésuve', 'Etna',
+    ],
   },
   en: {
     pays: ['France', 'Germany', 'Japan', 'Brazil', 'Canada', 'United States', 'Mexico', 'USA', 'UK', 'England'],
@@ -289,6 +294,11 @@ const OBVIOUS: Record<string, Record<string, readonly string[]>> = {
       'console', 'earphones', 'speaker', 'camera', 'keyboard', 'mouse', 'monitor', 'screen', 'radio', 'remote',
       'calculator', 'scanner', 'microphone', 'webcam', 'router', 'charger',
     ],
+    geographie: [
+      'Thames', 'Rhine', 'Danube', 'Nile', 'Amazon', 'Mississippi', 'Seine', 'Mediterranean', 'North Sea', 'Black Sea',
+      'Atlantic', 'Pacific', 'Everest', 'Mont Blanc', 'Kilimanjaro', 'Alps', 'Pyrenees', 'Himalayas', 'Andes', 'Matterhorn',
+      'Vesuvius', 'Etna',
+    ],
   },
   de: {
     pays: ['Frankreich', 'Deutschland', 'Japan', 'Brasilien', 'Kanada', 'Österreich', 'USA'],
@@ -347,6 +357,11 @@ const OBVIOUS: Record<string, Record<string, readonly string[]>> = {
       'Computer', 'Registrierkasse', 'Laptop', 'Kopfhörer', 'Telefon', 'Handy', 'Smartphone', 'Fernseher', 'Drucker',
       'Tablet', 'Spielkonsole', 'Lautsprecher', 'Kamera', 'Tastatur', 'Maus', 'Bildschirm', 'Radio', 'Fernbedienung',
       'Taschenrechner', 'Scanner', 'Mikrofon', 'Webcam', 'Router', 'Ladegerät',
+    ],
+    geographie: [
+      'Rhein', 'Donau', 'Elbe', 'Main', 'Mosel', 'Nil', 'Amazonas', 'Themse', 'Seine', 'Mittelmeer', 'Nordsee', 'Ostsee',
+      'Schwarzes Meer', 'Atlantik', 'Pazifik', 'Zugspitze', 'Everest', 'Montblanc', 'Kilimandscharo', 'Alpen', 'Pyrenäen',
+      'Himalaya', 'Anden', 'Matterhorn', 'Vesuv', 'Ätna',
     ],
   },
   es: {
@@ -408,6 +423,11 @@ const OBVIOUS: Record<string, Record<string, readonly string[]>> = {
       'televisor', 'televisión', 'impresora', 'tableta', 'consola', 'altavoz', 'cámara', 'teclado', 'ratón', 'pantalla',
       'radio', 'mando', 'calculadora', 'escáner', 'micrófono', 'webcam', 'router', 'cargador',
     ],
+    geographie: [
+      'Ebro', 'Tajo', 'Duero', 'Guadalquivir', 'Danubio', 'Nilo', 'Amazonas', 'Támesis', 'Rin', 'Mediterráneo',
+      'mar del Norte', 'mar Negro', 'Atlántico', 'Pacífico', 'Everest', 'Mont Blanc', 'Kilimanjaro', 'Alpes', 'Pirineos',
+      'Himalaya', 'Andes', 'Teide', 'Vesubio', 'Etna',
+    ],
   },
   it: {
     pays: ['Francia', 'Germania', 'Giappone', 'Brasile', 'Canada', 'Messico'],
@@ -467,6 +487,11 @@ const OBVIOUS: Record<string, Record<string, readonly string[]>> = {
       'computer', 'registratore di cassa', 'portatile', 'cuffie', 'telefono', 'cellulare', 'smartphone', 'televisore',
       'televisione', 'stampante', 'tablet', 'console', 'altoparlante', 'fotocamera', 'tastiera', 'mouse', 'schermo',
       'radio', 'telecomando', 'calcolatrice', 'scanner', 'microfono', 'webcam', 'router', 'caricabatterie',
+    ],
+    geographie: [
+      'Po', 'Tevere', 'Arno', 'Adige', 'Danubio', 'Nilo', 'Rio delle Amazzoni', 'Tamigi', 'Reno', 'Mediterraneo',
+      'mare del Nord', 'mar Nero', 'Atlantico', 'Pacifico', 'Adriatico', 'Everest', 'Monte Bianco', 'Kilimangiaro', 'Alpi',
+      'Pirenei', 'Himalaya', 'Ande', 'Appennini', 'Cervino', 'Vesuvio', 'Etna',
     ],
   },
   nl: {
@@ -528,6 +553,11 @@ const OBVIOUS: Record<string, Record<string, readonly string[]>> = {
       'tablet', 'spelcomputer', 'luidspreker', 'camera', 'toetsenbord', 'muis', 'beeldscherm', 'radio',
       'afstandsbediening', 'rekenmachine', 'scanner', 'microfoon', 'webcam', 'router', 'oplader',
     ],
+    geographie: [
+      'Rijn', 'Maas', 'Schelde', 'Donau', 'Nijl', 'Amazone', 'Theems', 'Seine', 'Middellandse Zee', 'Noordzee', 'Zwarte Zee',
+      'Atlantische Oceaan', 'Grote Oceaan', 'Mount Everest', 'Mont Blanc', 'Kilimanjaro', 'Alpen', 'Pyreneeën', 'Himalaya',
+      'Andes', 'Matterhorn', 'Vesuvius', 'Etna',
+    ],
   },
   pt: {
     pays: ['França', 'Alemanha', 'Japão', 'Brasil', 'Canadá', 'México'],
@@ -587,6 +617,11 @@ const OBVIOUS: Record<string, Record<string, readonly string[]>> = {
       'computador', 'caixa registradora', 'notebook', 'fone de ouvido', 'telefone', 'celular', 'smartphone', 'televisão',
       'impressora', 'tablet', 'console', 'alto-falante', 'câmera', 'teclado', 'mouse', 'tela', 'monitor', 'rádio',
       'controle remoto', 'calculadora', 'scanner', 'microfone', 'webcam', 'roteador', 'carregador',
+    ],
+    geographie: [
+      'Tejo', 'Douro', 'Amazonas', 'São Francisco', 'Danúbio', 'Nilo', 'Tâmisa', 'Reno', 'Mediterrâneo', 'mar do Norte',
+      'mar Negro', 'Atlântico', 'Pacífico', 'Everest', 'Monte Branco', 'Kilimanjaro', 'Alpes', 'Pirenéus', 'Himalaia',
+      'Andes', 'Vesúvio', 'Etna',
     ],
   },
 }

@@ -209,7 +209,7 @@ const PREMIERES = CATALOGUE.filter((category) => category.premiere).map((categor
 
 describe('the avant-premières', () => {
   it('are furniture and electronics, owned by Premium alone and dealt to nobody else', () => {
-    expect(PREMIERES).toEqual(['meubles', 'electronique'])
+    expect(PREMIERES).toEqual(['meubles', 'electronique', 'geographie'])
     const withThem = [...ALL, ...PREMIERES]
     expect(sharedCategoryIds(withThem)).toEqual(ALL)
     expect(ownedCategoryIds(NEW_PROFILE)).not.toContain('meubles')

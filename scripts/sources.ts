@@ -606,6 +606,10 @@ export const CATEGORY_SOURCES: readonly CategorySource[] = [
   // The Wiktionnaire files no electronic device anywhere: Wikidata names the
   // everyday ones, the English topics and the hand the rest.
   { id: 'electronique', pulls: ['staple-electronics'] },
+  // The « pays, ville, fleuve » the game is named after in German: the
+  // rivers, seas and oceans, mountains and ranges a table would name. Names,
+  // like countries, and a river's short aliases are its codes.
+  { id: 'geographie', pulls: ['rivers', 'seas', 'mountains'], names: true, shortestAlias: 4 },
 ]
 
 /**
@@ -620,12 +624,7 @@ export const CATEGORY_SOURCES: readonly CategorySource[] = [
  * entry to CATEGORY_SOURCES and its dictionaries to src/data/words: its names
  * in the seven languages are already there.
  */
-export const DRAFT_SOURCES: readonly CategorySource[] = [
-  // The « pays, ville, fleuve » the game is named after in German: the
-  // rivers, seas and oceans, mountains and ranges a table would name. Names,
-  // like countries, and a river's short aliases are its codes.
-  { id: 'geographie', pulls: ['rivers', 'seas', 'mountains'], names: true, shortestAlias: 4 },
-]
+export const DRAFT_SOURCES: readonly CategorySource[] = []
 
 export function queryFor(pull: Pull, scope: Scope): string {
   if (pull.raw) return pull.raw(scope)

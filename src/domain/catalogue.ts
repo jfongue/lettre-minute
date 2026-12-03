@@ -45,6 +45,7 @@ export const CATALOGUE: readonly CategoryMeta[] = [
   { id: 'lieux', label: 'Lieux et bâtiments', hint: 'De la mairie à l’usine', unlockLevel: 17 },
   { id: 'meubles', label: 'Meubles et gros objets', hint: 'Du lit au frigo', unlockLevel: 99, premiere: true },
   { id: 'electronique', label: 'Appareils électroniques', hint: 'Du téléphone à l’imprimante', unlockLevel: 99, premiere: true },
+  { id: 'geographie', label: 'Fleuves, mers et montagnes', hint: 'Du Rhin à l’Everest', unlockLevel: 99, premiere: true },
 ]
 
 /** The avant-premières, Premium's alone. */
@@ -79,9 +80,7 @@ export type SoonCategory = Pick<CategoryMeta, 'id' | 'label' | 'hint'>
  * holds them to the answers each of the seven languages will need, and moving
  * one into `CATALOGUE` is what puts it in play.
  */
-export const SOON: readonly SoonCategory[] = [
-  { id: 'geographie', label: 'Fleuves, mers et montagnes', hint: 'Du Rhin à l’Everest' },
-]
+export const SOON: readonly SoonCategory[] = []
 
 /** Every category the game names, in play or announced — for the menu and the names. */
 export function announcedCategories(): readonly (CategoryMeta | SoonCategory)[] {
