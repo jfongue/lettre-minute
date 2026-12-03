@@ -281,7 +281,9 @@ button.challenge-past::after {
 }
 
 .note--warn {
-  color: var(--red);
+  /* Le rouge pur ne fait que 3,6:1 sur le papier : tiré vers l'encre, il
+     passe 4,5:1 dans les deux thèmes sans cesser d'être rouge. */
+  color: color-mix(in srgb, var(--red) 70%, var(--ink));
   font-weight: 600;
 }
 
@@ -1090,6 +1092,7 @@ sont donc posées sur la pièce, pas sur la tuile. */
 /* Un défi ouvert (0133) : trente lignes repliées, chaque trou dit combien il
    cache et se déplie d'une touche. */
 .standing-gap {
+  min-height: 2.75rem;
   padding: 0.55rem 0.5rem;
   border: 0;
   border-bottom: 1px dashed var(--rule);
@@ -1113,22 +1116,35 @@ sont donc posées sur la pièce, pas sur la tuile. */
 /* Sous « C’est toi » d'un anonyme : le nom qu'il n'affiche pas encore. */
 .standing-sign-in {
   display: block;
-  margin-top: 0.15rem;
-  padding: 0;
+  /* Encre sur papier, le rouge dans le soulignement épais : lisible à 0,8 rem
+     là où le rouge seul ne l'était pas. Le remplissage agrandit la cible au
+     doigt sans pousser la ligne. */
+  margin: -0.35rem 0 -0.35rem;
+  padding: 0.55rem 0;
   border: 0;
   background: none;
-  color: var(--red);
+  color: var(--ink);
   font: inherit;
   font-size: 0.8rem;
   font-weight: 700;
   text-align: left;
   text-decoration: underline;
-  text-underline-offset: 0.15em;
+  text-decoration-color: var(--red);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
   cursor: pointer;
 }
 
 .standing--leader .standing-sign-in {
   color: var(--black);
+}
+
+/* Dans une ligne de classement, un nom se touche sur toute la hauteur de la
+   ligne, pas seulement sur sa ligne de texte. */
+.standing .player-link,
+.standing .standing-me-link {
+  padding-block: 0.7rem;
+  margin-block: -0.7rem;
 }
 
 .standings-drumroll {
@@ -12015,9 +12031,12 @@ ligne, et se referme par une seconde tape. */
   }
 }
 
+/* The text keeps to the slot it crosses: black on the yellow band, ink below
+   it — in the dark theme, black would vanish from the lower rows. */
 @keyframes mini-board-climb {
   from {
     transform: translateY(calc(var(--from) * var(--row)));
+    color: var(--from-ink);
   }
 }
 

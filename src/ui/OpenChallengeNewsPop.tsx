@@ -76,7 +76,7 @@ function MiniBoard() {
           <li
             key={row.id}
             className={`mini-board__row${row.name === null ? ' mini-board__row--me' : ''}`}
-            style={{ '--from': row.from } as CSSProperties}
+            style={{ '--from': row.from, '--from-ink': row.from === -1 && row.id === 'lea' ? 'var(--black)' : 'var(--ink)' } as CSSProperties}
           >
             <span className="mini-board__avatar">
               <Shape kind={row.kind} tint={row.tint} />
