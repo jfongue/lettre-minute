@@ -384,6 +384,7 @@ function BoardBody({
             <span className={`podium-word${podiumNameClass(row.name)}`} title={row.name}>
               <Name row={row} />
             </span>
+            <BadgeSlot name={row.name} />
             <span className="note">
               {formatNumber(t, row.value)} {unit(row.value)}
             </span>
@@ -469,6 +470,7 @@ function WeeklyBoardBody({
             <span className={`podium-word${podiumNameClass(row.name)}`} title={row.name}>
               <Name row={row} />
             </span>
+            <BadgeSlot name={row.name} />
             <span className="note">
               {format(row.value)} {unit}
             </span>
@@ -508,20 +510,30 @@ function WinnersBody({ rows, onRetry }: { rows: WeeklyWinnerRow[] | null | undef
 
   return (
     <WithBadges names={rows.map((row) => row.name)}>
+      <WinnersList rows={rows} />
+    </WithBadges>
+  )
+}
+
+function WinnersList({ rows }: { rows: WeeklyWinnerRow[] }) {
+  const t = useT()
+  const ranked = use(BadgesContext).size > 0
+  return (
     <div className="standings">
       {rows.map((row) => {
         // Le premier défi joué est la semaine n° 1 : l'époque compte pour zéro.
         const week = weekNumber(row.weekId) + 1
         const unit = row.metric === 'score' ? t.leaderboards.weekly.score : t.leaderboards.weekly.survival
         return (
-          <div className="standing" key={row.weekId}>
+          <div className={`standing${ranked ? ' standing--ranked' : ''}`} key={row.weekId}>
             <span className="rank" title={t.leaderboards.weekly.week(week)}>
               {week}
             </span>
             <Avatar choice={row.avatar} size="sm" />
-            <span className="name">
+            <span className="name" title={row.name}>
               <Name row={row} />
             </span>
+            <BadgeSlot name={row.name} />
             <span className="points">
               {weeklyNumber(t, row.value, row.metric)} <small>{unit}</small>
             </span>
@@ -529,7 +541,6 @@ function WinnersBody({ rows, onRetry }: { rows: WeeklyWinnerRow[] | null | undef
         )
       })}
     </div>
-    </WithBadges>
   )
 }
 
@@ -543,30 +554,38 @@ function podiumNameClass(name: string): string {
 }
 
 function Name({ row }: { row: { name: string; avatar: PlacedRow['avatar']; mine?: boolean } }) {
-  const badge = use(BadgesContext).get(row.name)
-  return (
-    <>
-      {row.mine ? (
-        <>{row.name}</>
-      ) : (
-        <PlayerName name={row.name} avatar={row.avatar}>
-          {row.name}
-        </PlayerName>
-      )}
-      {badge ? <RankBadge rating={badge.rating} games={badge.games} rank={badge.masterRank} /> : null}
-    </>
+  return row.mine ? (
+    <>{row.name}</>
+  ) : (
+    <PlayerName name={row.name} avatar={row.avatar}>
+      {row.name}
+    </PlayerName>
   )
+}
+
+/**
+ * Le rang de duel d'un nom, dans une case à lui : la case existe sur chaque
+ * ligne dès qu'un nom du tableau a un rang, vide pour qui n'en a pas, pour que
+ * noms et valeurs restent alignés d'une ligne à l'autre.
+ */
+function BadgeSlot({ name }: { name: string }) {
+  const badges = use(BadgesContext)
+  if (badges.size === 0) return null
+  const badge = badges.get(name)
+  return <span className="standing-badge">{badge ? <RankBadge rating={badge.rating} games={badge.games} rank={badge.masterRank} /> : null}</span>
 }
 
 function Line({ row, unit, format }: { row: PlacedRow; unit(count: number): string; format?(value: number): string }) {
   const t = useT()
+  const ranked = use(BadgesContext).size > 0
   return (
-    <div className={`standing${row.mine ? ' standing--me' : ''}`}>
+    <div className={`standing${row.mine ? ' standing--me' : ''}${ranked ? ' standing--ranked' : ''}`}>
       <span className="rank">{row.place}</span>
       <Avatar choice={row.avatar} size="sm" />
-      <span className="name">
+      <span className="name" title={row.name}>
         <Name row={row} />
       </span>
+      <BadgeSlot name={row.name} />
       <span className="points">
         {format ? format(row.value) : formatNumber(t, row.value)} <small>{unit(row.value)}</small>
       </span>

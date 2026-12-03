@@ -549,6 +549,11 @@ const LEADERBOARD_SIZES: Record<StatId, number> = { best: 24, points: 60, runs: 
 
 /** A name past the podium's width: the top 3 must trim it rather than grow a step. */
 const LONG_PLAYER = 'MaximilienDeRobespierre'
+/** Past the podium, a name too long for its line: it trims, the badge and the points keep their columns. */
+const LONG_LINE_PLAYER = 'Anne-Charlotte-Évangéline'
+
+/** Duel ranks for two names in three: the boards mix ranked players and players who never played a ranked duel. */
+const mixedBadges: typeof badgesStub = (names) => badgesStub(names.filter((_, index) => index % 3 !== 2))
 
 function fakeLeaderboard(stat: StatId, period: PeriodId, mineAt = 14): Promise<Leaderboard | null> {
   if (stat === 'combo' && period === 'week') return later(null, 700)
@@ -557,7 +562,7 @@ function fakeLeaderboard(stat: StatId, period: PeriodId, mineAt = 14): Promise<L
   const count = Math.min(LEADERBOARD_SIZES[stat], 50)
   const far = LEADERBOARD_SIZES[stat] > 50
   const rows = Array.from({ length: count }, (_, index) => ({
-    name: index === 0 ? LONG_PLAYER : index === mineAt && !far ? 'Testeur' : `Joueur ${index + 1}`,
+    name: index === 0 ? LONG_PLAYER : index === mineAt && !far ? 'Testeur' : index === 4 ? LONG_LINE_PLAYER : `Joueur ${index + 1}`,
     avatar: avatarOf((index * 7 + top) % 100, index % 2 ? 'jaune' : 'bleu', 'noir', 'rouge'),
     value: Math.max(1, Math.round((top - index * (top / 60)) * scale)),
     place: index + 1,
@@ -795,7 +800,7 @@ function AvatarScenario() {
 function LeaderboardsScenario({ named, moderator = false, mineAt }: { named: boolean; moderator?: boolean; mineAt?: number }) {
   return (
     <div className="sheet">
-      <LeaderboardsPage named={named} moderator={moderator} load={(stat, period) => fakeLeaderboard(stat, period, mineAt)} badges={badgesStub} />
+      <LeaderboardsPage named={named} moderator={moderator} load={(stat, period) => fakeLeaderboard(stat, period, mineAt)} badges={mixedBadges} />
     </div>
   )
 }
