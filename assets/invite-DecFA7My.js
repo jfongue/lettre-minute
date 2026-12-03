@@ -17,7 +17,6 @@ import"./modulepreload-polyfill-P2Xu9kJm.js";/* empty css             */var e={f
   ${s===null?``:`<p class="challenge-score">${n(i.challenge.score(s))}</p>`}
   ${c}
   ${k(r)}
-  ${r&&r.players.length>0?c:``}
 `}if(document.documentElement.lang=r,c){let e=document.getElementById(`invite`);e.innerHTML=j(c,null),E(c).then(async t=>{t&&(e.innerHTML=j(c,t,await D(c)),A(e.querySelector(`.challenge-score`),t.owner_score??t.best_score??null))}),e.addEventListener(`click`,e=>{e.target.closest(`a[data-challenge]`)&&navigator.clipboard&&navigator.clipboard.writeText(i.challenge.clip(`LM-D-${c}`)).catch(()=>{})})}else{document.title=o?`${o}${i.lead[1].replace(/\.$/,``)} · ${i.appName}`:i.appName,document.getElementById(`invite`).innerHTML=`
     <div class="poster" aria-hidden="true">${h}</div>
     <p class="brand">${n(i.appName)}</p>
