@@ -1,7 +1,7 @@
 import { createContext, use, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
 import { hasPlayers } from '../domain/boards'
 import { completeLeaderboard, myPlace, OPEN_STATS, periodStillCurrent, PERIODS, STATS, type Leaderboard, type PeriodId, type PlacedRow, type StatId } from '../domain/leaderboards'
-import { inWeeklyHall, metricOf, raceTime, weekNumber, weekOf, weeklyMode, type WeeklyMetric } from '../domain/weekly'
+import { inWeeklyHall, metricOf, raceTime, weekOf, weeklyMode, type WeeklyMetric } from '../domain/weekly'
 import { formatNumber, useT, type Messages } from '../i18n'
 import { fetchLeaderboard, fetchWeeklyBoard, fetchWeeklyWinners, type WeeklyBoardRow, type WeeklyWinnerRow } from '../lib/cloud'
 import { Avatar } from './Avatar'
@@ -489,7 +489,7 @@ function WeeklyBoardBody({
 
 /**
  * Le défi passé : le gagnant de chaque semaine close, la plus récente d'abord.
- * La colonne de gauche est le numéro de la semaine, celle de droite le mode
+ * La colonne de gauche est le numéro du défi, celle de droite le mode
  * qu'on y jouait — un score n'a de sens qu'à côté des autres de son défi.
  */
 function WinnersBody({ rows: all, onRetry }: { rows: WeeklyWinnerRow[] | null | undefined; onRetry(): void }) {
@@ -510,9 +510,10 @@ function WinnersBody({ rows: all, onRetry }: { rows: WeeklyWinnerRow[] | null | 
   return (
     <WithBadges names={rows.map((row) => row.name)}>
     <div className="standings">
-      {rows.map((row) => {
-        // Le premier défi joué est la semaine n° 1 : l'époque compte pour zéro.
-        const week = weekNumber(row.weekId) + 1
+      {rows.map((row, index) => {
+        // Le plus ancien défi montré est le n° 1 : une semaine prolongée ou tue
+        // ne laisse pas de trou dans la suite.
+        const week = rows.length - index
         return (
           <div className="standing" key={row.weekId}>
             <span className="rank" title={t.leaderboards.weekly.week(week)}>
