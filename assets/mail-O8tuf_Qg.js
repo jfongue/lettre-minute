@@ -1,0 +1,1 @@
+var e=`https://jfongue.github.io/lettre-minute/`;function t(t,n){let r=new URLSearchParams({from:t});return n&&r.set(`ref`,n),`${e}invite.html?${r}`}export{t as n,e as t};
