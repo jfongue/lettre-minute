@@ -419,7 +419,8 @@ function reserveBanner(state: BannerState): void {
 }
 
 function setBanner(screen: BannerScreen | null): void {
-  const wanted = screen !== null
+  // On the screens that close a run only: a tap on it during play would cost the run.
+  const wanted = screen === 'over'
   if (wanted === bannerWanted) return
   bannerWanted = wanted
   safely((b) => {
