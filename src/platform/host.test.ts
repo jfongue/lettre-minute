@@ -80,13 +80,14 @@ describe('les hôtes', () => {
       'moderatorOffer',
       'electModerator',
       'wordFlag',
+      'challenges',
+      'reactions',
     ]) {
       expect(crazyGamesHost.closedFeatures).not.toContain(id)
     }
-    // Le défi de 24 h, l'invitation par e-mail ou par lien, les réactions qui
-    // s'y accrochent, la boîte à idées et tout ce qui demande plus que le serveur
-    // du portail.
-    for (const id of ['challenges', 'friendInvite', 'reactions', 'ideasBox']) {
+    // L'invitation par e-mail ou par lien, la boîte à idées et tout ce qui
+    // demande plus que le serveur du portail.
+    for (const id of ['friendInvite', 'ideasBox']) {
       expect(crazyGamesHost.closedFeatures).toContain(id)
     }
   })

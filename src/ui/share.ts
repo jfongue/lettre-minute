@@ -30,10 +30,12 @@ export function useOpenChallenge(): OpenChallengeActions {
   return useContext(OpenChallengeContext)
 }
 
-function linkOf(code: string, detail: ChallengeDetail): string {
+/** Null on a host with links of its own that cannot make one: its players never get a link off its page. */
+function linkOf(code: string, detail: ChallengeDetail): string | null {
+  if (host.challengeLinks) return host.challengeLinks.link(code)
   const me = detail.players.find((player) => player.me)
   const from = me && !me.anonymous && !me.bot ? me.name : null
-  return host.challengeLinks?.link(code) ?? challengeUrl(code, { from, lang: detail.lang })
+  return challengeUrl(code, { from, lang: detail.lang })
 }
 
 async function copy(text: string): Promise<ShareFeedback> {
@@ -75,6 +77,7 @@ export async function shareChallengeLink(t: Messages, detail: ChallengeDetail, p
   const code = detail.finished ? null : (detail.code ?? (await shareChallenge(detail.id)))
   if (!code && !detail.finished) return 'closed'
   const link = code ? linkOf(code, detail) : null
+  if (code && !link) return 'failed'
   const standings = settleChallenge(detail.players)
   const index = standings.findIndex((standing) => detail.players.find((player) => player.me)?.playerId === standing.playerId)
   const mine = index >= 0 ? standings[index]! : null

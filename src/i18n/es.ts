@@ -746,7 +746,7 @@ flawless: ['Impecable', 'Cada seis palabras válidas escritas sin errores te dan
     pushFailed: 'Tu partida no pudo llegar al reto.',
     provisional: 'Clasificación provisional',
     final: 'Clasificación final',
-    rules: 'Una palabra que nadie más encontró vale un 25 % más.',
+    rules: '¡Una palabra que nadie más encontró vale más puntos!',
     share: 'Compartir',
     soon: 'pronto',
     drumroll: 'Y la victoria es para…',

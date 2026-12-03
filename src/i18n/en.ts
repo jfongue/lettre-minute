@@ -750,7 +750,7 @@ flawless: ['Flawless', 'Every six valid words typed without a mistake earn 30 bo
     pushFailed: 'Your game could not reach the challenge.',
     provisional: 'Standings so far',
     final: 'Final standings',
-    rules: 'A word nobody else found scores 25% more.',
+    rules: 'A word nobody else found scores more points!',
     share: 'Share',
     soon: 'soon',
     drumroll: 'And the winner is…',

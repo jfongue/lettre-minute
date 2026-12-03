@@ -30,7 +30,7 @@ const SIZES = [[926, 476], [800, 450], [1280, 720], [640, 360], [854, 410], [110
 
 // What the portal's build never opens (`closedFeatures`), and the developer's
 // own tools: their scenes are another version's.
-const CLOSED = /^(premium|challenge-|social-invite|push-offer|update$|feedback-pop|rating-pop|ideas-admin|invite-art|share-news|name-prompt|leaderboards-advanced|features-board|words-board|spy-|game-modes|mode-|categories-premieres|categories-filter|over-hidden-premium|weekly-screen-plus|duel-invite$|achievement-icons)/
+const CLOSED = /^(premium|social-invite|push-offer|update$|feedback-pop|rating-pop|ideas-admin|invite-art|share-news|name-prompt|leaderboards-advanced|features-board|words-board|spy-|game-modes|mode-|categories-premieres|categories-filter|over-hidden-premium|weekly-screen-plus|duel-invite$|achievement-icons)/
 
 if (!option('size')) {
   // One Chrome per frame, a few at a time: a laptop runs out of breath past that.

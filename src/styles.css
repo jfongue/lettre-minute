@@ -7440,6 +7440,14 @@ rien d’autre — aucun point, aucune rareté ne bouge. */
   font-variant-numeric: tabular-nums;
 }
 
+/* Le lien et les amis côte à côte, dès que la largeur le permet. */
+.challenge-bring {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.6rem;
+  align-items: start;
+}
+
 /* Complet ou fini : la carte invite à lancer le sien, sur les mêmes catégories. */
 .challenge-invite-own {
   margin: 0;
@@ -7509,6 +7517,20 @@ rien d’autre — aucun point, aucune rareté ne bouge. */
 .friend-picker--setup .friend-picks {
   overflow: visible;
   min-height: auto;
+}
+
+/* Sur un écran bas (cadre paysage du portail, clavier ouvert), les boutons
+   restent posés au pied de la fiche qui défile au-dessus d'eux. */
+@media (max-height: 640px) {
+  .friend-picker--setup .offer-pop-actions {
+    position: sticky;
+    bottom: -1.2rem;
+    z-index: 1;
+    margin-inline: -1.2rem;
+    padding: 0.6rem 1.2rem 1.2rem;
+    border-top: 1px solid var(--rule);
+    background: var(--paper);
+  }
 }
 
 .challenge-setup {

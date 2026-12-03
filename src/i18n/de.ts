@@ -744,7 +744,7 @@ flawless: ['Fehlerfrei', 'Je sechs fehlerfrei eingegebene Wörter bringen sofort
     pushFailed: 'Dein Spiel konnte das Duell nicht erreichen.',
     provisional: 'Vorläufiger Stand',
     final: 'Endstand',
-    rules: 'Ein Wort, das sonst niemand fand, zählt 25 % mehr.',
+    rules: 'Ein Wort, das sonst niemand fand, bringt mehr Punkte!',
     share: 'Teilen',
     soon: 'bald',
     drumroll: 'Und gewonnen hat…',

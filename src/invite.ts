@@ -12,9 +12,12 @@ interface PageText {
   appName: string
   lead: readonly [string, string]
   leadAnonymous: string
-  category: string
-  /** Around the letter, set in red: the game's own way of asking. */
-  find: readonly [string, string]
+  /** A run that plays itself beside the way in: letter, category, the word typed, its points. */
+  demo: {
+    caption: string
+    score: string
+    rounds: readonly (readonly [letter: string, category: string, word: string, points: number])[]
+  }
   android: string
   install: string
   /**
@@ -52,8 +55,11 @@ const TEXTS: Record<string, PageText> = {
     appName: 'Lettre Minute',
     lead: ['', ' t’invite à jouer.'],
     leadAnonymous: 'Viens jouer à Lettre Minute.',
-    category: 'Couleurs',
-    find: ['Trouve une couleur en ', ''],
+    demo: {
+      caption: 'Une lettre, une catégorie, 60 secondes',
+      score: 'Score',
+      rounds: [['P', 'Pays', 'Pérou', 12], ['C', 'Mammifères', 'Chameau', 18], ['B', 'Couleurs', 'Bleu', 6], ['M', 'Métiers', 'Médecin', 9]],
+    },
     android: 'Sur Android',
     install: 'Installer le jeu',
     hints: {
@@ -80,8 +86,11 @@ const TEXTS: Record<string, PageText> = {
     appName: 'Letter Minute',
     lead: ['', ' invites you to play.'],
     leadAnonymous: 'Come play Letter Minute.',
-    category: 'Colours',
-    find: ['Find a colour starting with ', ''],
+    demo: {
+      caption: 'One letter, one category, 60 seconds',
+      score: 'Score',
+      rounds: [['P', 'Countries', 'Peru', 12], ['C', 'Mammals', 'Camel', 18], ['B', 'Colours', 'Blue', 6], ['D', 'Jobs', 'Doctor', 9]],
+    },
     android: 'On Android',
     install: 'Install the game',
     hints: {
@@ -108,8 +117,11 @@ const TEXTS: Record<string, PageText> = {
     appName: 'Letter Minute',
     lead: ['', ' lädt dich zum Spielen ein.'],
     leadAnonymous: 'Spiel Letter Minute.',
-    category: 'Farben',
-    find: ['Finde eine Farbe mit ', ''],
+    demo: {
+      caption: 'Ein Buchstabe, eine Kategorie, 60 Sekunden',
+      score: 'Punkte',
+      rounds: [['P', 'Länder', 'Peru', 12], ['K', 'Säugetiere', 'Kamel', 18], ['B', 'Farben', 'Blau', 6], ['A', 'Berufe', 'Arzt', 9]],
+    },
     android: 'Auf Android',
     install: 'Spiel installieren',
     hints: {
@@ -136,8 +148,11 @@ const TEXTS: Record<string, PageText> = {
     appName: 'Letra Minuto',
     lead: ['', ' te invita a jugar.'],
     leadAnonymous: 'Ven a jugar a Letra Minuto.',
-    category: 'Colores',
-    find: ['Encuentra un color con ', ''],
+    demo: {
+      caption: 'Una letra, una categoría, 60 segundos',
+      score: 'Puntos',
+      rounds: [['P', 'Países', 'Perú', 12], ['C', 'Mamíferos', 'Camello', 18], ['A', 'Colores', 'Azul', 6], ['M', 'Oficios', 'Médico', 9]],
+    },
     android: 'En Android',
     install: 'Instalar el juego',
     hints: {
@@ -164,8 +179,11 @@ const TEXTS: Record<string, PageText> = {
     appName: 'Lettera Minuto',
     lead: ['', ' ti invita a giocare.'],
     leadAnonymous: 'Vieni a giocare a Lettera Minuto.',
-    category: 'Colori',
-    find: ['Trova un colore con la ', ''],
+    demo: {
+      caption: 'Una lettera, una categoria, 60 secondi',
+      score: 'Punti',
+      rounds: [['P', 'Paesi', 'Perù', 12], ['C', 'Mammiferi', 'Cammello', 18], ['B', 'Colori', 'Blu', 6], ['M', 'Mestieri', 'Medico', 9]],
+    },
     android: 'Su Android',
     install: 'Installa il gioco',
     hints: {
@@ -192,8 +210,11 @@ const TEXTS: Record<string, PageText> = {
     appName: 'Letter Minuut',
     lead: ['', ' nodigt je uit om te spelen.'],
     leadAnonymous: 'Kom Letter Minuut spelen.',
-    category: 'Kleuren',
-    find: ['Vind een kleur met een ', ''],
+    demo: {
+      caption: 'Eén letter, één categorie, 60 seconden',
+      score: 'Score',
+      rounds: [['P', 'Landen', 'Peru', 12], ['K', 'Zoogdieren', 'Kameel', 18], ['B', 'Kleuren', 'Blauw', 6], ['D', 'Beroepen', 'Dokter', 9]],
+    },
     android: 'Op Android',
     install: 'Spel installeren',
     hints: {
@@ -220,8 +241,11 @@ const TEXTS: Record<string, PageText> = {
     appName: 'Letra Minuto',
     lead: ['', ' convida você para jogar.'],
     leadAnonymous: 'Venha jogar Letra Minuto.',
-    category: 'Cores',
-    find: ['Encontra uma cor com ', ''],
+    demo: {
+      caption: 'Uma letra, uma categoria, 60 segundos',
+      score: 'Pontos',
+      rounds: [['P', 'Países', 'Peru', 12], ['C', 'Mamíferos', 'Camelo', 18], ['A', 'Cores', 'Azul', 6], ['M', 'Profissões', 'Médico', 9]],
+    },
     android: 'No Android',
     install: 'Instalar o jogo',
     hints: {
@@ -449,21 +473,122 @@ function challengePage(code: string, preview: Preview | null, board: Board | nul
   const buttons = playChoices(code)
   return `
   <div class="poster" aria-hidden="true">${poster}</div>
-  <p class="brand">${escapeHtml(t.appName)}</p>
-  <h1>${named ? `${escapeHtml(t.challenge.lead[0])}<span>${escapeHtml(owner)}</span>${escapeHtml(t.challenge.lead[1])}` : escapeHtml(t.challenge.leadAnonymous)}</h1>
-  ${closed ? `<p class="challenge-closed">${escapeHtml(closed)}</p>` : points !== null ? `<p class="challenge-score">${escapeHtml(t.challenge.score(points))}</p>` : ''}
+  <header class="head">
+    <p class="brand">${escapeHtml(t.appName)}</p>
+    <h1>${named ? `${escapeHtml(t.challenge.lead[0])}<span>${escapeHtml(owner)}</span>${escapeHtml(t.challenge.lead[1])}` : escapeHtml(t.challenge.leadAnonymous)}</h1>
+    ${closed ? `<p class="challenge-closed">${escapeHtml(closed)}</p>` : points !== null ? `<p class="challenge-score">${escapeHtml(t.challenge.score(points))}</p>` : ''}
+  </header>
   ${buttons}
+  ${demoHtml()}
   ${boardHtml(board)}
 `
+}
+
+/**
+ * A run playing itself, so that a stranger sees the game before choosing:
+ * a letter, a category, a word typed and paid, the next one. The markup is
+ * the run's last state, which is what reduced motion keeps.
+ */
+function demoHtml(): string {
+  const [letter, category] = t.demo.rounds[0]!
+  return `<section class="demo" aria-label="${escapeHtml(t.demo.caption)}">
+    <p class="label">${escapeHtml(t.demo.caption)}</p>
+    <div class="demo-card" aria-hidden="true">
+      <div class="demo-top">
+        <span class="demo-letter">${escapeHtml(letter)}</span>
+        <span class="demo-category">${escapeHtml(category)}</span>
+        <span class="demo-clock">1:00</span>
+      </div>
+      <span class="demo-bar"><span></span></span>
+      <span class="demo-field"><span class="demo-typed"></span><span class="demo-caret"></span></span>
+      <ul class="demo-found"></ul>
+      <p class="demo-score"><small>${escapeHtml(t.demo.score)}</small><b>0</b></p>
+    </div>
+  </section>`
+}
+
+const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
+
+/** Plays the demo in a loop while it is on screen; at once to its end where motion is reduced. */
+function playDemo(root: ParentNode): void {
+  const card = root.querySelector<HTMLElement>('.demo-card')
+  if (!card) return
+  const letter = card.querySelector('.demo-letter')!
+  const category = card.querySelector('.demo-category')!
+  const clock = card.querySelector('.demo-clock')!
+  const bar = card.querySelector<HTMLElement>('.demo-bar span')!
+  const typed = card.querySelector('.demo-typed')!
+  const field = card.querySelector('.demo-field')!
+  const found = card.querySelector('.demo-found')!
+  const score = card.querySelector('.demo-score b')!
+  const chip = (word: string, points: number) => {
+    const item = document.createElement('li')
+    item.innerHTML = `${escapeHtml(word)}<b>+${points}</b>`
+    found.append(item)
+  }
+  const rounds = t.demo.rounds
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const [lastLetter, lastCategory] = rounds[rounds.length - 1]!
+    letter.textContent = lastLetter
+    category.textContent = lastCategory
+    clock.textContent = '0:21'
+    for (const [, , word, points] of rounds) chip(word, points)
+    score.textContent = String(rounds.reduce((sum, round) => sum + round[3], 0))
+    card.classList.add('demo-card--still')
+    return
+  }
+  // One loop of the demo stands for one minute of a run: the clock runs down as it plays.
+  const LOOP = 9600
+  let started = performance.now()
+  const tick = () => {
+    if (!card.isConnected) return
+    const spent = Math.min(1, (performance.now() - started) / LOOP)
+    const left = 60 - Math.floor(spent * 40)
+    clock.textContent = left === 60 ? '1:00' : `0:${String(left).padStart(2, '0')}`
+    bar.style.transform = `scaleX(${left / 60})`
+    requestAnimationFrame(tick)
+  }
+  requestAnimationFrame(tick)
+  void (async () => {
+    while (card.isConnected) {
+      started = performance.now()
+      found.innerHTML = ''
+      score.textContent = '0'
+      let total = 0
+      for (const [nextLetter, nextCategory, word, points] of rounds) {
+        letter.textContent = nextLetter
+        category.textContent = nextCategory
+        letter.classList.remove('demo-flip')
+        void (letter as HTMLElement).offsetWidth
+        letter.classList.add('demo-flip')
+        typed.textContent = ''
+        await wait(520)
+        for (const char of word) {
+          typed.textContent += char
+          await wait(115)
+        }
+        await wait(260)
+        field.classList.add('demo-field--ok')
+        chip(word, points)
+        total += points
+        score.textContent = String(total)
+        await wait(560)
+        field.classList.remove('demo-field--ok')
+      }
+      await wait(Math.max(400, LOOP - (performance.now() - started)))
+    }
+  })()
 }
 
 document.documentElement.lang = lang
 if (challengeCode) {
   const page = document.getElementById('invite')!
   page.innerHTML = challengePage(challengeCode, null)
+  playDemo(page)
   void fetchPreview(challengeCode).then(async (preview) => {
     if (!preview) return
     page.innerHTML = challengePage(challengeCode, preview, await fetchBoard(challengeCode))
+    playDemo(page)
     countUp(page.querySelector('.challenge-score'), preview.owner_score ?? preview.best_score ?? null)
   })
   // The code on the clipboard too: an install that went round the store's link still finds it.
@@ -476,15 +601,17 @@ if (challengeCode) {
   document.title = inviter ? `${inviter}${t.lead[1].replace(/\.$/, '')} · ${t.appName}` : t.appName
   document.getElementById('invite')!.innerHTML = `
     <div class="poster" aria-hidden="true">${poster}</div>
-    <p class="brand">${escapeHtml(t.appName)}</p>
-    <h1>${inviter ? `${escapeHtml(t.lead[0])}<span>${escapeHtml(inviter)}</span>${escapeHtml(t.lead[1])}` : escapeHtml(t.leadAnonymous)}</h1>
-    <div class="round" aria-hidden="true">
-      <span class="letter">R</span>
-      <span><small>${escapeHtml(t.category)}</small><b>${escapeHtml(t.find[0])}<em>R</em>${escapeHtml(t.find[1])}</b></span>
+    <header class="head">
+      <p class="brand">${escapeHtml(t.appName)}</p>
+      <h1>${inviter ? `${escapeHtml(t.lead[0])}<span>${escapeHtml(inviter)}</span>${escapeHtml(t.lead[1])}` : escapeHtml(t.leadAnonymous)}</h1>
+    </header>
+    <div class="way">
+      <div id="steps">${androidSteps()}</div>
+      <p class="other">${escapeHtml(t.iphone[0])}<a href="${portalHref(null)}">${escapeHtml(t.iphone[1])}</a></p>
     </div>
-    <div id="steps">${androidSteps()}</div>
-    <p class="other">${escapeHtml(t.iphone[0])}<a href="${portalHref(null)}">${escapeHtml(t.iphone[1])}</a></p>
+    ${demoHtml()}
   `
+  playDemo(document.getElementById('invite')!)
 
   const refreshSteps = () => (document.getElementById('steps')!.innerHTML = androidSteps())
   window.addEventListener('pageshow', refreshSteps)

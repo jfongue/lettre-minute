@@ -722,17 +722,19 @@ const portalRooms: HostRooms = {
  * the words a moderator flags and the election of a friend moderator. A guest
  * of the portal has no session, so the friends tab offers the portal's own
  * sign-in, the duel falls back on the house players, and proposing a word does
- * nothing. What stays closed: the twenty-four-hour challenge (the duel's own
- * screen would open a game a friend cannot be invited to), inviting a friend by
- * e-mail or by a shared link (both lead off the portal's page), the reactions
- * that ride on a challenge, and the ideas box, which is not moderation.
+ * nothing. The twenty-four-hour challenges with friends are open too, with their
+ * rematch and reactions, all played on the page. What stays closed: inviting a
+ * friend by e-mail or by a shared link (both lead off the portal's page), and
+ * the ideas box, which is not moderation.
  */
 const OPEN_FEATURES = new Set([
   // An open challenge's link is the portal's own invitation link, and its
   // guest plays before signing in to post the score (0133). A signed-in
-  // player finds the open challenges they sit in on the home screen, the
-  // friends' kind left out (`challengesShown`), and none offers a rematch.
+  // player has the 24-hour challenges too, as on Playgama: their friends,
+  // their rematches and the reactions on a recap all stay on the page.
   'openChallenge',
+  'challenges',
+  'reactions',
   'leaderboards',
   'friends',
   'rivalry',

@@ -129,7 +129,7 @@ import { standingMove } from './domain/standing'
 import { challengeNotice, challengesShown, settledPushTags } from './state/challenges'
 import { markPushOffered, pushOfferDue } from './state/pushOffer'
 import { clearInviteRef, keepInviteRef, loadInviteRef, refIn, takeAddressRef } from './state/inviteRef'
-import { challengeCodeIn, clearChallengeCode, keepChallengeCode, loadChallengeCode, takeAddressCode } from './state/challengeLink'
+import { challengeCodeIn, clearChallengeCode, guestPlayed, keepChallengeCode, loadChallengeCode, rememberGuestPlayed, takeAddressCode } from './state/challengeLink'
 import { guestDetail } from './state/openChallenge'
 import { createJudge } from './state/judge'
 import { todayKey } from './lib/today'
@@ -1840,7 +1840,8 @@ setStartedAt((at) => at ?? Date.now())
       setCreating({
         busy: false,
         message: null,
-        rules: { categoryIds: challengeLineup(seed, lang), powers: challengePowers(session.profile).length > 0, name: '' },
+        // Powers off unless the owner turns them on: everyone plays the same bare-handed game by default.
+        rules: { categoryIds: challengeLineup(seed, lang), powers: false, name: '' },
         friends,
       })
     },
@@ -1886,7 +1887,7 @@ setStartedAt((at) => at ?? Date.now())
    */
   const challengeFromRun = useCallback(async () => {
     const seed = Date.now() >>> 0
-    const opened = await createOpenChallenge(lang, seed, challengeLineup(seed, lang), challengePowers(session.profile).length > 0, '')
+    const opened = await createOpenChallenge(lang, seed, challengeLineup(seed, lang), false, '')
     const detail = opened ? await fetchChallenge(opened.id) : null
     if (!detail) return false
     dispatch({ type: 'home' })
@@ -1944,6 +1945,13 @@ setStartedAt((at) => at ?? Date.now())
     // A portal's guest has no account to sit with: they play now, and the run
     // waits for them to sign in (`guestRun`).
     if (account === null && !host.anonymousAccounts) {
+      // Played once already on this device: a second try would let a guest
+      // rehearse the same draw before posting it.
+      if (guestPlayed(preview.id)) {
+        setInvite({ preview, busy: false, message: t.openChallenge.joins.forbidden })
+        return
+      }
+      rememberGuestPlayed(preview.id)
       closeInvite()
       guestPlaying.current = preview
       startChallenge(guestDetail(preview, avatar, null))
@@ -1972,7 +1980,7 @@ setStartedAt((at) => at ?? Date.now())
   // challenge of one's own, played at once and shared from its board.
   const ownChallenge = useCallback(async (preview: ChallengePreview) => {
     setInvite({ preview, busy: true, message: null })
-    const opened = await createOpenChallenge(lang, Date.now() >>> 0, preview.categoryIds, preview.powersAllowed, '')
+    const opened = await createOpenChallenge(lang, Date.now() >>> 0, preview.categoryIds, false, '')
     const detail = opened ? await fetchChallenge(opened.id) : null
     if (!detail) {
       setInvite({ preview, busy: false, message: t.openChallenge.fromRunFailed })
@@ -2167,6 +2175,7 @@ setStartedAt((at) => at ?? Date.now())
     preloadRun: preloadRunScreens,
     home: session.phase === 'home' && !tutorial && !modeLesson,
     online: cloudConfigured() || signedIn,
+    signedIn,
   })
   const peek = useCallback(() => {
     dispatch({ type: 'peek', day: todayKey() })
