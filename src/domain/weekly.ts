@@ -54,7 +54,7 @@ export const SPECIALTIES = {
   prenoms: ['prenoms'],
   pays: ['pays'],
   metiers: ['metiers'],
-  faune: ['animaux', 'animaux-marins', 'oiseaux-reptiles'],
+  nature: ['animaux', 'animaux-marins', 'oiseaux-reptiles', 'plantes'],
 } as const satisfies Record<string, readonly string[]>
 
 export type SpecialtyId = keyof typeof SPECIALTIES
@@ -78,7 +78,7 @@ export const WEEKLY_SPECIALTIES: Readonly<Record<string, SpecialtyId>> = {
   '2026-12-20': 'prenoms',
   '2027-01-10': 'pays',
   '2027-01-31': 'metiers',
-  '2027-02-21': 'faune',
+  '2027-02-21': 'nature',
 }
 
 /**

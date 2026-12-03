@@ -31,7 +31,7 @@ export const weeklyFr = {
     attempts: (left: number) => (left > 0 ? `${left} ${plural(left, 'tentative', 'tentatives')} aujourd’hui` : 'Plus de tentative aujourd’hui'),
   },
   /** Une spécialité de plusieurs catégories : son nom, et ce qu'elle joue. */
-  groups: { faune: { name: 'Animaux', rule: 'Mammifères, animaux marins, oiseaux et reptiles : toute la partie se joue sur ces trois catégories.' } },
+  groups: { nature: { name: 'Nature', rule: 'Mammifères, animaux marins, oiseaux et reptiles, plantes : toute la partie se joue sur ces quatre catégories.' } },
   rules: {
     solo: 'La partie du jour, la même pour tous.',
     endurance: 'Trente secondes au départ, chaque mot te rend du temps. Tiens le plus longtemps possible.',
@@ -117,8 +117,8 @@ export const weeklyFr = {
     },
     specialistGroup: {
       steps: [
-        ['Un thème', 'Toute la partie se joue sur trois catégories du même thème, annoncées d’avance.'],
-        ['La catégorie change', 'Chaque question passe à une autre des trois, avec une nouvelle lettre.'],
+        ['Un thème', 'Toute la partie se joue sur plusieurs catégories du même thème, annoncées d’avance.'],
+        ['La catégorie change', 'Chaque question passe à une autre catégorie du thème, avec une nouvelle lettre.'],
         ['Soixante secondes', 'Le reste est une partie comme les autres.'],
       ],
       score: 'Ton score se compte en points, comme un solo.',

@@ -27,7 +27,7 @@ export const weeklyEn: WeeklyMessages = {
     attempts: (left) => (left > 0 ? `${left} ${plural(left, 'attempt', 'attempts')} today` : 'No attempts left today'),
   },
   /** Une spécialité de plusieurs catégories : son nom, et ce qu'elle joue. */
-  groups: { faune: { name: 'Animals', rule: 'Mammals, sea creatures, birds and reptiles: the whole run is played on these three categories.' } },
+  groups: { nature: { name: 'Nature', rule: 'Mammals, sea creatures, birds and reptiles, plants: the whole run is played on these four categories.' } },
   rules: {
     solo: 'Today’s run, the same for everyone.',
     endurance: 'You start with thirty seconds, and every word gives time back. Last as long as you can.',
@@ -107,8 +107,8 @@ export const weeklyEn: WeeklyMessages = {
     },
     specialistGroup: {
       steps: [
-        ['One theme', 'The whole run is played on three categories of the same theme, announced in advance.'],
-        ['The category changes', 'Each question moves to another of the three, with a new letter.'],
+        ['One theme', 'The whole run is played on several categories of the same theme, announced in advance.'],
+        ['The category changes', 'Each question moves to another category of the theme, with a new letter.'],
         ['Sixty seconds', 'The rest is a run like any other.'],
       ],
       score: 'Your score is counted in points, like a solo run.',

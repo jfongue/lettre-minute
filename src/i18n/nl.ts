@@ -62,7 +62,7 @@ export const nl: Messages = {
     reversedHint: 'Een woord dat op deze letter eindigt. Een land dat op M eindigt? Vietnam!',
     race: 'Race',
     raceHint: 'Tien goede woorden, zo snel als je kunt.',
-    specialist: 'Specialist',
+    specialist: 'Focus',
     specialistHint: 'Eén categorie, alle letters.',
     seconds: (seconds: number) => `${seconds} s`,
     answerTo: 'In te vullen',

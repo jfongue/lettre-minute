@@ -62,7 +62,7 @@ export const es: Messages = {
     reversedHint: 'Una palabra que termina en esta letra. ¿Un país que termina en M? ¡Vietnam!',
     race: 'Carrera',
     raceHint: 'Diez palabras correctas, lo más rápido posible.',
-    specialist: 'Especialista',
+    specialist: 'Foco',
     specialistHint: 'Una sola categoría, todas las letras.',
     seconds: (seconds: number) => `${seconds} s`,
     answerTo: 'Por rellenar',

@@ -256,11 +256,11 @@ describe('the weekly challenge', () => {
     expect(weeklyChallenge('2027-01-31', 'fr', IDS).lineup).toEqual(['metiers'])
   })
 
-  it('plays the three animal categories together on 21 February', () => {
-    const animals = ['animaux', 'animaux-marins', 'oiseaux-reptiles']
+  it('plays the animals and the plants together on 21 February', () => {
+    const nature = ['animaux', 'animaux-marins', 'oiseaux-reptiles', 'plantes']
     expect(weeklyMode('2027-02-21')).toBe('specialist')
-    expect(weeklyChallenge('2027-02-21', 'fr', [...IDS, 'animaux-marins', 'oiseaux-reptiles']).lineup).toEqual(animals)
-    expect(isSpecialtyGroup('faune')).toBe(true)
+    expect(weeklyChallenge('2027-02-21', 'fr', [...IDS, 'animaux-marins', 'oiseaux-reptiles', 'plantes']).lineup).toEqual(nature)
+    expect(isSpecialtyGroup('nature')).toBe(true)
     expect(isSpecialtyGroup('pays')).toBe(false)
   })
 

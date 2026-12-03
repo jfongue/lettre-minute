@@ -21,7 +21,7 @@ export const weeklyDe: WeeklyMessages = {
     attempts: (left) => (left > 0 ? `${left} ${plural(left, 'Versuch', 'Versuche')} heute` : 'Heute keine Versuche mehr'),
   },
   /** Une spécialité de plusieurs catégories : son nom, et ce qu'elle joue. */
-  groups: { faune: { name: 'Tiere', rule: 'Säugetiere, Meerestiere, Vögel und Reptilien: Die ganze Runde spielt in diesen drei Kategorien.' } },
+  groups: { nature: { name: 'Natur', rule: 'Säugetiere, Meerestiere, Vögel und Reptilien, Pflanzen: Die ganze Runde spielt in diesen vier Kategorien.' } },
   rules: {
     solo: 'Die Runde des Tages, für alle dieselbe.',
     endurance: 'Du startest mit dreißig Sekunden, jedes Wort bringt Zeit zurück. Halte so lange durch wie möglich.',
@@ -101,8 +101,8 @@ export const weeklyDe: WeeklyMessages = {
     },
     specialistGroup: {
       steps: [
-        ['Ein Thema', 'Die ganze Runde spielt in drei Kategorien desselben Themas, vorher angekündigt.'],
-        ['Die Kategorie wechselt', 'Jede Frage wechselt zu einer anderen der drei, mit neuem Buchstaben.'],
+        ['Ein Thema', 'Die ganze Runde spielt in mehreren Kategorien desselben Themas, vorher angekündigt.'],
+        ['Die Kategorie wechselt', 'Jede Frage wechselt zu einer anderen Kategorie des Themas, mit neuem Buchstaben.'],
         ['Sechzig Sekunden', 'Der Rest ist eine Runde wie jede andere.'],
       ],
       score: 'Dein Ergebnis zählt in Punkten, wie bei einer normalen Runde.',

@@ -21,7 +21,7 @@ export const weeklyPt: WeeklyMessages = {
     attempts: (left) => (left > 0 ? `${left} ${plural(left, 'tentativa', 'tentativas')} hoje` : 'Sem tentativas hoje'),
   },
   /** Une spécialité de plusieurs catégories : son nom, et ce qu'elle joue. */
-  groups: { faune: { name: 'Animais', rule: 'Mamíferos, animais marinhos, aves e répteis: a partida inteira joga-se nestas três categorias.' } },
+  groups: { nature: { name: 'Natureza', rule: 'Mamíferos, animais marinhos, aves e répteis, plantas: a partida inteira joga-se nestas quatro categorias.' } },
   rules: {
     solo: 'A partida do dia, igual para todos.',
     endurance: 'Começas com trinta segundos e cada palavra devolve-te tempo. Aguenta o mais possível.',
@@ -101,8 +101,8 @@ export const weeklyPt: WeeklyMessages = {
     },
     specialistGroup: {
       steps: [
-        ['Um tema', 'A partida inteira joga-se em três categorias do mesmo tema, anunciadas de antemão.'],
-        ['A categoria muda', 'Cada pergunta passa para outra das três, com uma letra nova.'],
+        ['Um tema', 'A partida inteira joga-se em várias categorias do mesmo tema, anunciadas de antemão.'],
+        ['A categoria muda', 'Cada pergunta passa para outra categoria do tema, com uma letra nova.'],
         ['Sessenta segundos', 'O resto é uma partida como as outras.'],
       ],
       score: 'A tua pontuação conta-se em pontos, como numa partida normal.',
