@@ -935,10 +935,17 @@ export function configureSound(next: SoundPrefs): void {
 
 let armed = false
 // Each reason the game is out of sight; the music plays only when none holds.
-const away = { hidden: false, blurred: false, native: false, platform: false }
+const away = { hidden: false, blurred: false, native: false, platform: false, agent: false }
 
 function inForeground(): boolean {
-  return !away.hidden && !away.blurred && !away.native && !away.platform
+  return !away.hidden && !away.blurred && !away.native && !away.platform && !away.agent
+}
+
+// The Claude desktop app's browser pane, where an agent tests the game: its
+// automation hands the page a focus and a visibility of its own, so neither
+// blur nor visibilitychange can say nobody is looking. Only its user agent can.
+function inAgentPane(): boolean {
+  return / Claude\/\d/.test(navigator.userAgent)
 }
 
 function setAway(reason: keyof typeof away, on: boolean): void {
@@ -967,6 +974,7 @@ export function armSound(): void {
   if (armed || typeof window === 'undefined') return
   armed = true
   away.hidden = document.hidden
+  away.agent = inAgentPane()
   const wake = () => {
     // A touch or a key means the game is in front, whatever blur said.
     away.blurred = false
