@@ -200,11 +200,11 @@ describe('the attempt window', () => {
 })
 
 describe('the hall of past challenges', () => {
-  it('starts on 22 November, leaving out the early weeks and the phantom of the 15th', () => {
+  it('keeps the first challenge and those from 22 November, leaving out the thin weeks and the phantom of the 15th', () => {
+    expect(inWeeklyHall('2026-10-11')).toBe(true)
     expect(inWeeklyHall('2026-11-22')).toBe(true)
     expect(inWeeklyHall('2026-11-29')).toBe(true)
-    expect(inWeeklyHall('2026-11-15')).toBe(false)
-    expect(inWeeklyHall('2026-10-11')).toBe(false)
+    for (const week of ['2026-10-25', '2026-11-01', '2026-11-08', '2026-11-15']) expect(inWeeklyHall(week)).toBe(false)
   })
 })
 
