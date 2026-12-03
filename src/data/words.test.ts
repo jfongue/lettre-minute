@@ -34,13 +34,29 @@ const NAMES = ['pays', 'capitales', 'marques', 'prenoms']
 
 /**
  * Shipped although no letter holds THIN_PROMPT_WORDS known words: Dutch
- * corpora rate most of its vehicles too rare to count as known,
- * so a run deals few of its pairs. Held below the bar so that the day an
- * import lifts one, this list has to shrink with it.
+ * corpora rate most of its vehicles — and « koptelefoon », « bakfiets » —
+ * too rare to count as known, and French and Spanish electronics answer in
+ * several words (« appareil photo », « cámara digital »), which count toward
+ * no letter. A run deals few of their pairs; furniture and electronics are
+ * Premium's avant-premières, a bonus beside the rest. Held below the bar so
+ * that the day an import lifts one, this list has to shrink with it.
  */
-const THIN_YET = ['nl/locomotion']
+const THIN_YET = ['nl/locomotion', 'es/electronique', 'fr/electronique', 'nl/electronique', 'nl/meubles']
 
 describe('shipped dictionaries', () => {
+  it('keeps « Petit objet » and « Meubles et gros objets » apart, each word in one of the two', () => {
+    for (const lang of LANGS) {
+      const small = new Set(
+        rowsOf.get(`${lang}/objets`)!.map(([display]) => normalizeWord(display)),
+      )
+      const shared = rowsOf
+        .get(`${lang}/meubles`)!
+        .filter(([display, , , canonical]) => !canonical && small.has(normalizeWord(display)))
+        .map(([display]) => display)
+      expect(shared, lang).toEqual([])
+    }
+  })
+
   it('ship every catalogue category in every language', () => {
     for (const lang of LANGS) {
       // Only the dictionaries: a session's claim file sits in the same folder.
@@ -204,6 +220,16 @@ const OBVIOUS: Record<string, Record<string, readonly string[]>> = {
       'boucherie', 'poissonnerie', 'fromagerie', 'cinéma', 'théâtre', 'prison', 'tribunal', 'casino', 'cimetière',
       'fontaine',
     ],
+    meubles: [
+      'lit', 'armoire', 'canapé', 'table', 'chaise', 'fauteuil', 'commode', 'buffet', 'bureau', 'étagère', 'tabouret',
+      'banc', 'réfrigérateur', 'frigo', 'congélateur', 'lave-linge', 'lave-vaisselle', 'four', 'micro-ondes', 'télévision',
+      'aspirateur', 'piano', 'baignoire', 'matelas', 'échelle', 'brouette', 'valise', 'horloge',
+    ],
+    electronique: [
+      'ordinateur', 'caisse enregistreuse', 'ordinateur portable', 'casque', 'téléphone', 'smartphone', 'télévision',
+      'imprimante', 'tablette', 'console', 'écouteurs', 'enceinte', 'appareil photo', 'clavier', 'souris', 'écran',
+      'radio', 'télécommande', 'calculatrice', 'scanner', 'micro', 'webcam', 'routeur', 'clé USB', 'chargeur',
+    ],
   },
   en: {
     pays: ['France', 'Germany', 'Japan', 'Brazil', 'Canada', 'United States', 'Mexico', 'USA', 'UK', 'England'],
@@ -253,6 +279,16 @@ const OBVIOUS: Record<string, Record<string, readonly string[]>> = {
       'flat', 'farm', 'mill', 'warehouse', 'workshop', 'garage', 'car park', 'pharmacy', 'bookshop', 'butcher',
       'fishmonger', 'cinema', 'theatre', 'prison', 'court', 'casino', 'cemetery', 'fountain',
     ],
+    meubles: [
+      'bed', 'wardrobe', 'sofa', 'couch', 'table', 'chair', 'armchair', 'desk', 'shelf', 'stool', 'bench', 'fridge',
+      'refrigerator', 'freezer', 'washing machine', 'dishwasher', 'oven', 'microwave', 'television', 'vacuum cleaner',
+      'piano', 'bathtub', 'mattress', 'ladder', 'wheelbarrow', 'suitcase', 'clock',
+    ],
+    electronique: [
+      'computer', 'cash register', 'laptop', 'headphones', 'phone', 'smartphone', 'television', 'TV', 'printer', 'tablet',
+      'console', 'earphones', 'speaker', 'camera', 'keyboard', 'mouse', 'monitor', 'screen', 'radio', 'remote',
+      'calculator', 'scanner', 'microphone', 'webcam', 'router', 'charger',
+    ],
   },
   de: {
     pays: ['Frankreich', 'Deutschland', 'Japan', 'Brasilien', 'Kanada', 'Österreich', 'USA'],
@@ -301,6 +337,16 @@ const OBVIOUS: Record<string, Record<string, readonly string[]>> = {
       'Stadion', 'Turnhalle', 'Kirche', 'Dom', 'Moschee', 'Synagoge', 'Schloss', 'Brücke', 'Gebäude', 'Haus',
       'Wohnung', 'Bauernhof', 'Mühle', 'Lager', 'Werkstatt', 'Garage', 'Parkplatz', 'Apotheke', 'Buchhandlung',
       'Metzgerei', 'Fischgeschäft', 'Kino', 'Theater', 'Gefängnis', 'Gericht', 'Kasino', 'Friedhof', 'Brunnen',
+    ],
+    meubles: [
+      'Bett', 'Schrank', 'Sofa', 'Tisch', 'Stuhl', 'Sessel', 'Kommode', 'Schreibtisch', 'Regal', 'Hocker', 'Bank',
+      'Kühlschrank', 'Gefrierschrank', 'Waschmaschine', 'Spülmaschine', 'Backofen', 'Mikrowelle', 'Fernseher',
+      'Staubsauger', 'Klavier', 'Badewanne', 'Matratze', 'Leiter', 'Schubkarre', 'Koffer',
+    ],
+    electronique: [
+      'Computer', 'Registrierkasse', 'Laptop', 'Kopfhörer', 'Telefon', 'Handy', 'Smartphone', 'Fernseher', 'Drucker',
+      'Tablet', 'Spielkonsole', 'Lautsprecher', 'Kamera', 'Tastatur', 'Maus', 'Bildschirm', 'Radio', 'Fernbedienung',
+      'Taschenrechner', 'Scanner', 'Mikrofon', 'Webcam', 'Router', 'Ladegerät',
     ],
   },
   es: {
@@ -352,6 +398,16 @@ const OBVIOUS: Record<string, Record<string, readonly string[]>> = {
       'farmacia', 'librería', 'carnicería', 'pescadería', 'cine', 'teatro', 'cárcel', 'juzgado', 'casino',
       'cementerio', 'fuente',
     ],
+    meubles: [
+      'cama', 'armario', 'sofá', 'mesa', 'silla', 'sillón', 'cómoda', 'escritorio', 'estantería', 'taburete', 'banco',
+      'nevera', 'frigorífico', 'congelador', 'lavadora', 'lavavajillas', 'horno', 'microondas', 'televisor',
+      'aspiradora', 'piano', 'bañera', 'colchón', 'escalera', 'carretilla', 'maleta',
+    ],
+    electronique: [
+      'ordenador', 'computadora', 'caja registradora', 'portátil', 'auriculares', 'teléfono', 'móvil', 'smartphone',
+      'televisor', 'televisión', 'impresora', 'tableta', 'consola', 'altavoz', 'cámara', 'teclado', 'ratón', 'pantalla',
+      'radio', 'mando', 'calculadora', 'escáner', 'micrófono', 'webcam', 'router', 'cargador',
+    ],
   },
   it: {
     pays: ['Francia', 'Germania', 'Giappone', 'Brasile', 'Canada', 'Messico'],
@@ -401,6 +457,16 @@ const OBVIOUS: Record<string, Record<string, readonly string[]>> = {
       'edificio', 'casa', 'appartamento', 'fattoria', 'mulino', 'magazzino', 'officina', 'garage', 'parcheggio',
       'farmacia', 'libreria', 'macelleria', 'pescheria', 'cinema', 'teatro', 'prigione', 'tribunale', 'casinò',
       'cimitero', 'fontana',
+    ],
+    meubles: [
+      'letto', 'armadio', 'divano', 'tavolo', 'sedia', 'poltrona', 'comò', 'scrivania', 'scaffale', 'sgabello', 'panca',
+      'frigorifero', 'frigo', 'congelatore', 'lavatrice', 'lavastoviglie', 'forno', 'microonde', 'televisore',
+      'aspirapolvere', 'pianoforte', 'vasca da bagno', 'materasso', 'scala', 'carriola', 'valigia',
+    ],
+    electronique: [
+      'computer', 'registratore di cassa', 'portatile', 'cuffie', 'telefono', 'cellulare', 'smartphone', 'televisore',
+      'televisione', 'stampante', 'tablet', 'console', 'altoparlante', 'fotocamera', 'tastiera', 'mouse', 'schermo',
+      'radio', 'telecomando', 'calcolatrice', 'scanner', 'microfono', 'webcam', 'router', 'caricabatterie',
     ],
   },
   nl: {
@@ -452,6 +518,16 @@ const OBVIOUS: Record<string, Record<string, readonly string[]>> = {
       'boekhandel', 'slagerij', 'viswinkel', 'bioscoop', 'theater', 'gevangenis', 'rechtbank', 'casino',
       'begraafplaats', 'fontein',
     ],
+    meubles: [
+      'bed', 'kast', 'bank', 'tafel', 'stoel', 'fauteuil', 'commode', 'bureau', 'boekenkast', 'kruk', 'koelkast', 'vriezer',
+      'wasmachine', 'vaatwasser', 'oven', 'magnetron', 'televisie', 'stofzuiger', 'piano', 'bad', 'matras', 'ladder',
+      'kruiwagen', 'koffer', 'klok',
+    ],
+    electronique: [
+      'computer', 'kassa', 'laptop', 'koptelefoon', 'telefoon', 'mobiel', 'smartphone', 'televisie', 'tv', 'printer',
+      'tablet', 'spelcomputer', 'luidspreker', 'camera', 'toetsenbord', 'muis', 'beeldscherm', 'radio',
+      'afstandsbediening', 'rekenmachine', 'scanner', 'microfoon', 'webcam', 'router', 'oplader',
+    ],
   },
   pt: {
     pays: ['França', 'Alemanha', 'Japão', 'Brasil', 'Canadá', 'México'],
@@ -501,6 +577,16 @@ const OBVIOUS: Record<string, Record<string, readonly string[]>> = {
       'edifício', 'casa', 'apartamento', 'fazenda', 'moinho', 'armazém', 'oficina', 'garagem', 'estacionamento',
       'farmácia', 'livraria', 'açougue', 'peixaria', 'cinema', 'teatro', 'prisão', 'tribunal', 'cassino',
       'cemitério', 'fonte',
+    ],
+    meubles: [
+      'cama', 'armário', 'sofá', 'mesa', 'cadeira', 'poltrona', 'cômoda', 'escrivaninha', 'estante', 'banco', 'geladeira',
+      'congelador', 'máquina de lavar', 'lava-louças', 'forno', 'micro-ondas', 'televisão', 'aspirador', 'piano',
+      'banheira', 'colchão', 'escada', 'carrinho de mão', 'mala',
+    ],
+    electronique: [
+      'computador', 'caixa registradora', 'notebook', 'fone de ouvido', 'telefone', 'celular', 'smartphone', 'televisão',
+      'impressora', 'tablet', 'console', 'alto-falante', 'câmera', 'teclado', 'mouse', 'tela', 'monitor', 'rádio',
+      'controle remoto', 'calculadora', 'scanner', 'microfone', 'webcam', 'roteador', 'carregador',
     ],
   },
 }
@@ -555,19 +641,15 @@ const corrected = (lang: string, id: string, word: string) =>
 /**
  * Where a category gave words up when it narrowed: « Objets du quotidien »
  * became « Petit objet », and the moderators' « voiture » or « fenêtre » went
- * to the draft « Meubles et gros objets ».
+ * to « Meubles et gros objets ».
  */
 const NARROWED: Record<string, string> = { objets: 'meubles' }
-const draftPack = (lang: string, id: string) => {
-  const path = join(import.meta.dirname, 'drafts', lang, `${id}.json`)
-  return buildWordPack(id, JSON.parse(readFileSync(path, 'utf8')) as WordRow[])
-}
 
 // No suite until a word is accepted: vitest fails an empty one.
 for (const [lang, categories] of Object.entries(COMMUNITY)) {
   for (const [id, words] of Object.entries(categories)) {
     it(`${lang}/${id} ships the ${words.length} words its moderators accepted`, () => {
-      const elsewhere = NARROWED[id] ? draftPack(lang, NARROWED[id]) : null
+      const elsewhere = NARROWED[id] ? pack(lang, NARROWED[id]) : null
       const lost = words
         .map((word) => corrected(lang, id, word))
         .filter((word) => findWord(pack(lang, id), word, 0) === null && (!elsewhere || findWord(elsewhere, word, 0) === null))

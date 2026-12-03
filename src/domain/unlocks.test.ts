@@ -205,9 +205,22 @@ describe('unlockEverything', () => {
   })
 })
 
+const PREMIERES = CATALOGUE.filter((category) => category.premiere).map((category) => category.id)
+
+describe('the avant-premières', () => {
+  it('are furniture and electronics, owned by Premium alone and dealt to nobody else', () => {
+    expect(PREMIERES).toEqual(['meubles', 'electronique'])
+    const withThem = [...ALL, ...PREMIERES]
+    expect(sharedCategoryIds(withThem)).toEqual(ALL)
+    expect(ownedCategoryIds(NEW_PROFILE)).not.toContain('meubles')
+    expect(ownedCategoryIds({ ...NEW_PROFILE, plusSince: 5 })).toEqual(expect.arrayContaining(PREMIERES))
+    const offered = new Set(Array.from({ length: 40 }, (_, seed) => dealOffer(atLevel(30), withThem, seed).offer).flat())
+    for (const id of PREMIERES) expect(offered).not.toContain(id)
+  })
+})
+
 describe('the former avant-premières', () => {
   it('are ordinary categories now: offered, and dealt to everyone alike', () => {
-    expect(CATALOGUE.filter((category) => category.premiere)).toEqual([])
     for (const id of FORMER_PREMIERES) expect(ALL).toContain(id)
     expect(sharedCategoryIds(ALL)).toEqual(ALL)
     const offered = new Set(Array.from({ length: 40 }, (_, seed) => dealOffer(atLevel(30), ALL, seed).offer).flat())
@@ -217,7 +230,7 @@ describe('the former avant-premières', () => {
   it('stay with a Premium member who owned them, whatever the level, and owe no pick', () => {
     const plus = { ...NEW_PROFILE, plusSince: 5 }
     expect(ownedCategoryIds(NEW_PROFILE)).toEqual(starterCategoryIds())
-    expect(ownedCategoryIds(plus)).toEqual([...starterCategoryIds(), ...FORMER_PREMIERES])
+    expect(ownedCategoryIds(plus)).toEqual([...starterCategoryIds(), ...PREMIERES, ...FORMER_PREMIERES])
     expect(ownedPlainCount(plus)).toBe(starterCategoryIds().length)
     expect(picksOwed(plus)).toBe(0)
     for (const id of FORMER_PREMIERES) expect(dealOffer(atLevel(30, plus), ALL, 1).offer).not.toContain(id)

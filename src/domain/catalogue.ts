@@ -43,6 +43,8 @@ export const CATALOGUE: readonly CategoryMeta[] = [
   // member who owned them then keeps them (`FORMER_PREMIERES`, owned.ts).
   { id: 'ingredients', label: 'Ingrédients', hint: 'Du sel au chocolat noir', unlockLevel: 16 },
   { id: 'lieux', label: 'Lieux et bâtiments', hint: 'De la mairie à l’usine', unlockLevel: 17 },
+  { id: 'meubles', label: 'Meubles et gros objets', hint: 'Du lit au frigo', unlockLevel: 99, premiere: true },
+  { id: 'electronique', label: 'Appareils électroniques', hint: 'Du téléphone à l’imprimante', unlockLevel: 99, premiere: true },
 ]
 
 /** The avant-premières, Premium's alone. */
@@ -77,10 +79,7 @@ export type SoonCategory = Pick<CategoryMeta, 'id' | 'label' | 'hint'>
  * holds them to the answers each of the seven languages will need, and moving
  * one into `CATALOGUE` is what puts it in play.
  */
-export const SOON: readonly SoonCategory[] = [
-  { id: 'meubles', label: 'Meubles et gros objets', hint: 'Du lit au frigo' },
-  { id: 'electronique', label: 'Appareils électroniques', hint: 'Du téléphone à l’imprimante' },
-]
+export const SOON: readonly SoonCategory[] = []
 
 /** Every category the game names, in play or announced — for the menu and the names. */
 export function announcedCategories(): readonly (CategoryMeta | SoonCategory)[] {

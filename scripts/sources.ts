@@ -531,6 +531,14 @@ export const CATEGORY_SOURCES: readonly CategorySource[] = [
   // A city's buildings and public places, which the Wiktionnaire files under
   // « Édifices »: mairie, piscine and parc, filed by no category, come by hand.
   { id: 'lieux', pulls: [] },
+  // Avant-premières, Premium's alone, born drafts.
+  //
+  // Furniture, appliances and whatever does not fit in a backpack: every word
+  // « Petit objet » gives up (`apartFrom`).
+  { id: 'meubles', pulls: ['staple-furniture'] },
+  // The Wiktionnaire files no electronic device anywhere: Wikidata names the
+  // everyday ones, the English topics and the hand the rest.
+  { id: 'electronique', pulls: ['staple-electronics'] },
 ]
 
 /**
@@ -546,12 +554,6 @@ export const CATEGORY_SOURCES: readonly CategorySource[] = [
  * in the seven languages are already there.
  */
 export const DRAFT_SOURCES: readonly CategorySource[] = [
-  // Furniture, appliances and whatever does not fit in a backpack: every word
-  // « Petit objet » gives up (`apartFrom`).
-  { id: 'meubles', pulls: ['staple-furniture'] },
-  // The Wiktionnaire files no electronic device anywhere: Wikidata names the
-  // everyday ones, the English topics and the hand the rest.
-  { id: 'electronique', pulls: ['staple-electronics'] },
 ]
 
 export function queryFor(pull: Pull, scope: Scope): string {

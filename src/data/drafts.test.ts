@@ -30,103 +30,15 @@ for (const lang of existsSync(DIR) ? readdirSync(DIR) : []) {
 }
 
 /**
- * Drafts no letter of which holds THIN_PROMPT_WORDS known words yet: Dutch
- * corpora rate « koptelefoon » or « bakfiets » too rare to count as known.
- * Not ready to ship as they stand — a run would deal the same few pairs —,
- * and held below the bar here so that the day an import lifts one, this list
- * has to shrink with it. French and Spanish electronics joined them when
- * answers of several words (« appareil photo », « cámara digital ») stopped
- * counting toward a letter.
+ * Drafts no letter of which holds THIN_PROMPT_WORDS known words yet: not
+ * ready to ship as they stand — a run would deal the same few pairs —, and
+ * held below the bar here so that the day an import lifts one, this list has
+ * to shrink with it.
  */
-const THIN_YET = ['es/electronique', 'fr/electronique', 'nl/electronique', 'nl/meubles']
+const THIN_YET: string[] = []
 
 /** The first answers a table would shout, per language. */
-const OBVIOUS: Record<string, Record<string, readonly string[]>> = {
-  fr: {
-    meubles: [
-      'lit', 'armoire', 'canapé', 'table', 'chaise', 'fauteuil', 'commode', 'buffet', 'bureau', 'étagère', 'tabouret',
-      'banc', 'réfrigérateur', 'frigo', 'congélateur', 'lave-linge', 'lave-vaisselle', 'four', 'micro-ondes', 'télévision',
-      'aspirateur', 'piano', 'baignoire', 'matelas', 'échelle', 'brouette', 'valise', 'horloge',
-    ],
-    electronique: [
-      'ordinateur', 'caisse enregistreuse', 'ordinateur portable', 'casque', 'téléphone', 'smartphone', 'télévision',
-      'imprimante', 'tablette', 'console', 'écouteurs', 'enceinte', 'appareil photo', 'clavier', 'souris', 'écran',
-      'radio', 'télécommande', 'calculatrice', 'scanner', 'micro', 'webcam', 'routeur', 'clé USB', 'chargeur',
-    ],
-  },
-  en: {
-    meubles: [
-      'bed', 'wardrobe', 'sofa', 'couch', 'table', 'chair', 'armchair', 'desk', 'shelf', 'stool', 'bench', 'fridge',
-      'refrigerator', 'freezer', 'washing machine', 'dishwasher', 'oven', 'microwave', 'television', 'vacuum cleaner',
-      'piano', 'bathtub', 'mattress', 'ladder', 'wheelbarrow', 'suitcase', 'clock',
-    ],
-    electronique: [
-      'computer', 'cash register', 'laptop', 'headphones', 'phone', 'smartphone', 'television', 'TV', 'printer', 'tablet',
-      'console', 'earphones', 'speaker', 'camera', 'keyboard', 'mouse', 'monitor', 'screen', 'radio', 'remote',
-      'calculator', 'scanner', 'microphone', 'webcam', 'router', 'charger',
-    ],
-  },
-  de: {
-    meubles: [
-      'Bett', 'Schrank', 'Sofa', 'Tisch', 'Stuhl', 'Sessel', 'Kommode', 'Schreibtisch', 'Regal', 'Hocker', 'Bank',
-      'Kühlschrank', 'Gefrierschrank', 'Waschmaschine', 'Spülmaschine', 'Backofen', 'Mikrowelle', 'Fernseher',
-      'Staubsauger', 'Klavier', 'Badewanne', 'Matratze', 'Leiter', 'Schubkarre', 'Koffer',
-    ],
-    electronique: [
-      'Computer', 'Registrierkasse', 'Laptop', 'Kopfhörer', 'Telefon', 'Handy', 'Smartphone', 'Fernseher', 'Drucker',
-      'Tablet', 'Spielkonsole', 'Lautsprecher', 'Kamera', 'Tastatur', 'Maus', 'Bildschirm', 'Radio', 'Fernbedienung',
-      'Taschenrechner', 'Scanner', 'Mikrofon', 'Webcam', 'Router', 'Ladegerät',
-    ],
-  },
-  es: {
-    meubles: [
-      'cama', 'armario', 'sofá', 'mesa', 'silla', 'sillón', 'cómoda', 'escritorio', 'estantería', 'taburete', 'banco',
-      'nevera', 'frigorífico', 'congelador', 'lavadora', 'lavavajillas', 'horno', 'microondas', 'televisor',
-      'aspiradora', 'piano', 'bañera', 'colchón', 'escalera', 'carretilla', 'maleta',
-    ],
-    electronique: [
-      'ordenador', 'computadora', 'caja registradora', 'portátil', 'auriculares', 'teléfono', 'móvil', 'smartphone',
-      'televisor', 'televisión', 'impresora', 'tableta', 'consola', 'altavoz', 'cámara', 'teclado', 'ratón', 'pantalla',
-      'radio', 'mando', 'calculadora', 'escáner', 'micrófono', 'webcam', 'router', 'cargador',
-    ],
-  },
-  it: {
-    meubles: [
-      'letto', 'armadio', 'divano', 'tavolo', 'sedia', 'poltrona', 'comò', 'scrivania', 'scaffale', 'sgabello', 'panca',
-      'frigorifero', 'frigo', 'congelatore', 'lavatrice', 'lavastoviglie', 'forno', 'microonde', 'televisore',
-      'aspirapolvere', 'pianoforte', 'vasca da bagno', 'materasso', 'scala', 'carriola', 'valigia',
-    ],
-    electronique: [
-      'computer', 'registratore di cassa', 'portatile', 'cuffie', 'telefono', 'cellulare', 'smartphone', 'televisore',
-      'televisione', 'stampante', 'tablet', 'console', 'altoparlante', 'fotocamera', 'tastiera', 'mouse', 'schermo',
-      'radio', 'telecomando', 'calcolatrice', 'scanner', 'microfono', 'webcam', 'router', 'caricabatterie',
-    ],
-  },
-  nl: {
-    meubles: [
-      'bed', 'kast', 'bank', 'tafel', 'stoel', 'fauteuil', 'commode', 'bureau', 'boekenkast', 'kruk', 'koelkast', 'vriezer',
-      'wasmachine', 'vaatwasser', 'oven', 'magnetron', 'televisie', 'stofzuiger', 'piano', 'bad', 'matras', 'ladder',
-      'kruiwagen', 'koffer', 'klok',
-    ],
-    electronique: [
-      'computer', 'kassa', 'laptop', 'koptelefoon', 'telefoon', 'mobiel', 'smartphone', 'televisie', 'tv', 'printer',
-      'tablet', 'spelcomputer', 'luidspreker', 'camera', 'toetsenbord', 'muis', 'beeldscherm', 'radio',
-      'afstandsbediening', 'rekenmachine', 'scanner', 'microfoon', 'webcam', 'router', 'oplader',
-    ],
-  },
-  pt: {
-    meubles: [
-      'cama', 'armário', 'sofá', 'mesa', 'cadeira', 'poltrona', 'cômoda', 'escrivaninha', 'estante', 'banco', 'geladeira',
-      'congelador', 'máquina de lavar', 'lava-louças', 'forno', 'micro-ondas', 'televisão', 'aspirador', 'piano',
-      'banheira', 'colchão', 'escada', 'carrinho de mão', 'mala',
-    ],
-    electronique: [
-      'computador', 'caixa registradora', 'notebook', 'fone de ouvido', 'telefone', 'celular', 'smartphone', 'televisão',
-      'impressora', 'tablet', 'console', 'alto-falante', 'câmera', 'teclado', 'mouse', 'tela', 'monitor', 'rádio',
-      'controle remoto', 'calculadora', 'scanner', 'microfone', 'webcam', 'roteador', 'carregador',
-    ],
-  },
-}
+const OBVIOUS: Record<string, Record<string, readonly string[]>> = {}
 
 /** A slip anyone makes at speed: no accents, no capital, no hyphen. */
 const hurried = (word: string) =>
@@ -143,19 +55,6 @@ describe('draft dictionaries', () => {
         .filter((file) => file.endsWith('.json'))
         .map((file) => file.replace('.json', ''))
       expect(ids.sort(), lang).toEqual([...DRAFTS].sort())
-    }
-  })
-
-  it('keeps « Petit objet » and « Meubles et gros objets » apart, each word in one of the two', () => {
-    for (const lang of LANGS) {
-      const small = new Set(
-        (JSON.parse(readFileSync(join(WORDS, lang, 'objets.json'), 'utf8')) as WordRow[]).map(([display]) => normalizeWord(display)),
-      )
-      const shared = rowsOf
-        .get(`${lang}/meubles`)!
-        .filter(([display, , , canonical]) => !canonical && small.has(normalizeWord(display)))
-        .map(([display]) => display)
-      expect(shared, lang).toEqual([])
     }
   })
 
