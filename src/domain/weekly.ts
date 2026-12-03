@@ -42,6 +42,37 @@ export const WEEKLY_SCHEDULE: readonly GameMode[] = ['endurance', 'delayed', 're
 export const WEEKLY_EXCEPTIONS: Readonly<Record<string, GameMode>> = { '2026-12-06': 'race' }
 
 /**
+ * Les spécialités : la catégorie — ou le groupe à thème — qu'une semaine
+ * Spécialiste joue seule. Les trois sont
+ * celles que les joueurs réussissent le mieux dans les sept langues
+ * (`prompt_stats`, décembre 2026 : Prénoms 94 %, Pays 84 %, Métiers 78 %) ;
+ * Matières, à égalité avec Métiers, a quatre à neuf fois moins de mots par
+ * langue. Un groupe ne prend que des catégories que tout le monde joue : ni
+ * avant-première ni brouillon.
+ */
+export const SPECIALTIES = {
+  prenoms: ['prenoms'],
+  pays: ['pays'],
+  metiers: ['metiers'],
+} as const satisfies Record<string, readonly string[]>
+
+export type SpecialtyId = keyof typeof SPECIALTIES
+
+/**
+ * Les semaines Spécialiste, choisies à la main comme la course : chacune
+ * prend la place du mode de la boucle. `weekly_mode` (0134) tient la même
+ * liste côté serveur et refuse le résultat d'un client plus ancien, qui
+ * jouerait ce dimanche-là le mode de sa boucle sur toutes les catégories —
+ * d'où une première date qui laisse aux versions Android et CrazyGames le
+ * temps d'arriver.
+ */
+export const WEEKLY_SPECIALTIES: Readonly<Record<string, SpecialtyId>> = {
+  '2026-12-20': 'prenoms',
+  '2027-01-10': 'pays',
+  '2027-01-31': 'metiers',
+}
+
+/**
  * Une semaine prolongée, en nombre de semaines : elle absorbe les dimanches
  * qui suivent, qui n'ouvrent alors aucun défi. `weekly_week` (0085, 0106)
  * tient la même liste côté serveur, et c'est elle qui rabat ces dimanches
@@ -184,6 +215,8 @@ export interface WeeklyChallenge {
   weekId: string
   lang: string
   mode: GameMode
+  /** La spécialité d'une semaine Spécialiste, null pour les autres. */
+  specialty: SpecialtyId | null
   /** La graine de la semaine : elle fixe le programme, pas le tirage de chaque tentative. */
   seed: number
   lineup: string[]
@@ -191,6 +224,7 @@ export interface WeeklyChallenge {
 }
 
 export function weeklyMode(weekId: string): GameMode {
+  if (WEEKLY_SPECIALTIES[weekId]) return 'specialist'
   const forced = WEEKLY_EXCEPTIONS[weekId]
   if (forced) return forced
   const length = WEEKLY_SCHEDULE.length
@@ -248,14 +282,23 @@ function seedOf(text: string): number {
 export function weeklyChallenge(weekId: string, lang: string, available: readonly string[]): WeeklyChallenge {
   const mode = weeklyMode(weekId)
   const seed = weeklySeed(weekId, lang)
+  const specialty = WEEKLY_SPECIALTIES[weekId] ?? null
+  const narrowed = specialty ? SPECIALTIES[specialty].filter((id) => available.includes(id)) : []
   return {
     weekId,
     lang,
     mode,
+    specialty,
     seed,
-    lineup: [...dealLineup(seed, [...available].sort()).dealt].slice(0, MAX_CATEGORIES_PER_RUN),
+    // Une spécialité absente de la langue rend le programme ordinaire plutôt qu'une partie sans question.
+    lineup: narrowed.length > 0 ? narrowed : [...dealLineup(seed, [...available].sort()).dealt].slice(0, MAX_CATEGORIES_PER_RUN),
     metric: metricOf(mode),
   }
+}
+
+/** La spécialité d'une semaine, null hors des semaines Spécialiste. */
+export function weeklySpecialty(weekId: string): SpecialtyId | null {
+  return WEEKLY_SPECIALTIES[weekId] ?? null
 }
 
 /**

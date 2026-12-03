@@ -5,15 +5,19 @@ import { DEFAULT_TUNING as D, TUNING, type RunTuning } from './tuning'
  * La réserve des modes de jeu : à terme le défi hebdomadaire, jouable
  * librement par un super modérateur depuis la table des fonctionnalités.
  * Chacun ne change qu'une règle du solo — ce que dure le chrono, ce qu'un mot
- * lui rend, la lettre que la question contraint, ou ce qui arrête la partie —
- * jamais le barème.
+ * lui rend, la lettre que la question contraint, ce qui arrête la partie, ou
+ * les catégories qu'elle tire — jamais le barème.
  */
-export type GameMode = 'solo' | 'delayed' | 'endurance' | 'reversed' | 'race'
+export type GameMode = 'solo' | 'delayed' | 'endurance' | 'reversed' | 'race' | 'specialist'
 
 /** Les modes de la réserve, ceux qui ont une leçon et pas de progression. */
 export type ArcadeMode = Exclude<GameMode, 'solo'>
 
-/** La réserve, dans l'ordre où l'écran les propose : le solo se choisit à part. */
+/**
+ * La réserve, dans l'ordre où l'écran les propose : le solo se choisit à part.
+ * Le spécialiste n'y entre pas : sa catégorie est celle du défi du moment
+ * (`WEEKLY_SPECIALTIES`), pas une que l'écran des modes saurait choisir.
+ */
 export const ARCADE_MODES: readonly ArcadeMode[] = ['delayed', 'endurance', 'reversed', 'race']
 
 /**
@@ -26,6 +30,7 @@ export const MODE_SECONDS: Record<GameMode, number> = {
   endurance: D['run.seconds.endurance'],
   reversed: D['run.seconds.reversed'],
   race: D['run.seconds.race'],
+  specialist: D['run.seconds.solo'],
 }
 
 /** La course s'arrête au dixième mot juste : c'est l'arrivée. */
@@ -49,9 +54,12 @@ export function enduranceBonus(tier: RarityTier, tuning: Pick<RunTuning, (typeof
   return tuning[ENDURANCE_KEYS[tier]]
 }
 
+/** Le spécialiste dure ce que dure un solo : il ne change que les catégories. */
+type TimedMode = Exclude<GameMode, 'specialist'>
+
 /** Ce que dure un mode, selon les réglages d'une partie, ceux de l'appareil sinon. */
-export function secondsOf(mode: GameMode, tuning: Pick<RunTuning, `run.seconds.${GameMode}`> = TUNING): number {
-  return tuning[`run.seconds.${mode}`]
+export function secondsOf(mode: GameMode, tuning: Pick<RunTuning, `run.seconds.${TimedMode}`> = TUNING): number {
+  return tuning[`run.seconds.${mode === 'specialist' ? 'solo' : mode}`]
 }
 
 /** Combien de mots arrêtent la course, selon les réglages d'une partie, ceux de l'appareil sinon. */

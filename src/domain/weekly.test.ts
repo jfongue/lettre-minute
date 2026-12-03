@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { createRun, type Judge } from './run'
+import { createRun, skip, type Judge } from './run'
 import { NO_USAGE } from './rarity'
 import { buildWordPack, commonWord, findWord, lettersWithEnough, type WordRow } from './words'
+import { CATALOGUE } from './catalogue'
 import { xpForLevel } from './progression'
 import {
   WEEKLY_EPOCH,
@@ -20,6 +21,9 @@ import {
   metricOf,
   parseMetric,
   raceTime,
+  SPECIALTIES,
+  WEEKLY_SPECIALTIES,
+  weeklySpecialty,
   parisDay,
   parisPeriodStart,
   recordCurve,
@@ -237,6 +241,40 @@ describe('the weekly challenge', () => {
     expect(weeklyMode('2026-12-06')).toBe('race')
     expect(weeklyChallenge('2026-12-06', 'fr', IDS).metric).toBe('race')
     expect(weeklyMode('2026-12-13')).not.toBe('race')
+  })
+
+  it('plays one category on its specialist weeks, ranked in points', () => {
+    expect(weeklyMode('2026-12-20')).toBe('specialist')
+    expect(weeklySpecialty('2026-12-20')).toBe('prenoms')
+    expect(weeklySpecialty('2026-12-13')).toBeNull()
+    const challenge = weeklyChallenge('2026-12-20', 'fr', [...IDS, 'prenoms'])
+    expect(challenge.specialty).toBe('prenoms')
+    expect(challenge.lineup).toEqual(['prenoms'])
+    expect(challenge.metric).toBe('score')
+    expect(weeklyChallenge('2027-01-10', 'fr', IDS).lineup).toEqual(['pays'])
+    expect(weeklyChallenge('2027-01-31', 'fr', IDS).lineup).toEqual(['metiers'])
+  })
+
+  it('only names categories every player has, and every specialty has its week', () => {
+    for (const ids of Object.values(SPECIALTIES)) for (const id of ids) expect(CATALOGUE.find((c) => c.id === id)?.premiere).toBeFalsy()
+    expect(new Set(Object.values(WEEKLY_SPECIALTIES))).toEqual(new Set(Object.keys(SPECIALTIES)))
+    for (const weekId of Object.keys(WEEKLY_SPECIALTIES)) expect(isWeekId(weekId)).toBe(true)
+  })
+
+  it('falls back to the usual programme when the language lacks the specialty', () => {
+    const challenge = weeklyChallenge('2026-12-20', 'fr', IDS)
+    expect(challenge.lineup).toHaveLength(5)
+    expect(challenge.lineup).not.toContain('prenoms')
+  })
+
+  it('never deals the same letter twice in a row on a single category', () => {
+    let run = createRun(weeklyRunOptions(weeklyChallenge('2027-01-10', 'fr', IDS), '2027-01-11', 1), EMPTY_JUDGE)
+    for (let i = 0; i < 60; i++) {
+      const next = skip(run, EMPTY_JUDGE)
+      expect(next.prompt.categoryId).toBe('pays')
+      expect(next.prompt.letter).not.toBe(run.prompt.letter)
+      run = next
+    }
   })
 
   it('reads a race time back from its value, and none without an arrival', () => {

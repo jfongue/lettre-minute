@@ -62,6 +62,8 @@ export const it: Messages = {
     reversedHint: 'Una parola che finisce con questa lettera. Un paese che finisce per M? Vietnam!',
     race: 'Corsa',
     raceHint: 'Dieci parole giuste, il più in fretta possibile.',
+    specialist: 'Specialista',
+    specialistHint: 'Una sola categoria, tutte le lettere.',
     seconds: (seconds: number) => `${seconds} s`,
     answerTo: 'Da riempire',
     armNote: 'Valida a vuoto: è lì che parte il cronometro.',
@@ -84,6 +86,10 @@ export const it: Messages = {
       race: {
         hello: 'Dieci parole giuste, il più in fretta possibile: il cronometro sale e si ferma alla decima.',
         ask: (letter: string) => `Scrivi un colore che inizia per ${letter}: è la prima di dieci.`,
+      },
+      specialist: {
+        hello: 'Una sola categoria per tutta la partita: cambia solo la lettera.',
+        ask: (letter: string) => `Scrivi un colore che inizia per ${letter}: anche la prossima domanda sarà un colore.`,
       },
     },
   },

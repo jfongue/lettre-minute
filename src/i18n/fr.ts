@@ -88,6 +88,8 @@ export const fr = {
     reversedHint: 'Un mot qui se termine par cette lettre. Pays qui se termine en M ? Vietnam !',
     race: 'Course',
     raceHint: 'Dix mots justes, le plus vite possible.',
+    specialist: 'Spécialiste',
+    specialistHint: 'Une seule catégorie, toutes les lettres.',
     seconds: (seconds: number) => `${seconds} s`,
     answerTo: 'À remplir',
     armNote: 'Valide à vide : c’est là que le chrono part.',
@@ -110,6 +112,10 @@ export const fr = {
       race: {
         hello: 'Dix mots justes, le plus vite possible : le chrono monte, et il s’arrête au dixième.',
         ask: (letter: string) => `Tape une couleur en ${letter} : c’est le premier des dix.`,
+      },
+      specialist: {
+        hello: 'Une seule catégorie toute la partie : seule la lettre change.',
+        ask: (letter: string) => `Tape une couleur en ${letter} : la question suivante sera encore une couleur.`,
       },
     },
   },

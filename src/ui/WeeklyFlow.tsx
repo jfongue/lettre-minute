@@ -289,6 +289,7 @@ export function useWeeklyFlow({ enabled, lang, t, session, dispatch, judgeFor, p
     enabled && home ? (
       <WeeklyCard
         mode={challenge.mode}
+        specialty={challenge.specialty}
         closesAt={week.closesAt}
         used={today.used}
         free={attemptsAllowed({ plus, adsWatched: today.ads })}
@@ -324,9 +325,10 @@ export function useWeeklyFlow({ enabled, lang, t, session, dispatch, judgeFor, p
         ) : (
           <ModeIntro
             mode={intro.mode}
+            specialty={challenge.specialty}
             onDone={endIntro}
-            // L'endurance et la course s'expliquent assez par leur fiche : une leçon d'un mot n'apprendrait rien de plus.
-            onTry={intro.mode === 'endurance' || intro.mode === 'race' ? undefined : () => setIntro({ ...intro, lesson: true })}
+            // L'endurance, la course et le spécialiste s'expliquent assez par leur fiche : une leçon d'un mot n'apprendrait rien de plus.
+            onTry={intro.mode === 'endurance' || intro.mode === 'race' || intro.mode === 'specialist' ? undefined : () => setIntro({ ...intro, lesson: true })}
           />
         )
       )}
@@ -335,6 +337,7 @@ export function useWeeklyFlow({ enabled, lang, t, session, dispatch, judgeFor, p
         <ScreenBoundary>
           <WeeklyScreen
             mode={challenge.mode}
+            specialty={challenge.specialty}
             closesAt={week.closesAt}
             lang={lang}
             plus={plus}

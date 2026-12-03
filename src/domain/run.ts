@@ -299,7 +299,8 @@ function lockOf(run: Run, judge: Judge): Set<string> {
  * player passed. When a category has nothing else left, the
  * lock gives way rather than leaving it undrawable.
  */
-function drawPrompt(seed: number, drawn: number, categoryIds: readonly string[], judge: Judge, locked: ReadonlySet<string>, skipCategory?: string): Prompt {
+function drawPrompt(seed: number, drawn: number, categoryIds: readonly string[], judge: Judge, locked: ReadonlySet<string>, previous?: Prompt): Prompt {
+  const skipCategory = previous?.categoryId
   const rng = streamFor(seed, drawn)
   const open = (id: string) => judge.letters(id).filter((letter) => !locked.has(promptKey({ categoryId: id, letter })))
   const playable = categoryIds.filter((id) => judge.letters(id).length > 0)
@@ -310,8 +311,11 @@ function drawPrompt(seed: number, drawn: number, categoryIds: readonly string[],
   // costs nothing, dealing a thin pair twice may leave it without an answer.
   const candidates = [preferred, fresh, others].find((tier) => tier.length > 0) ?? playable
   const categoryId = candidates[Math.floor(rng.next() * candidates.length)] ?? categoryIds[0] ?? ''
+  // Une seule catégorie à tirer — le spécialiste — ne change que de lettre :
+  // la même deux fois de suite ferait croire à une question qui ne passe pas.
+  const settled = categoryId === skipCategory && previous ? new Set([...locked, promptKey(previous)]) : locked
 
-  return { categoryId, letter: drawLetter(rng, categoryId, judge, locked) }
+  return { categoryId, letter: drawLetter(rng, categoryId, judge, settled) }
 }
 
 /**
@@ -319,7 +323,7 @@ function drawPrompt(seed: number, drawn: number, categoryIds: readonly string[],
  * so Divination can show it and `advance` is bound to deal that very one.
  */
 export function nextPrompt(run: Run, judge: Judge): Prompt {
-  return drawPrompt(run.seed, run.drawn, run.categoryIds, judge, lockOf(run, judge), run.prompt.categoryId)
+  return drawPrompt(run.seed, run.drawn, run.categoryIds, judge, lockOf(run, judge), run.prompt)
 }
 
 /** The run moved on to a new prompt: the one it leaves is settled, and the next is drawn and remembered. */

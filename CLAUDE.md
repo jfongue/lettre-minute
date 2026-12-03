@@ -977,7 +977,12 @@ propre téléphone.
   minutes, zéro sans arrivée, et `raceTime` en tire le temps qu'on affiche.
   Une semaine de course s'écrit aussi dans `weekly_metric` (0117, 0118) : c'est lui
   qui refuse les points d'un client plus ancien, qui y jouerait le mode de sa
-  boucle.
+  boucle. Le spécialiste (une seule catégorie, `SPECIALTIES`) se compte en
+  points comme la boucle : ses semaines (`WEEKLY_SPECIALTIES`) s'écrivent donc
+  aussi dans `weekly_mode` (0134), et seul le client qui le connaît envoie
+  `p_mode` — une semaine ajoutée à l'une sans l'autre fait refuser ses
+  résultats. Une spécialité peut être un groupe (Mammifères + Animaux marins +
+  Oiseaux et reptiles), jamais avec une avant-première.
 
 ## Conventions
 

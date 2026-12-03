@@ -26,6 +26,7 @@ export const weeklyDe: WeeklyMessages = {
     delayed: 'Gefragt ist die Antwort auf die vorige Frage.',
     reversed: 'Ein Wort, das mit diesem Buchstaben endet. Ein Land mit M am Ende? Vietnam!',
     race: 'Finde zehn Wörter so schnell du kannst: Die Uhr läuft hoch und stoppt beim zehnten.',
+    specialist: 'Eine Kategorie für die ganze Runde: Nur der Buchstabe wechselt.',
   },
   screen: {
     back: 'Zurück',
@@ -87,6 +88,14 @@ export const weeklyDe: WeeklyMessages = {
         ['Überspringen kostet 5 s', 'Jede übersprungene Frage zählt fünf Sekunden dazu. Nach drei Minuten endet das Rennen ohne Ziel.'],
       ],
       score: 'Deine Wertung ist deine Zeit: Die Schnellsten gewinnen.',
+    },
+    specialist: {
+      steps: [
+        ['Eine Kategorie', 'Die ganze Runde spielt in derselben Kategorie, vorher angekündigt.'],
+        ['Alle Buchstaben', 'Nur der Buchstabe wechselt von Frage zu Frage, nie zweimal derselbe hintereinander.'],
+        ['Sechzig Sekunden', 'Der Rest ist eine Runde wie jede andere.'],
+      ],
+      score: 'Dein Ergebnis zählt in Punkten, wie bei einer normalen Runde.',
     },
   },
   run: {

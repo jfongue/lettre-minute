@@ -26,6 +26,7 @@ export const weeklyPt: WeeklyMessages = {
     delayed: 'A resposta pedida é a da pergunta anterior.',
     reversed: 'Uma palavra que termina nesta letra. Um país que termina em M? Vietname!',
     race: 'Encontra dez palavras o mais depressa possível: o cronómetro sobe e para na décima.',
+    specialist: 'Uma só categoria a partida inteira: só a letra muda.',
   },
   screen: {
     back: 'Voltar',
@@ -87,6 +88,14 @@ export const weeklyPt: WeeklyMessages = {
         ['Passar custa 5 s', 'Cada pergunta passada soma cinco segundos. Ao fim de três minutos, a corrida para sem chegada.'],
       ],
       score: 'A tua pontuação é o teu tempo: ganha o mais rápido.',
+    },
+    specialist: {
+      steps: [
+        ['Uma categoria', 'A partida inteira joga-se na mesma categoria, anunciada de antemão.'],
+        ['Todas as letras', 'Só a letra muda de uma pergunta para a outra, nunca a mesma duas vezes seguidas.'],
+        ['Sessenta segundos', 'O resto é uma partida como as outras.'],
+      ],
+      score: 'A tua pontuação conta-se em pontos, como numa partida normal.',
     },
   },
   run: {

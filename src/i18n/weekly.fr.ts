@@ -36,6 +36,7 @@ export const weeklyFr = {
     delayed: 'La réponse attendue est celle de la question d’avant.',
     reversed: 'Un mot qui se termine par cette lettre. Pays qui se termine en M ? Vietnam !',
     race: 'Trouve dix mots le plus vite possible : le chrono monte et s’arrête au dixième.',
+    specialist: 'Une seule catégorie toute la partie : seule la lettre change.',
   },
   screen: {
     back: 'Retour',
@@ -103,6 +104,14 @@ export const weeklyFr = {
         ['Passer coûte 5 s', 'Chaque question passée ajoute cinq secondes. Après trois minutes, la course s’arrête sans arrivée.'],
       ],
       score: 'Ton score est ton temps : le plus rapide gagne.',
+    },
+    specialist: {
+      steps: [
+        ['Une catégorie', 'Toute la partie se joue sur la même catégorie, annoncée d’avance.'],
+        ['Toutes les lettres', 'Seule la lettre change d’une question à l’autre, jamais deux fois la même de suite.'],
+        ['Soixante secondes', 'Le reste est une partie comme les autres.'],
+      ],
+      score: 'Ton score se compte en points, comme un solo.',
     },
   },
   run: {

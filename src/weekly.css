@@ -69,6 +69,11 @@
   min-width: 0;
 }
 
+/* La catégorie du spécialiste, sous le nom du mode : une ligne à elle. */
+.wk-specialty {
+  display: block;
+}
+
 .wk-card-mode {
   font-size: 1.55rem;
   font-weight: 800;

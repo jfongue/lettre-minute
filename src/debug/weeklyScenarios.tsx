@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { DEFAULT_AVATAR, type AvatarChoice } from '../domain/avatar'
 import type { GameMode } from '../domain/modes'
 import type { KeptWord, Prompt, Run } from '../domain/run'
-import { weekOf, type WeeklyMeasures } from '../domain/weekly'
+import { weekOf, type WeeklyMeasures, type SpecialtyId } from '../domain/weekly'
 import type { ReactionEmoji, WeeklyBoardRow, WeeklyReactionCount, WeeklyRecap } from '../lib/cloud'
 import type { Cheer } from '../state/session'
 import { RunScreen } from '../ui/RunScreen'
@@ -117,12 +117,14 @@ export function WeeklyCardScenario({ onBack }: { onBack(): void }) {
       ))}
       <WeeklyCard mode="delayed" closesAt={WEEK.closesAt} now={NOW} used={0} free={1} onOpen={onBack} />
       <WeeklyCard mode="reversed" closesAt={WEEK.closesAt} now={NOW} used={1} free={2} onOpen={onBack} />
+      <WeeklyCard mode="specialist" specialty="pays" closesAt={WEEK.closesAt} now={NOW} used={0} free={1} onOpen={onBack} />
     </div>
   )
 }
 
 export function WeeklyScreenScenario({
   mode = 'endurance',
+  specialty = null,
   used,
   plus,
   onBack,
@@ -130,6 +132,7 @@ export function WeeklyScreenScenario({
   portal = false,
 }: {
   mode?: GameMode
+  specialty?: SpecialtyId | null
   used: number
   plus: boolean
   onBack(): void
@@ -138,6 +141,7 @@ export function WeeklyScreenScenario({
 }) {
   const props: WeeklyViewProps = {
     mode,
+    specialty,
     closesAt: WEEK.closesAt,
     now: NOW,
     status: { used, ads, best: used === 0 ? null : 64.5, rank: used === 0 || portal ? null : 12, players: portal ? 0 : 342, online: !portal },
@@ -272,11 +276,12 @@ export function WeeklyDoneScenario({ record, mode = 'endurance', onBack }: { rec
   )
 }
 
-export function WeeklyResultsScenario({ closed, mode = 'endurance', onBack }: { closed: boolean; mode?: GameMode; onBack(): void }) {
+export function WeeklyResultsScenario({ closed, mode = 'endurance', specialty = null, onBack }: { closed: boolean; mode?: GameMode; specialty?: SpecialtyId | null; onBack(): void }) {
   const { counts, onReact } = useStandIn(COUNTS)
   return (
     <WeeklyResultsView
       mode={mode}
+      specialty={specialty}
       closed={closed}
       closesAt={WEEK.closesAt}
       now={NOW}

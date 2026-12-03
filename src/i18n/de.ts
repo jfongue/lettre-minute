@@ -62,6 +62,8 @@ export const de: Messages = {
     reversedHint: 'Ein Wort, das mit diesem Buchstaben endet. Ein Land mit M am Ende? Vietnam!',
     race: 'Rennen',
     raceHint: 'Zehn richtige Wörter, so schnell du kannst.',
+    specialist: 'Spezialist',
+    specialistHint: 'Eine Kategorie, alle Buchstaben.',
     seconds: (seconds: number) => `${seconds} s`,
     answerTo: 'Ausfüllen',
     armNote: 'Leer bestätigen: da startet die Uhr.',
@@ -84,6 +86,10 @@ export const de: Messages = {
       race: {
         hello: 'Zehn richtige Wörter, so schnell du kannst: Die Uhr läuft hoch und stoppt beim zehnten.',
         ask: (letter: string) => `Tippe eine Farbe mit ${letter}: Das ist das erste von zehn.`,
+      },
+      specialist: {
+        hello: 'Eine Kategorie für die ganze Runde: Nur der Buchstabe wechselt.',
+        ask: (letter: string) => `Tippe eine Farbe mit ${letter}: Die nächste Frage ist wieder eine Farbe.`,
       },
     },
   },

@@ -1,18 +1,20 @@
 import { useCallback, useEffect, useState, type CSSProperties } from 'react'
 import { useT } from '../i18n'
 import type { GameMode } from '../domain/modes'
-import { attemptState, attemptsAllowed, metricOf, type AttemptSlot, type WeeklyMetric } from '../domain/weekly'
+import { attemptState, attemptsAllowed, metricOf, type AttemptSlot, type SpecialtyId, type WeeklyMetric } from '../domain/weekly'
 import { sound } from '../lib/sound'
 import { tapFeedback } from '../lib/native'
 import { loadWeeklyStatus, type WeeklyStatus } from '../state/weeklyPlay'
 import { Shape } from './bauhaus'
 import { onTint } from './motifs'
 import { PlusSeal } from './premium'
-import { MODE_TINTS, ModeGlyph, Ticket, WeeklyStat, timeLeft, useNow, valueText, type SlotLook } from './WeeklyParts'
+import { MODE_TINTS, ModeGlyph, Ticket, WeeklyStat, ModeName, timeLeft, useNow, valueText, type SlotLook } from './WeeklyParts'
 import { useBackDismiss } from './useBackDismiss'
 
 export interface WeeklyViewProps {
   mode: GameMode
+  /** La spécialité d'une semaine Spécialiste, que l'écran nomme. */
+  specialty?: SpecialtyId | null
   closesAt: number
   /** Fixée par la planche debug ; sinon l'horloge. */
   now?: number
@@ -50,6 +52,7 @@ const ticketLook = (slot: AttemptSlot): SlotLook | 'ad' | 'locked' =>
  */
 export function WeeklyView({
   mode,
+  specialty = null,
   closesAt,
   now,
   status,
@@ -113,7 +116,7 @@ export function WeeklyView({
           </span>
           <span className="wk-hero-time">{t.weekly.ends(timeLeft(t, clock, closesAt))}</span>
         </div>
-        <h2 className="wk-hero-mode">{t.modes[mode]}</h2>
+        <h2 className="wk-hero-mode"><ModeName t={t} mode={mode} specialty={specialty} /></h2>
         <p className="wk-hero-rule">{t.weekly.rules[mode]}</p>
       </section>
 
@@ -218,6 +221,7 @@ export function WeeklyView({
 /** Le défi, chargé : ce que le joueur en a déjà fait vient du serveur, et à défaut de l'appareil. */
 export function WeeklyScreen({
   mode,
+  specialty = null,
   closesAt,
   lang,
   plus,
@@ -253,6 +257,7 @@ export function WeeklyScreen({
   return (
     <WeeklyView
       mode={mode}
+      specialty={specialty}
       closesAt={closesAt}
       status={status}
       plus={plus}

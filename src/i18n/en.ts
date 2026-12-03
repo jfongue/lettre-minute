@@ -68,6 +68,8 @@ export const en: Messages = {
     reversedHint: 'A word that ends with this letter. A country ending in M? Vietnam!',
     race: 'Race',
     raceHint: 'Ten right words, as fast as you can.',
+    specialist: 'Specialist',
+    specialistHint: 'One category, every letter.',
     seconds: (seconds: number) => `${seconds} s`,
     answerTo: 'To fill in',
     armNote: 'Validate empty: that is when the clock starts.',
@@ -90,6 +92,10 @@ export const en: Messages = {
       race: {
         hello: 'Ten right words, as fast as you can: the clock counts up and stops at the tenth.',
         ask: (letter: string) => `Type a colour starting with ${letter}: that’s the first of ten.`,
+      },
+      specialist: {
+        hello: 'One category for the whole run: only the letter changes.',
+        ask: (letter: string) => `Type a colour starting with ${letter}: the next question will be a colour too.`,
       },
     },
   },
