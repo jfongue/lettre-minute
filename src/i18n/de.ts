@@ -255,7 +255,6 @@ export const de: Messages = {
       current: 'Laufende Challenge',
       total: 'Gesamt',
       currentCaption: 'Das beste Ergebnis aller in dieser Challenge',
-      totalCaption: 'Der Sieger jeder vergangenen Aufgabe · Nummer der Aufgabe links',
       week: (n) => `Aufgabe ${n}`,
       score: 'Pkt.',
       survival: 's',

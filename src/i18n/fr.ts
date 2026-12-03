@@ -284,7 +284,6 @@ export const fr = {
       current: 'Défi en cours',
       total: 'Total',
       currentCaption: 'Le meilleur résultat de chacun sur ce défi',
-      totalCaption: 'Le gagnant de chaque défi passé · n° du défi à gauche',
       week: (n: number) => `Défi n° ${n}`,
       score: 'pts',
       survival: 's',

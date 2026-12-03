@@ -255,7 +255,6 @@ export const nl: Messages = {
       current: 'Lopende uitdaging',
       total: 'Totaal',
       currentCaption: 'Ieders beste resultaat in deze uitdaging',
-      totalCaption: 'De winnaar van elke afgelopen uitdaging · nummer van de uitdaging links',
       week: (n) => `Uitdaging ${n}`,
       score: 'ptn',
       survival: 's',

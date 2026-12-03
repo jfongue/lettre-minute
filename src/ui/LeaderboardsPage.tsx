@@ -325,9 +325,7 @@ export function LeaderboardsPage({
             className="board leaderboard"
             aria-label={pane === 'current' ? t.leaderboards.weekly.current : t.leaderboards.weekly.total}
           >
-            <p className="note leaderboard-caption">
-              {pane === 'current' ? t.leaderboards.weekly.currentCaption : t.leaderboards.weekly.totalCaption}
-            </p>
+            {pane === 'current' && <p className="note leaderboard-caption">{t.leaderboards.weekly.currentCaption}</p>}
             {pane === 'current' ? (
               <WeeklyBoardBody board={week} metric={weekMetric} onRetry={() => askWeek('current', true)} />
             ) : (

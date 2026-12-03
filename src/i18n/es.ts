@@ -256,7 +256,6 @@ export const es: Messages = {
       current: 'Reto en curso',
       total: 'Total',
       currentCaption: 'El mejor resultado de cada uno en este reto',
-      totalCaption: 'El ganador de cada reto pasado · n.º de reto a la izquierda',
       week: (n) => `Reto n.º ${n}`,
       score: 'pts',
       survival: 's',
