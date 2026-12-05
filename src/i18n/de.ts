@@ -107,6 +107,7 @@ export const de: Messages = {
     placeholderLast: (letter) => `ein Wort, das auf ${letter} endet…`,
     fieldLabelLast: (letter, category) => `Wort, das auf ${letter} endet, Kategorie ${category}`,
     skip: (seconds) => `Überspringen −${seconds} s`,
+    skipFree: 'Überspringen · gratis',
     submit: 'Bestätigen',
     secondsUnit: 's',
     approximate: 'fast richtig geschrieben',

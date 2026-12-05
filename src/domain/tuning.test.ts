@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it } from 'vitest'
 import { createDuel, tuningOf } from './duel'
 import { nextBreak, interstitialBreaks } from './adBreaks'
@@ -59,7 +59,13 @@ describe('les familles', () => {
 })
 
 describe('la migration qui les sème', () => {
-  const seeded = readFileSync(new URL('../../supabase/migrations/0125_game_config.sql', import.meta.url), 'utf8')
+  // 0125 sème les premières clés, les migrations suivantes celles qui s'y ajoutent.
+  const dir = new URL('../../supabase/migrations/', import.meta.url)
+  const seeded = readdirSync(dir)
+    .filter((name) => name >= '0125' && name.endsWith('.sql'))
+    .sort()
+    .map((name) => readFileSync(new URL(name, dir), 'utf8'))
+    .join('\n')
   const rows = new Map([...seeded.matchAll(/^ {2}\('([a-zA-Z.]+)', ([-\d.]+), ([-\d.]+), ([-\d.]+), '/gm)].map((m) => [m[1]!, m.slice(2, 5).map(Number)]))
 
   it('sème chaque clé avec la valeur et la plage du jeu', () => {

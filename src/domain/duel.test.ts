@@ -27,6 +27,8 @@ import {
   duelPrompt,
   duelRanking,
   duelTimeout,
+  passCost,
+  tuningOf,
   forcedPick,
   inspectFor,
   onlyChoice,
@@ -264,7 +266,8 @@ describe('le plancher', () => {
 
 describe('le passe', () => {
   it('ne prend pas sous la pénalité, et ne descend jamais sous le plancher', () => {
-    const opening = draft(2)
+    // Règles 3 : le passe s'y paie toujours.
+    const opening = { ...draft(2), rules: 3 }
     // Une demi-seconde de trop court : la main se garde pour chercher.
     expect(passTurn(opening, judge, DUEL_RESERVE_SECONDS - DUEL_PASS_PENALTY_SECONDS + 0.5)).toBe(opening)
 
@@ -273,6 +276,18 @@ describe('le passe', () => {
     expect(paid.players[0]!.reserve).toBe(DUEL_FLOOR_SECONDS)
     expect(paid.players[0]!.alive).toBe(true)
     expect(paid.turn?.player).toBe(1)
+  })
+})
+
+describe('les règles 4', () => {
+  it('rendent le passe gratuit après quinze secondes de tour, pas avant', () => {
+    const opening = draft(2)
+    const freeAt = opening.turn!.startedAt + tuningOf(opening)['duel.freePassAfter']
+    expect(passCost(opening, freeAt - 0.1)).toBe(DUEL_PASS_PENALTY_SECONDS)
+    expect(passCost(opening, freeAt)).toBe(0)
+    const passed = passTurn(opening, judge, freeAt)
+    expect(passed.players[0]!.reserve).toBe(DUEL_RESERVE_SECONDS - (freeAt - opening.turn!.startedAt))
+    expect(passCost({ ...opening, rules: 3 }, freeAt)).toBe(DUEL_PASS_PENALTY_SECONDS)
   })
 })
 

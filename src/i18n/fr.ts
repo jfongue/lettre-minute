@@ -134,6 +134,7 @@ export const fr = {
     placeholderLast: (letter: string) => `un mot qui finit par ${letter}…`,
     fieldLabelLast: (letter: string, category: string) => `Mot qui finit par ${letter}, catégorie ${category}`,
     skip: (seconds: number) => `Passer −${seconds} s`,
+    skipFree: 'Passer · gratuit',
     submit: 'Valider',
     secondsUnit: 's',
     approximate: 'orthographe approchée',

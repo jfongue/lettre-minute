@@ -44,6 +44,13 @@ export function scaleOf(run: Pick<Run, 'tuning'>): Scale {
  */
 export const THIN_PROMPT_WORDS = 10
 /**
+ * Un couple « facile » prend sa lettre parmi les cinq de sa catégorie qui ont
+ * le plus de mots connus : ceux que presque tout le monde réussit. Ouverture
+ * d'un défi (`run.easyOpening`) et chaque manche d'un duel aux règles 4 —
+ * le dictionnaire seul en décide, jamais la foule, pour rester rejouable.
+ */
+export const EASY_LETTERS = 5
+/**
  * Le bilan ne juge la frappe que sur les mots d'au moins cinq lettres trouvés
  * en au moins quatre dixièmes de seconde : sous ces seuils, le mot dit la
  * longueur du dictionnaire ou la chance du tirage, pas la vivacité du joueur.
@@ -173,6 +180,8 @@ export interface Run {
   settled: readonly SettledPrompt[]
   /** Played by several on one seed, in a challenge or a robot's run. */
   shared: boolean
+  /** Les premiers tirages qui prennent une lettre facile (`EASY_LETTERS`) ; absent, aucun. */
+  easyDraws?: number
   /**
    * The share of the rarity and chain bonuses this run pays (`bonusWeight`):
    * less than whole only for a newcomer's solo run. A shared run always pays
@@ -262,12 +271,18 @@ export function letterShares(pack: WordPack): Map<string, number> {
  * instead (`letterWeight`). What players did with the pair bends those odds
  * without ever cancelling them.
  */
-function drawLetter(rng: Rng, categoryId: string, judge: Judge, locked: ReadonlySet<string>): string {
+function drawLetter(rng: Rng, categoryId: string, judge: Judge, locked: ReadonlySet<string>, easy = false): string {
   const honest = judge.letters(categoryId)
   const open = honest.filter((letter) => !locked.has(promptKey({ categoryId, letter })))
-  const available = open.length > 0 ? open : honest
+  const reachable = open.length > 0 ? open : honest
+  const available = easy ? easiest(categoryId, judge, reachable) : reachable
   const weight = (letter: string) => letterWeight(judge.known(categoryId, letter), judge.edge) * (judge.pull?.(categoryId, letter) ?? 1)
   return pickWeighted(rng, available, weight) ?? available[0] ?? 'A'
+}
+
+/** Les `EASY_LETTERS` lettres les plus fournies en mots connus, à égalité dans l'ordre du dictionnaire. */
+function easiest(categoryId: string, judge: Judge, letters: readonly string[]): readonly string[] {
+  return [...letters].sort((a, b) => judge.known(categoryId, b) - judge.known(categoryId, a)).slice(0, EASY_LETTERS)
 }
 
 /**
@@ -299,7 +314,7 @@ function lockOf(run: Run, judge: Judge): Set<string> {
  * player passed. When a category has nothing else left, the
  * lock gives way rather than leaving it undrawable.
  */
-function drawPrompt(seed: number, drawn: number, categoryIds: readonly string[], judge: Judge, locked: ReadonlySet<string>, previous?: Prompt): Prompt {
+function drawPrompt(seed: number, drawn: number, categoryIds: readonly string[], judge: Judge, locked: ReadonlySet<string>, previous?: Prompt, easy = false): Prompt {
   const skipCategory = previous?.categoryId
   const rng = streamFor(seed, drawn)
   const open = (id: string) => judge.letters(id).filter((letter) => !locked.has(promptKey({ categoryId: id, letter })))
@@ -315,7 +330,7 @@ function drawPrompt(seed: number, drawn: number, categoryIds: readonly string[],
   // la même deux fois de suite ferait croire à une question qui ne passe pas.
   const settled = categoryId === skipCategory && previous ? new Set([...locked, promptKey(previous)]) : locked
 
-  return { categoryId, letter: drawLetter(rng, categoryId, judge, settled) }
+  return { categoryId, letter: drawLetter(rng, categoryId, judge, settled, easy) }
 }
 
 /**
@@ -323,7 +338,7 @@ function drawPrompt(seed: number, drawn: number, categoryIds: readonly string[],
  * so Divination can show it and `advance` is bound to deal that very one.
  */
 export function nextPrompt(run: Run, judge: Judge): Prompt {
-  return drawPrompt(run.seed, run.drawn, run.categoryIds, judge, lockOf(run, judge), run.prompt)
+  return drawPrompt(run.seed, run.drawn, run.categoryIds, judge, lockOf(run, judge), run.prompt, run.drawn < (run.easyDraws ?? 0))
 }
 
 /** The run moved on to a new prompt: the one it leaves is settled, and the next is drawn and remembered. */
@@ -413,12 +428,14 @@ export interface CreateRunInput {
   shared?: boolean
   /** See `Run.bonusWeight`. */
   bonusWeight?: number
+  /** See `Run.easyDraws` ; une partie partagée prend sinon `run.easyOpening` de ses réglages. */
+  easyDraws?: number
   /** Les réglages figés d'une partie partagée ; ceux de l'appareil sinon. */
   tuning?: RunTuning
 }
 
-export function createRun({ seed, mode = 'solo', categoryIds, avoid = [], powers = [], taught = [], shared = false, bonusWeight = 1, tuning = runTuning() }: CreateRunInput, judge: Judge): Run {
-  const prompt = drawPrompt(seed, 0, categoryIds, judge, new Set(avoid))
+export function createRun({ seed, mode = 'solo', categoryIds, avoid = [], powers = [], taught = [], shared = false, bonusWeight = 1, tuning = runTuning(), easyDraws = shared ? tuning['run.easyOpening'] : 0 }: CreateRunInput, judge: Judge): Run {
+  const prompt = drawPrompt(seed, 0, categoryIds, judge, new Set(avoid), undefined, easyDraws > 0)
   return {
     seed,
     tuning,
@@ -433,6 +450,7 @@ export function createRun({ seed, mode = 'solo', categoryIds, avoid = [], powers
     dealt: [promptKey(prompt)],
     settled: [],
     shared,
+    ...(easyDraws > 0 ? { easyDraws } : {}),
     bonusWeight,
     found: [],
     used: [],

@@ -96,7 +96,12 @@ export const DUEL_GRACE_SECONDS = D['duel.grace']
  * chaque joueur assis les connaît — une version livrée plus ancienne rejouerait
  * le journal sans eux, et sa partie divergerait.
  */
-export const DUEL_RULES = 3
+export const DUEL_RULES = 4
+/**
+ * Règles 4 : chaque manche tire une lettre facile (`EASY_LETTERS`), et le passe
+ * devient gratuit passé `duel.freePassAfter` secondes de tour (`passCost`).
+ */
+export const DUEL_EASY_RULES = 4
 /** Les premières règles qui lisent les réglages figés de la table. */
 export const DUEL_TUNED_RULES = 3
 /**
@@ -353,7 +358,8 @@ function drawPrompt(duel: Duel, judge: Judge, round: number, except?: string): P
   const categoryId = candidates[Math.floor(rng.next() * candidates.length)] ?? duel.picks[0] ?? ''
   // Le même verrou qu'en partie seule : un couple qui n'a pas assez de mots
   // connus ne revient pas dans le duel.
-  const letter = createRun({ seed: mix(duel.seed, round, 0x85ebca6b), categoryIds: [categoryId], avoid: duel.dealt }, judge).prompt.letter
+  const easyDraws = (duel.rules ?? 1) >= DUEL_EASY_RULES ? 1 : 0
+  const letter = createRun({ seed: mix(duel.seed, round, 0x85ebca6b), categoryIds: [categoryId], avoid: duel.dealt, easyDraws }, judge).prompt.letter
   return { categoryId, letter }
 }
 
@@ -539,13 +545,21 @@ export function echoWord(duel: Duel, index: number, raw: string, judge: Judge, a
  * Quand tous les vivants l'ont refusé, la manche est échouée et la main
  * revient à l'ouvreur avec un couple neuf.
  */
+/** Ce que coûte un passe à cette heure : rien après `duel.freePassAfter` s de tour (règles 4). */
+export function passCost(duel: Duel, at: number): number {
+  const t = tuningOf(duel)
+  const turn = duel.turn
+  if ((duel.rules ?? 1) >= DUEL_EASY_RULES && turn && at - turn.startedAt >= t['duel.freePassAfter']) return 0
+  return t['duel.passPenalty']
+}
+
 export function passTurn(duel: Duel, judge: Judge, at: number): Duel {
   const turn = duel.turn
   if (duel.phase !== 'play' || !turn) return duel
   const player = duel.players[turn.player]
   if (!player) return duel
   const left = reserveSeconds(duel, turn.player, at)
-  const penalty = tuningOf(duel)['duel.passPenalty']
+  const penalty = passCost(duel, at)
   if (left < penalty) return duel
   const declined = [...turn.declined, turn.player]
   const players = replace(duel.players, turn.player, {

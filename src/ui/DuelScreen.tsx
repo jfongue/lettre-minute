@@ -17,6 +17,7 @@ import {
 import {
   timeBonusFactor,
   tuningOf,
+  passCost,
   draftShape,
   duelRanking,
   reserveSeconds,
@@ -835,8 +836,9 @@ export function Play({ table }: { table: DuelTable }) {
   const turn = duel.turn
   const clockAt = table.at
   const seconds = reserveOf(duel, me, clockAt)
-  // Le passe se paie 5 s : sous la pénalité, le bouton ne s'offre plus.
-  const canPass = mine && seconds >= tuningOf(duel)['duel.passPenalty']
+  // Sous le prix du passe, le bouton ne s'offre plus ; passé un temps, il est gratuit.
+  const passPrice = passCost(duel, clockAt)
+  const canPass = mine && seconds >= passPrice
   const critical = mine && seconds <= LOW_SECONDS && !frozen
   const urgent = mine && seconds <= 10
   const shown = Math.ceil(seconds)
@@ -1041,7 +1043,7 @@ export function Play({ table }: { table: DuelTable }) {
                   table.pass()
                 }}
               >
-                {t.run.skip(tuningOf(duel)['duel.passPenalty'])}
+                {passPrice > 0 ? t.run.skip(passPrice) : t.run.skipFree}
               </button>
               <button type="submit" className={`btn btn--blue${canValidate ? ' duel-armed' : ''}`} disabled={!canValidate}>
                 {t.run.submit}

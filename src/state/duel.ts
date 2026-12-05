@@ -21,6 +21,7 @@ import {
   DUEL_RULES,
   DUEL_TUNED_RULES,
   tuningOf,
+  passCost,
   type BotProfile,
   type Duel,
   type DuelReward,
@@ -1139,7 +1140,7 @@ export function useDuelTable({ lang, mode, join = null, onExit, onProfile, quick
 
   const pass = useCallback(() => {
     if (!duel || !myTurn) return
-    if (reserveSeconds(duel, myIndex, at) < tuningOf(duel)['duel.passPenalty']) return
+    if (reserveSeconds(duel, myIndex, at) < passCost(duel, at)) return
     void post({ seat: myIndex, kind: 'pass', payload: '' })
   }, [at, duel, myIndex, myTurn, post])
 

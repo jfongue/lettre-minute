@@ -108,6 +108,7 @@ export const pt: Messages = {
     placeholderLast: (letter) => `uma palavra que termina em ${letter}…`,
     fieldLabelLast: (letter, category) => `Palavra que termina em ${letter}, categoria ${category}`,
     skip: (seconds) => `Pular −${seconds} s`,
+    skipFree: 'Pular · grátis',
     submit: 'Validar',
     secondsUnit: 's',
     approximate: 'grafia aproximada',

@@ -112,8 +112,10 @@ describe('le rejeu', () => {
     const picks = draftMoves()
     const opened = settle(replay(setup, picks, judge).duel, judge, 1e9)
     const short: DuelMove = { seq: 5, seat: opened.turn!.player, kind: 'pass', payload: '', at: opened.turn!.startedAt + DUEL_RESERVE_SECONDS - 2 }
-    const after = replay(setup, [...picks, short], judge)
-    expect(after.duel).toEqual(replay(setup, picks, judge).duel)
+    // Règles 3 : au-delà de quinze secondes, les règles 4 l'offriraient.
+    const old: DuelSetup = { ...setup, rules: 3 }
+    const after = replay(old, [...picks, short], judge)
+    expect(after.duel).toEqual(replay(old, picks, judge).duel)
     expect(after.facts.some((fact) => fact.kind === 'passed')).toBe(false)
   })
 

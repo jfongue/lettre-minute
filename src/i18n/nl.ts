@@ -107,6 +107,7 @@ export const nl: Messages = {
     placeholderLast: (letter) => `een woord dat op ${letter} eindigt…`,
     fieldLabelLast: (letter, category) => `Woord dat op ${letter} eindigt, categorie ${category}`,
     skip: (seconds) => `Overslaan −${seconds} s`,
+    skipFree: 'Overslaan · gratis',
     submit: 'Bevestigen',
     secondsUnit: 's',
     approximate: 'bijna goed gespeld',

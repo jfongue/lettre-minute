@@ -573,7 +573,7 @@ propre téléphone.
   donc en fonction de la graine, des coups et de leurs heures seules. Les
   règles : une manche est un couple, la main avance à chaque fin de tour, le
   couple est hérité jusqu'à ce qu'il soit validé ou refusé par tous les vivants,
-  chacun ne brûle sa réserve de 30 s que pendant son tour, et la main n'arrive
+  chacun ne brûle sa réserve (60 s depuis 0139, `duel.reserve`) que pendant son tour, et la main n'arrive
   jamais avec moins d'une seconde (`DUEL_FLOOR_SECONDS`). Un mot juste resté
   dans le champ à zéro se joue tout seul et sauve son joueur (`hold`, puis
   `DUEL_GRACE_SECONDS` de marge pour le réseau). Le temps est la seule monnaie :
@@ -732,6 +732,13 @@ propre téléphone.
   les garde au salon, et la table joue au lancement les plus anciennes de ses
   joueurs humains (`duel_tables.rules`) — une règle de duel nouvelle monte
   `DUEL_RULES` et passe par ce même verrou.
+- **Duels et défis plus faciles** (0139, règles 4) : une manche de duel tire
+  sa lettre parmi les `EASY_LETTERS` (cinq) de sa catégorie qui ont le plus de
+  mots connus, et le passe y est gratuit après `duel.freePassAfter` (15 s) de
+  tour (`passCost`) ; les trois premiers couples d'un défi aussi
+  (`run.easyOpening`, figé dans `challenges.tuning`, 0 pour un défi d'avant,
+  une partie seule, le défi du moment ou une file classée). Le dictionnaire
+  seul en décide, jamais la foule : le tirage reste rejouable.
 - **Un duel qui s'éternise s'use, sans le dire** (`timeBonusFactor`) : passé
   trois minutes de jeu, tout le temps rendu — palier d'un mot, mot bonus,
   mort — baisse linéairement jusqu'à zéro trois minutes plus tard ; les

@@ -44,6 +44,7 @@ const SPEC = {
   'run.rarityPoints': [20, 0, 200, 'int'],
   'run.comboStep': [0.1, 0, 1],
   'run.comboMax': [9, 0, 50, 'int'],
+  'run.easyOpening': [0, 0, 20, 'int'],
 
   // --------------------------------------------- le duel, figé avec sa table
   'duel.reserve': [30, 10, 120],
@@ -62,6 +63,7 @@ const SPEC = {
   'duel.fadeSeconds': [180, 10, 1800],
   'duel.pickSeconds': [10, 3, 60],
   'duel.xpBonus': [100, 0, 1000, 'int'],
+  'duel.freePassAfter': [15, 0, 120],
 
   // --------------------------------------------------- l'appareil, au lancement
   'xp.perPoint': [1, 0, 10],

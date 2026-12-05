@@ -108,6 +108,7 @@ export const es: Messages = {
     placeholderLast: (letter) => `una palabra que termina en ${letter}…`,
     fieldLabelLast: (letter, category) => `Palabra que termina en ${letter}, categoría ${category}`,
     skip: (seconds) => `Saltar −${seconds} s`,
+    skipFree: 'Saltar · gratis',
     submit: 'Validar',
     secondsUnit: 's',
     approximate: 'ortografía aproximada',

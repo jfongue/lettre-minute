@@ -113,6 +113,7 @@ export const en: Messages = {
     placeholderLast: (letter) => `a word ending with ${letter}…`,
     fieldLabelLast: (letter, category) => `Word ending with ${letter}, category ${category}`,
     skip: (seconds) => `Skip −${seconds} s`,
+    skipFree: 'Skip · free',
     submit: 'Enter',
     secondsUnit: 's',
     approximate: 'close spelling',

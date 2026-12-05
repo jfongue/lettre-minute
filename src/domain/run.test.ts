@@ -6,6 +6,7 @@ import {
   celerityDue,
   CLEAN_MIN_WORDS,
   createRun,
+  EASY_LETTERS,
   inspect,
   letterShares,
   letterWeight,
@@ -30,6 +31,7 @@ import { FLAWLESS_STREAK, type PowerId } from './powers'
 import { buildWordPack, commonWord, findWord, lettersWithEnough, mirrorPack, type WordPack } from './words'
 import { ENDURANCE_TIME_BONUS, MODE_SECONDS, RACE_WORDS, RECALL_SECONDS } from './modes'
 import { compactWord } from './text'
+import { runTuning } from './tuning'
 
 /** A pack with enough words per letter that every letter can be prompted. */
 function packOf(categoryId: string, words: readonly string[]): WordPack {
@@ -687,5 +689,35 @@ it('renversé : la question contraint la dernière lettre, pas la première', ()
 
     expect(inspect(run, `Animal0${letter}`, reversed).kind).toBe('accepted')
     expect(inspect(run, `${letter}nimal0`, reversed).kind).toBe('wrong-letter')
+  })
+})
+
+describe('les couples faciles', () => {
+  // Chaque lettre a d'autant plus de mots connus qu'elle vient tôt : A, B, C, D, E sont les cinq faciles.
+  const known = (letter: string) => 100 - LETTERS.indexOf(letter) * 5
+  const graded: Judge = { ...judge, known: (_id, letter) => known(letter) }
+  const easy = new Set(LETTERS.slice(0, EASY_LETTERS))
+
+  it('ouvrent un défi sur ses trois premiers couples, puis le tirage reprend', () => {
+    const tuning = { ...runTuning({}), 'run.easyOpening': 3 }
+    const later = new Set<string>()
+    for (let seed = 1; seed <= 40; seed++) {
+      let run = createRun({ seed, categoryIds: ['animaux', 'pays'], shared: true, tuning }, graded)
+      for (let at = 1; at <= 3; at++) {
+        expect(easy.has(run.prompt.letter), `${seed}:${at} ${run.prompt.letter}`).toBe(true)
+        run = skip(run, graded, at)
+      }
+      later.add(run.prompt.letter)
+    }
+    expect([...later].some((letter) => !easy.has(letter))).toBe(true)
+  })
+
+  it('ne touchent ni une partie seule, ni un défi d’avant (sans la clé)', () => {
+    const seen = new Set<string>()
+    for (let seed = 1; seed <= 60; seed++) {
+      seen.add(createRun({ seed, categoryIds: ['animaux'] }, graded).prompt.letter)
+      seen.add(createRun({ seed, categoryIds: ['animaux'], shared: true, tuning: runTuning({}) }, graded).prompt.letter)
+    }
+    expect([...seen].some((letter) => !easy.has(letter))).toBe(true)
   })
 })
