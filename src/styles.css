@@ -12503,7 +12503,8 @@ ligne, et se referme par une seconde tape. */
 }
 
 .standing--me .challenge-seat-state {
-  color: var(--blue);
+  /* Le bleu seul passe sous 4,5:1 sur le fond sombre : tiré vers l'encre, il tient dans les deux thèmes. */
+  color: color-mix(in srgb, var(--blue) 70%, var(--ink));
   font-weight: 700;
 }
 

@@ -80,7 +80,15 @@ export function ChallengeInvite({ preview, locale, busy, message, onAccept, onLa
           <>
             <ChallengePodium
               eyebrow={t.openChallenge.seats(preview.players, hoursLeft(preview.expiresAt))}
-              title={target !== null ? t.openChallenge.toBeat(formatNumber(t, shown)) : t.openChallenge.first}
+              title={
+                // Once the standings are read, the line names who leads them, as the board does:
+                // the owner's score alone would sit under a higher one.
+                board?.[0]
+                  ? t.openChallenge.lobby.leads(board[0].name ?? t.openChallenge.anonymous, formatNumber(t, board[0].score))
+                  : target !== null
+                    ? t.openChallenge.toBeat(formatNumber(t, shown))
+                    : t.openChallenge.first
+              }
               rows={(board ?? []).slice(0, PODIUM_ROWS).map((row) => ({
                 key: `${row.rank}-${row.name ?? ''}`,
                 rank: row.rank,
