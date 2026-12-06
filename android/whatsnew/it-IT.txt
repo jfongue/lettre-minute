@@ -1,3 +1,5 @@
-• Tutte le parole aggiunte dalla community sono di nuovo giocabili
-• La sfida del momento di domenica 6 dicembre è una corsa: dieci parole giuste, il più in fretta possibile
+• Sfida amici e parenti con un semplice link: dal riepilogo, fino a 30 giocatori per sfida
+• Nuova modalità «Focus» nella sfida del momento: una sola categoria per tutta la partita
+• Duelli più facili: lettere più semplici e passo gratuito dopo 15 s di riflessione
+• Premium: tre categorie in anteprima, Mobili e oggetti grandi, Dispositivi elettronici e Fiumi, mari e montagne
 • Correzioni di bug

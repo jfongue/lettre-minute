@@ -1,3 +1,5 @@
-• Todas as palavras adicionadas pela comunidade voltaram a ser jogáveis
-• O desafio do momento do domingo, 6 de dezembro, é uma corrida: dez palavras certas, o mais rápido possível
+• Desafie amigos e família com um simples link: direto do resumo, até 30 jogadores por desafio
+• Novo modo "Foco" no desafio do momento: uma só categoria durante a partida toda
+• Duelos mais fáceis: letras mais simples e pular de graça após 15 s de reflexão
+• Premium: três categorias em pré-estreia, Móveis e objetos grandes, Aparelhos eletrônicos e Rios, mares e montanhas
 • Correções de bugs
