@@ -83,3 +83,50 @@ begin
   );
 end;
 $$;
+
+-- Les notifications d'un défi ouvert, pour un défi qu'on partage avant d'y
+-- jouer : le chef apprend la première arrivée même sans avoir joué — c'est
+-- elle qui le fait revenir —, et elles se font plus rares. Un joueur n'en
+-- reçoit qu'une toutes les six heures par défi (une par heure avant), et
+-- trois par jour de Paris tous défis confondus : un joueur de dix défis ne
+-- reçoit pas dix notifications.
+create or replace function public.queue_open_challenge_pushes() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare
+  v_challenge public.challenges;
+  v_first boolean;
+  v_day timestamptz := date_trunc('day', now() at time zone 'Europe/Paris') at time zone 'Europe/Paris';
+begin
+  select * into v_challenge from public.challenges where id = new.challenge_id;
+  if not coalesce(v_challenge.open, false) then
+    return new;
+  end if;
+  -- La première partie d'un autre que le chef.
+  v_first := v_challenge.owner is not null and new.player_id <> v_challenge.owner and not exists (
+    select 1 from public.challenge_players
+     where challenge_id = new.challenge_id and played_at is not null
+       and player_id not in (new.player_id, v_challenge.owner)
+  );
+
+  insert into public.push_outbox (player_id, kind, challenge_id, actor)
+  select cp.player_id,
+         case when v_first and cp.player_id = v_challenge.owner then 'joined' else 'passed' end,
+         new.challenge_id,
+         new.player_id
+    from public.challenge_players cp
+   where cp.challenge_id = new.challenge_id
+     and cp.player_id <> new.player_id
+     and ((v_first and cp.player_id = v_challenge.owner) or (cp.played_at is not null and cp.score < new.score))
+     and not exists (select 1 from public.bots b where b.id = cp.player_id)
+     and not exists (
+       select 1 from public.push_outbox o
+        where o.challenge_id = new.challenge_id and o.player_id = cp.player_id
+          and o.kind in ('joined', 'passed') and o.created_at > now() - interval '6 hours'
+     )
+     and (select count(*) from public.push_outbox o
+           where o.player_id = cp.player_id and o.kind in ('joined', 'passed') and o.created_at >= v_day) < 3;
+  return new;
+exception when others then
+  return new;
+end;
+$$;

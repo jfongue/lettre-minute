@@ -561,7 +561,10 @@ propre téléphone.
   (`catchUpLostRuns`), graine à 0 : l'historique ne la garde pas. Le suivi
   d'usage garde de même son lot quand le serveur est trop chargé.
 - **Une partie de défi ne passe jamais par `pushRun`** : `pushChallengeRun`
-  l'envoie à son défi, hors classements et hors rareté, et
+  l'envoie à son défi, hors classements et hors rareté — et, comme une partie
+  seule, la garde sur l'appareil quand le serveur ne répond pas
+  (`loadUnsentChallengeRuns`, renvoyée avec `flushUnsentRuns`) ; jusque-là,
+  `fetchChallenge` la tient pour jouée, pour qu'elle ne se rejoue pas, et
   `applyChallengeRun` ne touche ni au record ni à `lastPrompts`.
 
 - **Une partie de duel n'est qu'un journal de coups datés** (`src/domain/duelLog.ts`) :
@@ -630,7 +633,9 @@ propre téléphone.
   (`challengesShown`), et leur bilan n'offre pas de revanche (un défi entre
   amis). La fusion d'un anonyme garde ses places de défi
   (`complete_merge`, 0133). Pushs `joined` (première arrivée, au chef) et
-  `passed` (dépassé), un par heure et par défi au plus — la fonction Edge
+  `passed` (dépassé) — le chef apprend la première arrivée même sans avoir
+  joué, et un joueur n'en reçoit qu'un toutes les six heures par défi et trois
+  par jour de Paris tous défis confondus (0140) — la fonction Edge
   `push` doit être redéployée avec la migration. L'image de résultat se dessine
   sur un canvas (`resultCard.ts`), ne nomme aucun mot d'un défi, et part par le
   plugin natif `ShareImage` (pas de module Filesystem). L'aperçu d'un lien
