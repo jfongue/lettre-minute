@@ -16,6 +16,7 @@ import { AchievementsPanel } from '../ui/AchievementsPanel'
 import { ChallengeNotice } from '../ui/ChallengeHome'
 import { ChallengePowers } from '../ui/ChallengePowers'
 import { ChallengeView } from '../ui/ChallengeScreen'
+import { ChallengeQr } from '../ui/ChallengeShare'
 import { ChallengeInvite } from '../ui/ChallengeInvite'
 import { OpenChallengeContext } from '../ui/share'
 import { guestDetail } from '../state/openChallenge'
@@ -473,6 +474,7 @@ function player(
     me: false,
     bot: false,
     anonymous: false,
+    playing: false,
     playedAt: words ? Date.now() - HOUR : null,
     score: list.reduce((sum, word) => sum + word.points, 0),
     skips: 1,
@@ -501,6 +503,8 @@ function challenge(state: 'to-play' | 'waiting' | 'finished'): ChallengeDetail {
     player('lea', 'Léa', avatarOf(12, 'rouge', 'jaune', 'bleu'), LEA, { skips: 0 }),
     player('tom', 'Tom', avatarOf(31, 'jaune', 'noir', 'rouge'), TOM, { skips: 5, bestCombo: 2 }),
     player('ines', 'Inès', avatarOf(47, 'vert', 'creme', 'rose'), state === 'finished' ? LEA.slice(1) : null),
+    // Under way while the others read the lobby: « en partie ».
+    ...(state === 'finished' ? [] : [player('sam', 'Sam', avatarOf(5, 'bleu', 'jaune', 'noir'), null, { playing: true })]),
   ]
   return {
     id: `debug-${state}`,
@@ -516,7 +520,8 @@ function challenge(state: 'to-play' | 'waiting' | 'finished'): ChallengeDetail {
     powersAllowed: true,
     name: null,
     open: false,
-    code: null,
+    // A code already given: the sheet builds its link without asking the server.
+    code: 'K7PQ2R',
     players,
     reactions:
       state === 'finished'
@@ -2484,6 +2489,24 @@ const SCENARIOS: readonly Scenario[] = [
     how: 'Invité, pas encore joué',
     phase: 'home',
     render: (back) => <ChallengeView detail={challenge('to-play')} onPlay={back} onRematch={() => later(false)} onReact={() => later(true)} onBack={back} onChanged={noop} />,
+  },
+  {
+    id: 'challenge-share',
+    group: 'Défi entre amis',
+    title: 'Défi créé : la feuille de partage',
+    how: '« Défier mes amis » au bilan, ou « Lancer sans ami »',
+    phase: 'home',
+    render: (back) => (
+      <ChallengeView detail={{ ...challenge('to-play'), owned: false }} sharing onPlay={back} onRematch={() => later(false)} onReact={() => later(true)} onBack={back} onChanged={noop} />
+    ),
+  },
+  {
+    id: 'challenge-qr',
+    group: 'Défi entre amis',
+    title: 'QR code du défi',
+    how: 'Feuille de partage, « QR code »',
+    phase: 'home',
+    render: (back) => <ChallengeQr link="https://jfongue.github.io/lettre-minute/invite.html?d=K7PQ2R" onClose={back} />,
   },
   {
     id: 'challenge-waiting',

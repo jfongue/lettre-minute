@@ -1863,6 +1863,8 @@ export interface ChallengePlayer extends ChallengeEntry {
   bot: boolean
   /** No named account yet: shown as « Anonyme » to everyone (0133). */
   anonymous: boolean
+  /** Launched their run less than two minutes ago and not sent it yet (0140); false before it. */
+  playing: boolean
 }
 
 export const REACTIONS = ['👏', '😂', '😮', '🔥', '❤️', '🏆'] as const
@@ -2007,6 +2009,7 @@ export function fetchChallenge(id: string): Promise<ChallengeDetail | null> {
         bot: player.bot === true,
         anonymous: player.anonymous === true,
         playedAt: player.played_at ? time(player.played_at) : null,
+        playing: player.playing === true,
         score: Number(player.score) || 0,
         skips: Number(player.skips) || 0,
         bestCombo: Number(player.best_combo) || 0,
@@ -2056,6 +2059,13 @@ export function createOpenChallenge(
     if (error || typeof row?.id !== 'string' || typeof row.code !== 'string') return null
     return { id: row.id, code: row.code }
   }, null)
+}
+
+/** Tells the challenge's lobby the player's run is under way (0140); nothing happens before it. */
+export function beginChallenge(id: string): Promise<void> {
+  return guard(async () => {
+    await supabase!.rpc('challenge_begin', { p_challenge: id })
+  }, undefined)
 }
 
 /** The challenge's link code, which opens it to whoever has the link; null once it is over, or offline. */

@@ -31,6 +31,7 @@ function seat(id: string, score: number | null, me = false): ChallengePlayer {
     me,
     bot: false,
     anonymous: false,
+    playing: false,
     playedAt: score === null ? null : 1,
     score: score ?? 0,
     skips: 0,

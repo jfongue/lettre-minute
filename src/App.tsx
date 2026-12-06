@@ -6,6 +6,7 @@ import {
   cancelSubmission,
   correctSubmission,
   createChallenge,
+  beginChallenge,
   createOpenChallenge,
   fetchChallengePreview,
   joinChallenge,
@@ -513,6 +514,8 @@ setMenuPage(null)
   // the friend picker that starts one, and the power pick before a run.
   const [challenges, setChallenges] = useState<ChallengeSummary[] | null>(null)
   const [challengeOpen, setChallengeOpen] = useState<string | null>(null)
+  /** The challenge just made from a summary, whose sheet opens with it. */
+  const [challengeSharing, setChallengeSharing] = useState<string | null>(null)
   const [creating, setCreating] = useState<{
     busy: boolean
     message: string | null
@@ -1736,9 +1739,11 @@ setStartedAt((at) => at ?? Date.now())
       rememberMultiplayer()
       setPicking(null)
       setChallengeOpen(null)
+      setChallengeSharing(null)
       setMenuPage(null)
       setPlayed(detail)
       setRunLang(detail.lang)
+      void beginChallenge(detail.id)
       dispatch({ type: 'play' })
       setBoardsBefore(null)
       setBoardsAfter(null)
@@ -1865,6 +1870,12 @@ setStartedAt((at) => at ?? Date.now())
       if (!detail) return setCreating({ busy: false, message: t.challenge.createFailed, rules, friends })
       setCreating(null)
       refreshChallenges()
+      // Nobody invited: the link has to go out first, and the run waits on its sheet.
+      if (friends.length === 0) {
+        setChallengeSharing(detail.id)
+        setChallengeOpen(detail.id)
+        return
+      }
       startChallenge(detail)
     },
     [lang, refreshChallenges, startChallenge, t],
@@ -1886,19 +1897,19 @@ setStartedAt((at) => at ?? Date.now())
 
   /**
    * « Défier mes amis » from a run's summary (0133): a new open challenge on
-   * the player's own categories, played at once; its link is shared from its
-   * board once the run is in.
+   * the player's own categories, opened on its sheet to share; the run waits
+   * for the player, from the sheet or the lobby.
    */
   const challengeFromRun = useCallback(async () => {
     const seed = Date.now() >>> 0
     const opened = await createOpenChallenge(lang, seed, challengeLineup(seed, lang), false, '')
-    const detail = opened ? await fetchChallenge(opened.id) : null
-    if (!detail) return false
+    if (!opened) return false
     dispatch({ type: 'home' })
     refreshChallenges()
-    startChallenge(detail)
+    setChallengeSharing(opened.id)
+    setChallengeOpen(opened.id)
     return true
-  }, [challengeLineup, lang, refreshChallenges, session.profile, startChallenge])
+  }, [challengeLineup, lang, refreshChallenges])
 
   // A link's card waits for the home screen, past the first lesson: the
   // challenge it names is then read, under the public key if need be.
@@ -2448,6 +2459,7 @@ setStartedAt((at) => at ?? Date.now())
 
   const leaveChallenge = () => {
     setChallengeOpen(null)
+    setChallengeSharing(null)
     refreshChallenges()
   }
   const myName = account && !account.anonymous ? account.name : null
@@ -2634,6 +2646,7 @@ setStartedAt((at) => at ?? Date.now())
             onPlay={startChallenge}
             onRematch={rematch}
             onBack={leaveChallenge}
+            sharing={challengeSharing === challengeOpen}
           />
         </ScreenBoundary>
       )}

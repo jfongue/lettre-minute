@@ -7515,14 +7515,6 @@ rien d’autre — aucun point, aucune rareté ne bouge. */
   font-variant-numeric: tabular-nums;
 }
 
-/* Le lien et les amis côte à côte, dès que la largeur le permet. */
-.challenge-bring {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-  gap: 0.6rem;
-  align-items: start;
-}
-
 /* Complet ou fini : la carte invite à lancer le sien, sur les mêmes catégories. */
 .challenge-invite-own {
   margin: 0;
@@ -12475,5 +12467,326 @@ ligne, et se referme par une seconde tape. */
   .queue-pill__dots i {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+  }
+}
+
+/* ------------------------------------------------- le salon d'un défi - */
+/* Le tableau d'un défi, avant comme après sa propre partie : qui mène, le
+   classement, puis les places qui n'ont pas joué — en partie, ou seulement
+   assises. La partie du joueur et le partage restent au pied de l'écran. */
+.challenge-lead {
+  gap: 0.2rem;
+}
+
+.challenge-lead-title {
+  font-size: clamp(1.6rem, 7.5vw, 2.1rem);
+  font-weight: 800;
+  line-height: 1.05;
+}
+
+.challenge-arrival {
+  padding: 0.55rem 0.8rem;
+  background: var(--green);
+  color: var(--cream);
+  font-weight: 600;
+  animation: rise-in 240ms var(--ease-out) both;
+}
+
+.standing--waiting .rank {
+  color: var(--ink-faint);
+}
+
+.challenge-seat-state {
+  font-size: 0.85rem;
+  color: var(--ink-faint);
+  white-space: nowrap;
+}
+
+.standing--me .challenge-seat-state {
+  color: var(--blue);
+  font-weight: 700;
+}
+
+.challenge-seat-state--playing {
+  color: var(--red);
+  font-weight: 700;
+}
+
+.challenge-seat-state--playing .live-dot {
+  background: var(--red);
+}
+
+.challenge-foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.6rem;
+  margin-inline: calc(-1 * var(--gutter));
+  padding: 0.8rem var(--gutter) max(0.8rem, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--rule);
+  background: var(--paper);
+}
+
+.challenge-foot .btn--play {
+  gap: 0.6rem;
+  padding-inline: 0.8rem;
+  font-size: 0.95rem;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.challenge-foot--share {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.challenge-foot-share {
+  width: 3.6rem;
+  padding: 0;
+}
+
+.share-glyph {
+  width: 1.4rem;
+  height: 1.4rem;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+/* La feuille de partage : le lien à copier, les applis, le QR, les amis. */
+.challenge-share-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  align-items: end;
+  justify-items: center;
+}
+
+.challenge-share-scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--scrim);
+  animation: fade 200ms var(--ease-out) both;
+}
+
+.challenge-share {
+  position: relative;
+  display: grid;
+  gap: 1rem;
+  width: min(30rem, 100%);
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
+  padding: 1.3rem var(--gutter) max(1.2rem, env(safe-area-inset-bottom));
+  border-top: 3px solid var(--ink);
+  background: var(--paper);
+  animation: share-rise 320ms var(--ease-out) both;
+}
+
+@keyframes share-rise {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+.challenge-share-head {
+  gap: 0.3rem;
+}
+
+.challenge-share-ready {
+  color: var(--green);
+}
+
+.challenge-share-title {
+  font-size: clamp(1.5rem, 7vw, 1.9rem);
+  font-weight: 800;
+  line-height: 1.05;
+}
+
+.challenge-share-link {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.4rem 0.4rem 0.4rem 0.75rem;
+  border: var(--line) solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.challenge-share-glyph {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.challenge-share-url {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.challenge-share-copy {
+  min-height: 2.75rem;
+  padding-inline: 1rem;
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.challenge-share-targets {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.9rem 0.4rem;
+}
+
+.challenge-target {
+  appearance: none;
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.challenge-target-mark {
+  display: grid;
+  place-items: center;
+  width: 3.4rem;
+  height: 3.4rem;
+  border: var(--line) solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  color: #fff;
+  transition: transform 120ms var(--ease-out), box-shadow 120ms var(--ease-out);
+}
+
+.challenge-target:active .challenge-target-mark {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--ink);
+}
+
+.challenge-target:focus-visible {
+  outline: none;
+}
+
+.challenge-target:focus-visible .challenge-target-mark {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.challenge-target-mark svg {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+
+.challenge-target-label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Les couleurs des applis disent laquelle est laquelle ; le reste, celles du jeu. */
+.challenge-target--whatsapp .challenge-target-mark { background: #1f9e4f; }
+.challenge-target--messenger .challenge-target-mark { background: #0866ff; }
+.challenge-target--sms .challenge-target-mark { background: var(--green); }
+.challenge-target--telegram .challenge-target-mark { background: #1d84b8; }
+.challenge-target--discord .challenge-target-mark { background: #5865f2; }
+.challenge-target--qr .challenge-target-mark { background: var(--black); color: var(--yellow); }
+.challenge-target--friends .challenge-target-mark { background: var(--yellow); color: #151515; }
+.challenge-target--more .challenge-target-mark { background: var(--paper-2); color: var(--ink); }
+
+.challenge-share-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+/* Deux boutons côte à côte sur 375 px : la taille du bouton Jouer ferait passer « Voir le salon » sur deux lignes. */
+.challenge-share-actions .btn {
+  padding-inline: 0.6rem;
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+/* Le QR, plein écran : un téléphone tendu à l'ami d'à côté. */
+.challenge-qr {
+  position: fixed;
+  inset: 0;
+  z-index: 31;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 1.4rem;
+  padding: max(1.25rem, env(safe-area-inset-top)) var(--gutter) max(1.25rem, env(safe-area-inset-bottom));
+  background: #151515;
+  color: #f2ecdf;
+  animation: fade 160ms ease both;
+}
+
+.challenge-qr-close {
+  position: absolute;
+  top: max(1rem, env(safe-area-inset-top));
+  left: var(--gutter);
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.challenge-qr-close svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.challenge-qr-title {
+  font-size: clamp(1.6rem, 8vw, 2.2rem);
+  font-weight: 800;
+  text-align: center;
+}
+
+/* Toujours noir sur crème, thème sombre compris : un lecteur de QR veut du contraste. */
+.challenge-qr-code {
+  display: grid;
+  place-items: center;
+  width: min(18rem, 78vw);
+  aspect-ratio: 1;
+  background: #f2ecdf;
+  color: #151515;
+}
+
+.challenge-qr-code svg {
+  width: 100%;
+  height: 100%;
+}
+
+.challenge-qr-link {
+  color: #f7c230;
+  font-weight: 600;
+  text-align: center;
+  word-break: break-all;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .challenge-share,
+  .challenge-arrival {
+    animation: none;
   }
 }

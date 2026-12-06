@@ -74,6 +74,7 @@
     "@supabase/auth-js": "^2.117.0",
     "@supabase/postgrest-js": "^2.117.0",
     "@supabase/realtime-js": "^2.119.2",
+    "qrcode-generator": "2.0.4",
     "react": "^19.2.8",
     "react-dom": "^19.2.8"
   },

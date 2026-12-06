@@ -626,7 +626,36 @@ export async function shareText(text: string): Promise<ShareOutcome> {
 }
 
 /** Our own plugin (`ShareImagePlugin.java`), Android only. */
-const ShareImage = registerPlugin<{ share(options: { png: string; text: string; title: string }): Promise<void> }>('ShareImage')
+const ShareImage = registerPlugin<{
+  share(options: { png: string; text: string; title: string }): Promise<void>
+  apps(options: { packages: string[] }): Promise<{ installed: string[] }>
+  send(options: { package: string; text: string }): Promise<void>
+}>('ShareImage')
+
+/**
+ * Which of these Android packages the phone has (`sms` for its SMS app);
+ * null off the phone, where no app is reached by its package.
+ */
+export async function installedApps(packages: readonly string[]): Promise<ReadonlySet<string> | null> {
+  if (!native) return null
+  try {
+    const { installed } = await ShareImage.apps({ packages: [...packages] })
+    return new Set(installed)
+  } catch {
+    return null
+  }
+}
+
+/** A line of text straight into one app, without the share sheet; false when it could not open. */
+export async function sendToApp(pkg: string, text: string): Promise<boolean> {
+  if (!native) return false
+  try {
+    await ShareImage.send({ package: pkg, text })
+    return true
+  } catch {
+    return false
+  }
+}
 
 /**
  * A result card and its line of text, to the share sheet: the phone's own,

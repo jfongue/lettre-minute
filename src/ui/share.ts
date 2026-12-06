@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react'
-import { settleChallenge } from '../domain/challenge'
+import { settleChallenge, type Standing } from '../domain/challenge'
 import type { RarityTier } from '../domain/rarity'
 import type { Run } from '../domain/run'
 import { formatNumber, type Messages } from '../i18n'
@@ -67,12 +67,18 @@ function cardOf(t: Messages, score: number, line: string, tiers: ResultCard['tie
   }
 }
 
+/** What a challenge's link carries: its text, the link alone, and the sharer's standing once they played. */
+export interface ChallengeMessage {
+  text: string
+  link: string | null
+  mine: { score: number; rank: number; of: number; words: Standing['words'] } | null
+}
+
 /**
- * A challenge's link, with the sharer's own score when they have played and
- * the card of their run; the first share opens the challenge to the link.
- * `picture` false shares the link alone; a finished challenge, the result alone.
+ * The text a challenge goes out with: the sharer's score when they have
+ * played, the link while it runs. The first ask opens the challenge to the link.
  */
-export async function shareChallengeLink(t: Messages, detail: ChallengeDetail, picture: boolean): Promise<ShareFeedback> {
+export async function challengeMessage(t: Messages, detail: ChallengeDetail): Promise<ChallengeMessage | 'closed' | 'failed'> {
   // Once over, its link leads nowhere: the result goes alone.
   const code = detail.finished ? null : (detail.code ?? (await shareChallenge(detail.id)))
   if (!code && !detail.finished) return 'closed'
@@ -80,21 +86,41 @@ export async function shareChallengeLink(t: Messages, detail: ChallengeDetail, p
   if (code && !link) return 'failed'
   const standings = settleChallenge(detail.players)
   const index = standings.findIndex((standing) => detail.players.find((player) => player.me)?.playerId === standing.playerId)
-  const mine = index >= 0 ? standings[index]! : null
-  if (!mine) return link ? send(t.openChallenge.messageFresh(link), null, t.openChallenge.shareLink) : 'closed'
-  const points = formatNumber(t, mine.score)
-  const text = link ? t.openChallenge.message(points, link) : t.openChallenge.messageRun(points)
+  const standing = index >= 0 ? standings[index]! : null
+  if (!standing) return link ? { text: t.openChallenge.messageFresh(link), link, mine: null } : 'closed'
+  const points = formatNumber(t, standing.score)
+  return {
+    text: link ? t.openChallenge.message(points, link) : t.openChallenge.messageRun(points),
+    link,
+    mine: { score: standing.score, rank: index + 1, of: standings.length, words: standing.words },
+  }
+}
+
+/**
+ * A challenge's link to the share sheet, with the card of the sharer's run
+ * when `picture` and they have played; a finished challenge, the result alone.
+ */
+export async function shareChallengeLink(t: Messages, detail: ChallengeDetail, picture: boolean): Promise<ShareFeedback> {
+  const message = await challengeMessage(t, detail)
+  if (typeof message === 'string') return message
+  const { text, mine } = message
+  if (!mine) return send(text, null, t.openChallenge.shareLink)
   const card = picture
     ? cardOf(
         t,
         mine.score,
-        t.openChallenge.card.rank(index + 1, standings.length),
+        t.openChallenge.card.rank(mine.rank, mine.of),
         mine.words.map((word) => ({ tier: word.tier, approximate: word.approximate })),
         null,
         t.openChallenge.card.challengeCall,
       )
     : null
   return send(text, card, t.openChallenge.shareResult)
+}
+
+/** The link alone to the clipboard. */
+export function copyText(text: string): Promise<ShareFeedback> {
+  return copy(text)
 }
 
 const RARE: readonly RarityTier[] = ['rare', 'très rare']

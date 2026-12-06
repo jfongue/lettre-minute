@@ -354,6 +354,34 @@ export function foldStandings(count: number, me: number, friends: readonly numbe
   return rows
 }
 
+/** A seat whose run is not in yet, as the lobby reads it. */
+export interface WaitingSeat {
+  playerId: string
+  playedAt: number | null
+  /** Their run is under way. */
+  playing: boolean
+  me: boolean
+}
+
+/** How many seats still to play a lobby lists before counting the rest. */
+export const WAITING_SHOWN = 6
+
+/**
+ * The seats still to play, under the standings: whoever is playing first,
+ * then the player, then the others in the order they sat; past `max`, the
+ * rest is a count — and the player and those playing are never in it.
+ */
+export function waitingSeats<S extends WaitingSeat>(seats: readonly S[], max = WAITING_SHOWN): { shown: S[]; hidden: number } {
+  const rank = (seat: S) => (seat.playing ? 0 : seat.me ? 1 : 2)
+  const waiting = seats
+    .map((seat, order) => ({ seat, order }))
+    .filter(({ seat }) => seat.playedAt === null)
+    .sort((a, b) => rank(a.seat) - rank(b.seat) || a.order - b.order)
+    .map(({ seat }) => seat)
+  const kept = Math.max(max, waiting.filter((seat) => rank(seat) < 2).length)
+  return { shown: waiting.slice(0, kept), hidden: Math.max(0, waiting.length - kept) }
+}
+
 /** Where the player's friends stand, for `foldStandings` to keep them in sight. */
 export function friendStandings(standings: readonly { playerId: string }[], friends: ReadonlySet<string>): number[] {
   return standings.flatMap((standing, index) => (friends.has(standing.playerId) ? [index] : []))

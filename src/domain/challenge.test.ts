@@ -21,6 +21,8 @@ import {
   uniqueWords,
   type ChallengeEntry,
   type ChallengeWord,
+  waitingSeats,
+  type WaitingSeat,
 } from './challenge'
 import { NEW_PROFILE } from './progression'
 
@@ -268,5 +270,21 @@ describe('openChallengeNewsDue', () => {
     expect(openChallengeNewsDue(0, false)).toBe(false)
     expect(openChallengeNewsDue(1, false)).toBe(true)
     expect(openChallengeNewsDue(40, true)).toBe(false)
+  })
+})
+
+describe('waitingSeats', () => {
+  const seat = (playerId: string, extra: Partial<WaitingSeat> = {}): WaitingSeat => ({ playerId, playedAt: null, playing: false, me: false, ...extra })
+
+  it('lists who plays, then the player, then the others as they sat, and leaves out who played', () => {
+    const seats = [seat('a'), seat('b', { playedAt: 1 }), seat('me', { me: true }), seat('c', { playing: true }), seat('d')]
+    expect(waitingSeats(seats).shown.map((one) => one.playerId)).toEqual(['c', 'me', 'a', 'd'])
+  })
+
+  it('counts the rest past the limit, never the player nor those playing', () => {
+    const seats = [seat('a'), seat('b'), seat('c', { playing: true }), seat('d', { playing: true }), seat('me', { me: true })]
+    const { shown, hidden } = waitingSeats(seats, 2)
+    expect(shown.map((one) => one.playerId)).toEqual(['c', 'd', 'me'])
+    expect(hidden).toBe(2)
   })
 })

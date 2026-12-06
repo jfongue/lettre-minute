@@ -314,7 +314,8 @@ function Summary({
             {...accountActions}
           />
         )}
-        <RunShare run={run} record={record} />
+        {/* « Défier mes amis » is the one way to share a run: its link leads to a game. */}
+        {!onChallengeFriends && <RunShare run={run} record={record} />}
       </div>
 
       <div className="stack over-actions">

@@ -37,6 +37,7 @@ export function guestDetail(preview: ChallengePreview, avatar: AvatarChoice, run
         me: true,
         bot: false,
         anonymous: true,
+        playing: false,
         playedAt: run ? Date.now() : null,
         score: run?.score ?? 0,
         skips: run?.skips ?? 0,

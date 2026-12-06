@@ -2,7 +2,6 @@ import { useContext, useEffect, useRef, useState, type CSSProperties } from 'rea
 import {
   answersTo,
   awardTrophies,
-  challengeCapacity,
   FOLD_ABOVE,
   friendStandings,
   foldStandings,
@@ -12,6 +11,7 @@ import {
   mostSharedWords,
   settleChallenge,
   uniqueWords,
+  waitingSeats,
   type SettledWord,
   type Standing,
   type TalliedWord,
@@ -20,11 +20,9 @@ import { capitalized } from '../domain/text'
 import { categoryText, formatNumber, useT } from '../i18n'
 import {
   fetchChallenge,
-  inviteToChallenge,
   markChallengeSeen,
   reactInChallenge,
   type ChallengeDetail,
-  type ChallengePlayer,
   type ReactionEmoji,
 } from '../lib/cloud'
 import { clearPushes } from '../lib/native'
@@ -34,7 +32,6 @@ import {
   hideChallengeDetail,
   hoursLeft,
   markRecapRevealed,
-  minutesSince,
   recapRevealed,
   rememberWinner,
   winnerOf,
@@ -42,7 +39,7 @@ import {
 import { Avatar } from './Avatar'
 import { Burst, LetterMark, Shape, TierTag } from './bauhaus'
 import { ChallengeNotice } from './ChallengeHome'
-import { FriendPicker } from './FriendPicker'
+import { ChallengeShare } from './ChallengeShare'
 import { categoryMotif, onTint } from './motifs'
 import { PlayerActionsContext, PlayerName } from './PlayerSheet'
 import { Reactable, useRecapReactions, type RecapReactions } from './Reactions'
@@ -311,115 +308,180 @@ function Chevron({ open }: { open: boolean }) {
   )
 }
 
-/** Who is still to play, and until when. */
-function Pending({ detail }: { detail: ChallengeDetail }) {
-  const t = useT()
-  const waiting = detail.players.filter((player) => player.playedAt === null)
-  if (waiting.length === 0 || detail.finished) return null
-  // An open challenge's seats fill from its link: who has yet to play is no one in particular.
-  if (detail.open && detail.players.length > FOLD_ABOVE) return null
-  return (
-    <section className="stack">
-      <p className="note">{t.challenge.waitingFor(waiting.length, hoursLeft(detail.expiresAt))}</p>
-      <ul className="friends">
-        {waiting.map((player) => (
-          <li key={player.playerId} className="friend challenge-waiting">
-            <Avatar choice={player.avatar} size="sm" />
-            <span className="friend-name">{player.me ? t.challenge.you : player.anonymous ? t.openChallenge.anonymous : player.name}</span>
-            <span className="note">{t.challenge.notYet}</span>
-          </li>
-        ))}
-      </ul>
-    </section>
-  )
-}
-
-/** The leader alone can bring more friends in, while the challenge runs and has seats. */
-function InviteMore({ detail, onChanged }: { detail: ChallengeDetail; onChanged(): void }) {
-  const t = useT()
-  const [open, setOpen] = useState(false)
-  const [busy, setBusy] = useState(false)
-  const [message, setMessage] = useState<string | null>(null)
-  const seats = challengeCapacity(detail.open) - detail.players.length
-  if (!detail.owned || detail.finished || seats <= 0) return null
-
-  return (
-    <>
-      <button type="button" className="btn btn--ghost btn--block" onClick={() => setOpen(true)}>
-        {t.challenge.inviteMore}
-      </button>
-      {message && !open && <p className="note">{message}</p>}
-      {open && (
-        <FriendPicker
-          title={t.challenge.inviteTitle}
-          exclude={detail.players.map((player) => player.playerId)}
-          max={seats}
-          busy={busy}
-          message={message}
-          confirmLabel={t.challenge.inviteSend}
-          onClose={() => setOpen(false)}
-          onConfirm={async (ids) => {
-            setBusy(true)
-            const outcome = await inviteToChallenge(detail.id, ids)
-            setBusy(false)
-            setMessage(t.challenge.invites[outcome])
-            if (outcome === 'sent') {
-              sound.sent()
-              setOpen(false)
-              onChanged()
-            }
-          }}
-        />
-      )}
-    </>
-  )
-}
-
 interface ChallengeBoardProps {
   detail: ChallengeDetail
   /** Something changed on the server: the caller reads the challenge again. */
   onChanged(): void
   /** The challenge closed while the board was open: the way to its recap. */
   onOpenFinal?(): void
+  /** The player's own run, while they have not played it: kept at the foot of the screen. */
+  onPlay?(): void
+  /** The sheet opens at once, on a challenge just made from a run's summary. */
+  sharing?: boolean
 }
 
-/** The standings as they stand: settled again each time a player joins. */
-export function ChallengeBoard({ detail, onChanged, onOpenFinal }: ChallengeBoardProps) {
+/**
+ * The challenge as it stands, before the player's run as after: who leads,
+ * the standings settled again each time a player joins, then the seats still
+ * to play — who is playing right now, who has only sat down —, with the way
+ * to bring players in, and the player's own run, always at hand.
+ */
+export function ChallengeBoard({ detail, onChanged, onOpenFinal, onPlay, sharing = false }: ChallengeBoardProps) {
   const t = useT()
   const { guestPending } = useOpenChallenge()
+  const open = useFeature('openChallenge')
+  const [sheet, setSheet] = useState<'no' | 'fresh' | 'more'>(sharing ? 'fresh' : 'no')
   const standings = settleChallenge(detail.players)
   const mine = standings.find((standing) => playerOf(detail)(standing.playerId)?.me)
   const fresh = useFreshPlayers(detail)
-  const last = Math.max(0, ...detail.players.map((player) => player.playedAt ?? 0))
+  const arrival = useArrival(detail)
+  const me = detail.players.find((player) => player.me)
+  const toPlay = onPlay && me?.playedAt === null && !detail.finished ? onPlay : undefined
+  const sharable = open && !detail.finished
 
   return (
     <>
-      <section className="panel">
-        <div className="spread">
-          <p className="section-title">{detail.finished ? t.challenge.final : t.challenge.provisional}</p>
-          <p className="note">
-            {detail.open && !detail.finished && <span className="live-dot" aria-hidden="true" />}
-            {detail.open && last > 0
-              ? t.openChallenge.arrivals(standings.length, t.openChallenge.ago(minutesSince(last)))
-              : t.challenge.playedCount(standings.length, detail.players.length)}
+      <section className="panel challenge-board">
+        <LeadLine detail={detail} standings={standings} />
+        {arrival && (
+          <p className="challenge-arrival" role="status">
+            {arrival}
           </p>
-        </div>
-        <Standings detail={detail} standings={standings} fresh={fresh} />
-        <p className="note">{t.challenge.rules}</p>
+        )}
+        {standings.length > 0 && <Standings detail={detail} standings={standings} fresh={fresh} />}
+        <Waiting detail={detail} />
+        {standings.length > 1 && <p className="note">{t.challenge.rules}</p>}
       </section>
       {guestPending && <GuestScore />}
-      {!detail.finished && <Bring detail={detail} onChanged={onChanged} />}
       {onOpenFinal && (
         <button type="button" className="btn btn--blue btn--block" onClick={onOpenFinal}>
           {t.challenge.overPop.open}
         </button>
       )}
-      <Pending detail={detail} />
       {mine && <MyWords detail={detail} standing={mine} />}
-      {/* Again at the foot: whoever scrolled down the words is the one ready to send it on. */}
-      {!detail.finished && mine && <Bring detail={detail} onChanged={onChanged} />}
+      {(toPlay || sharable) && (
+        <div className={`challenge-foot${toPlay ? '' : ' challenge-foot--share'}`}>
+          {toPlay && (
+            <button type="button" className="btn btn--play btn--block" onClick={toPlay}>
+              <span>{t.openChallenge.lobby.playMine}</span>
+              <span className="play-glyph" aria-hidden="true">
+                <Shape kind="circle" tint="yellow" />
+                <span className="motion play-triangle">
+                  <Shape kind="triangle" tint="red" />
+                </span>
+              </span>
+            </button>
+          )}
+          {sharable &&
+            (toPlay ? (
+              <button type="button" className="btn btn--blue challenge-foot-share" onClick={() => setSheet('more')} aria-label={t.openChallenge.lobby.shareAria}>
+                <ShareGlyph />
+              </button>
+            ) : (
+              <button type="button" className="btn btn--blue btn--block" data-track="challenge-share-link" onClick={() => setSheet('more')}>
+                {mine ? t.openChallenge.shareResult : t.openChallenge.shareLink}
+                <ShareGlyph />
+              </button>
+            ))}
+        </div>
+      )}
+      {sheet !== 'no' && (
+        <ChallengeShare
+          detail={detail}
+          fresh={sheet === 'fresh'}
+          onClose={() => setSheet('no')}
+          onPlay={toPlay}
+          onChanged={onChanged}
+        />
+      )}
     </>
   )
+}
+
+function ShareGlyph() {
+  return (
+    <svg className="share-glyph" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="18" cy="5" r="2.5" />
+      <circle cx="6" cy="12" r="2.5" />
+      <circle cx="18" cy="19" r="2.5" />
+      <path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4" />
+    </svg>
+  )
+}
+
+/** Who leads, in one line: the first thing the board says. */
+function LeadLine({ detail, standings }: { detail: ChallengeDetail; standings: readonly Standing[] }) {
+  const t = useT()
+  const leader = standings[0]
+  const who = leader && playerOf(detail)(leader.playerId)
+  const title = !leader
+    ? t.openChallenge.lobby.nobody
+    : who?.me
+      ? t.openChallenge.lobby.youLead(formatNumber(t, leader.score))
+      : t.openChallenge.lobby.leads(who?.anonymous ? t.openChallenge.anonymous : (who?.name ?? ''), formatNumber(t, leader.score))
+  return (
+    <div className="stack challenge-lead">
+      <p className="eyebrow">
+        {!detail.finished && <span className="live-dot" aria-hidden="true" />}
+        {detail.finished ? t.challenge.final : t.openChallenge.seats(detail.players.length, hoursLeft(detail.expiresAt))}
+      </p>
+      <h2 className="challenge-lead-title">{title}</h2>
+    </div>
+  )
+}
+
+/** The seats still to play, under the standings: playing now, the player's own, the others. */
+function Waiting({ detail }: { detail: ChallengeDetail }) {
+  const t = useT()
+  if (detail.finished) return null
+  const { shown, hidden } = waitingSeats(detail.players)
+  if (shown.length === 0) return null
+  return (
+    <div className="standings challenge-waiting-seats">
+      {shown.map((player) => (
+        <div key={player.playerId} className={`standing standing--waiting${player.me ? ' standing--me' : ''}`}>
+          <span className="rank">–</span>
+          <Avatar choice={player.avatar} size="sm" />
+          <span className="name challenge-standing-name">
+            {player.me ? t.challenge.you : player.anonymous ? t.openChallenge.anonymous : player.name}
+          </span>
+          {player.playing ? (
+            <span className="challenge-seat-state challenge-seat-state--playing">
+              <span className="live-dot" aria-hidden="true" />
+              {t.openChallenge.lobby.playing}
+            </span>
+          ) : (
+            <span className="challenge-seat-state">{player.me ? t.openChallenge.lobby.yourTurn : t.challenge.notYet}</span>
+          )}
+        </div>
+      ))}
+      {hidden > 0 && <p className="note">{t.openChallenge.lobby.moreWaiting(hidden)}</p>}
+    </div>
+  )
+}
+
+const ARRIVAL_MS = 4_000
+
+/** The line a newcomer's arrival leaves on the board for a few seconds; nothing at the first reading. */
+function useArrival(detail: ChallengeDetail): string | null {
+  const t = useT()
+  const known = useRef<ReadonlySet<string> | null>(null)
+  const [line, setLine] = useState<string | null>(null)
+  const ids = detail.players.map((player) => player.playerId).join()
+  useEffect(() => {
+    const before = known.current
+    known.current = new Set(detail.players.map((player) => player.playerId))
+    if (!before) return
+    const arrived = detail.players.filter((player) => !player.me && !before.has(player.playerId))
+    if (arrived.length === 0) return
+    const named = arrived.length === 1 && !arrived[0]!.anonymous ? arrived[0]!.name : null
+    setLine(named ? t.openChallenge.lobby.joined(named) : t.openChallenge.lobby.someone)
+    sound.sent()
+    const timer = setTimeout(() => setLine(null), ARRIVAL_MS)
+    return () => clearTimeout(timer)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ids])
+  return line
 }
 
 /**
@@ -437,71 +499,6 @@ function useFreshPlayers(detail: ChallengeDetail): ReadonlySet<string> {
   }, [detail.id, key])
   // A first visit has nothing to compare with: nobody is new to it.
   return new Set(seen ? played.filter((id) => !seen.has(id)) : [])
-}
-
-/** The feedback a share leaves under its button: copied, or why nothing left. */
-function useShareNote(): [string | null, (feedback: ShareFeedback) => void] {
-  const t = useT()
-  const [note, setNote] = useState<string | null>(null)
-  return [
-    note,
-    (feedback) =>
-      setNote(
-        feedback === 'copied'
-          ? t.openChallenge.copied
-          : feedback === 'failed'
-            ? t.openChallenge.shareFailed
-            : feedback === 'closed'
-              ? t.openChallenge.joins.finished
-              : null,
-      ),
-  ]
-}
-
-/**
- * Both ways to bring players in, side by side: the link for anyone, friends
- * ticked for whoever owns it. A challenge launched with nobody ticked fills
- * up from here.
- */
-function Bring({ detail, onChanged }: { detail: ChallengeDetail; onChanged(): void }) {
-  return (
-    <div className="challenge-bring">
-      <ShareLink detail={detail} />
-      <InviteMore detail={detail} onChanged={onChanged} />
-    </div>
-  )
-}
-
-/** The challenge's link, for any of its players while it runs: the first share opens it to whoever gets it. */
-function ShareLink({ detail }: { detail: ChallengeDetail }) {
-  const t = useT()
-  const open = useFeature('openChallenge')
-  const [busy, setBusy] = useState(false)
-  const [note, tell] = useShareNote()
-  const [cheer, celebrate] = useShareCheer()
-  if (!open) return null
-  const played = detail.players.some((player) => player.me && player.playedAt !== null)
-  return (
-    <div className="stack">
-      <button
-        type="button"
-        className="btn btn--blue btn--block"
-        data-track="challenge-share-link"
-        disabled={busy}
-        onClick={async () => {
-          setBusy(true)
-          const feedback = await shareChallengeLink(t, detail, played)
-          tell(feedback)
-          celebrate(feedback)
-          setBusy(false)
-        }}
-      >
-        {busy ? t.openChallenge.sharing : played ? t.openChallenge.shareResult : t.openChallenge.shareLink}
-        <ShareCheer cheer={cheer} />
-      </button>
-      {note && <p className="note">{note}</p>}
-    </div>
-  )
 }
 
 /** A portal's guest played before having an account: the score waits for one. */
@@ -729,6 +726,25 @@ export function ChallengeRecap({ detail, suspense = false, onRevealed, onRematch
   )
 }
 
+/** The feedback a share leaves under its button: copied, or why nothing left. */
+function useShareNote(): [string | null, (feedback: ShareFeedback) => void] {
+  const t = useT()
+  const [note, setNote] = useState<string | null>(null)
+  return [
+    note,
+    (feedback) =>
+      setNote(
+        feedback === 'copied'
+          ? t.openChallenge.copied
+          : feedback === 'failed'
+            ? t.openChallenge.shareFailed
+            : feedback === 'closed'
+              ? t.openChallenge.joins.finished
+              : null,
+      ),
+  ]
+}
+
 /** Once over, the result alone: the link of a finished challenge leads nowhere. */
 function ShareRecap({ detail }: { detail: ChallengeDetail }) {
   const t = useT()
@@ -779,13 +795,16 @@ interface ChallengeScreenProps {
   onPlay(detail: ChallengeDetail): void
   onRematch(detail: ChallengeDetail): Promise<boolean>
   onBack(): void
+  /** Just made from a run's summary: its sharing sheet opens at once. */
+  sharing?: boolean
 }
 
-// No push reaches an open screen: the board asks again while others play.
-const WATCH_MS = 8_000
+// No push reaches an open screen: the board asks again while others play,
+// often enough that an arrival or a run under way shows within seconds.
+const WATCH_MS = 4_000
 
 /** One challenge, opened from the home screen: to play, under way, or over. */
-export function ChallengeScreen({ id, onPlay, onRematch, onBack }: ChallengeScreenProps) {
+export function ChallengeScreen({ id, onPlay, onRematch, onBack, sharing }: ChallengeScreenProps) {
   const [detail, setDetail] = useState<ChallengeDetail | null | 'loading'>('loading')
   const [held, setHeld] = useState<Held>('no')
   const [suspense] = useState(() => !recapRevealed(id))
@@ -807,8 +826,7 @@ export function ChallengeScreen({ id, onPlay, onRematch, onBack }: ChallengeScre
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id])
 
-  const waiting =
-    typeof detail === 'object' && detail !== null && !detail.finished && detail.players.some((player) => player.me && player.playedAt !== null)
+  const waiting = typeof detail === 'object' && detail !== null && !detail.finished
   useEffect(() => {
     if (!waiting) return
     const timer = setInterval(() => document.visibilityState === 'visible' && load(), WATCH_MS)
@@ -839,6 +857,7 @@ export function ChallengeScreen({ id, onPlay, onRematch, onBack }: ChallengeScre
       onReact={(target, emoji) => reactInChallenge(id, target, emoji)}
       onBack={onBack}
       onChanged={load}
+      sharing={sharing}
     />
   )
 }
@@ -869,6 +888,7 @@ export function ChallengeView({
   onReact,
   onBack,
   onChanged,
+  sharing = false,
 }: ChallengeViewProps) {
   const t = useT()
   const finished = detail !== 'loading' && detail !== null && detail.finished && held === 'no'
@@ -876,8 +896,6 @@ export function ChallengeView({
     onHold?.('no')
     window.scrollTo(0, 0)
   }
-  const me: ChallengePlayer | undefined = detail !== 'loading' && detail ? detail.players.find((player) => player.me) : undefined
-
   return (
     <div className="sheet cascade challenge-screen">
       <div className="subpage-head">
@@ -897,41 +915,14 @@ export function ChallengeView({
           <Lineup categoryIds={detail.categoryIds} />
           {finished ? (
             <ChallengeRecap detail={detail} suspense={suspense} onRevealed={onRevealed} onRematch={onRematch} onReact={onReact} />
-          ) : me?.playedAt === null ? (
-            <>
-              <section className="panel">
-                <p className="note">{t.challenge.invitePop.lead(detail.players.length, hoursLeft(detail.expiresAt))}</p>
-                <ul className="friends">
-                  {/* Thirty seats would push « Jouer » off the screen: the best scores first, the rest counted. */}
-                  {[...detail.players]
-                    .sort((a, b) => Number(b.playedAt !== null) - Number(a.playedAt !== null) || b.score - a.score)
-                    .slice(0, FOLD_ABOVE)
-                    .map((player) => (
-                    <li key={player.playerId} className="friend challenge-waiting">
-                      <Avatar choice={player.avatar} size="sm" />
-                      <span className="friend-name">{player.me ? t.challenge.you : player.anonymous ? t.openChallenge.anonymous : player.name}</span>
-                      <span className="note">
-                        {player.playedAt === null ? t.challenge.notYet : `${formatNumber(t, player.score)} ${t.over.points}`}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-                {detail.players.length > FOLD_ABOVE && (
-                  <p className="note">{t.openChallenge.hidden(detail.players.length - FOLD_ABOVE)}</p>
-                )}
-              </section>
-              <button type="button" className="btn btn--play btn--block" onClick={() => onPlay(detail)}>
-                <span>{t.challenge.play}</span>
-                <span className="play-glyph" aria-hidden="true">
-                  <Shape kind="circle" tint="yellow" />
-                  <span className="motion play-triangle">
-                    <Shape kind="triangle" tint="red" />
-                  </span>
-                </span>
-              </button>
-            </>
           ) : (
-            <ChallengeBoard detail={detail} onChanged={onChanged} onOpenFinal={detail.finished ? openFinal : undefined} />
+            <ChallengeBoard
+              detail={detail}
+              onChanged={onChanged}
+              onOpenFinal={detail.finished ? openFinal : undefined}
+              onPlay={() => onPlay(detail)}
+              sharing={sharing}
+            />
           )}
           {held === 'pop' && (
             <ChallengeNotice
