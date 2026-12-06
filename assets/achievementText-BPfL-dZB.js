@@ -1,0 +1,1 @@
+import{Tn as e}from"./unlocks-BKjmtKZK.js";import{h as t}from"./platform-Dy97s1BJ.js";function n(n,r){return t(r.id)?n.ach[r.id]:{name:e(n.avatar.milestone(r.goal)),desc:``}}export{n as t};
