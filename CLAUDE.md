@@ -170,7 +170,12 @@ ce n'est pas une raison de renoncer au protocole DevTools.
   lettre des pays. Une réponse en plusieurs mots (« bleu marine », « Costa
   Rica ») reste acceptée mais ne compte pas parmi les mots connus de sa
   lettre. Pas le rang de `notoriety` : parmi 23 000 animaux, il
-  sacre les quiscales. Un couple de moins de `THIN_PROMPT_WORDS` mots connus
+  sacre les quiscales. Dans une partie seule, un couple de moins de
+  `THIN_PROMPT_WORDS` mots connus voit en plus son poids multiplié par sa part
+  de ce seuil (`letterWeight`, `alone`) : X + Mammifères, sur Xérus et
+  Xoloitzcuintle, ne sort plus qu'une fois sur cent dix tirages de la
+  catégorie ; un défi, un robot, le défi du moment ou le quotidien Reddit
+  gardent le poids d'avant. Un couple de moins de `THIN_PROMPT_WORDS` mots connus
   ne revient pas dans la même partie, et ce verrou passe avant le changement
   de catégorie. Dans une partie seule (`!Run.shared`), un couple passé ne
   revient pas non plus, ni celui à l'écran au tirage suivant — même répondu,

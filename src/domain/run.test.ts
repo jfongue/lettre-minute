@@ -325,6 +325,19 @@ describe('odds of a pair', () => {
     expect(counts.C).toBeGreaterThan(counts.Z * 2)
   })
 
+  it('deals a thin pair rarer alone than in a shared run, which keeps its odds', () => {
+    const odds = judgeKnowing({ C: 300, X: 2 })
+    const thinDeals = (shared: boolean) => {
+      let deals = 0
+      for (let seed = 1; seed <= 2000; seed++) if (createRun({ seed, categoryIds: ['animaux'], shared, easyDraws: 0 }, odds).prompt.letter === 'X') deals++
+      return deals
+    }
+    const [alone, shared] = [thinDeals(false), thinDeals(true)]
+
+    expect(alone).toBeGreaterThan(0)
+    expect(alone * 3).toBeLessThan(shared)
+  })
+
   it('never deals a thin pair twice in a run while another is left', () => {
     const thin = judgeKnowing({ A: 1, B: 2, C: 3, D: THIN_PROMPT_WORDS - 1 })
     let run = createRun({ seed: 9, categoryIds: ['animaux'] }, thin)
@@ -467,12 +480,13 @@ describe('letterShares', () => {
     ['Chats', 50, 1, 'chat'],
   ])
 
-  it('gives each letter its share of the draw', () => {
+  it('gives each letter its share of a run played alone', () => {
     const shares = letterShares(pack)
-    const total = Math.log2(4) + 2 * Math.log2(2)
-    expect(shares.get('A')).toBeCloseTo(Math.log2(4) / total, 10)
-    expect(shares.get('B')).toBeCloseTo(Math.log2(2) / total, 10)
-    expect(shares.get('C')).toBeCloseTo(Math.log2(2) / total, 10)
+    const weight = (known: number) => letterWeight(known, 'first', true)
+    const total = weight(3) + 2 * weight(1)
+    expect(shares.get('A')).toBeCloseTo(weight(3) / total, 10)
+    expect(shares.get('B')).toBeCloseTo(weight(1) / total, 10)
+    expect(shares.get('C')).toBeCloseTo(weight(1) / total, 10)
     expect([...shares.values()].reduce((sum, share) => sum + share, 0)).toBeCloseTo(1, 10)
   })
 
@@ -588,6 +602,15 @@ describe('les modes de la réserve', () => {
     expect(letterWeight(90, 'last')).toBe(90)
     expect(letterWeight(90, 'last') / letterWeight(1, 'last')).toBe(90)
     expect(letterWeight(90) / letterWeight(1)).toBeLessThan(7)
+  })
+
+  it('une partie seule freine un couple maigre, une partie partagée garde son poids', () => {
+    expect(letterWeight(4, 'first', true)).toBeCloseTo(letterWeight(4) * (4 / THIN_PROMPT_WORDS), 10)
+    expect(letterWeight(1, 'first', true)).toBeGreaterThan(0)
+    // Au-delà du seuil, rien ne change.
+    expect(letterWeight(THIN_PROMPT_WORDS, 'first', true)).toBe(letterWeight(THIN_PROMPT_WORDS))
+    expect(letterWeight(90, 'first', true)).toBe(letterWeight(90))
+    expect(letterWeight(90, 'first', true) / letterWeight(1, 'first', true)).toBeGreaterThan(50)
   })
 
   describe('markPowerUsed', () => {

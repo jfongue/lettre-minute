@@ -245,20 +245,26 @@ export interface SettledPrompt {
  * Le poids d'une lettre au tirage : ses mots connus, en logarithme — jamais
  * zéro tant qu'un seul est connu. Le renversé, lui, pèse droit : ses lettres
  * faciles (le E qui finit la moitié des pays) doivent revenir souvent, là où
- * le logarithme garde les rares jouables en mode normal.
+ * le logarithme garde les rares jouables en mode normal. Une partie seule
+ * (`alone`) freine en plus un couple maigre en proportion de ce qui lui manque
+ * pour `THIN_PROMPT_WORDS` : le logarithme seul donnait à X + Mammifères, sur
+ * Xérus et Xoloitzcuintle, le sixième des chances du C. Une partie partagée
+ * garde le poids d'avant, sans quoi les défis et les robots déjà joués
+ * changeraient de tirage.
  */
-export function letterWeight(known: number, edge: 'first' | 'last' = 'first'): number {
-  return edge === 'last' ? known : Math.log2(1 + known)
+export function letterWeight(known: number, edge: 'first' | 'last' = 'first', alone = false): number {
+  const weight = edge === 'last' ? known : Math.log2(1 + known)
+  return alone ? weight * Math.min(1, known / THIN_PROMPT_WORDS) : weight
 }
 
 /**
  * La part du tirage que chaque lettre reçoit d'une catégorie quand seule la
- * question du dictionnaire compte : le poids de `drawLetter`, sans la foule
- * qui le penche ni le verrou de la partie précédente. L'écran des mots la
- * compare à ce que le tirage a réellement donné.
+ * question du dictionnaire compte : le poids de `drawLetter` en partie seule,
+ * sans la foule qui le penche ni le verrou de la partie précédente. L'écran
+ * des mots la compare à ce que le tirage a réellement donné.
  */
 export function letterShares(pack: WordPack): Map<string, number> {
-  const weights = new Map([...knownByLetter(pack)].map(([letter, known]) => [letter, letterWeight(known)]))
+  const weights = new Map([...knownByLetter(pack)].map(([letter, known]) => [letter, letterWeight(known, 'first', true)]))
   const total = [...weights.values()].reduce((sum, weight) => sum + weight, 0)
   return new Map([...weights].map(([letter, weight]) => [letter, total > 0 ? weight / total : 0]))
 }
@@ -271,12 +277,12 @@ export function letterShares(pack: WordPack): Map<string, number> {
  * instead (`letterWeight`). What players did with the pair bends those odds
  * without ever cancelling them.
  */
-function drawLetter(rng: Rng, categoryId: string, judge: Judge, locked: ReadonlySet<string>, easy = false): string {
+function drawLetter(rng: Rng, categoryId: string, judge: Judge, locked: ReadonlySet<string>, easy: boolean, alone: boolean): string {
   const honest = judge.letters(categoryId)
   const open = honest.filter((letter) => !locked.has(promptKey({ categoryId, letter })))
   const reachable = open.length > 0 ? open : honest
   const available = easy ? easiest(categoryId, judge, reachable) : reachable
-  const weight = (letter: string) => letterWeight(judge.known(categoryId, letter), judge.edge) * (judge.pull?.(categoryId, letter) ?? 1)
+  const weight = (letter: string) => letterWeight(judge.known(categoryId, letter), judge.edge, alone) * (judge.pull?.(categoryId, letter) ?? 1)
   return pickWeighted(rng, available, weight) ?? available[0] ?? 'A'
 }
 
@@ -314,7 +320,7 @@ function lockOf(run: Run, judge: Judge): Set<string> {
  * player passed. When a category has nothing else left, the
  * lock gives way rather than leaving it undrawable.
  */
-function drawPrompt(seed: number, drawn: number, categoryIds: readonly string[], judge: Judge, locked: ReadonlySet<string>, previous?: Prompt, easy = false): Prompt {
+function drawPrompt(seed: number, drawn: number, categoryIds: readonly string[], judge: Judge, locked: ReadonlySet<string>, alone: boolean, previous?: Prompt, easy = false): Prompt {
   const skipCategory = previous?.categoryId
   const rng = streamFor(seed, drawn)
   const open = (id: string) => judge.letters(id).filter((letter) => !locked.has(promptKey({ categoryId: id, letter })))
@@ -330,7 +336,7 @@ function drawPrompt(seed: number, drawn: number, categoryIds: readonly string[],
   // la même deux fois de suite ferait croire à une question qui ne passe pas.
   const settled = categoryId === skipCategory && previous ? new Set([...locked, promptKey(previous)]) : locked
 
-  return { categoryId, letter: drawLetter(rng, categoryId, judge, settled, easy) }
+  return { categoryId, letter: drawLetter(rng, categoryId, judge, settled, easy, alone) }
 }
 
 /**
@@ -338,7 +344,7 @@ function drawPrompt(seed: number, drawn: number, categoryIds: readonly string[],
  * so Divination can show it and `advance` is bound to deal that very one.
  */
 export function nextPrompt(run: Run, judge: Judge): Prompt {
-  return drawPrompt(run.seed, run.drawn, run.categoryIds, judge, lockOf(run, judge), run.prompt, run.drawn < (run.easyDraws ?? 0))
+  return drawPrompt(run.seed, run.drawn, run.categoryIds, judge, lockOf(run, judge), !run.shared, run.prompt, run.drawn < (run.easyDraws ?? 0))
 }
 
 /** The run moved on to a new prompt: the one it leaves is settled, and the next is drawn and remembered. */
@@ -435,7 +441,7 @@ export interface CreateRunInput {
 }
 
 export function createRun({ seed, mode = 'solo', categoryIds, avoid = [], powers = [], taught = [], shared = false, bonusWeight = 1, tuning = runTuning(), easyDraws = shared ? tuning['run.easyOpening'] : 0 }: CreateRunInput, judge: Judge): Run {
-  const prompt = drawPrompt(seed, 0, categoryIds, judge, new Set(avoid), undefined, easyDraws > 0)
+  const prompt = drawPrompt(seed, 0, categoryIds, judge, new Set(avoid), !shared, undefined, easyDraws > 0)
   return {
     seed,
     tuning,
