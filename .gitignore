@@ -41,3 +41,7 @@ crazygames/*.zip
 # Version Playgama : sortie du build et archive à téléverser (npm run playgama:build)
 dist-playgama
 playgama/*.zip
+
+# Clips filmed by npm run film
+crazygames/video/capture*/
+crazygames/video/media/

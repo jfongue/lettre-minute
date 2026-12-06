@@ -14,6 +14,12 @@
 // capture-landscape/gameplay.mp4: Y8's gameplay video, one continuous clip
 // with no cut (y8/README.md).
 //
+// `--lang=fr` plays it in another language, answered from ANSWERS under that
+// language's category names; `--app` names the clip after the app's build
+// (« Lettre Minute ») served in place of the portal's — `npm run film` builds
+// it without a server, so a filmed run writes nothing anywhere. The clip goes
+// to capture[-app][-<lang>][-landscape]/.
+//
 // Chrome's flags are the ones an agent's sandbox needs (CLAUDE.md, « Chrome sans tête »).
 import { spawn, execFileSync } from 'node:child_process'
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
@@ -23,7 +29,9 @@ import { fileURLToPath } from 'node:url'
 const HERE = dirname(fileURLToPath(import.meta.url))
 const ROOT = resolve(HERE, '../..')
 const LANDSCAPE = process.argv.includes('--landscape')
-const OUT = join(HERE, LANDSCAPE ? 'capture-landscape' : 'capture')
+const LANG = process.argv.find((arg) => arg.startsWith('--lang='))?.slice(7) ?? 'en'
+const APP = process.argv.includes('--app')
+const OUT = join(HERE, ['capture', APP && 'app', LANG !== 'en' && LANG, LANDSCAPE && 'landscape'].filter(Boolean).join('-'))
 const FRAMES = join(OUT, 'frames')
 const origin = process.argv.slice(2).find((arg) => !arg.startsWith('--')) ?? 'http://localhost:5747'
 const VIEW = LANDSCAPE ? { width: 1280, height: 720, deviceScaleFactor: 1.5, out: [1920, 1080] } : { width: 432, height: 768, deviceScaleFactor: 2.5, out: [1080, 1920] }
@@ -38,24 +46,38 @@ const PROFILE = {
 }
 
 /**
- * The seed only starts the draw: a solo run also listens to the crowd's
- * counters on the server (`Judge.pull`), so what it deals changes from one
- * capture to the next. Each prompt is answered from this list of obvious
- * words, by its English category and letter, or skipped; the first four
- * answers make the clip, the third one with a typo put right.
+ * Every call to the server is blocked (`Network.setBlockedURLs`): a solo run
+ * would otherwise listen to the crowd's counters (`Judge.pull`) and deal
+ * differently from one capture to the next, and a filmed run is never pushed.
+ * The seed then fixes the deal; each prompt is answered from this list of
+ * obvious words, by its category (in the run's language) and letter, or
+ * skipped — the clip must stay in the portal's 20 s, so a seed whose first
+ * prompts skip is a seed to change (`--seed=`, the skips are logged). The
+ * first four answers make the clip, the third one with a typo put right.
  */
-const SEED = 1002733
+const SEED = Number(process.argv.find((arg) => arg.startsWith('--seed='))?.slice(7) ?? 1002733)
 const WORDS = 4
 const ANSWERS = {
-  Countries: { A: 'Argentina', B: 'Brazil', C: 'Canada', D: 'Denmark', E: 'Egypt', F: 'France', G: 'Germany', H: 'Hungary', I: 'Italy', J: 'Japan', K: 'Kenya', L: 'Lebanon', M: 'Mexico', N: 'Norway', O: 'Oman', P: 'Peru', R: 'Russia', S: 'Spain', T: 'Turkey', U: 'Uganda', V: 'Vietnam', Z: 'Zambia' },
-  Mammals: { B: 'Bear', C: 'Camel', D: 'Dolphin', E: 'Elephant', F: 'Fox', G: 'Giraffe', H: 'Horse', K: 'Kangaroo', L: 'Lion', M: 'Monkey', O: 'Otter', P: 'Panda', R: 'Rabbit', S: 'Squirrel', T: 'Tiger', W: 'Wolf', Z: 'Zebra' },
-  Animals: { B: 'Bear', C: 'Camel', D: 'Dolphin', E: 'Elephant', F: 'Fox', G: 'Giraffe', H: 'Horse', K: 'Kangaroo', L: 'Lion', M: 'Monkey', O: 'Otter', P: 'Penguin', R: 'Rabbit', S: 'Squirrel', T: 'Tiger', W: 'Wolf', Z: 'Zebra' },
-  Sports: { B: 'Basketball', C: 'Cycling', F: 'Football', G: 'Golf', H: 'Hockey', J: 'Judo', K: 'Karate', R: 'Rugby', S: 'Swimming', T: 'Tennis', V: 'Volleyball', W: 'Wrestling' },
-  'Large cities': { A: 'Amsterdam', B: 'Berlin', C: 'Chicago', D: 'Dublin', H: 'Hamburg', L: 'London', M: 'Madrid', N: 'Naples', P: 'Paris', R: 'Rome', S: 'Sydney', T: 'Tokyo', V: 'Vienna' },
-  Colours: { B: 'Blue', G: 'Green', O: 'Orange', P: 'Pink', R: 'Red', S: 'Silver', T: 'Turquoise', V: 'Violet', W: 'White', Y: 'Yellow' },
-  'Fruit and vegetables': { A: 'Apple', B: 'Banana', C: 'Carrot', G: 'Grape', K: 'Kiwi', L: 'Lemon', M: 'Mango', O: 'Orange', P: 'Pear', S: 'Strawberry', T: 'Tomato' },
-  Jobs: { B: 'Baker', C: 'Cook', D: 'Doctor', F: 'Farmer', J: 'Judge', L: 'Lawyer', N: 'Nurse', P: 'Pilot', S: 'Singer', T: 'Teacher', W: 'Waiter' },
-}
+  en: {
+    Countries: { A: 'Argentina', B: 'Brazil', C: 'Canada', D: 'Denmark', E: 'Egypt', F: 'France', G: 'Germany', H: 'Hungary', I: 'Italy', J: 'Japan', K: 'Kenya', L: 'Lebanon', M: 'Mexico', N: 'Norway', O: 'Oman', P: 'Peru', R: 'Russia', S: 'Spain', T: 'Turkey', U: 'Uganda', V: 'Vietnam', Z: 'Zambia' },
+    Mammals: { A: 'Antelope', J: 'Jaguar', B: 'Bear', C: 'Camel', D: 'Dolphin', E: 'Elephant', F: 'Fox', G: 'Giraffe', H: 'Horse', K: 'Kangaroo', L: 'Lion', M: 'Monkey', O: 'Otter', P: 'Panda', R: 'Rabbit', S: 'Squirrel', T: 'Tiger', W: 'Wolf', Z: 'Zebra' },
+    Animals: { B: 'Bear', C: 'Camel', D: 'Dolphin', E: 'Elephant', F: 'Fox', G: 'Giraffe', H: 'Horse', K: 'Kangaroo', L: 'Lion', M: 'Monkey', O: 'Otter', P: 'Penguin', R: 'Rabbit', S: 'Squirrel', T: 'Tiger', W: 'Wolf', Z: 'Zebra' },
+    Sports: { B: 'Basketball', C: 'Cycling', F: 'Football', G: 'Golf', H: 'Hockey', J: 'Judo', K: 'Karate', R: 'Rugby', S: 'Swimming', T: 'Tennis', V: 'Volleyball', W: 'Wrestling' },
+    'Large cities': { A: 'Amsterdam', B: 'Berlin', C: 'Chicago', D: 'Dublin', H: 'Hamburg', L: 'London', M: 'Madrid', N: 'Naples', P: 'Paris', R: 'Rome', S: 'Sydney', T: 'Tokyo', V: 'Vienna' },
+    Colours: { K: 'Khaki', A: 'Amber', C: 'Cyan', I: 'Indigo', L: 'Lime', M: 'Maroon', N: 'Navy', B: 'Blue', G: 'Green', O: 'Orange', P: 'Pink', R: 'Red', S: 'Silver', T: 'Turquoise', V: 'Violet', W: 'White', Y: 'Yellow' },
+    'Fruit and vegetables': { A: 'Apple', B: 'Banana', C: 'Carrot', G: 'Grape', K: 'Kiwi', L: 'Lemon', M: 'Mango', O: 'Orange', P: 'Pear', S: 'Strawberry', T: 'Tomato' },
+    Jobs: { A: 'Actor', G: 'Gardener', M: 'Mechanic', R: 'Reporter', V: 'Vet', B: 'Baker', C: 'Cook', D: 'Doctor', F: 'Farmer', J: 'Judge', L: 'Lawyer', N: 'Nurse', P: 'Pilot', S: 'Singer', T: 'Teacher', W: 'Waiter' },
+  },
+  fr: {
+    Pays: { A: 'Argentine', B: 'Brésil', C: 'Canada', D: 'Danemark', E: 'Espagne', F: 'France', G: 'Grèce', H: 'Hongrie', I: 'Italie', J: 'Japon', K: 'Kenya', L: 'Liban', M: 'Maroc', N: 'Norvège', P: 'Portugal', R: 'Russie', S: 'Suisse', T: 'Tunisie', U: 'Ukraine', V: 'Vietnam', Z: 'Zambie' },
+    Mammifères: { A: 'Antilope', J: 'Jaguar', N: 'Narval', B: 'Baleine', C: 'Chameau', D: 'Dauphin', E: 'Éléphant', G: 'Girafe', H: 'Hérisson', K: 'Kangourou', L: 'Lion', M: 'Mouton', O: 'Ours', P: 'Panda', R: 'Renard', S: 'Singe', T: 'Tigre', V: 'Vache', Z: 'Zèbre' },
+    Couleurs: { A: 'Argent', C: 'Cyan', I: 'Indigo', L: 'Lilas', P: 'Pourpre', S: 'Saumon', B: 'Bleu', G: 'Gris', J: 'Jaune', M: 'Marron', N: 'Noir', O: 'Orange', R: 'Rouge', V: 'Violet', T: 'Turquoise' },
+    'Fruits et légumes': { A: 'Abricot', B: 'Banane', C: 'Carotte', F: 'Fraise', K: 'Kiwi', M: 'Mangue', N: 'Navet', O: 'Orange', P: 'Pomme', R: 'Radis', T: 'Tomate' },
+    Métiers: { E: 'Électricien', G: 'Garagiste', L: 'Libraire', N: 'Notaire', O: 'Opticien', R: 'Rédacteur', A: 'Avocat', B: 'Boulanger', C: 'Coiffeur', D: 'Dentiste', F: 'Facteur', I: 'Infirmier', J: 'Juge', M: 'Médecin', P: 'Pompier', S: 'Serveur', V: 'Vétérinaire' },
+    'Grandes villes': { B: 'Berlin', C: 'Chicago', L: 'Lyon', M: 'Marseille', N: 'Nantes', P: 'Paris', R: 'Rome', S: 'Strasbourg', T: 'Toulouse', V: 'Vienne' },
+    Sports: { B: 'Boxe', C: 'Cyclisme', E: 'Escrime', F: 'Football', G: 'Golf', H: 'Handball', J: 'Judo', K: 'Karaté', N: 'Natation', R: 'Rugby', S: 'Ski', T: 'Tennis', V: 'Volley' },
+  },
+}[LANG]
 
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms))
 // A seeded jitter: the same capture every time, never the same gap twice in a row.
@@ -66,6 +88,9 @@ const jitter = (low, high) => {
 }
 
 rmSync(OUT, { recursive: true, force: true })
+// A fresh profile each take: the portal's save and the recent prompts a solo
+// run avoids would otherwise carry over from the last one and change the deal.
+rmSync(join(ROOT, '.cache/crazygames-video-chrome'), { recursive: true, force: true })
 mkdirSync(FRAMES, { recursive: true })
 const chrome = spawn(CHROME, [
   '--headless=new', '--no-sandbox', '--disable-gpu', '--disable-crash-reporter',
@@ -113,11 +138,13 @@ const mark = (name) => {
 
 await send('Page.enable')
 await send('Runtime.enable')
+await send('Network.enable')
+await send('Network.setBlockedURLs', { urls: ['*supabase.co*', '*jfongue.github.io*'] })
 await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }] })
 await send('Emulation.setDeviceMetricsOverride', { width: VIEW.width, height: VIEW.height, deviceScaleFactor: VIEW.deviceScaleFactor, mobile: false })
 await send('Page.navigate', { url: `${origin}/` })
 await sleep(1500)
-await evaluate(`localStorage.clear(); localStorage.setItem('lettre-minute.tutorial.v1', 'true'); localStorage.setItem('lettre-minute.profile.v1', ${JSON.stringify(JSON.stringify(PROFILE))}); true`)
+await evaluate(`localStorage.clear(); localStorage.setItem('lettre-minute.locale.v1', '${LANG}'); localStorage.setItem('lettre-minute.tutorial.v1', 'true'); localStorage.setItem('lettre-minute.profile.v1', ${JSON.stringify(JSON.stringify(PROFILE))}); true`)
 await send('Page.navigate', { url: `${origin}/` })
 await sleep(3500)
 
@@ -126,14 +153,22 @@ await sleep(300)
 recording = true
 mark('home')
 await sleep(1200)
-// The run's seed is Date.now() when Play is pressed: the clock reads SEED for
-// that click and the microtasks it starts, and is real again right after.
+// The run's seed is Date.now() when the run is dealt, after the portal's
+// midgame break (asynchronous): the clock reads SEED from the click until the
+// categories are announced (`.countdown`, whose beats are timeouts), and is
+// real again from there.
 const playSeeded = () =>
   evaluate(`(() => {
-  const real = Date.now
+  const real = window.__realNow ?? Date.now
+  window.__realNow = real
   Date.now = () => ${SEED}
+  const watch = setInterval(() => {
+    if (!document.querySelector('.countdown')) return
+    Date.now = real
+    clearInterval(watch)
+  }, 5)
+  setTimeout(() => { Date.now = real; clearInterval(watch) }, 8000)
   document.querySelector('.btn--play').click()
-  setTimeout(() => { Date.now = real }, 0)
   return true
 })()`)
 await playSeeded()
@@ -160,6 +195,7 @@ for (let index = 0, prompts = 0; index < WORDS && prompts < 30; prompts++) {
   const category = await evaluate(`document.querySelector('.prompt-label')?.textContent?.trim()`)
   const word = ANSWERS[category]?.[letter]
   if (!word) {
+    console.log(`  skip ${category} ${letter}`)
     // A beat to read it, then the next prompt.
     await sleep(jitter(700, 900))
     await key('Tab', 'Tab', 9)
