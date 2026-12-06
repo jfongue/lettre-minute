@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type TouchEvent } from 'react'
 import { useT } from '../i18n'
 import { sound } from '../lib/sound'
-import type { ChallengeSummary } from '../lib/cloud'
+import { fetchChallenge, type ChallengeDetail, type ChallengeSummary } from '../lib/cloud'
+import { ChallengePodium, podiumOf } from './ChallengePodium'
 import { Burst, Shape } from './bauhaus'
 import { CategoryIcon } from './CategoryIcon'
 import {
@@ -162,17 +163,29 @@ function Dismissable({
 }
 
 interface ChallengeNoticeProps {
-  challenge: Pick<ChallengeSummary, 'ownerName' | 'players' | 'expiresAt'>
+  challenge: Pick<ChallengeSummary, 'ownerName' | 'players' | 'expiresAt'> & { id?: string }
   kind: 'invite' | 'recap'
   onLater(): void
   onGo(): void
+  /** The challenge in full, for the debug board; an invitation otherwise reads it by its id. */
+  detail?: ChallengeDetail
 }
 
 /** The in-app notification: the challenge a friend just sent, or the one whose recap is ready. */
-export function ChallengeNotice({ challenge, kind, onLater, onGo }: ChallengeNoticeProps) {
+export function ChallengeNotice({ challenge, kind, onLater, onGo, detail: given }: ChallengeNoticeProps) {
   const t = useT()
   useBackDismiss(onLater)
   const invite = kind === 'invite'
+  const [detail, setDetail] = useState<ChallengeDetail | null>(given ?? null)
+  useEffect(() => {
+    if (given || !invite || !challenge.id) return
+    let live = true
+    fetchChallenge(challenge.id).then((read) => live && setDetail(read))
+    return () => {
+      live = false
+    }
+  }, [given, invite, challenge.id])
+  const podium = invite && detail ? podiumOf(t, detail) : null
   // A friend's call is a question; a recap to read is news.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => (invite ? sound.pop() : sound.news()), [])
@@ -189,11 +202,20 @@ export function ChallengeNotice({ challenge, kind, onLater, onGo }: ChallengeNot
         <h2 id="challenge-notice-title" className="offer-pop-title">
           {invite ? t.challenge.invitePop.title(challenge.ownerName) : t.challenge.overPop.title}
         </h2>
-        <p>
-          {invite
-            ? t.challenge.invitePop.lead(challenge.players, hoursLeft(challenge.expiresAt))
-            : t.challenge.overPop.lead(challenge.ownerName)}
-        </p>
+        {podium ? (
+          <ChallengePodium
+            eyebrow={t.openChallenge.seats(challenge.players, hoursLeft(challenge.expiresAt))}
+            title={podium.title}
+            rows={podium.rows}
+            more={podium.more}
+          />
+        ) : (
+          <p>
+            {invite
+              ? t.challenge.invitePop.lead(challenge.players, hoursLeft(challenge.expiresAt))
+              : t.challenge.overPop.lead(challenge.ownerName)}
+          </p>
+        )}
         {invite && <p className="note">{t.challenge.invitePop.laterHint}</p>}
         <div className="offer-pop-actions">
           <button type="button" className="btn btn--ghost" onClick={onLater}>

@@ -9,7 +9,7 @@ import type { PlayedWord, RunRecord } from '../domain/history'
 import type { RarityTier } from '../domain/rarity'
 import type { KeptWord, Run, Verdict } from '../domain/run'
 import { chooseCategory } from '../domain/unlocks'
-import type { Account, ChallengeDetail, ChallengePlayer, ChallengePreview, ChallengeSummary, ModerationStatus, PoolResult, ProfileReview, ReviewCard, SpiedProfile, Submission, SubmissionStatus } from '../lib/cloud'
+import type { Account, ChallengeBoardRow, ChallengeDetail, ChallengePlayer, ChallengePreview, ChallengeSummary, ModerationStatus, PoolResult, ProfileReview, ReviewCard, SpiedProfile, Submission, SubmissionStatus } from '../lib/cloud'
 import type { ModeratorOfferReason } from '../domain/moderation'
 import type { AccountActions } from '../ui/AccountPanel'
 import { AchievementsPanel } from '../ui/AchievementsPanel'
@@ -578,6 +578,13 @@ function crowdChallenge(state: 'waiting' | 'finished'): ChallengeDetail {
 }
 
 /** Ce qu'un lien montre avant de rejoindre : Léa, son score à battre, douze joueurs. */
+const BOARD: ChallengeBoardRow[] = [
+  { rank: 1, name: null, score: 301 },
+  { rank: 2, name: 'Léa', score: 284 },
+  { rank: 3, name: 'Tom', score: 156 },
+  { rank: 4, name: 'Inès', score: 90 },
+]
+
 const PREVIEW: ChallengePreview = {
   id: 'debug-preview',
   code: 'K7X2Q9',
@@ -2409,7 +2416,7 @@ const SCENARIOS: readonly Scenario[] = [
     title: 'Carte d’un lien de défi',
     how: 'Ce que montre un lien avant de rejoindre : qui défie, le score à battre',
     phase: 'home',
-    render: (back) => <ChallengeInvite preview={PREVIEW} locale="fr" busy={false} message={null} onAccept={back} onLater={back} />,
+    render: (back) => <ChallengeInvite preview={PREVIEW} board={BOARD} locale="fr" busy={false} message={null} onAccept={back} onLater={back} />,
   },
   {
     id: 'open-challenge-invite-lang',
@@ -2522,7 +2529,7 @@ const SCENARIOS: readonly Scenario[] = [
     title: 'Notification : invitation',
     how: 'Un ami vient d’envoyer un défi',
     phase: 'home',
-    render: (back) => <ChallengeNotice challenge={summaryOf(challenge('to-play'))} kind="invite" onLater={back} onGo={back} />,
+    render: (back) => <ChallengeNotice challenge={summaryOf(challenge('to-play'))} detail={challenge('to-play')} kind="invite" onLater={back} onGo={back} />,
   },
   {
     id: 'challenge-recap-notice',

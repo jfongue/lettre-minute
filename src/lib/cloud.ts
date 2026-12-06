@@ -2128,6 +2128,23 @@ export function fetchChallengePreview(code: string): Promise<ChallengePreview | 
   }, null)
 }
 
+/** One line of a challenge's standings as anyone may read them: no word, no name for an anonymous player. */
+export interface ChallengeBoardRow {
+  rank: number
+  name: string | null
+  score: number
+}
+
+/** The standings by the link's code (`challenge_board`, 0135), under the `anon` role too; null offline or before 0135. */
+export function fetchChallengeBoard(code: string): Promise<ChallengeBoardRow[] | null> {
+  return openGuard(async () => {
+    const { data, error } = await supabase!.rpc('challenge_board', { p_code: code })
+    if (error || !data) return null
+    const rows = ((data as { players?: unknown }).players ?? []) as Record<string, unknown>[]
+    return rows.map((row) => ({ rank: Number(row.rank) || 0, name: typeof row.name === 'string' ? row.name : null, score: Number(row.score) || 0 }))
+  }, null)
+}
+
 export type JoinOutcome = 'joined' | 'already' | 'finished' | 'full' | 'unknown' | 'forbidden' | 'unreachable'
 
 /** Takes a seat by the link's code; `id` names the challenge whenever the code did. */

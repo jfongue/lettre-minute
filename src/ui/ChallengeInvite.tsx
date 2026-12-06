@@ -1,9 +1,10 @@
-import { useEffect, type CSSProperties } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { categoryText, formatNumber, useT } from '../i18n'
-import type { ChallengePreview } from '../lib/cloud'
+import { fetchChallengeBoard, type ChallengeBoardRow, type ChallengePreview } from '../lib/cloud'
 import { sound } from '../lib/sound'
 import { hoursLeft } from '../state/challenges'
 import { Shape } from './bauhaus'
+import { ChallengePodium, PODIUM_ROWS } from './ChallengePodium'
 import { useBackDismiss } from './useBackDismiss'
 import { useCountUp } from './useCountUp'
 
@@ -21,6 +22,8 @@ interface ChallengeInviteProps {
    * when this one is full or over; absent without an account to open it with.
    */
   onOwn?(): void
+  /** The debug board's standings, read from no server. */
+  board?: readonly ChallengeBoardRow[]
 }
 
 /**
@@ -28,10 +31,19 @@ interface ChallengeInviteProps {
  * challenges, the score to beat, and the way in. Shown to anyone, a guest
  * without an account included — they play first, and sign in to post it.
  */
-export function ChallengeInvite({ preview, locale, busy, message, onAccept, onLater, onOwn }: ChallengeInviteProps) {
+export function ChallengeInvite({ preview, locale, busy, message, onAccept, onLater, onOwn, board: given }: ChallengeInviteProps) {
   const t = useT()
   useBackDismiss(onLater)
   useEffect(() => sound.pop(), [])
+  const [board, setBoard] = useState<readonly ChallengeBoardRow[] | null>(given ?? null)
+  useEffect(() => {
+    if (given || preview.played === 0) return
+    let live = true
+    fetchChallengeBoard(preview.code).then((rows) => live && setBoard(rows))
+    return () => {
+      live = false
+    }
+  }, [given, preview.code, preview.played])
   const owner = preview.ownerName && preview.ownerName !== 'Anonyme' ? preview.ownerName : null
   const target = preview.ownerScore ?? preview.bestScore
   const full = !preview.finished && preview.players >= preview.capacity
@@ -66,10 +78,17 @@ export function ChallengeInvite({ preview, locale, busy, message, onAccept, onLa
           </>
         ) : (
           <>
-            <p className="challenge-invite-score">
-              {target !== null ? t.openChallenge.toBeat(formatNumber(t, shown)) : t.openChallenge.first}
-            </p>
-            <p className="note">{t.openChallenge.seats(preview.played, hoursLeft(preview.expiresAt))}</p>
+            <ChallengePodium
+              eyebrow={t.openChallenge.seats(preview.players, hoursLeft(preview.expiresAt))}
+              title={target !== null ? t.openChallenge.toBeat(formatNumber(t, shown)) : t.openChallenge.first}
+              rows={(board ?? []).slice(0, PODIUM_ROWS).map((row) => ({
+                key: `${row.rank}-${row.name ?? ''}`,
+                rank: row.rank,
+                name: row.name ?? t.openChallenge.anonymous,
+                score: row.score,
+              }))}
+              more={Math.max(0, (board?.length ?? 0) - PODIUM_ROWS)}
+            />
           </>
         )}
         <p className="challenge-lineup">

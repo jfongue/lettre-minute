@@ -81,7 +81,7 @@ export const openChallengeFr = {
     someone: 'Quelqu’un vient de rejoindre',
     playMine: 'Jouer ma partie',
     shareAria: 'Inviter',
-    moreWaiting: (count: number) => `et ${count} autres`,
+    moreWaiting: (count: number) => `et ${count} ${plural(count, 'autre', 'autres')}`,
   },
   card: {
     points: 'pts',
