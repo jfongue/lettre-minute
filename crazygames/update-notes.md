@@ -1,5 +1,17 @@
 # Update notes for CrazyGames review
 
+## 1.10.0
+
+Prepared on 6 December 2026. 1.10.0 is 1.9.0 with the following.
+
+- **Easier duels.** Every round deals an easy letter, and a player may skip
+  for free once their turn has run 15 seconds. The reserve grows to 60 seconds
+  once the server setting is switched on.
+- **Easier challenges.** The first three letter and category pairs of a new
+  challenge are easy ones, once the server setting is switched on.
+
+The portal leaderboard is unchanged, built with the same key.
+
 ## 1.9.0
 
 Sent for review on 3 December 2026. 1.9.0 is 1.8.1 with the following.
