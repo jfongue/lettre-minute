@@ -17,7 +17,19 @@ import type { PoolPair } from '../domain/pool'
 import { acceptable } from '../domain/wordShape'
 import { parseMetric, weeklyValue, type WeeklyMeasures, type WeeklyMetric } from '../domain/weekly'
 import { withBotRuns } from '../state/botRuns'
-import { loadRunsBackfilled, loadSubmissions, loadUnsentRuns, saveRunsBackfilled, saveSubmissions, saveUnsentRuns, type PendingSubmission, type UnsentRun } from '../state/storage'
+import {
+  loadRunsBackfilled,
+  loadSubmissions,
+  loadUnsentChallengeRuns,
+  loadUnsentRuns,
+  saveRunsBackfilled,
+  saveSubmissions,
+  saveUnsentChallengeRuns,
+  saveUnsentRuns,
+  type PendingSubmission,
+  type UnsentChallengeRun,
+  type UnsentRun,
+} from '../state/storage'
 import { host } from '../platform'
 import { googleIdToken } from './native'
 import { anonKey, connect, forgetSession, heldPlayer, projectUrl, supabase } from './supabase'
@@ -337,9 +349,10 @@ let flushingRuns: Promise<number> | null = null
 export function flushUnsentRuns(): Promise<number> {
   if (flushingRuns) return flushingRuns
   flushingRuns = (async () => {
-    if (!supabase || loadUnsentRuns().length === 0) return 0
+    if (!supabase || (loadUnsentRuns().length === 0 && loadUnsentChallengeRuns().length === 0)) return 0
     const identity = await connect()
     if (!identity) return 0
+    await flushUnsentChallengeRuns(identity.userId)
     let sent = 0
     for (const entry of loadUnsentRuns()) {
       if (entry.player !== identity.userId) continue
@@ -2014,7 +2027,13 @@ export function fetchChallenge(id: string): Promise<ChallengeDetail | null> {
         skips: Number(player.skips) || 0,
         bestCombo: Number(player.best_combo) || 0,
         words: ((player.words ?? []) as unknown[]).map(challengeWord),
-      })),
+      })).map((player) => {
+        // A run of the player's own still on the device: the challenge holds it as played.
+        const held = player.me && player.playedAt === null ? loadUnsentChallengeRuns().find((run) => run.challenge === id && run.player === player.playerId) : undefined
+        return held
+          ? { ...player, playedAt: held.at, playing: false, score: held.score, skips: held.skips, bestCombo: held.bestCombo, words: held.words.map(challengeWord) }
+          : player
+      }),
       reactions,
     })
   }, null)
@@ -2175,19 +2194,67 @@ export function inviteToChallenge(id: string, friends: readonly string[]): Promi
  * Sends the run to its challenge, never to `runs`: it stays off the boards and
  * out of the rarity counts. The profile's totals go up all the same.
  */
-export function pushChallengeRun(id: string, run: Run, profile: Profile): Promise<boolean> {
-  return guard(async () => {
+/** Where a challenge run stands: in, waiting on the device for the server, or refused for good. */
+export type ChallengeRunSent = 'sent' | 'waiting' | 'refused'
+
+async function shipChallengeRun(entry: UnsentChallengeRun): Promise<Shipped> {
+  const { data, error, status } = await supabase!.rpc('submit_challenge_run', {
+    p_challenge: entry.challenge,
+    p_score: entry.score,
+    p_skips: entry.skips,
+    p_best_combo: entry.bestCombo,
+    p_words: entry.words,
+  })
+  if (!error) return data === true ? { sent: true, id: entry.challenge } : { sent: false, again: false }
+  return { sent: false, again: busy(error, status) }
+}
+
+function keepUnsentChallengeRun(entry: UnsentChallengeRun): void {
+  const kept = loadUnsentChallengeRuns()
+  if (kept.some((run) => run.player === entry.player && run.challenge === entry.challenge)) return
+  saveUnsentChallengeRuns([...kept, entry])
+}
+
+/**
+ * A challenge run, to its challenge. Like a solo run, it is never lost to a
+ * server that does not answer: it waits on the device and leaves with the
+ * next launch or the next run that gets through — and until then the
+ * challenge reads it as played (`fetchChallenge`), so it is not played twice.
+ */
+export async function pushChallengeRun(id: string, run: Run, profile: Profile): Promise<ChallengeRunSent> {
+  if (!supabase) return 'refused'
+  let entry: UnsentChallengeRun | null = null
+  try {
     const identity = await connect()
-    const { data, error } = await supabase!.rpc('submit_challenge_run', {
-      p_challenge: id,
-      p_score: run.score,
-      p_skips: run.skips,
-      p_best_combo: run.bestCombo,
-      p_words: challengeWordsOf(run),
-    })
-    await pushProfile(identity!.userId, profile)
-    return !error && data === true
-  }, false)
+    const player = identity?.userId ?? heldPlayer()
+    if (!player) return 'refused'
+    entry = { player, challenge: id, score: run.score, skips: run.skips, bestCombo: run.bestCombo, words: challengeWordsOf(run), at: Date.now() }
+    if (!identity) {
+      keepUnsentChallengeRun(entry)
+      return 'waiting'
+    }
+    const shipped = await shipChallengeRun(entry)
+    if (!shipped.sent) {
+      if (!shipped.again) return 'refused'
+      keepUnsentChallengeRun(entry)
+      return 'waiting'
+    }
+    await pushProfile(identity.userId, profile).catch(() => undefined)
+    return 'sent'
+  } catch {
+    if (entry) keepUnsentChallengeRun(entry)
+    return entry ? 'waiting' : 'refused'
+  }
+}
+
+/** The challenge runs waiting on the device; one the server refuses (a closed challenge) is dropped. */
+async function flushUnsentChallengeRuns(player: string): Promise<void> {
+  for (const entry of loadUnsentChallengeRuns()) {
+    if (entry.player !== player) continue
+    const shipped = await shipChallengeRun(entry)
+    if (!shipped.sent && shipped.again) return
+    saveUnsentChallengeRuns(loadUnsentChallengeRuns().filter((run) => !(run.player === entry.player && run.challenge === entry.challenge)))
+  }
 }
 
 /** A null emoji takes the player's reaction back. */

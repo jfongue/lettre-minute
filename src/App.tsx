@@ -526,7 +526,7 @@ setMenuPage(null)
   const [picking, setPicking] = useState<ChallengeDetail | null>(null)
   // The challenge being played, for the race; then what became of the run sent to it.
   const [played, setPlayed] = useState<ChallengeDetail | null>(null)
-  const [afterRun, setAfterRun] = useState<ChallengeDetail | 'sending' | 'failed'>('sending')
+  const [afterRun, setAfterRun] = useState<ChallengeDetail | 'sending' | 'waiting' | 'failed'>('sending')
   // An open challenge's link (0133), from wherever it came, until its card is answered.
   const [challengeCode, setChallengeCode] = useState<string | null>(() =>
     keepChallengeCode(host.challengeLinks?.launched()) ?? takeAddressCode() ?? loadChallengeCode(),
@@ -2016,13 +2016,14 @@ setStartedAt((at) => at ?? Date.now())
     const { preview, run, profile: played } = guestRun
     setGuestRun(null)
     joinChallenge(preview.code)
-      .then((joined) => (joined.id && (joined.status === 'joined' || joined.status === 'already') ? pushChallengeRun(joined.id, run, played) : false))
-      .then((ok) => (ok ? fetchChallenge(preview.id) : null))
-      .then((detail) => {
+      .then((joined) =>
+        joined.id && (joined.status === 'joined' || joined.status === 'already') ? pushChallengeRun(joined.id, run, played) : ('refused' as const),
+      )
+      .then(async (sent) => [sent, sent === 'refused' ? null : await fetchChallenge(preview.id)] as const)
+      .then(([sent, detail]) => {
         if (!live) return
         refreshChallenges()
-        if (detail) setAfterRun(detail)
-        else setAfterRun('failed')
+        setAfterRun(detail ?? (sent === 'waiting' ? 'waiting' : 'failed'))
       })
     return () => {
       live = false
@@ -2390,8 +2391,8 @@ setStartedAt((at) => at ?? Date.now())
       const sent = pushChallengeRun(challengeId, session.run, session.profile)
       pushing.current = Promise.all([sent, flushed])
       sent
-        .then((ok) => (ok ? fetchChallenge(challengeId) : null))
-        .then((detail) => setAfterRun(detail ?? 'failed'))
+        .then(async (outcome) => [outcome, outcome === 'refused' ? null : await fetchChallenge(challengeId)] as const)
+        .then(([outcome, detail]) => setAfterRun(detail ?? (outcome === 'waiting' ? 'waiting' : 'failed')))
       return
     }
     const pushed = pushRun(session.run, record, session.profile)

@@ -743,6 +743,7 @@ flawless: ['Foutloos', 'Elke zes goed gespelde woorden leveren meteen 30 bonuspu
     race: 'De race',
     you: 'Jij',
     sending: 'Je spel wordt verzonden…',
+    pushWaiting: 'De server reageert niet: je spel wordt bewaard en komt bij de uitdaging zodra hij terug is.',
     pushFailed: 'Je spel kon de uitdaging niet bereiken.',
     provisional: 'Voorlopige stand',
     final: 'Eindstand',

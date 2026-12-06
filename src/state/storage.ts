@@ -416,6 +416,47 @@ export function saveUnsentRuns(runs: readonly UnsentRun[]): void {
   write(UNSENT_RUNS_KEY, runs.slice(-UNSENT_RUNS_KEPT))
 }
 
+// Les parties de défi que le serveur n'a pas reçues : le défi les croirait
+// jamais jouées, et son joueur pourrait les rejouer en connaissant les lettres.
+const UNSENT_CHALLENGE_RUNS_KEY = 'lettre-minute.unsent-challenge-runs.v1'
+
+export interface UnsentChallengeRun {
+  player: string
+  challenge: string
+  score: number
+  skips: number
+  bestCombo: number
+  /** As `submit_challenge_run` takes them: `challengeWordsOf(run)`. */
+  words: unknown[]
+  at: number
+}
+
+export function loadUnsentChallengeRuns(): UnsentChallengeRun[] {
+  const stored = parsed(UNSENT_CHALLENGE_RUNS_KEY)
+  if (!Array.isArray(stored)) return []
+  return stored.flatMap((raw: unknown): UnsentChallengeRun[] => {
+    if (!raw || typeof raw !== 'object') return []
+    const entry = raw as Record<string, unknown>
+    const numbers = [entry.score, entry.skips, entry.bestCombo, entry.at]
+    if (typeof entry.player !== 'string' || typeof entry.challenge !== 'string' || !numbers.every((n) => typeof n === 'number' && Number.isFinite(n))) return []
+    return [
+      {
+        player: entry.player,
+        challenge: entry.challenge,
+        score: entry.score as number,
+        skips: entry.skips as number,
+        bestCombo: entry.bestCombo as number,
+        words: Array.isArray(entry.words) ? entry.words : [],
+        at: entry.at as number,
+      },
+    ]
+  })
+}
+
+export function saveUnsentChallengeRuns(runs: readonly UnsentChallengeRun[]): void {
+  write(UNSENT_CHALLENGE_RUNS_KEY, runs)
+}
+
 export function loadRunsBackfilled(): boolean {
   return parsed(RUNS_BACKFILL_KEY) === true
 }
@@ -480,6 +521,7 @@ export function clearLocalData(): void {
     localStorage.removeItem(PROFILE_KEY)
     localStorage.removeItem(HISTORY_KEY)
     localStorage.removeItem(UNSENT_RUNS_KEY)
+    localStorage.removeItem(UNSENT_CHALLENGE_RUNS_KEY)
     localStorage.removeItem(BOARDS_KEY)
     localStorage.removeItem(LEADERBOARDS_KEY)
     localStorage.removeItem(SUBMISSIONS_KEY)

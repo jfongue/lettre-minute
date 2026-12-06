@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { NEW_PROFILE } from '../domain/progression'
 import type { RunRecord } from '../domain/history'
-import { clearLocalData, loadAvatar, loadHistory, loadMultiplayerNews, loadProfile, loadSubmissions, saveHistory, saveHistorySoon, saveMultiplayerPlayed, saveProfile } from './storage'
+import { clearLocalData, loadAvatar, loadHistory, loadMultiplayerNews, loadProfile, loadSubmissions, loadUnsentChallengeRuns, saveHistory, saveHistorySoon, saveMultiplayerPlayed, saveProfile, saveUnsentChallengeRuns } from './storage'
 
 const store = new Map<string, string>()
 const memory = {
@@ -131,6 +131,15 @@ describe('local storage', () => {
   it('drops the malformed words of a run and keeps the run', () => {
     put('history', JSON.stringify([[RUN.at, 'fr', 42, 3, 1, ['pays', 7], [['pays', 'france', 'France', 12], ['pays'], null, ['pays', 'x', 'X', 'ten']]]]))
     expect(loadHistory()).toEqual([{ ...RUN, categoryIds: ['pays'] }])
+  })
+
+  it('keeps a challenge run the server did not take, until the device is cleared', () => {
+    const held = { player: 'p1', challenge: 'c1', score: 120, skips: 2, bestCombo: 4, words: [{ key: 'chat' }], at: 1 }
+    saveUnsentChallengeRuns([held])
+    put('unsent-challenge-runs', JSON.stringify([held, { player: 'p1', challenge: 'c2', score: 'lots' }]))
+    expect(loadUnsentChallengeRuns()).toEqual([held])
+    clearLocalData()
+    expect(loadUnsentChallengeRuns()).toEqual([])
   })
 
   it('keeps only the well-formed pending submissions', () => {

@@ -744,6 +744,7 @@ flawless: ['Senza errori', 'Ogni sei parole valide digitate senza errori danno s
     race: 'La corsa',
     you: 'Tu',
     sending: 'Invio della tua partita…',
+    pushWaiting: 'Il server non risponde: la tua partita è salvata e arriverà alla sfida appena torna.',
     pushFailed: 'La tua partita non è arrivata alla sfida.',
     provisional: 'Classifica provvisoria',
     final: 'Classifica finale',

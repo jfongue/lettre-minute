@@ -744,6 +744,7 @@ flawless: ['Impecable', 'Cada seis palabras válidas escritas sin errores te dan
     race: 'La carrera',
     you: 'Tú',
     sending: 'Enviando tu partida…',
+    pushWaiting: 'El servidor no responde: tu partida se guarda y llegará al reto en cuanto vuelva.',
     pushFailed: 'Tu partida no pudo llegar al reto.',
     provisional: 'Clasificación provisional',
     final: 'Clasificación final',

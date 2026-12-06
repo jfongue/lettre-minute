@@ -88,7 +88,7 @@ onAvatar(design?: number): void
    * Set for a challenge run: its board takes the summary's place. `sending`
    * until the run has reached the challenge, `failed` if it never did.
    */
-  challenge?: ChallengeDetail | 'sending' | 'failed'
+  challenge?: ChallengeDetail | 'sending' | 'waiting' | 'failed'
   onChallengeChanged?(): void
   /** Set for a run in a ranked pool (0130): its settled pairs take the summary's place, like a challenge's board. */
   pool?: PoolResult | 'sending' | 'failed'
@@ -472,7 +472,7 @@ function ChallengeSummary({
   challenge,
   onChallengeChanged,
   pool,
-}: Omit<SummaryProps, 'run' | 'challenge'> & { challenge?: ChallengeDetail | 'sending' | 'failed' }) {
+}: Omit<SummaryProps, 'run' | 'challenge'> & { challenge?: ChallengeDetail | 'sending' | 'waiting' | 'failed' }) {
   const t = useT()
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -486,6 +486,7 @@ function ChallengeSummary({
 
       {pool ? <PoolSummary result={pool} /> : null}
       {challenge === 'sending' && <p className="note">{t.challenge.sending}</p>}
+      {challenge === 'waiting' && <p className="note">{t.challenge.pushWaiting}</p>}
       {challenge === 'failed' && <p className="note note--warn">{t.challenge.pushFailed}</p>}
       {typeof challenge === 'object' && <ChallengeBoard detail={challenge} onChanged={() => onChallengeChanged?.()} />}
 

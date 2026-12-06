@@ -742,6 +742,7 @@ flawless: ['Fehlerfrei', 'Je sechs fehlerfrei eingegebene Wörter bringen sofort
     race: 'Das Rennen',
     you: 'Du',
     sending: 'Dein Spiel wird gesendet…',
+    pushWaiting: 'Der Server antwortet nicht: Dein Spiel wird aufbewahrt und erreicht die Herausforderung, sobald er zurück ist.',
     pushFailed: 'Dein Spiel konnte das Duell nicht erreichen.',
     provisional: 'Vorläufiger Stand',
     final: 'Endstand',

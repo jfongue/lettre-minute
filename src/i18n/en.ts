@@ -748,6 +748,7 @@ flawless: ['Flawless', 'Every six valid words typed without a mistake earn 30 bo
     race: 'The race',
     you: 'You',
     sending: 'Sending your game…',
+    pushWaiting: 'The server isn’t answering: your game is kept and will join the challenge as soon as it’s back.',
     pushFailed: 'Your game could not reach the challenge.',
     provisional: 'Standings so far',
     final: 'Final standings',

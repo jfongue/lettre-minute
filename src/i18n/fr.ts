@@ -793,6 +793,7 @@ latecomer: ['Retardataire', 'Valide un mot dans les 10 dernières secondes : +
     race: 'La course',
     you: 'Toi',
     sending: 'Envoi de ta partie…',
+    pushWaiting: 'Le serveur ne répond pas : ta partie est gardée et rejoindra le défi dès qu’il reviendra.',
     pushFailed: 'Ta partie n’a pas pu rejoindre le défi.',
     provisional: 'Classement provisoire',
     final: 'Classement final',
