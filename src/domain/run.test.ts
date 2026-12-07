@@ -418,6 +418,31 @@ describe('odds of a pair', () => {
     expect(shared.A).toBeGreaterThan(shared.B)
   })
 
+  it('deals the hard pairs more often as the run answers more, and Divination still tells the truth', () => {
+    const base = judgeKnowing({ A: 300, B: 10, C: 10 })
+    const crowd: Judge = { ...base, success: (_, letter) => (letter === 'A' ? 0.2 : 0.8) }
+    const hardDeals = (answered: number) => {
+      let deals = 0
+      for (let seed = 1; seed <= 2000; seed++) {
+        const run = createRun({ seed, categoryIds: ['animaux'] }, crowd)
+        const settled = Array.from({ length: answered }, () => ({ prompt: { categoryId: 'animaux', letter: 'B' }, passed: false }))
+        const onScreen = { categoryId: 'animaux', letter: 'C' }
+        if (nextPrompt({ ...run, prompt: onScreen, settled, avoid: [], dealt: [] }, crowd).letter === 'A') deals++
+      }
+      return deals
+    }
+    const [early, late] = [hardDeals(0), hardDeals(20)]
+
+    expect(late).toBeGreaterThan(early * 4)
+    // Le mot écrit sur la question à l'écran ne change pas ce qu'elle annonce.
+    let run = createRun({ seed: 3, categoryIds: ['animaux'] }, crowd)
+    for (let i = 0; i < 12; i++) {
+      const foretold = nextPrompt(run, crowd)
+      run = skip(run, crowd)
+      expect(run.prompt).toEqual(foretold)
+    }
+  })
+
   it('multiplies the maintainer’s brake into the odds', () => {
     const base = judgeKnowing({ A: 50, B: 50 })
     const braked: Judge = { ...base, success: () => 0.8, pull: (_, letter) => (letter === 'A' ? 0.25 : 1) }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { baselinePass, PULL_EVIDENCE, promptSuccess, SUCCESS_FLOOR, successWeight } from './prompts'
+import { baselinePass, PULL_EVIDENCE, promptSuccess, SUCCESS_FLOOR, SUCCESS_POWER, SUCCESS_POWER_MIN, successPower, successWeight } from './prompts'
 
 describe('promptSuccess', () => {
   it('donne à un couple dont on ne sait rien la réussite de sa catégorie', () => {
@@ -29,6 +29,23 @@ describe('successWeight', () => {
     expect(successWeight(0.8) / successWeight(0.2)).toBeCloseTo(64, 6)
     expect(successWeight(0)).toBe(SUCCESS_FLOOR ** 3)
     expect(successWeight(0)).toBeGreaterThan(0)
+  })
+})
+
+describe('successPower', () => {
+  it('relâche la puissance d’un demi-cran toutes les cinq questions réussies, jusqu’au poids droit', () => {
+    expect(successPower(0)).toBe(SUCCESS_POWER)
+    expect(successPower(4)).toBe(SUCCESS_POWER)
+    expect(successPower(5)).toBe(2.5)
+    expect(successPower(14)).toBe(2)
+    expect(successPower(20)).toBe(SUCCESS_POWER_MIN)
+    expect(successPower(500)).toBe(SUCCESS_POWER_MIN)
+  })
+
+  it('rend peu à peu sa place à un couple difficile', () => {
+    const share = (power: number) => successWeight(0.2, power) / successWeight(0.8, power)
+    expect(share(successPower(20))).toBeGreaterThan(share(successPower(10)))
+    expect(share(successPower(10))).toBeGreaterThan(share(successPower(0)))
   })
 })
 

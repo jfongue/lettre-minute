@@ -18,7 +18,7 @@ import {
 } from './rarity'
 import { MODE_SECONDS, enduranceBonus, modeEdge, secondsOf, type GameMode } from './modes'
 import { DEFAULT_RUN_TUNING, runTuning, type RunTuning } from './tuning'
-import { successWeight } from './prompts'
+import { successPower, successWeight } from './prompts'
 import { pickWeighted, streamFor, type Rng } from './rng'
 import { compactWord, finalOf, initialOf, normalizeWord } from './text'
 import { knownByLetter, type WordMatch, type WordPack } from './words'
@@ -277,19 +277,20 @@ export function letterShares(pack: WordPack): Map<string, number> {
 /**
  * A letter the category can be prompted on, preferring those the lock leaves open.
  * In a run played alone, its odds are how often players succeed on the pair
- * (`successWeight`), never zero. Without that record, and always in a shared
+ * (`successWeight`), never zero, the hard ones coming back as the run goes on
+ * (`successPower`). Without that record, and always in a shared
  * run, they grow with the logarithm of its known words: Z still comes up on
  * the countries, only rarer than C, and the dozens of « République de… » do
  * not turn R into the countries' only letter. A reversed mode weighs them
  * straight instead (`letterWeight`).
  */
-function drawLetter(rng: Rng, categoryId: string, judge: Judge, locked: ReadonlySet<string>, easy: boolean, alone: boolean): string {
+function drawLetter(rng: Rng, categoryId: string, judge: Judge, locked: ReadonlySet<string>, easy: boolean, alone: boolean, answered: number): string {
   const honest = judge.letters(categoryId)
   const open = honest.filter((letter) => !locked.has(promptKey({ categoryId, letter })))
   const reachable = open.length > 0 ? open : honest
   const available = easy ? easiest(categoryId, judge, reachable) : reachable
   const odds = (letter: string) =>
-    alone && judge.success ? successWeight(judge.success(categoryId, letter)) : letterWeight(judge.known(categoryId, letter), judge.edge, alone)
+    alone && judge.success ? successWeight(judge.success(categoryId, letter), successPower(answered)) : letterWeight(judge.known(categoryId, letter), judge.edge, alone)
   const weight = (letter: string) => odds(letter) * (judge.pull?.(categoryId, letter) ?? 1)
   return pickWeighted(rng, available, weight) ?? available[0] ?? 'A'
 }
@@ -328,7 +329,7 @@ function lockOf(run: Run, judge: Judge): Set<string> {
  * player passed. When a category has nothing else left, the
  * lock gives way rather than leaving it undrawable.
  */
-function drawPrompt(seed: number, drawn: number, categoryIds: readonly string[], judge: Judge, locked: ReadonlySet<string>, alone: boolean, previous?: Prompt, easy = false): Prompt {
+function drawPrompt(seed: number, drawn: number, categoryIds: readonly string[], judge: Judge, locked: ReadonlySet<string>, alone: boolean, answered: number, previous?: Prompt, easy = false): Prompt {
   const skipCategory = previous?.categoryId
   const rng = streamFor(seed, drawn)
   const open = (id: string) => judge.letters(id).filter((letter) => !locked.has(promptKey({ categoryId: id, letter })))
@@ -344,7 +345,16 @@ function drawPrompt(seed: number, drawn: number, categoryIds: readonly string[],
   // la même deux fois de suite ferait croire à une question qui ne passe pas.
   const settled = categoryId === skipCategory && previous ? new Set([...locked, promptKey(previous)]) : locked
 
-  return { categoryId, letter: drawLetter(rng, categoryId, judge, settled, easy, alone) }
+  return { categoryId, letter: drawLetter(rng, categoryId, judge, settled, easy, alone, answered) }
+}
+
+/**
+ * The questions the run answered and left, which harden its draw
+ * (`successPower`). Not its words: the one on screen is still open, and
+ * Divination must show before the answer what `advance` deals after it.
+ */
+function answeredOf(run: Run): number {
+  return run.settled.filter((settled) => !settled.passed).length
 }
 
 /**
@@ -352,7 +362,7 @@ function drawPrompt(seed: number, drawn: number, categoryIds: readonly string[],
  * so Divination can show it and `advance` is bound to deal that very one.
  */
 export function nextPrompt(run: Run, judge: Judge): Prompt {
-  return drawPrompt(run.seed, run.drawn, run.categoryIds, judge, lockOf(run, judge), !run.shared, run.prompt, run.drawn < (run.easyDraws ?? 0))
+  return drawPrompt(run.seed, run.drawn, run.categoryIds, judge, lockOf(run, judge), !run.shared, answeredOf(run), run.prompt, run.drawn < (run.easyDraws ?? 0))
 }
 
 /** The run moved on to a new prompt: the one it leaves is settled, and the next is drawn and remembered. */
@@ -449,7 +459,7 @@ export interface CreateRunInput {
 }
 
 export function createRun({ seed, mode = 'solo', categoryIds, avoid = [], powers = [], taught = [], shared = false, bonusWeight = 1, tuning = runTuning(), easyDraws = shared ? tuning['run.easyOpening'] : 0 }: CreateRunInput, judge: Judge): Run {
-  const prompt = drawPrompt(seed, 0, categoryIds, judge, new Set(avoid), !shared, undefined, easyDraws > 0)
+  const prompt = drawPrompt(seed, 0, categoryIds, judge, new Set(avoid), !shared, 0, undefined, easyDraws > 0)
   return {
     seed,
     tuning,

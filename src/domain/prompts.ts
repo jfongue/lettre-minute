@@ -24,6 +24,21 @@ export const PULL_EVIDENCE = 12
  */
 export const SUCCESS_POWER = 3
 
+/**
+ * La partie se durcit à mesure qu'on avance : toutes les `SUCCESS_RAMP_WORDS`
+ * questions réussies, la puissance perd `SUCCESS_RAMP_STEP`, jusqu'à
+ * `SUCCESS_POWER_MIN`. À 20 réussies, la réussite ne pèse plus que droit :
+ * X + Mammifères y sort au centième de sa catégorie au lieu du millième.
+ */
+export const SUCCESS_RAMP_WORDS = 5
+export const SUCCESS_RAMP_STEP = 0.5
+export const SUCCESS_POWER_MIN = 1
+
+/** La puissance de la réussite après `answered` questions réussies dans la partie. */
+export function successPower(answered: number): number {
+  return Math.max(SUCCESS_POWER_MIN, SUCCESS_POWER - SUCCESS_RAMP_STEP * Math.floor(answered / SUCCESS_RAMP_WORDS))
+}
+
 /** La réussite la plus basse que le tirage retient : un couple que tout le monde passe revient encore, rarement. */
 export const SUCCESS_FLOOR = 0.05
 
@@ -49,9 +64,9 @@ export function promptSuccess(record: PromptRecord | undefined, baseline: number
   return (dealt - passed + PULL_EVIDENCE * (1 - baseline)) / (dealt + PULL_EVIDENCE)
 }
 
-/** Le poids au tirage d'une réussite (`promptSuccess`) : jamais zéro. */
-export function successWeight(success: number): number {
-  return Math.max(SUCCESS_FLOOR, Math.min(1, success)) ** SUCCESS_POWER
+/** Le poids au tirage d'une réussite (`promptSuccess`), à la puissance du moment (`successPower`) : jamais zéro. */
+export function successWeight(success: number, power = SUCCESS_POWER): number {
+  return Math.max(SUCCESS_FLOOR, Math.min(1, success)) ** power
 }
 
 /** Ce à quoi chaque couple d'une catégorie se compare : la part de ses tirages restés vides. */

@@ -186,7 +186,12 @@ ce n'est pas une raison de renoncer au protocole DevTools.
   connus : la part des parties où le couple a été réussi, tirée vers celle de
   sa catégorie sur `PULL_EVIDENCE` parties, au cube (`SUCCESS_POWER`) — réussi
   à 80 %, un couple sort soixante-quatre fois plus qu'à 20 % ; X + Mammifères,
-  laissé vide à 80 %, tombe au millième —, jamais zéro (`SUCCESS_FLOOR`). Le
+  laissé vide à 80 %, tombe au millième —, jamais zéro (`SUCCESS_FLOOR`). La
+  partie se durcit en avançant (`successPower`) : toutes les cinq questions
+  réussies et quittées, la puissance perd un demi-cran jusqu'au poids droit
+  (20 réussies). Elle se compte dans `run.settled`, jamais sur les mots :
+  celle à l'écran reste hors du compte, pour que Divination annonce avant la
+  réponse ce qu'`advance` distribuera après. Le
   carnet compte les premières lettres : un mode renversé garde ses mots
   connus. Ce sont les compteurs de `prompt_stats`, que `pushRun` rapporte par
   partie (`promptOutcomes`, une fois par graine), avec les points et les mots
