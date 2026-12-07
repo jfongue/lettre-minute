@@ -1,5 +1,5 @@
-• Daag vrienden en familie uit met een simpele link: vanuit het overzicht, tot 30 spelers per uitdaging
-• Nieuwe modus 'Focus' in de uitdaging van het moment: één categorie voor het hele spel
-• Makkelijkere duels: eenvoudigere letters en gratis overslaan na 15 s bedenktijd
-• Premium: drie categorieën in voorpremière, Meubels en grote dingen, Elektronische apparaten en Rivieren, zeeën en bergen
+• Beter gedoseerde vragen: combinaties die bijna niemand weet komen veel minder voor, en het spel wordt pittiger naarmate je scoort
+• 'Mijn vrienden uitdagen' opent de uitdaging om de link meteen te delen, via WhatsApp, Messenger, sms, Telegram of Discord
+• Een uitnodiging toont het podium en wie er nu speelt
+• Minder meldingen over uitdagingen
 • Bugfixes

@@ -1,5 +1,5 @@
-• Reta a tus amigos y familia con un simple enlace: desde el resumen, hasta 30 jugadores por reto
-• Nuevo modo «Foco» en el reto del momento: una sola categoría durante toda la partida
-• Duelos más fáciles: letras más sencillas y pasar gratis tras 15 s de reflexión
-• Premium: tres categorías en primicia, Muebles y objetos grandes, Aparatos electrónicos y Ríos, mares y montañas
+• Preguntas mejor dosificadas: las parejas que casi nadie encuentra salen mucho menos, y la partida se complica a medida que aciertas
+• «Retar a mis amigos» abre el reto para compartir su enlace al momento, por WhatsApp, Messenger, SMS, Telegram o Discord
+• Una invitación a un reto muestra el podio y quién está jugando ahora
+• Menos notificaciones de retos
 • Corrección de errores

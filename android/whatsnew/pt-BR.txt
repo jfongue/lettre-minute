@@ -1,5 +1,5 @@
-• Desafie amigos e família com um simples link: direto do resumo, até 30 jogadores por desafio
-• Novo modo "Foco" no desafio do momento: uma só categoria durante a partida toda
-• Duelos mais fáceis: letras mais simples e pular de graça após 15 s de reflexão
-• Premium: três categorias em pré-estreia, Móveis e objetos grandes, Aparelhos eletrônicos e Rios, mares e montanhas
+• Perguntas mais equilibradas: os pares que quase ninguém acerta saem bem menos, e a partida fica mais difícil conforme você acerta
+• "Desafiar os meus amigos" abre o desafio para compartilhar o link na hora, pelo WhatsApp, Messenger, SMS, Telegram ou Discord
+• Um convite para desafio mostra o pódio e quem está jogando agora
+• Menos notificações de desafios
 • Correções de bugs

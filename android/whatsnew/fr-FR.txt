@@ -1,5 +1,5 @@
-• Défie tes proches d’un simple lien : depuis le bilan, jusqu’à 30 joueurs par défi
-• Nouveau mode « Focus » au défi du moment : une seule catégorie toute la partie
-• Duels plus faciles : lettres plus simples et passe gratuit après 15 s de réflexion
-• Premium : trois catégories en avant-première, Meubles et gros objets, Appareils électroniques et Fleuves, mers et montagnes
+• Questions mieux dosées : les couples que presque personne ne trouve sortent beaucoup moins, et la partie se corse à mesure que tu enchaînes
+• « Défier mes amis » ouvre le défi pour partager son lien tout de suite, sur WhatsApp, Messenger, SMS, Telegram ou Discord
+• Une invitation à un défi montre le podium et qui joue en ce moment
+• Moins de notifications de défi
 • Corrections de bugs

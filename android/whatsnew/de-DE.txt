@@ -1,5 +1,5 @@
-• Fordere Freunde und Familie mit einem Link heraus: direkt aus der Bilanz, bis zu 30 Spieler pro Herausforderung
-• Neuer Modus „Fokus“ bei der Herausforderung der Woche: eine einzige Kategorie für die ganze Runde
-• Leichtere Duelle: einfachere Buchstaben und kostenloses Überspringen nach 15 s Bedenkzeit
-• Premium: drei Kategorien vorab, Möbel und große Dinge, Elektronische Geräte sowie Flüsse, Meere und Berge
+• Besser dosierte Fragen: Paare, die fast niemand lösen kann, kommen viel seltener, und die Runde wird schwieriger, je mehr du triffst
+• „Freunde herausfordern“ öffnet die Herausforderung, um ihren Link sofort zu teilen – per WhatsApp, Messenger, SMS, Telegram oder Discord
+• Eine Einladung zeigt das Podium und wer gerade spielt
+• Weniger Benachrichtigungen zu Herausforderungen
 • Fehlerbehebungen

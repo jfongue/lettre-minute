@@ -1,5 +1,5 @@
-• Sfida amici e parenti con un semplice link: dal riepilogo, fino a 30 giocatori per sfida
-• Nuova modalità «Focus» nella sfida del momento: una sola categoria per tutta la partita
-• Duelli più facili: lettere più semplici e passo gratuito dopo 15 s di riflessione
-• Premium: tre categorie in anteprima, Mobili e oggetti grandi, Dispositivi elettronici e Fiumi, mari e montagne
+• Domande più equilibrate: le coppie che quasi nessuno trova escono molto meno, e la partita si fa più dura man mano che indovini
+• «Sfida i miei amici» apre la sfida per condividerne subito il link, su WhatsApp, Messenger, SMS, Telegram o Discord
+• Un invito a una sfida mostra il podio e chi sta giocando ora
+• Meno notifiche delle sfide
 • Correzioni di bug

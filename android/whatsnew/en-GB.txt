@@ -1,5 +1,5 @@
-• Challenge friends and family with a simple link: from the summary, up to 30 players per challenge
-• New "Focus" mode for the challenge of the moment: one category for the whole run
-• Easier duels: simpler letters and a free skip after 15 s of thinking
-• Premium: three categories in preview, Furniture and big things, Electronic devices and Rivers, seas and mountains
+• Better-balanced prompts: pairs almost nobody can answer come up far less, and the run gets tougher as you keep scoring
+• "Challenge my friends" opens the challenge to share its link right away, on WhatsApp, Messenger, SMS, Telegram or Discord
+• A challenge invitation shows the podium and who is playing right now
+• Fewer challenge notifications
 • Bug fixes
