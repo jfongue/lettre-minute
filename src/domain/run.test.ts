@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import { NO_USAGE, type WordUsage } from './rarity'
-import { PULL_MAX, PULL_MIN } from './prompts'
 import {
   arm,
   celerityDue,
@@ -401,13 +400,29 @@ describe('odds of a pair', () => {
     expect(letters.filter((letter) => letter === 'A').length).toBeGreaterThan(1)
   })
 
-  it('deals a pair players leave empty less often, without ever dropping it', () => {
-    const base = judgeKnowing({ A: 50, B: 50 })
-    const pulled: Judge = { ...base, pull: (_, letter) => (letter === 'A' ? PULL_MIN : PULL_MAX) }
-    const counts = { A: 0, B: 0 }
-    for (let seed = 1; seed <= 2000; seed++) {
-      counts[createRun({ seed, categoryIds: ['animaux'] }, pulled).prompt.letter as 'A' | 'B']++
+  it('deals a pair alone by how often players succeed on it, whatever its known words', () => {
+    // A a trente fois plus de mots connus, mais les joueurs le laissent vide.
+    const base = judgeKnowing({ A: 300, B: 10 })
+    const crowd: Judge = { ...base, success: (_, letter) => (letter === 'A' ? 0.2 : 0.8) }
+    const deals = (shared: boolean) => {
+      const counts = { A: 0, B: 0 }
+      for (let seed = 1; seed <= 2000; seed++) counts[createRun({ seed, categoryIds: ['animaux'], shared }, crowd).prompt.letter as 'A' | 'B']++
+      return counts
     }
+    const alone = deals(false)
+
+    expect(alone.B).toBeGreaterThan(alone.A * 20)
+    expect(alone.A).toBeGreaterThan(0)
+    // Un défi ne lit pas la foule : ses mots connus décident encore.
+    const shared = deals(true)
+    expect(shared.A).toBeGreaterThan(shared.B)
+  })
+
+  it('multiplies the maintainer’s brake into the odds', () => {
+    const base = judgeKnowing({ A: 50, B: 50 })
+    const braked: Judge = { ...base, success: () => 0.8, pull: (_, letter) => (letter === 'A' ? 0.25 : 1) }
+    const counts = { A: 0, B: 0 }
+    for (let seed = 1; seed <= 2000; seed++) counts[createRun({ seed, categoryIds: ['animaux'] }, braked).prompt.letter as 'A' | 'B']++
 
     expect(counts.B).toBeGreaterThan(counts.A * 2)
     expect(counts.A).toBeGreaterThan(0)

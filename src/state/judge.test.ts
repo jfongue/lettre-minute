@@ -19,7 +19,21 @@ describe('createJudge', () => {
     expect(createJudge([], { own: {}, crowd: {} }, undefined, records, damped).pull?.('couleurs', 'H')).toBe(0.25)
   })
 
+  it('reads each pair’s success against its category', () => {
+    const records = { 'couleurs:H': { dealt: 1000, passed: 900 }, 'couleurs:B': { dealt: 1000, passed: 100 } }
+    const crowd = createJudge([], { own: {}, crowd: {} }, undefined, records)
+    expect(crowd.success?.('couleurs', 'H')).toBeCloseTo(0.1, 1)
+    expect(crowd.success?.('couleurs', 'B')).toBeCloseTo(0.9, 1)
+  })
+
   it('leaves the draw to the dictionaries alone without records or damping, as in a challenge', () => {
-    expect(createJudge([], { own: {}, crowd: {} }).pull).toBeUndefined()
+    const judge = createJudge([], { own: {}, crowd: {} })
+    expect(judge.pull).toBeUndefined()
+    expect(judge.success).toBeUndefined()
+  })
+
+  it('keeps a reversed mode on its known words: the record counts first letters', () => {
+    const records = { 'pays:E': { dealt: 10, passed: 5 } }
+    expect(createJudge([], { own: {}, crowd: {} }, undefined, records, undefined, 'last').success).toBeUndefined()
   })
 })

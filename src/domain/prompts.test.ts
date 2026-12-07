@@ -1,41 +1,34 @@
 import { describe, expect, it } from 'vitest'
-import { baselinePass, PULL_MAX, PULL_MIN, promptPull } from './prompts'
+import { baselinePass, PULL_EVIDENCE, promptSuccess, SUCCESS_FLOOR, successWeight } from './prompts'
 
-describe('promptPull', () => {
-  it('ne bouge pas un couple dont on ne sait rien', () => {
-    expect(promptPull(undefined, 0.3)).toBe(1)
-    expect(promptPull({ dealt: 0, passed: 0 }, 0.3)).toBe(1)
+describe('promptSuccess', () => {
+  it('donne à un couple dont on ne sait rien la réussite de sa catégorie', () => {
+    expect(promptSuccess(undefined, 0.3)).toBeCloseTo(0.7, 10)
+    expect(promptSuccess({ dealt: 0, passed: 0 }, 0.3)).toBeCloseTo(0.7, 10)
   })
 
-  it('juge un couple contre sa propre catégorie', () => {
-    const record = { dealt: 100, passed: 50 }
-
-    expect(promptPull(record, 0.5)).toBe(1)
-    // Une catégorie entière plus difficile que ce couple : il revient.
-    expect(promptPull(record, 0.8)).toBeGreaterThan(1)
-    expect(promptPull(record, 0.1)).toBeLessThan(1)
-  })
-
-  it('efface peu à peu un couple que les joueurs laissent vide, sans jamais l’enlever', () => {
-    const settled = promptPull({ dealt: 400, passed: 320 }, 0.3)
-
-    expect(settled).toBeLessThan(0.5)
-    expect(settled).toBeGreaterThanOrEqual(PULL_MIN)
-    expect(promptPull({ dealt: 100_000, passed: 100_000 }, 0)).toBeCloseTo(PULL_MIN)
+  it('suit la réussite d’un couple qui a beaucoup joué', () => {
+    expect(promptSuccess({ dealt: 1380, passed: 1104 }, 0.27)).toBeCloseTo(0.2, 1)
+    expect(promptSuccess({ dealt: 4690, passed: 422 }, 0.27)).toBeCloseTo(0.91, 1)
   })
 
   it('se méfie des petits nombres : trois parties ne font pas une réputation', () => {
-    const few = promptPull({ dealt: 3, passed: 3 }, 0.3)
+    const few = promptSuccess({ dealt: 3, passed: 3 }, 0.3)
 
-    expect(few).toBeGreaterThan(0.85)
-    expect(few).toBeLessThan(1)
+    expect(few).toBeCloseTo((PULL_EVIDENCE * 0.7) / (3 + PULL_EVIDENCE), 10)
+    expect(few).toBeGreaterThan(0.5)
   })
 
-  it('ramène un couple que les joueurs réussissent', () => {
-    const pull = promptPull({ dealt: 400, passed: 0 }, 0.8)
+  it('ne lit pas plus de passes que de tirages', () => {
+    expect(promptSuccess({ dealt: 10, passed: 40 }, 0)).toBeCloseTo(PULL_EVIDENCE / 22, 10)
+  })
+})
 
-    expect(pull).toBeGreaterThan(1.5)
-    expect(pull).toBeLessThanOrEqual(PULL_MAX)
+describe('successWeight', () => {
+  it('écarte vite un couple que les joueurs laissent vide, sans jamais l’enlever', () => {
+    expect(successWeight(0.8) / successWeight(0.2)).toBeCloseTo(64, 6)
+    expect(successWeight(0)).toBe(SUCCESS_FLOOR ** 3)
+    expect(successWeight(0)).toBeGreaterThan(0)
   })
 })
 

@@ -18,6 +18,7 @@ import {
 } from './rarity'
 import { MODE_SECONDS, enduranceBonus, modeEdge, secondsOf, type GameMode } from './modes'
 import { DEFAULT_RUN_TUNING, runTuning, type RunTuning } from './tuning'
+import { successWeight } from './prompts'
 import { pickWeighted, streamFor, type Rng } from './rng'
 import { compactWord, finalOf, initialOf, normalizeWord } from './text'
 import { knownByLetter, type WordMatch, type WordPack } from './words'
@@ -127,10 +128,13 @@ export interface Judge {
   /** How many known words the category has on that letter (`KNOWN_FAME`), which sets how often it is drawn. */
   known(categoryId: string, letter: string): number
   /**
-   * What the players' runs said of that pair (`promptPull`): above 1 it comes
-   * back more often, below it fades. Left out of a challenge, whose draw must
-   * follow the seed and the embedded dictionaries alone.
+   * How often players succeed on that pair (`promptSuccess`), 0 to 1: in a run
+   * played alone, what its odds are drawn from in place of its known words.
+   * Left out of a challenge, whose draw must follow the seed and the embedded
+   * dictionaries alone.
    */
+  success?(categoryId: string, letter: string): number
+  /** The maintainer's brake on that pair (`DAMPED_PROMPTS`), multiplied into its odds; left out of a challenge too. */
   pull?(categoryId: string, letter: string): number
   /** What casts each spell in the dictionary's language, compact (`compactWord`). */
   spells?: Readonly<Record<Spell, readonly string[]>>
@@ -245,12 +249,13 @@ export interface SettledPrompt {
  * Le poids d'une lettre au tirage : ses mots connus, en logarithme — jamais
  * zéro tant qu'un seul est connu. Le renversé, lui, pèse droit : ses lettres
  * faciles (le E qui finit la moitié des pays) doivent revenir souvent, là où
- * le logarithme garde les rares jouables en mode normal. Une partie seule
- * (`alone`) freine en plus un couple maigre en proportion de ce qui lui manque
- * pour `THIN_PROMPT_WORDS` : le logarithme seul donnait à X + Mammifères, sur
- * Xérus et Xoloitzcuintle, le sixième des chances du C. Une partie partagée
- * garde le poids d'avant, sans quoi les défis et les robots déjà joués
- * changeraient de tirage.
+ * le logarithme garde les rares jouables en mode normal. Une partie seule qui
+ * n'a pas le carnet de la foule (hors ligne, une langue encore sans parties)
+ * freine en plus un couple maigre en proportion de ce qui lui manque pour
+ * `THIN_PROMPT_WORDS` : le logarithme seul donnait à X + Mammifères, sur Xérus
+ * et Xoloitzcuintle, le sixième des chances du C. Une partie partagée garde le
+ * poids d'avant, sans quoi les défis et les robots déjà joués changeraient de
+ * tirage.
  */
 export function letterWeight(known: number, edge: 'first' | 'last' = 'first', alone = false): number {
   const weight = edge === 'last' ? known : Math.log2(1 + known)
@@ -259,8 +264,8 @@ export function letterWeight(known: number, edge: 'first' | 'last' = 'first', al
 
 /**
  * La part du tirage que chaque lettre reçoit d'une catégorie quand seule la
- * question du dictionnaire compte : le poids de `drawLetter` en partie seule,
- * sans la foule qui le penche ni le verrou de la partie précédente. L'écran
+ * question du dictionnaire compte : le poids de `drawLetter` en partie seule
+ * sans le carnet de la foule, ni le verrou de la partie précédente. L'écran
  * des mots la compare à ce que le tirage a réellement donné.
  */
 export function letterShares(pack: WordPack): Map<string, number> {
@@ -271,18 +276,21 @@ export function letterShares(pack: WordPack): Map<string, number> {
 
 /**
  * A letter the category can be prompted on, preferring those the lock leaves open.
- * Its odds grow with the logarithm of its known words: Z still comes up on the
- * countries, only rarer than C, and the dozens of « République de… » do not
- * turn R into the countries' only letter. A reversed mode weighs them straight
- * instead (`letterWeight`). What players did with the pair bends those odds
- * without ever cancelling them.
+ * In a run played alone, its odds are how often players succeed on the pair
+ * (`successWeight`), never zero. Without that record, and always in a shared
+ * run, they grow with the logarithm of its known words: Z still comes up on
+ * the countries, only rarer than C, and the dozens of « République de… » do
+ * not turn R into the countries' only letter. A reversed mode weighs them
+ * straight instead (`letterWeight`).
  */
 function drawLetter(rng: Rng, categoryId: string, judge: Judge, locked: ReadonlySet<string>, easy: boolean, alone: boolean): string {
   const honest = judge.letters(categoryId)
   const open = honest.filter((letter) => !locked.has(promptKey({ categoryId, letter })))
   const reachable = open.length > 0 ? open : honest
   const available = easy ? easiest(categoryId, judge, reachable) : reachable
-  const weight = (letter: string) => letterWeight(judge.known(categoryId, letter), judge.edge, alone) * (judge.pull?.(categoryId, letter) ?? 1)
+  const odds = (letter: string) =>
+    alone && judge.success ? successWeight(judge.success(categoryId, letter)) : letterWeight(judge.known(categoryId, letter), judge.edge, alone)
+  const weight = (letter: string) => odds(letter) * (judge.pull?.(categoryId, letter) ?? 1)
   return pickWeighted(rng, available, weight) ?? available[0] ?? 'A'
 }
 

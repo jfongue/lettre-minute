@@ -1,4 +1,4 @@
-import { baselinePass, promptPull, type PromptRecord } from '../domain/prompts'
+import { baselinePass, promptSuccess, type PromptRecord } from '../domain/prompts'
 import { NO_USAGE, type WordUsage } from '../domain/rarity'
 import type { Spell } from '../domain/powers'
 import { countOf } from '../domain/progression'
@@ -80,17 +80,19 @@ export function createJudge(
     known(categoryId, letter) {
       return known.get(categoryId)?.get(letter) ?? 0
     },
-    ...((records || damped) && {
-      pull(categoryId: string, letter: string) {
-        const key = promptKey({ categoryId, letter })
-        const hand = damped?.[key] ?? 1
-        if (!records) return hand
+    ...(damped && {
+      pull: (categoryId: string, letter: string) => damped[promptKey({ categoryId, letter })] ?? 1,
+    }),
+    // Le carnet du serveur compte les couples par leur première lettre : un
+    // mode renversé, qui tire sur la dernière, garde les mots connus.
+    ...(records && edge === 'first' && {
+      success(categoryId: string, letter: string) {
         let baseline = baselines.get(categoryId)
         if (baseline === undefined) {
           baseline = baselinePass((letters.get(categoryId) ?? []).map((id) => records[promptKey({ categoryId, letter: id })]))
           baselines.set(categoryId, baseline)
         }
-        return promptPull(records[key], baseline) * hand
+        return promptSuccess(records[promptKey({ categoryId, letter })], baseline)
       },
     }),
   }

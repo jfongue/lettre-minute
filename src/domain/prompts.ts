@@ -1,9 +1,10 @@
 /**
- * Ce que les parties des joueurs disent d'un couple lettre + catégorie : un
- * couple qu'on quitte sans rien écrire s'efface peu à peu du tirage, un couple
- * qu'on réussit y revient. Le serveur ne rend que deux compteurs — combien de
- * parties l'ont tiré, combien l'ont laissé vide —, jamais l'identité de qui a
- * joué : la règle ne lit que la foule.
+ * Ce que les parties des joueurs disent d'un couple lettre + catégorie : en
+ * partie seule, c'est son taux de réussite qui fait ses chances au tirage, plus
+ * le nombre de ses mots connus — un couple qu'on quitte sans rien écrire
+ * s'efface, un couple qu'on réussit revient. Le serveur ne rend que deux
+ * compteurs — combien de parties l'ont tiré, combien l'ont laissé vide —,
+ * jamais l'identité de qui a joué : la règle ne lit que la foule.
  */
 
 /** Le carnet d'un couple : les parties qui l'ont tiré, celles qui l'ont laissé vide. */
@@ -12,14 +13,19 @@ export interface PromptRecord {
   passed: number
 }
 
-/** Parties qu'un couple doit accumuler pour que sa réussite pèse autant que celle de sa catégorie. */
+/** Parties fictives, à la réussite de leur catégorie, que chaque couple porte avant les vraies : trois parties ne font pas une réputation. */
 export const PULL_EVIDENCE = 12
 
-/** Ce qu'un couple peut gagner, au plus, quand les joueurs le réussissent. */
-export const PULL_MAX = 1.8
+/**
+ * La puissance du taux de réussite qui fait le poids d'un couple : au cube, un
+ * couple réussi quatre fois sur cinq sort soixante fois plus qu'un couple
+ * réussi une fois sur cinq — X + Mammifères, laissé vide à 80 %, tombe au
+ * millième des tirages de sa catégorie.
+ */
+export const SUCCESS_POWER = 3
 
-/** Et ce qu'il peut perdre, au plus, quand ils le laissent vide : jamais zéro, il revient toujours. */
-export const PULL_MIN = 0.4
+/** La réussite la plus basse que le tirage retient : un couple que tout le monde passe revient encore, rarement. */
+export const SUCCESS_FLOOR = 0.05
 
 /**
  * Les couples que le mainteneur freine à la main, par langue : leur cote est
@@ -32,21 +38,20 @@ export const DAMPED_PROMPTS: Readonly<Record<string, Readonly<Record<string, num
   fr: { 'couleurs:H': 0.25, 'couleurs:P': 0.25, 'couleurs:T': 0.25 },
 }
 
-/** L'écart à la moyenne de la catégorie qui vaut déjà le maximum : au-delà, la cote ne bouge plus. */
-const FULL_SWING = 0.5
-
 /**
- * La cote d'un couple, à multiplier à son poids habituel. Elle se juge contre
- * sa propre catégorie — une catégorie entière de mots obscurs se passe plus
- * qu'une catégorie de pays, et cela ne dit rien d'un couple —, et elle se
- * méfie des petits nombres : trois parties ne font pas une réputation.
+ * La part des parties où un couple a été réussi, tirée vers celle de sa
+ * catégorie tant qu'il a peu joué (`PULL_EVIDENCE`) : un couple encore jamais
+ * tiré vaut la moyenne des autres.
  */
-export function promptPull(record: PromptRecord | undefined, baseline: number): number {
-  if (!record || record.dealt <= 0) return 1
-  const rate = Math.min(1, Math.max(0, record.passed / record.dealt))
-  const edge = Math.max(-1, Math.min(1, (baseline - rate) / FULL_SWING))
-  const swing = edge * (record.dealt / (record.dealt + PULL_EVIDENCE))
-  return swing >= 0 ? 1 + (PULL_MAX - 1) * swing : 1 - (1 - PULL_MIN) * -swing
+export function promptSuccess(record: PromptRecord | undefined, baseline: number): number {
+  const dealt = Math.max(0, record?.dealt ?? 0)
+  const passed = Math.min(dealt, Math.max(0, record?.passed ?? 0))
+  return (dealt - passed + PULL_EVIDENCE * (1 - baseline)) / (dealt + PULL_EVIDENCE)
+}
+
+/** Le poids au tirage d'une réussite (`promptSuccess`) : jamais zéro. */
+export function successWeight(success: number): number {
+  return Math.max(SUCCESS_FLOOR, Math.min(1, success)) ** SUCCESS_POWER
 }
 
 /** Ce à quoi chaque couple d'une catégorie se compare : la part de ses tirages restés vides. */

@@ -170,12 +170,10 @@ ce n'est pas une raison de renoncer au protocole DevTools.
   lettre des pays. Une réponse en plusieurs mots (« bleu marine », « Costa
   Rica ») reste acceptée mais ne compte pas parmi les mots connus de sa
   lettre. Pas le rang de `notoriety` : parmi 23 000 animaux, il
-  sacre les quiscales. Dans une partie seule, un couple de moins de
-  `THIN_PROMPT_WORDS` mots connus voit en plus son poids multiplié par sa part
-  de ce seuil (`letterWeight`, `alone`) : X + Mammifères, sur Xérus et
-  Xoloitzcuintle, ne sort plus qu'une fois sur cent dix tirages de la
-  catégorie ; un défi, un robot, le défi du moment ou le quotidien Reddit
-  gardent le poids d'avant. Un couple de moins de `THIN_PROMPT_WORDS` mots connus
+  sacre les quiscales. C'est le poids d'un tirage partagé, et celui d'une
+  partie seule sans le carnet de la foule (hors ligne), qui freine en plus un
+  couple de moins de `THIN_PROMPT_WORDS` mots connus en proportion de ce
+  qu'il lui manque. Un couple de moins de `THIN_PROMPT_WORDS` mots connus
   ne revient pas dans la même partie, et ce verrou passe avant le changement
   de catégorie. Dans une partie seule (`!Run.shared`), un couple passé ne
   revient pas non plus, ni celui à l'écran au tirage suivant — même répondu,
@@ -183,17 +181,21 @@ ce n'est pas une raison de renoncer au protocole DevTools.
   un défi, un robot ou le quotidien Reddit n'ont pas ce verrou, qui ferait
   dépendre leur tirage des choix du joueur. Il n'y a plus de jeu de lettres par langue : c'est le
   dictionnaire qui dit quelles lettres existent.
-- **Le tirage écoute aussi la foule** (`Judge.pull`, `src/domain/prompts.ts`) :
-  un couple que les joueurs quittent sans rien écrire s'efface peu à peu, un
-  couple qu'ils réussissent revient — jamais jusqu'à zéro, et jamais sur trois
-  parties. Ce sont les compteurs de `prompt_stats`, que `pushRun` rapporte par
+- **En partie seule, le tirage suit le taux de réussite** (`Judge.success`,
+  `promptSuccess`, `successWeight`, `src/domain/prompts.ts`), plus les mots
+  connus : la part des parties où le couple a été réussi, tirée vers celle de
+  sa catégorie sur `PULL_EVIDENCE` parties, au cube (`SUCCESS_POWER`) — réussi
+  à 80 %, un couple sort soixante-quatre fois plus qu'à 20 % ; X + Mammifères,
+  laissé vide à 80 %, tombe au millième —, jamais zéro (`SUCCESS_FLOOR`). Le
+  carnet compte les premières lettres : un mode renversé garde ses mots
+  connus. Ce sont les compteurs de `prompt_stats`, que `pushRun` rapporte par
   partie (`promptOutcomes`, une fois par graine), avec les points et les mots
   que chaque couple a rendus — `debug_pairs` (0025) les lit, le tirage
   jamais. Là encore, **jamais un défi ni une
   partie de robot**, qui se rejouent sur chaque appareil et dont le tirage doit
   rester fonction de la graine et des dictionnaires embarqués seuls. Un couple
-  à freiner à la main s'écrit dans `DAMPED_PROMPTS` (`src/domain/prompts.ts`),
-  qui multiplie sa cote dans les parties seules. Un couple
+  à freiner à la main s'écrit dans `DAMPED_PROMPTS` (`src/domain/prompts.ts`,
+  `Judge.pull`), qui multiplie sa cote dans les parties seules. Un couple
   quitté se lit dans `Run.settled`, pas dans `dealt` — qui est un ensemble, et
   dont le dernier mot est encore à l'écran.
 - **Les dictionnaires sont des tableaux JSON positionnels chargés à la
