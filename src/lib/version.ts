@@ -2,7 +2,7 @@ import { PLATFORM, type Platform } from '../platform'
 
 /**
  * The build the player is running: Vite stamps the Play Store's `versionName`
- * on every build (`vite.config.ts`). Null where the build sets none (Reddit),
+ * on every build (`vite.config.ts`). Null where the build sets none,
  * so no screen claims a version it does not know.
  */
 export const APP_VERSION: string | null = import.meta.env.VITE_APP_VERSION ?? null
@@ -13,7 +13,6 @@ const PLATFORM_NAMES: Record<Platform, string> = {
   web: 'Web',
   crazygames: 'CrazyGames',
   playgama: 'Playgama',
-  reddit: 'Reddit',
   y8: 'Y8',
 }
 

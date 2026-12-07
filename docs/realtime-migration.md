@@ -114,7 +114,7 @@ du salon) ou une absence qui ne se voit qu'au temps qui passe.
    - `@supabase/realtime-js` à la même version que `auth-js` et `postgrest-js`,
      dans `src/lib/realtime.ts`, **importé dynamiquement** par `liveTransport()`
      seulement quand la fonctionnalité est ouverte, `supabase` non nul et le
-     compte nommé — le premier bundle ne bouge pas, Reddit ne le voit jamais ;
+     compte nommé — le premier bundle ne bouge pas ;
    - une seule socket par appareil, ouverte au premier `watch`, fermée quelques
      secondes après le dernier ;
    - `realtime.setAuth(jeton)` à la connexion et à chaque `TOKEN_REFRESHED` de
@@ -159,9 +159,6 @@ du salon) ou une absence qui ne se voit qu'au temps qui passe.
   `realtime` ; la fonctionnalité peut se fermer par hôte (`closedFeatures`).
   L'invité sans compte n'a pas de canal (rôle `anon`) et ne joue de toute façon
   que la table des joueurs maison, locale.
-- **Reddit.** Pas de Supabase : `liveTransport()` n'y est jamais appelé
-  (pas de duel en ligne), et l'import dynamique, gardé par `supabase`, garde
-  `realtime-js` hors du post — `check:platforms` le vérifiera.
 - **Déterminisme du duel.** Inchangé : le transport ne porte aucune donnée, le
   journal ne vient que de `duel_sync`, ordonné par `seq`, et deux coups
   concurrents se départagent toujours par `stale`. Le décalage d'horloge reste

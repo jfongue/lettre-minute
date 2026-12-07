@@ -57,8 +57,8 @@ export function Reveal({
   onFlag?(word: FlagWord, reason: string): Promise<BanOutcome>
   /**
    * The card a long press opens on a word, drawn by the caller: it lives in
-   * the statistics page, which a screen without the app around it (the Reddit
-   * post) must not have to load for a gesture it never offers.
+   * the statistics page, which the end of the run must not have to load for
+   * a gesture it may never offer.
    */
   flagCard?(word: FlagWord, close: () => void): ReactNode
   onNext(): void

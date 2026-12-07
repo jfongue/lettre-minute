@@ -92,7 +92,7 @@ D (Elo proche de la file 1)    → entre dans la file 1, joue contre A et B
 
 Partout où la file classée existe (Android, web, CrazyGames et portails
 connectés) : elle demande un compte nommé et le serveur
-(`SERVER_FEATURES`). Reddit : fermé.
+(`SERVER_FEATURES`).
 
 ## Limites connues
 

@@ -52,9 +52,7 @@ qui donne la ligne.
   `src/debug/FeaturesBoard.tsx`.
 - **Plateformes** : `src/platform/` (`host`, `PLATFORM`, un hôte par version) ;
   CrazyGames dans `crazygames/`, entrée `crazygames.html` / `src/crazygames.tsx`,
-  styles `src/crazygames.css` ; Reddit dans `reddit/` (son `README.md`, règle
-  du jour `src/domain/daily.ts`, bilan animé partagé `src/ui/Reveal.tsx`) ;
-  Android dans `android/`.
+  styles `src/crazygames.css` ; Android dans `android/`.
 - **Serveur** : chaque appel Supabase est dans `src/lib/cloud.ts` ; schéma dans
   `supabase/migrations/NNNN_*.sql`, tests SQL dans `supabase/tests/`.
 - **Dictionnaires** : `src/data/words/<langue>/*.json`, produits par
@@ -73,7 +71,7 @@ Vérifier ce qu'on a touché plutôt que tout relancer :
 
 ## Plateformes
 
-Le même code donne quatre versions. **Toute amélioration du jeu se pense pour
+Le même code donne plusieurs versions. **Toute amélioration du jeu se pense pour
 chacune** : par défaut elle s'applique partout ; si elle ne convient pas à une
 version, elle s'y ferme par la couche plateforme ou les fonctionnalités, jamais
 par une copie de l'écran ; et chaque build touché se vérifie.
@@ -85,16 +83,14 @@ par une copie de l'écran ; et chaque build touché se vérifie.
 | **CrazyGames** (« Letter Minute ») | `crazygames/` ([README](crazygames/README.md)), entrée `crazygames.html` / `src/crazygames.tsx` | `crazygames:build`, `crazygames:harness`, `crazygames:check` | dossier téléversé sur le portail |
 | **Playgama** (« Letter Minute ») | `playgama/` ([README](playgama/README.md)), la page CrazyGames derrière le Bridge, entrée `playgama.html` / `src/playgama.tsx` | `playgama:build`, `playgama:dev` | zip téléversé sur developer.playgama.com |
 | **Y8** (« Letter Minute », en préparation) | `y8/` ([README](y8/README.md)), entrée `y8.html` / `src/y8.tsx`, hôte `src/platform/y8.ts` | `y8:build`, `y8:dev` | zip téléversé sur developer.y8.com |
-| **Reddit** (un post quotidien, Devvit) | `reddit/`, son propre `package.json` ([README](reddit/README.md)) | `reddit:check`, `reddit:harness`, `reddit:playtest` | `npm --prefix reddit run deploy` |
 
 - **Partagé** : le domaine, les dictionnaires, l'i18n, les écrans de `src/ui/`,
   `styles.css`, le son. **Pas partagé** : les entrées, la coquille native
-  (`src/lib/native.ts`, Android seul, vide ailleurs ; Reddit la remplace par
-  `reddit/src/client/nativeStub.ts`), le serveur (Supabase pour Android et le
-  web seuls ; Reddit a le sien), et ce que chaque hôte ferme.
+  (`src/lib/native.ts`, Android seul, vide ailleurs), et ce que chaque hôte
+  ferme.
 - **`src/platform/`** : `PLATFORM` (`'android' | 'web' | 'crazygames' |
-  'reddit'`) et `host`, l'hôte de la version, choisi au build par
-  `VITE_PLATFORM` (`vite.config.ts`, `reddit/vite.config.ts`) et comparé en
+  'playgama' | 'y8'`) et `host`, l'hôte de la version, choisi au build par
+  `VITE_PLATFORM` (`vite.config.ts`) et comparé en
   littéral pour que le minifieur jette le code des autres — `check:platforms`
   refuse un bundle qui porte celui d'un autre. Android et le web sont un seul
   build : seul `isNativeApp()` les sépare, et ce qui est propre au téléphone
@@ -107,9 +103,7 @@ par une copie de l'écran ; et chaque build touché se vérifie.
   domaine n'en sait rien. Un super modérateur garde sur un hôte ce que
   `host.superModeratorFeatures` y laisse (outils de développeur, modération) :
   `hostFeatures` reçoit le rôle.
-- **Règles qui diffèrent** — Reddit : graine du jour (`dailySeed`), même
-  partie pour tous les lecteurs, pas de pouvoirs, `Judge` sans compteurs
-  d'usage, ni Supabase ni lien vers le Play Store. CrazyGames : le serveur
+- **Règles qui diffèrent** — CrazyGames : le serveur
   pour les classements, les amis et le duel — un invité n'a aucun compte, pas
   même anonyme
   (`host.anonymousAccounts`), et lit les classements sous le rôle `anon` avec sa
@@ -130,15 +124,13 @@ par une copie de l'écran ; et chaque build touché se vérifie.
   tout, plus la coquille native.
 - **À se demander avant de livrer un changement** : demande-t-il un compte ou
   le serveur (alors il se ferme hors Android/web : `SERVER_FEATURES`) ? Mène-t-il
-  hors de la page (lien externe, partage, store : refusé sur CrazyGames et
-  Reddit) ? Montre-t-il une pub ou un achat ? Ajoute-t-il un texte (sept
+  hors de la page (lien externe, partage, store : refusé sur les portails) ? Montre-t-il une pub ou un achat ? Ajoute-t-il un texte (sept
   langues, y compris pour le portail) ? Tient-il dans le cadre CrazyGames
   926×476 sans défiler (`crazygames:check`) ? Touche-t-il le tirage, le
-  dictionnaire ou le `Judge` (déterminisme des défis, des robots et du
-  quotidien Reddit) ?
+  dictionnaire ou le `Judge` (déterminisme des défis et des robots) ?
 - **Une version livrée se tague par plateforme**, sur le commit du build
-  envoyé : `android-v1.7.12`, `crazygames-v1.0.0` (la Basic Launch soumise),
-  `reddit-v<numéro que donne devvit upload>`. Chaque plateforme numérote à son
+  envoyé : `android-v1.7.12`, `crazygames-v1.0.0` (la Basic Launch soumise).
+  Chaque plateforme numérote à son
   rythme ; les commits `Version X.Y.Z (versionCode N)` restent ceux d'Android,
   que `debug:recent` relit.
 
@@ -178,7 +170,7 @@ ce n'est pas une raison de renoncer au protocole DevTools.
   de catégorie. Dans une partie seule (`!Run.shared`), un couple passé ne
   revient pas non plus, ni celui à l'écran au tirage suivant — même répondu,
   pour que Divination montre ce que la passe comme le mot distribueront ;
-  un défi, un robot ou le quotidien Reddit n'ont pas ce verrou, qui ferait
+  un défi ou un robot n'ont pas ce verrou, qui ferait
   dépendre leur tirage des choix du joueur. Il n'y a plus de jeu de lettres par langue : c'est le
   dictionnaire qui dit quelles lettres existent.
 - **En partie seule, le tirage suit le taux de réussite** (`Judge.success`,
@@ -780,7 +772,7 @@ propre téléphone.
   minute. Elle est retirée (`duel_cancel`) dès que l'offre aboutit ou tombe.
   `duel_matchmake`, celui des versions livrées, ignore un joueur absent.
 - **Chaque donnée dit d'où elle vient** (0072) : le client ajoute
-  `platform=<android|web|crazygames|reddit>` à `X-Client-Info`
+  `platform=<android|web|crazygames|playgama|y8>` à `X-Client-Info`
   (`src/lib/supabase.ts`), et un déclencheur range cette valeur dans
   `runs.platform` et `duel_tables.platform`. Une ligne écrite par un client
   plus ancien reste `null`. Pour séparer les versions un jour, c'est cette
@@ -792,7 +784,7 @@ propre téléphone.
   suffit, sans version. Chaque clé a dans `tuning.ts` sa valeur par défaut et
   sa plage : une valeur hors plage est ignorée (par le jeu comme par
   `game_config_value`). L'appareil lit la table au démarrage et l'applique au
-  lancement suivant, jamais en pleine partie ; sans serveur, Reddit compris,
+  lancement suivant, jamais en pleine partie ; sans serveur,
   les défauts. Trois familles : `run.*` voyage avec la partie (`Run.tuning`),
   et un défi le reçoit figé à sa création (`challenges.tuning`), ses robots
   aussi ; `duel.*` voyage avec le duel (`Duel.tuning`), figé au lancement de
@@ -969,15 +961,6 @@ propre téléphone.
   sautillent (`home-loader`), puis la page d'un bloc. L'écran de lancement
   natif ne se retire qu'une fois ce premier rendu demandé (`src/main.tsx`).
 
-- **Un écran partagé avec Reddit n'importe rien de lourd à l'exécution**
-  (`reddit/`, `docs/reddit-audit-2026-10-07.md`) : seul `src/lib/native.ts`
-  y est remplacé par des fonctions vides ; un autre module natif, ou
-  `cloud.ts`, importé par un écran de `src/ui/` part dans le post — d'où
-  `Reveal.tsx` sorti d'`OverScreen.tsx`, qui tire la page des statistiques.
-  Le `localStorage` d'un post s'efface à chaque version publiée, et changer
-  le dictionnaire change les parties des jours déjà postés, comme pour les
-  robots.
-
 - **Les avant-premières (`premiere: true`) n'appartiennent qu'au Premium** :
   `ownedCategoryIds` les ajoute d'office à qui a `plusSince`, aucune offre de
   niveau ne les distribue, et tout tirage partagé — défi entre amis, robot,
@@ -994,11 +977,9 @@ propre téléphone.
   secret `PLAY_SERVICE_ACCOUNT` — sans lui, l'achat reste `unverified` et
   compte. Rien ne s'achète ni ne se regarde hors Android (`premiumStoreOpen`,
   `rewardedAdsOpen`) : ailleurs, un Premium existant garde ses avantages et les
-  autres n'en voient jamais l'offre. Le stub natif de Reddit
-  (`reddit/src/client/nativeStub.ts`) doit suivre chaque export de
-  `native.ts` qu'un écran partagé appelle.
+  autres n'en voient jamais l'offre.
 - **Le défi du moment vit à l'heure de Paris** (`weekly.ts`, arithmétique pure
-  comme `daily.ts`) : la semaine bascule le dimanche à 21 h, les tentatives à
+  comme `calendar.ts`) : la semaine bascule le dimanche à 21 h, les tentatives à
   minuit et à cette bascule. Son tirage obéit aux règles d'un défi entre amis
   (graine, catalogue partagé, ni pouvoir, ni filtrage, ni foule) ; le serveur
   compte les tentatives (`weekly_start`, plafond 5) mais ne connaît pas le

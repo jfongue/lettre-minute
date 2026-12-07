@@ -419,7 +419,7 @@ lancement suivant. `{}` : le serveur du build. Pour déménager :
    session de l'appareil est rangée sous `sb-<identifiant>-auth-token`, qu'une
    autre adresse changerait sinon — tout le monde serait déconnecté.
 
-Un build sans serveur (Reddit, `VITE_SUPABASE_URL` vide) ne lit jamais cette
+Un build sans serveur (`VITE_SUPABASE_URL` vide) ne lit jamais cette
 page. Qui écrit `backend.json` dirige les jetons de tous les joueurs : il ne
 s'écrit que depuis ce dépôt.
 

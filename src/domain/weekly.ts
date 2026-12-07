@@ -1,4 +1,4 @@
-import { civilFromDays, daysFromCivil, dayOf, isDay } from './daily'
+import { civilFromDays, daysFromCivil, dayOf, isDay } from './calendar'
 import { MODE_SECONDS, type GameMode } from './modes'
 import { levelFor } from './progression'
 import { runScore, type CreateRunInput, type Run } from './run'

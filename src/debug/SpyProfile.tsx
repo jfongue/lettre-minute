@@ -45,7 +45,7 @@ export function SpyProfile({ player, actions }: { player: string; actions: SpyPr
 }
 
 const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }) : '—')
-const PLATFORMS: Record<string, string> = { android: 'Android', web: 'Web', crazygames: 'CrazyGames', reddit: 'Reddit' }
+const PLATFORMS: Record<string, string> = { android: 'Android', web: 'Web', crazygames: 'CrazyGames' }
 const PROVIDERS: Record<string, string> = { lemonsqueezy: 'Lemon Squeezy', play: 'Google Play' }
 const VERDICTS: Record<string, string> = { correct: 'correct', unsure: 'je ne sais pas', incorrect: 'incorrect', special: 'cas spécial' }
 const PROPOSED: Record<string, string> = { pending: 'en attente', accepted: 'acceptés', rejected: 'refusés' }

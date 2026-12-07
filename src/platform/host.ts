@@ -3,7 +3,7 @@ import type { FeatureId } from '../domain/features'
 import type { Locale } from '../i18n'
 
 /** Where the game runs: the versions built from this one code (CLAUDE.md, « Plateformes »). */
-export type Platform = 'android' | 'web' | 'crazygames' | 'playgama' | 'reddit' | 'y8'
+export type Platform = 'android' | 'web' | 'crazygames' | 'playgama' | 'y8'
 
 /**
  * What really differs from one version to the next, asked by the shared code
@@ -66,7 +66,7 @@ export interface Host {
   /**
    * The host's own signed-in player, as a token the server checks
    * (`accountService`): null for a guest. Absent where accounts are the
-   * game's own (Android, the web) or there are none (Reddit).
+   * game's own (Android, the web).
    */
   account?(): Promise<string | null>
   /** The Edge function that checks `account`'s token and opens the game account linked to it. */
@@ -93,7 +93,7 @@ export interface Host {
   setGameplay(on: boolean): void
   /** A run that beats a record the player already had. */
   celebrate(): void
-  /** A run's points, for the host's own board (the portal's weekly one); nothing on Android, the web or Reddit. */
+  /** A run's points, for the host's own board (the portal's weekly one); nothing on Android or the web. */
   submitScore(score: number): void
   /** Loads a rewarded ad ahead of the offer that carries it: one shown late is skipped. */
   prepareRewarded(): void

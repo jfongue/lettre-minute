@@ -49,7 +49,7 @@ for file in .env.local android/app/google-services.json android/keystore.propert
   [ -f "$file" ] && cp "$file" "$dir/$file"
 done
 [ -d supabase/.temp ] && cp -R supabase/.temp "$dir/supabase/.temp"
-for link in node_modules reddit/node_modules .cache; do
+for link in node_modules .cache; do
   [ -e "$link" ] && ln -s "$main_root/$link" "$dir/$link"
 done
 

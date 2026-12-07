@@ -29,7 +29,7 @@ quand `CLAUDE.local.md` ou `.env.local` change.
 
 ## Ce que la session sait faire
 
-- **Toujours** : `npm ci` (racine et `reddit/`), `npm run check`, le serveur
+- **Toujours** : `npm ci`, `npm run check`, le serveur
   de dev, commits et push de la branche de la session.
 - **`scripts/cloud-setup.sh chrome`** : un Chromium, exporté dans `CHROME`, que
   `crazygames:check`, `crazygames:flows` et les rendus de captures prennent à
@@ -43,4 +43,3 @@ quand `CLAUDE.local.md` ou `.env.local` change.
   général que la branche de la session.
 - Le téléversement CrazyGames (dossier sur le portail) et `group:invites`
   (Chrome connecté au compte Google).
-- `reddit` : `devvit` demande sa propre connexion.

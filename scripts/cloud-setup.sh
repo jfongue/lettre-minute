@@ -32,10 +32,6 @@ if [ ! -d node_modules ] || [ package-lock.json -nt node_modules/.package-lock.j
   say "npm ci"
   npm ci --no-audit --no-fund --loglevel=error >&2
 fi
-if [ ! -d reddit/node_modules ] || [ reddit/package-lock.json -nt reddit/node_modules/.package-lock.json ]; then
-  say "npm ci (reddit)"
-  npm --prefix reddit ci --no-audit --no-fund --loglevel=error >&2
-fi
 
 # --- Secrets -------------------------------------------------------------
 # .env.local : toute variable VITE_* de l'environnement, telle quelle.

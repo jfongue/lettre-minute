@@ -129,7 +129,7 @@ export function realtimeTransport(
 const polling = pollingTransport()
 
 // The socket's library loads only for a device that listens: the first bundle
-// and Reddit's post never carry it.
+// never carries it.
 const realtime = realtimeTransport(
   () => import('./realtime').then((module) => module.liveSocket()),
   () => import('./realtime').then((module) => module.livePlayer()),

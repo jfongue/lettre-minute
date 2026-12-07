@@ -3,7 +3,6 @@ import { FEATURES } from '../domain/features'
 import { appHost } from './app'
 import { crazyGamesHost, encryptScore } from './crazygames'
 import { playgamaHost } from './playgama'
-import { redditHost } from './reddit'
 import { y8Host } from './y8'
 
 const ids = new Set(FEATURES.map((feature) => feature.id))
@@ -11,7 +10,7 @@ const ids = new Set(FEATURES.map((feature) => feature.id))
 describe('les hôtes', () => {
   it('ne ferment que des fonctionnalités qui existent', () => {
     // Un identifiant mal écrit ne fermerait rien, sans erreur.
-    for (const host of [appHost, crazyGamesHost, playgamaHost, redditHost]) {
+    for (const host of [appHost, crazyGamesHost, playgamaHost, y8Host]) {
       for (const id of host.closedFeatures) expect(ids).toContain(id)
       for (const id of host.superModeratorFeatures) expect(ids).toContain(id)
       for (const id of host.openedFeatures) {
@@ -32,7 +31,6 @@ describe('les hôtes', () => {
     for (const id of ['premium', 'share', 'support', 'storeUpdate', 'ads', 'playGames']) {
       expect(crazyGamesHost.superModeratorFeatures).not.toContain(id)
     }
-    expect(redditHost.superModeratorFeatures.size).toBe(0)
   })
 
   it('laissent toute la partie à Android et au web', () => {
@@ -60,9 +58,6 @@ describe('les hôtes', () => {
     expect(appHost.guestBoards).toBe(false)
     expect(appHost.anonymousAccounts).toBe(true)
     expect(appHost.account).toBeUndefined()
-    // Reddit n'a pas de classement : il ne se classe pas tout seul.
-    expect(redditHost.closedFeatures).toContain('leaderboards')
-    expect(redditHost.guestBoards).toBe(false)
   })
 
   it('ouvrent à CrazyGames les amis, le duel et la modération qu’un compte nommé du portail porte, jamais ce qui mène hors de la page', () => {
@@ -130,12 +125,11 @@ describe('les hôtes', () => {
 
   it('ne vendent Premium que sur le téléphone, et ne passent de pubs récompensées que là et sur CrazyGames', () => {
     expect(appHost.premiumStore && appHost.rewardedAds).toBe(true)
-    for (const host of [crazyGamesHost, redditHost]) expect(host.premiumStore).toBe(false)
+    for (const host of [crazyGamesHost, playgamaHost, y8Host]) expect(host.premiumStore).toBe(false)
     // La Full Launch du portail les autorise ; une révélation payée qu'on ne
     // peut pas payer n'y serait plus illimitée pour rien.
     expect(crazyGamesHost.rewardedAds).toBe(true)
     expect(crazyGamesHost.unlimitedReveals).toBe(false)
-    expect(redditHost.rewardedAds).toBe(false)
   })
 })
 
@@ -144,7 +138,6 @@ describe('la pub récompensée', () => {
     // Hors du portail, ou un SDK qui ne répond pas : la récompense ne vient
     // qu'au bout d'une pub vue, jamais d'une erreur.
     await expect(crazyGamesHost.showRewarded()).resolves.toBe('unavailable')
-    await expect(redditHost.showRewarded()).resolves.toBe('unavailable')
   })
 })
 
@@ -165,6 +158,5 @@ describe('le tableau du portail', () => {
     // envoi qui échoue ne doit coûter qu'un rang.
     expect(() => crazyGamesHost.submitScore(120)).not.toThrow()
     expect(() => appHost.submitScore(120)).not.toThrow()
-    expect(() => redditHost.submitScore(120)).not.toThrow()
   })
 })

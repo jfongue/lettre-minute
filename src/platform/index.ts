@@ -3,17 +3,16 @@ import { appHost } from './app'
 import { crazyGamesHost } from './crazygames'
 import type { Host, Platform } from './host'
 import { playgamaHost } from './playgama'
-import { redditHost } from './reddit'
 import { y8Host } from './y8'
 
 export type { BannerScreen, Host, Platform } from './host'
 
 /**
- * The build, fixed by Vite's `define` (`vite.config.ts`, `reddit/vite.config.ts`)
+ * The build, fixed by Vite's `define` (`vite.config.ts`)
  * and compared as a literal, so the minifier drops the other hosts' code: the
  * Android and web bundle carries no CrazyGames SDK, and the reverse.
  */
-const BUILD = import.meta.env.VITE_PLATFORM as 'app' | 'crazygames' | 'playgama' | 'reddit' | 'y8'
+const BUILD = import.meta.env.VITE_PLATFORM as 'app' | 'crazygames' | 'playgama' | 'y8'
 
 /** Android and the web are one build: only the phone's shell tells them apart. */
 export const PLATFORM: Platform =
@@ -21,24 +20,20 @@ export const PLATFORM: Platform =
     ? 'crazygames'
     : BUILD === 'playgama'
       ? 'playgama'
-      : BUILD === 'reddit'
-        ? 'reddit'
-        : BUILD === 'y8'
-          ? 'y8'
-          : isNativeApp()
-            ? 'android'
-            : 'web'
+      : BUILD === 'y8'
+        ? 'y8'
+        : isNativeApp()
+          ? 'android'
+          : 'web'
 
 export const host: Host =
   BUILD === 'crazygames'
     ? crazyGamesHost
     : BUILD === 'playgama'
       ? playgamaHost
-      : BUILD === 'reddit'
-        ? redditHost
-        : BUILD === 'y8'
-          ? y8Host
-          : appHost
+      : BUILD === 'y8'
+        ? y8Host
+        : appHost
 
 /**
  * What the feature table opened, plus what this host opens itself, minus what
@@ -54,7 +49,7 @@ export function hostFeatures(features: ReadonlySet<string>, superModerator = fal
  * Real-money Premium: the phone's shell through Play Billing, or the web page
  * through its own merchant (`VITE_PREMIUM_WEB`, off unless the merchant is
  * ready — a debug publication must never ask for money by accident).
- * CrazyGames, Playgama, Reddit and Y8 sell nothing.
+ * CrazyGames, Playgama and Y8 sell nothing.
  */
 export const premiumStoreOpen =
   host.premiumStore && (PLATFORM === 'android' || (PLATFORM === 'web' && import.meta.env.VITE_PREMIUM_WEB === 'true'))

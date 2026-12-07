@@ -3,13 +3,13 @@
  * (CLAUDE.md, « Plateformes »), so a change that breaks one shows before the
  * commit, not at its release. Builds the app (Android and web), the
  * CrazyGames, Playgama and Y8 versions into .cache/check/, checks that none
- * carries another's host, then type-checks and builds the Reddit daily. Each build takes
- * a second or two and needs no network.
+ * carries another's host. Each build takes a second or two and needs no
+ * network.
  *
  *   npm run check:platforms
  */
 import { execFileSync } from 'node:child_process'
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const OUT = '.cache/check'
@@ -52,11 +52,5 @@ refuse('The Playgama build', playgama, 'cdn.y8.com')
 refuse('The Y8 build', y8, 'sdk.crazygames.com')
 refuse('The Y8 build', y8, 'interstitial_state_changed')
 
-if (!existsSync('reddit/node_modules')) {
-  console.error('reddit/node_modules is missing: npm --prefix reddit ci (or link the main checkout’s).')
-  process.exit(1)
-}
-run('npm', ['--prefix', 'reddit', '--silent', 'run', 'check'])
-
 if (failed) process.exit(1)
-console.log('ok   app, CrazyGames, Playgama, Y8 and Reddit builds')
+console.log('ok   app, CrazyGames, Playgama and Y8 builds')

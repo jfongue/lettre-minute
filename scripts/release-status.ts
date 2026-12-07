@@ -45,7 +45,7 @@ try {
 }
 
 console.log('\nDernière livraison par plateforme')
-for (const platform of ['android', 'crazygames', 'reddit']) {
+for (const platform of ['android', 'crazygames']) {
   const tag = lines(git('tag', '--list', `${platform}-v*`, '--sort=-v:refname'))[0]
   if (!tag) {
     console.log(`  ${platform.padEnd(11)} aucun tag`)
