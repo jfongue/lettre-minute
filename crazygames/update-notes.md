@@ -1,5 +1,24 @@
 # Update notes for CrazyGames review
 
+## 1.10.1
+
+Prepared on 7 December 2026. 1.10.1 is 1.10.0 with the following.
+
+- **Better-balanced prompts.** In a solo run, how often a letter and category
+  pair comes up follows how often players actually answer it: pairs almost
+  nobody can answer come up far less, and come back little by little as the
+  run goes on (every five questions answered). Challenges, the challenge of
+  the moment and duels deal exactly as before.
+- **« Challenge my friends »** at the end of a run no longer starts a run: it
+  opens the new challenge on a sheet to copy its link (the portal's own invite
+  link, never a link off the page) or invite friends, and its standings show
+  who leads, who is playing right now and who has only joined.
+- **Challenge invitations** show the podium and who is playing right now.
+- A challenge run the server could not take is kept and sent again later
+  instead of being lost.
+
+The portal leaderboard is unchanged, built with the same key.
+
 ## 1.10.0
 
 Prepared on 6 December 2026. 1.10.0 is 1.9.0 with the following.
