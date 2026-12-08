@@ -337,28 +337,21 @@ async function withBanner(answer: () => Promise<void>) {
 }
 
 describe('la bannière du portail', () => {
-  it('prend la plus grande taille qui tient dans le cadre', async () => {
-    const { bannerSize } = await import('./crazygames')
-    expect(bannerSize(1920, 1080)).toEqual({ width: 728, height: 90 })
-    expect(bannerSize(926, 476)).toEqual({ width: 468, height: 60 })
-    expect(bannerSize(375, 812)).toEqual({ width: 320, height: 50 })
-  })
-
   it('ne sort jamais pendant la partie', async () => {
     const { host, requestBanner } = await withBanner(() => Promise.resolve())
     host.setBanner('run')
     expect(requestBanner).not.toHaveBeenCalled()
   })
 
-  it('ne réserve sa bande, au bilan, qu’une fois la bannière remplie, et la rend à son retrait', async () => {
+  it('demande un 320×50 au bilan, ne réserve sa bande qu’une fois la bannière remplie, qu’une fois la bannière remplie, et la rend à son retrait', async () => {
     const { host, requestBanner, clearBanner, box, root, properties } = await withBanner(() => Promise.resolve())
     host.setBanner('over')
-    expect(requestBanner).toHaveBeenCalledWith({ id: 'portal-banner', width: 468, height: 60 })
+    expect(requestBanner).toHaveBeenCalledWith({ id: 'portal-banner', width: 320, height: 50 })
     expect(box.style.pointerEvents).toBe('none')
     expect('portalBanner' in root.dataset).toBe(false)
     await Promise.resolve()
     expect('portalBanner' in root.dataset).toBe(true)
-    expect(properties.get('--portal-banner')).toBe('66px')
+    expect(properties.get('--portal-banner')).toBe('56px')
     expect(box.style.pointerEvents).toBe('auto')
     host.setBanner(null)
     expect(clearBanner).toHaveBeenCalledWith('portal-banner')

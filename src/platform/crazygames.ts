@@ -605,8 +605,8 @@ function tableOf(params: Record<string, string> | null | undefined): string | nu
 /**
  * The portal's banner, on the screens that close a run only: its rules forbid
  * one during play, and a tap on it there would cost the run. A fixed box at
- * the bottom of the frame, of one of the sizes the SDK serves — the largest
- * that fits, 468×60 in the laptop's 926×476 frame —, that lets no tap through
+ * the bottom of the frame, 320×50 on every screen — the portal's review asked
+ * for it on the results, where a wider strip ate the summary —, that lets no tap through
  * until the ad is in; only then does the page keep its band free below the
  * game (`data-portal-banner`, `--portal-banner`, `crazygames.css`), so a
  * banner the portal does not fill leaves no empty strip.
@@ -620,11 +620,7 @@ let bannerShown = false
 let bannerTurn = 0
 let bannerRefresh: ReturnType<typeof setInterval> | null = null
 
-export function bannerSize(width: number, height: number): { width: number; height: number } {
-  if (width >= 748 && height >= 600) return { width: 728, height: 90 }
-  if (width >= 488) return { width: 468, height: 60 }
-  return { width: 320, height: 50 }
-}
+const BANNER_SIZE = { width: 320, height: 50 } as const
 
 function bannerBox(size: { width: number; height: number }): HTMLElement {
   let box = document.getElementById(BANNER_ID)
@@ -662,7 +658,7 @@ async function showBanner(turn: number): Promise<void> {
   const banners = sdk?.banner
   if (!banners) return
   try {
-    const size = bannerSize(window.innerWidth, window.innerHeight)
+    const size = BANNER_SIZE
     const box = bannerBox(size)
     await banners.requestBanner({ id: BANNER_ID, ...size })
     if (turn !== bannerTurn) return
