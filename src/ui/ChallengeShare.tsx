@@ -318,7 +318,18 @@ export function ChallengeQr({ link, onClose }: { link: string; onClose(): void }
           </p>
         )}
       </div>
-      <p className="challenge-qr-link">{link.replace(/^https?:\/\//, '')}</p>
+      {/* Breaks only between the address's parts, never inside the code. */}
+      <p className="challenge-qr-link">
+        {link
+          .replace(/^https?:\/\//, '')
+          .split(/(?<=\/)|(?=\?)/)
+          .map((part, index) => (
+            <span key={index}>
+              {index > 0 && <wbr />}
+              {part}
+            </span>
+          ))}
+      </p>
     </div>
   )
 }

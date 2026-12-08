@@ -14,10 +14,12 @@ export function QueuePill({ queue, place = 'bottom', onOpen }: { queue: DuelQueu
   const { state, now } = queue
   const shown = state.kind === 'searching'
   // En haut d'une table, la pastille prend la place de son titre : l'écran descend d'autant.
+  // En bas de l'accueil, la page garde de quoi faire défiler ses dernières tuiles au-dessus d'elle.
   useEffect(() => {
-    if (!shown || place !== 'top') return
-    document.documentElement.classList.add('queue-pill-top')
-    return () => document.documentElement.classList.remove('queue-pill-top')
+    if (!shown) return
+    const mark = `queue-pill-${place}`
+    document.documentElement.classList.add(mark)
+    return () => document.documentElement.classList.remove(mark)
   }, [place, shown])
   if (state.kind !== 'searching') return null
   const waited = Math.max(0, now - state.since)

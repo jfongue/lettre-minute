@@ -418,6 +418,17 @@ textarea {
     grid-row: 2;
   }
 
+  /* Three actions under the run would push its figures below the fold:
+     Home, the shortest label, joins Play again on one row. */
+  .stage--over .sheet.over-sheet:has(> .over-pane--more > *) > .over-actions:has(> .challenge-friends) {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+
+  .stage--over .sheet.over-sheet:has(> .over-pane--more > *) > .over-actions:has(> .challenge-friends) > .challenge-friends {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
   /* Dans un volet qui défile, l'ordre du téléphone ne sert plus. */
   .stage--over .sheet.over-sheet:has(> .over-pane--more > *) .over-pane > * {
     order: 0;

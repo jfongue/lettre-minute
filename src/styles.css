@@ -232,6 +232,16 @@ a.chat-app {
 }
 
 /* ------------------------------------------------------------ typography - */
+/* No word left alone on the last line of a sentence (« goes / on »);
+   WebViews before Chrome 117 ignore it and wrap as before. */
+p,
+li,
+h1,
+h2,
+h3 {
+  text-wrap: pretty;
+}
+
 .eyebrow {
   font-size: 0.72rem;
   font-weight: 600;
@@ -2145,6 +2155,10 @@ animation: clock-bonus 500ms var(--ease-out);
   white-space: nowrap;
   text-overflow: ellipsis;
   overflow-wrap: normal;
+  /* Its clip would cut the name's row-high touch area (`.standing
+     .player-link`) back to one line of text: the box grows by as much. */
+  padding-block: 0.7rem;
+  margin-block: -0.7rem;
 }
 
 /* Le nom est un bouton, boîte atomique : c'est lui qui porte la coupure. Le
@@ -12338,6 +12352,13 @@ ligne, et se referme par une seconde tape. */
   bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
 }
 
+/* Upright only: in a landscape frame the page does not scroll, its columns do. */
+@media (orientation: portrait) {
+  .queue-pill-bottom .stage {
+    padding-bottom: calc(var(--gutter) + 4rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
 .queue-pill-top .stage--duel {
   padding-top: calc(3.6rem + env(safe-area-inset-top, 0px));
 }
@@ -12782,7 +12803,7 @@ ligne, et se referme par une seconde tape. */
   color: #f7c230;
   font-weight: 600;
   text-align: center;
-  word-break: break-all;
+  overflow-wrap: anywhere;
 }
 
 @media (prefers-reduced-motion: reduce) {
