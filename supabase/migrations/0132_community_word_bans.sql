@@ -94,10 +94,14 @@ declare
   v_moderator uuid;
   v_review uuid;
 begin
-  select m.id into strict v_moderator
+  select m.id into v_moderator
   from public.moderators m
   join public.profiles p on p.id = m.id
   where m.super and lower(p.display_name) = 'demontoon';
+  -- Une base sans ce compte (celle des tests) n'a rien à signaler.
+  if v_moderator is null then
+    return;
+  end if;
 
   create temporary table community_scan (category_id text, word text, display text, reason text) on commit drop;
   insert into community_scan values
