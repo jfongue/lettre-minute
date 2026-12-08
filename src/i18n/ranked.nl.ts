@@ -71,7 +71,7 @@ export const rankedNl: RankedMessages = {
   overSettling: 'De ranking wordt berekend…',
   overVoided: 'Niet meegeteld: de uitslagen kwamen niet overeen.',
   awayTurn: (name: string) => `${name} reageert niet meer: de reserve loopt door`,
-  echoHint: 'Vind een woord tijdens hun beurt: +1 s voor de eerste, daarna +0,5 s.',
+  echoHint: 'Vind een woord tijdens hun beurt en verdien bonustijd.',
   echoBonus: (seconds: string) => `Bonus +${seconds} s`,
   echoSpent: 'Drie bonuswoorden deze beurt: wacht op de jouwe.',
   feedEcho: (name: string) => `${name} vond een woord`,

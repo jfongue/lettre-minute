@@ -97,9 +97,22 @@ async function openGuard<T>(work: () => Promise<T>, fallback: T): Promise<T> {
 
 export function fetchCrowdUsage(lang: string): Promise<CrowdUsage> {
   return guard(async () => {
-    const { data } = await supabase!.from('word_popularity').select('word, share').limit(5000)
+    // The view carries each word's language since 0142, read page by page:
+    // the API hands out 1 000 rows at most, and before it a random thousand of
+    // every language's words came back. A server without 0142 refuses the
+    // column, and keeps the old read.
+    const data: { word: unknown; share: unknown }[] = []
+    for (let from = 0; ; from += COMMUNITY_PAGE) {
+      const page = await supabase!.from('word_popularity').select('word, share').eq('lang', lang).order('word').range(from, from + COMMUNITY_PAGE - 1)
+      if (page.error) {
+        if (from === 0) data.push(...((await supabase!.from('word_popularity').select('word, share').limit(5000)).data ?? []))
+        break
+      }
+      data.push(...(page.data ?? []))
+      if ((page.data?.length ?? 0) < COMMUNITY_PAGE) break
+    }
     const shares: Record<string, number> = {}
-    for (const row of data ?? []) {
+    for (const row of data) {
       const word = unscoped(lang, row.word as string)
       if (word !== null) shares[word] = Number(row.share) || 0
     }
@@ -2720,6 +2733,19 @@ export interface DuelSnapshot {
   seats: readonly DuelSeatRow[]
   invites: readonly { player: string; name: string; avatar: AvatarChoice }[]
   moves: readonly DuelMove[]
+}
+
+/**
+ * Le battement de présence à une table (0141), sans relecture. `missing` pour
+ * un serveur qui ne le connaît pas encore : la relecture doit alors garder sa
+ * cadence, seule à rafraîchir la présence.
+ */
+export function beatDuel(table: string): Promise<'ok' | 'missing' | 'unreachable'> {
+  return guard<'ok' | 'missing' | 'unreachable'>(async () => {
+    const { error } = await supabase!.rpc('duel_seen', { p_table: table })
+    if (!error) return 'ok'
+    return missingFunction(error) ? 'missing' : 'unreachable'
+  }, 'unreachable')
 }
 
 /** La table et les coups après `after` ; null si le joueur n'y est pas, 'unreachable' si le serveur se tait. */

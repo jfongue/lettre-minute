@@ -35,6 +35,7 @@ update public.profiles set runs = 1, best_score = 900 where id = tests.uid('vano
 select tests.propose('va', 'animaux', 'v-okapi');
 select tests.propose('vb', 'animaux', 'v-okapi');
 
+select public.refresh_word_popularity();
 select tests.login('va');
 select tests.is((select count(*)::int from public.word_submissions), 1, 'a player still reads only his own proposals');
 select tests.is((select proposals from public.submission_tally where category_id = 'animaux' and word = 'v-okapi'), 2,

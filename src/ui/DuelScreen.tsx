@@ -938,7 +938,9 @@ export function Play({ table }: { table: DuelTable }) {
               ? ''
               : t.run.unknown
 
-  const canEcho = echoing && accepted && table.echoesLeft > 0
+  // Pendant le tour d'un autre, le champ sort du voile tant qu'un mot bonus reste à trouver.
+  const inviting = echoing && table.echoesLeft > 0
+  const canEcho = inviting && accepted
   const canValidate = (mine && accepted) || canEcho
   const submit = (event?: FormEvent) => {
     event?.preventDefault()
@@ -992,7 +994,7 @@ export function Play({ table }: { table: DuelTable }) {
         </div>
 
         {alive ? (
-          <form className={`answer${exact ? ' answer--valid' : ''}${mine ? '' : ' answer--ahead'}`} onSubmit={submit}>
+          <form className={`answer${exact ? ' answer--valid' : ''}${mine ? '' : ' answer--ahead'}${inviting ? ' answer--echo' : ''}`} onSubmit={submit}>
             <div className={`answer-field${shaking ? ' answer-field--shake' : ''}`} onAnimationEnd={() => setShaking(false)}>
               <input
                 ref={field}

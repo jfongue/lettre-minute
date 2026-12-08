@@ -427,6 +427,14 @@ propre téléphone.
   classement lu reste sur l'appareil (`saveBoardsMemory`) et s'affiche quand
   le serveur ne répond pas — ceux du jour et de la semaine en cours
   seulement (`boardsStillValid`).
+- **Rien de ce qu'un client lit souvent ne recompte toute la base** (0110,
+  0142) : les classements se lisent dans `board_cache`, refait toutes les cinq
+  minutes pour le jour et la semaine, toutes les heures pour ce qui se compte
+  depuis toujours et les découvertes ; la part des mots (`word_popularity`)
+  dans `word_popularity_cache`, refait toutes les heures, et lue par langue,
+  page par page — l'API ne rend jamais plus de 1 000 lignes. Une lecture
+  nouvelle qui agrégerait `runs` ou `run_words` à l'appel passe par un cache du
+  même genre.
 - **Les joueurs ordinateur sont hors classements** (0024, `bots`) : Maxitoon et
   Terretciel jouent toujours — la liste d'amis et les défis les lisent —, mais
   `leaderboard_board`, `leaderboard_stat` et la vue `leaderboard` les écartent
@@ -625,10 +633,15 @@ propre téléphone.
   `realtime` est ouverte (Broadcast privé `duel:<table>` et
   `duel-invites:<joueur>`, une sonnette sans donnée, 0121 puis 0127) et relue
   sinon toutes les 450 ms en partie ; `liveTransport()` (`src/lib/live.ts`)
-  choisit, et le relevé reste toujours le filet, étiré à 1 s en partie et 2,5 s
-  au salon tant que le canal est abonné, revenu à sa cadence dès qu'il tombe —
-  pas plus lent en partie, sinon `seen` vieillit au-delà de `DRIVER_SILENCE` et
-  le meneur change de main (`docs/realtime-migration.md`). `realtime-js` se
+  choisit, et le relevé reste toujours le filet, étiré à 3 s en partie et 2,5 s
+  au salon tant que le canal est abonné, revenu à sa cadence dès qu'il tombe.
+  En partie, un battement `duel_seen` (0141) tient `seen` à jour toutes les 2 s
+  sans relire, et la présence se juge à l'heure de la dernière relecture
+  (`silenceOf`, `readAt`), pas à l'horloge — sans quoi `seen` vieillirait
+  entre deux relectures au-delà de `DRIVER_SILENCE` et le meneur changerait de
+  main ; un serveur sans 0141 ramène le filet à 1 s. Une sonnerie porte le
+  `seq` du coup : déjà lu, il ne coûte aucune lecture ; un réveil pendant une
+  relecture en relance une derrière (`docs/realtime-migration.md`). `realtime-js` se
   charge à la demande (`src/lib/realtime.ts`), jamais dans le premier bundle ;
   sans client connecté depuis des jours, `realtime.messages` perd ses
   partitions, et `duel_ring` se tait alors au lieu d'envoyer (0127) ; cette relève

@@ -8,6 +8,7 @@ select tests.run_at('pa', now(), 30, array['p-mot']);
 select tests.run_at('pa', now(), 20, array['p-mot']);
 select tests.run_at('pb', now(), 40, array['p-mot', 'p-autre']);
 
+select public.refresh_word_popularity();
 select tests.login('pb');
 select tests.is((select count(*)::int from public.runs), 1, 'a player reads only his own runs');
 select tests.is((select count(*)::int from public.run_words), 2, 'and only the words of his own runs');

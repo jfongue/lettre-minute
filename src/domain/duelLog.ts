@@ -327,6 +327,24 @@ export function sameMove(one: Omit<DuelMove, 'seq' | 'at'>, move: Omit<DuelMove,
 }
 
 /**
+ * Combien de temps sans relire avant que ce qu'on sait des places ne vieillisse :
+ * le filet de Realtime en partie (3 s) et un aller-retour.
+ */
+export const DUEL_READ_GRACE = 4
+
+/**
+ * Depuis combien de temps une place se tait, vue d'un appareil : son silence à
+ * la dernière relecture (`readAt`, heure du serveur), qui ne vieillit qu'une
+ * fois `DUEL_READ_GRACE` passé sans relire. Entre deux relectures l'appareil
+ * ne sait rien de neuf, et faire vieillir `seen` à l'horloge croirait partis
+ * des joueurs qui battent toujours. Sans relecture connue, l'horloge seule.
+ */
+export function silenceOf(seen: number, readAt: number | null, at: number): number {
+  if (readAt === null) return at - seen
+  return readAt - seen + Math.max(0, at - readAt - DUEL_READ_GRACE)
+}
+
+/**
  * Le meneur : le premier joueur présent, dans l'ordre des places, qui relit
  * encore la table. La main passe au suivant dès que celui-ci part (`gone`) ou se
  * tait depuis `DRIVER_SILENCE` — donc dès que le meneur quitte la table. Un
@@ -337,9 +355,10 @@ export function driverOf(
   seats: readonly { id: string; bot: boolean; gone: boolean; seen: number }[],
   at: number,
   mine: { id: string; hidden: boolean },
+  readAt: number | null = null,
 ): string | null {
   const awake = seats.filter(
-    (seat) => !seat.bot && !seat.gone && at - seat.seen < DRIVER_SILENCE && !(mine.hidden && seat.id === mine.id),
+    (seat) => !seat.bot && !seat.gone && silenceOf(seat.seen, readAt, at) < DRIVER_SILENCE && !(mine.hidden && seat.id === mine.id),
   )
   return awake[0]?.id ?? null
 }

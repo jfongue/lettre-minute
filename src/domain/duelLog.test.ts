@@ -21,7 +21,7 @@ import {
   type BotProfile,
   type Duel,
 } from './duel'
-import { driverMove, driverOf, mergeJournal, postMove, replay, settle, startDuel, DUEL_ANNOUNCE_SECONDS, DUEL_POST_TRIES, type DuelMove, type DuelPostOutcome, type DuelPoster, type DuelSetup } from './duelLog'
+import { driverMove, driverOf, mergeJournal, silenceOf, DUEL_READ_GRACE, postMove, replay, settle, startDuel, DUEL_ANNOUNCE_SECONDS, DUEL_POST_TRIES, type DuelMove, type DuelPostOutcome, type DuelPoster, type DuelSetup } from './duelLog'
 
 const IDS = ['animaux', 'pays', 'villes', 'metiers', 'sports']
 
@@ -392,6 +392,26 @@ describe('le meneur', () => {
   it('ne mène personne quand la table est vide de joueurs présents', () => {
     expect(driverOf([seat('a', { gone: true }), seat('b', { seen: 0 })], 100, mine)).toBeNull()
     expect(driverOf([], 100, mine)).toBeNull()
+  })
+
+  it('juge le silence à la dernière relecture tant que le filet n’est pas passé', () => {
+    // Lu à 100 avec un meneur vu à 98 : trois secondes plus tard, rien de neuf ne dit qu'il est parti.
+    expect(driverOf([seat('a', { seen: 98 }), seat('b')], 103, mine, 100)).toBe('a')
+    expect(driverOf([seat('a', { seen: 98 }), seat('b')], 103, mine)).toBe('b')
+    // Lu déjà silencieux : il le reste.
+    expect(driverOf([seat('a', { seen: 95 }), seat('b')], 100.5, mine, 100)).toBe('b')
+  })
+})
+
+describe('le silence d’une place', () => {
+  it('se fige entre deux relectures, puis vieillit passé le filet', () => {
+    expect(silenceOf(98, 100, 100)).toBe(2)
+    expect(silenceOf(98, 100, 100 + DUEL_READ_GRACE)).toBe(2)
+    expect(silenceOf(98, 100, 100 + DUEL_READ_GRACE + 3)).toBe(5)
+  })
+
+  it('suit l’horloge sans relecture connue', () => {
+    expect(silenceOf(98, null, 103)).toBe(5)
   })
 })
 
