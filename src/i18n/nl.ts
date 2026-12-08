@@ -245,7 +245,7 @@ export const nl: Messages = {
       discoveries: { label: 'Ontdekkingen', caption: 'Woorden die een week lang niemand had geschreven', unit: (count) => plural(count, 'woord', 'woorden') },
       combo: { label: 'Reeks', caption: 'De langste reeks woorden achter elkaar', unit: (count) => plural(count, 'woord', 'woorden') },
       added: { label: 'Toegevoegde woorden', caption: 'Voorgesteld en goedgekeurd door de moderatoren', unit: (count) => plural(count, 'woord', 'woorden') },
-      moderation: { label: 'Moderatiesessies', caption: 'Wachtrijen helemaal beoordeeld', unit: (count) => plural(count, 'sessie', 'sessies') },
+      moderation: { label: 'Bevestigde oordelen', caption: 'Stemmen die het eindoordeel volgde', unit: (count) => plural(count, 'stem', 'stemmen') },
     },
     empty: { day: 'Vandaag staat er nog niemand op.', week: 'In deze uitdaging staat er nog niemand op.', all: 'Er staat nog niemand op.' },
     offline: 'Het klassement antwoordt nu niet.',
@@ -454,6 +454,12 @@ export const nl: Messages = {
     score: (score: number) => `Strengheid: ${score}/100`,
     scoreLead: 'Je score stijgt als andere moderators je afwijzingen delen, en daalt als ze een woord afwijzen dat jij goedkeurde.',
     scoreSoon: 'Je strengheidsscore verschijnt zodra een woord dat je beoordeelde beslist is.',
+    rewards: {
+      lead: 'Elke stem die het eindoordeel bevestigt, levert je XP op, toevoegen en weigeren gelijk. ‘Weet ik niet’ kost niets.',
+      settled: (settled, agreed) =>
+        `Sinds je laatste bezoek ${plural(settled, 'is één van je stemmen beslist', `zijn ${settled} van je stemmen beslist`)}: ${agreed} zoals jij.`,
+      xp: (xp) => `+${xp} XP`,
+    },
     profiles: {
       open: (count: number) => `Profielen te beoordelen · ${count}`,
       title: 'Profielen te beoordelen',

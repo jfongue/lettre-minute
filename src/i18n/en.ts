@@ -251,7 +251,7 @@ export const en: Messages = {
       discoveries: { label: 'Discoveries', caption: 'Words nobody had written for a week', unit: (count) => plural(count, 'word', 'words') },
       combo: { label: 'Streak', caption: 'The longest string of words in a row', unit: (count) => plural(count, 'word', 'words') },
       added: { label: 'Words added', caption: 'Words proposed, then approved by the moderators', unit: (count) => plural(count, 'word', 'words') },
-      moderation: { label: 'Moderation sessions', caption: 'Queues judged to the end', unit: (count) => plural(count, 'session', 'sessions') },
+      moderation: { label: 'Confirmed verdicts', caption: 'Votes the final verdict followed', unit: (count) => plural(count, 'vote', 'votes') },
     },
     empty: { day: 'Nobody on it yet today.', week: 'Nobody on it yet on this challenge.', all: 'Nobody on it yet.' },
     offline: 'The leaderboard isn’t answering right now.',
@@ -459,6 +459,12 @@ export const en: Messages = {
     score: (score: number) => `Strictness: ${score}/100`,
     scoreLead: 'Your score rises when other moderators share your refusals, and drops when they refuse a word you accepted.',
     scoreSoon: 'Your strictness score will appear once a word you judged is settled.',
+    rewards: {
+      lead: 'Every vote the final verdict confirms earns you XP, adding or refusing alike. “I don’t know” costs nothing.',
+      settled: (settled, agreed) =>
+        `Since your last visit, ${plural(settled, 'one of your votes was settled', `${settled} of your votes were settled`)}: ${agreed} your way.`,
+      xp: (xp) => `+${xp} XP`,
+    },
     profiles: {
       open: (count: number) => `Profiles to judge · ${count}`,
       title: 'Profiles to judge',

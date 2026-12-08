@@ -274,7 +274,7 @@ export const fr = {
       discoveries: { label: 'Découvertes', caption: 'Mots que personne n’avait écrits depuis une semaine', unit: (count: number) => plural(count, 'mot', 'mots') },
       combo: { label: 'Série', caption: 'La plus longue série de mots d’affilée', unit: (count: number) => plural(count, 'mot', 'mots') },
       added: { label: 'Mots ajoutés', caption: 'Mots proposés, puis validés par les modérateurs', unit: (count: number) => plural(count, 'mot', 'mots') },
-      moderation: { label: 'Sessions de modération', caption: 'Files de mots jugées jusqu’au bout', unit: (count: number) => plural(count, 'session', 'sessions') },
+      moderation: { label: 'Verdicts confirmés', caption: 'Votes que le verdict final a suivis', unit: (count: number) => plural(count, 'vote', 'votes') },
     } satisfies Record<StatId, LeaderboardText> as Record<StatId, LeaderboardText>,
     empty: { day: 'Personne n’y figure encore aujourd’hui.', week: 'Personne n’y figure encore sur ce défi.', all: 'Personne n’y figure encore.' },
     offline: 'Le classement ne répond pas pour l’instant.',
@@ -492,6 +492,12 @@ hostSignIn: 'Les amis passent par ton compte : connecte-toi pour retrouver les
     score: (score: number) => `Exigence : ${score}/100`,
     scoreLead: 'Ton score monte quand les autres modérateurs partagent tes refus, et baisse quand ils refusent un mot que tu as validé.',
     scoreSoon: 'Ton score d’exigence apparaîtra dès qu’un mot que tu as jugé sera tranché.',
+    rewards: {
+      lead: 'Chaque vote que le verdict final confirme te rapporte de l’XP, ajouter ou refuser à égalité. « Je ne sais pas » ne coûte rien.',
+      settled: (settled: number, agreed: number) =>
+        `Depuis ta dernière visite, ${plural(settled, 'un de tes votes a été tranché', `${settled} de tes votes ont été tranchés`)} : ${agreed} comme toi.`,
+      xp: (xp: number) => `+${xp} XP`,
+    },
     profiles: {
       open: (count: number) => `Profils à juger · ${count}`,
       title: 'Profils à juger',

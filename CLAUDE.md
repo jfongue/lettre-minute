@@ -503,6 +503,16 @@ propre téléphone.
   définitif. La file montre les raisons des votes précédents (`reasons`).
   Les joueurs maison échappent au plafond et au jugement. Les tests SQL
   lèvent le plafond dans `helpers.sql` : un fichier qui le teste le remet.
+- **La modération paie l'accord, après coup, jamais le volume** (0141,
+  `moderation_rewards`) : quand un mot est tranché, chaque « correct » ou
+  « incorrect » qui suivait le verdict rapporte `moderation.xpPerVerdict`,
+  ajouter et refuser à égalité — le score d'exigence, qui pèse double un refus
+  partagé, n'entre pas ici —, au plus `moderation.rewardedPerDay` votes payés
+  par jour de vote (Paris) ; « je ne sais pas » ne rapporte ni ne coûte.
+  L'XP du profil s'écrivant depuis l'appareil (`pushProfile`), le serveur ne
+  la verse pas : « Mes demandes » la réclame (`claim_moderation_rewards`), une
+  fois, et l'ajoute au profil avec le bilan. Le classement `moderation` compte
+  ces votes confirmés, sans les voix allégées (`lax_moderator`).
 
 - **Une file de modération courte se remplit toute seule** (`top_up_moderation`,
   0019, 0037, 0052) : ouvrir « Mes demandes » avec moins de cinq mots à juger

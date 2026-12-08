@@ -70,6 +70,9 @@ const SPEC = {
   'xp.recordBonus': [100, 0, 1000, 'int'],
   'xp.recordBonusBelow': [250, 0, 5000, 'int'],
   'xp.challengeBonus': [0.25, 0, 5],
+  // Lus par le serveur seul (0141) : listés ici pour la planche et la migration.
+  'moderation.xpPerVerdict': [10, 0, 200, 'int'],
+  'moderation.rewardedPerDay': [15, 0, 200, 'int'],
   'powers.firstLevel': [3, 1, 50, 'int'],
   'powers.levelStep': [2, 1, 20, 'int'],
   'powers.offerSize': [2, 1, 6, 'int'],

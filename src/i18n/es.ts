@@ -246,7 +246,7 @@ export const es: Messages = {
       discoveries: { label: 'Hallazgos', caption: 'Palabras que nadie había escrito en una semana', unit: (count) => plural(count, 'palabra', 'palabras') },
       combo: { label: 'Racha', caption: 'La racha más larga de palabras seguidas', unit: (count) => plural(count, 'palabra', 'palabras') },
       added: { label: 'Palabras añadidas', caption: 'Propuestas y validadas por los moderadores', unit: (count) => plural(count, 'palabra', 'palabras') },
-      moderation: { label: 'Sesiones de moderación', caption: 'Colas juzgadas hasta el final', unit: (count) => plural(count, 'sesión', 'sesiones') },
+      moderation: { label: 'Veredictos confirmados', caption: 'Votos que siguió el veredicto final', unit: (count) => plural(count, 'voto', 'votos') },
     },
     empty: { day: 'Aún no figura nadie hoy.', week: 'Aún no figura nadie en este reto.', all: 'Aún no figura nadie.' },
     offline: 'La clasificación no responde por ahora.',
@@ -455,6 +455,12 @@ export const es: Messages = {
     score: (score: number) => `Exigencia: ${score}/100`,
     scoreLead: 'Tu puntuación sube cuando los demás moderadores comparten tus rechazos, y baja cuando rechazan una palabra que aceptaste.',
     scoreSoon: 'Tu puntuación de exigencia aparecerá en cuanto se resuelva una palabra que juzgaste.',
+    rewards: {
+      lead: 'Cada voto que confirma el veredicto final te da XP, añadir o rechazar por igual. «No lo sé» no cuesta nada.',
+      settled: (settled, agreed) =>
+        `Desde tu última visita, ${plural(settled, 'se resolvió uno de tus votos', `se resolvieron ${settled} de tus votos`)}: ${agreed} como tú.`,
+      xp: (xp) => `+${xp} XP`,
+    },
     profiles: {
       open: (count: number) => `Perfiles por juzgar · ${count}`,
       title: 'Perfiles por juzgar',

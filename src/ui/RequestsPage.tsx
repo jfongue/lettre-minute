@@ -10,6 +10,7 @@ import {
   fetchMySubmissions,
   markRequestsSeen,
   submitIdea,
+  type ModerationRewards,
   type ModerationStatus,
   type Removal,
   type Submission,
@@ -64,9 +65,11 @@ interface RequestsPageProps {
   onSeen(): void
   /** Once per visit: the moderation queue may be topped up. */
   onOpen(): void
+  /** The votes settled since the last visit, once claimed (0141). */
+  rewards?: ModerationRewards | null
 }
 
-export function RequestsPage({ moderation, onModerate, onProfiles, onSeen, onOpen }: RequestsPageProps) {
+export function RequestsPage({ moderation, onModerate, onProfiles, onSeen, onOpen, rewards = null }: RequestsPageProps) {
   const t = useT()
   const moderating = useFeature('moderation')
   const ideas = useFeature('ideasBox')
@@ -214,7 +217,7 @@ export function RequestsPage({ moderation, onModerate, onProfiles, onSeen, onOpe
   return (
     <>
       {moderating && moderation?.moderator && (moderation.queue >= MODERATION_MIN_QUEUE || (moderation.super && moderation.profiles > 0)) && (
-        <ModerationPanel status={moderation} onModerate={onModerate} onProfiles={onProfiles} />
+        <ModerationPanel status={moderation} rewards={rewards} onModerate={onModerate} onProfiles={onProfiles} />
       )}
       {moderation?.banned && <p className="note note--warn">{t.requests.banned}</p>}
       {server === 'loading' && <p className="note" role="status">{t.loading}</p>}
@@ -454,7 +457,17 @@ function IdeaBox() {
  * The moderator's corner of the page: their standing, their score, the button
  * that deals the next five words, and for a super moderator the profiles to judge.
  */
-function ModerationPanel({ status, onModerate, onProfiles }: { status: ModerationStatus; onModerate(): void; onProfiles?(): void }) {
+export function ModerationPanel({
+  status,
+  rewards = null,
+  onModerate,
+  onProfiles,
+}: {
+  status: ModerationStatus
+  rewards?: ModerationRewards | null
+  onModerate(): void
+  onProfiles?(): void
+}) {
   const t = useT()
   return (
     <section className={`moderation-panel${status.super ? ' moderation-panel--super' : ''}`}>
@@ -467,6 +480,13 @@ function ModerationPanel({ status, onModerate, onProfiles }: { status: Moderatio
           <p className="note">{status.super ? t.moderation.superLead : t.moderation.lead}</p>
         </div>
       </div>
+      {rewards !== null && rewards.settled > 0 && (
+        <div className="moderation-rewards" role="status">
+          <p className="moderation-rewards-title">{t.moderation.rewards.settled(rewards.settled, rewards.agreed)}</p>
+          {rewards.xp > 0 && <p className="moderation-rewards-xp">{t.moderation.rewards.xp(rewards.xp)}</p>}
+        </div>
+      )}
+      <p className="note">{t.moderation.rewards.lead}</p>
       <div className="moderation-score">
         {status.score === null ? (
           <p className="note">{t.moderation.scoreSoon}</p>

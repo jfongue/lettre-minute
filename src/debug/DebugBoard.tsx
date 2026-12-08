@@ -9,7 +9,7 @@ import type { PlayedWord, RunRecord } from '../domain/history'
 import type { RarityTier } from '../domain/rarity'
 import type { KeptWord, Run, Verdict } from '../domain/run'
 import { chooseCategory } from '../domain/unlocks'
-import type { Account, ChallengeBoardRow, ChallengeDetail, ChallengePlayer, ChallengePreview, ChallengeSummary, ModerationStatus, PoolResult, ProfileReview, ReviewCard, SpiedProfile, Submission, SubmissionStatus } from '../lib/cloud'
+import type { Account, ChallengeBoardRow, ChallengeDetail, ChallengePlayer, ChallengePreview, ChallengeSummary, ModerationRewards, ModerationStatus, PoolResult, ProfileReview, ReviewCard, SpiedProfile, Submission, SubmissionStatus } from '../lib/cloud'
 import type { ModeratorOfferReason } from '../domain/moderation'
 import type { AccountActions } from '../ui/AccountPanel'
 import { AchievementsPanel } from '../ui/AchievementsPanel'
@@ -1400,10 +1400,10 @@ const GUARDED_STATUS: ModerationStatus = {
 }
 
 /** « Mes demandes » : score d'exigence, session et profils à juger ; ou un joueur banni. */
-function GuardedRequestsScenario({ status }: { status: ModerationStatus }) {
+function GuardedRequestsScenario({ status, rewards = null }: { status: ModerationStatus; rewards?: ModerationRewards | null }) {
   return (
     <div className="sheet">
-      <RequestsPage moderation={status} onModerate={noop} onProfiles={noop} onSeen={noop} onOpen={noop} />
+      <RequestsPage moderation={status} rewards={rewards} onModerate={noop} onProfiles={noop} onSeen={noop} onOpen={noop} />
     </div>
   )
 }
@@ -3522,6 +3522,16 @@ const SCENARIOS: readonly Scenario[] = [
     how: 'Super modérateur au score de 87 : lancer une session et « Profils à juger · 2 » (les deux boutons ne font rien ici)',
     phase: 'home',
     render: () => <GuardedRequestsScenario status={GUARDED_STATUS} />,
+  },
+  {
+    id: 'requests-moderator-rewards',
+    group: 'Modération',
+    title: 'Mes demandes : bilan des votes tranchés',
+    how: 'Un modérateur revient : cinq de ses votes ont été tranchés depuis sa dernière visite, quatre comme lui, +40 XP',
+    phase: 'home',
+    render: () => (
+      <GuardedRequestsScenario status={{ ...GUARDED_STATUS, super: false, profiles: 0, score: 72 }} rewards={{ settled: 5, agreed: 4, xp: 40 }} />
+    ),
   },
   {
     id: 'requests-banned',

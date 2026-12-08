@@ -877,6 +877,23 @@ export function fetchModerationStatus(lang: string): Promise<ModerationStatus | 
   }, null)
 }
 
+/** What settled among a moderator's votes since their last visit (0141): `xp` is theirs to add. */
+export interface ModerationRewards {
+  settled: number
+  agreed: number
+  xp: number
+}
+
+/** Marks the rewards claimed on the server: a lost answer loses them, never doubles them. */
+export function claimModerationRewards(): Promise<ModerationRewards | null> {
+  return guard(async () => {
+    const { data, error } = await supabase!.rpc('claim_moderation_rewards')
+    if (error || !data) return null
+    const row = data as Record<string, unknown>
+    return { settled: Number(row.settled) || 0, agreed: Number(row.agreed) || 0, xp: Number(row.xp) || 0 }
+  }, null)
+}
+
 /**
  * On opening « Mes demandes »: a moderator who finished his queue last time
  * gets it topped up from the server's reserve (0019). How many words came in.

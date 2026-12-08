@@ -323,6 +323,11 @@ export function rewardSubmission(profile: Profile): Profile {
   return { ...profile, xp: profile.xp + SUBMISSION_REWARD_XP }
 }
 
+/** Les votes qu'un verdict final a suivis (0141) : l'XP que le serveur tenait à réclamer. */
+export function rewardModeration(profile: Profile, xp: number): Profile {
+  return xp > 0 ? { ...profile, xp: profile.xp + Math.round(xp) } : profile
+}
+
 /** Un verdict rendu en modération : le seul compteur qui ne vient pas d'une partie. */
 export function settleReview(profile: Profile): Profile {
   return { ...profile, wordsReviewed: profile.wordsReviewed + 1 }

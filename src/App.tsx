@@ -33,6 +33,8 @@ import {
   fetchMySubmissions,
   markRequestsSeen,
   topUpModeration,
+  claimModerationRewards,
+  type ModerationRewards,
   type Submission,
   logIn,
   logInWithGoogle,
@@ -117,7 +119,7 @@ import { complicationDue, ownedPowers, slotsOf, type PowerId } from './domain/po
 import { completeLeaderboard } from './domain/leaderboards'
 import { withGuest } from './ui/guestBoards'
 import { localBoards } from './ui/localBoards'
-import { NEW_PROFILE, levelFor, markDailyFirst, nameRequired, settleReview, type Profile } from './domain/progression'
+import { NEW_PROFILE, levelFor, markDailyFirst, nameRequired, rewardModeration, settleReview, type Profile } from './domain/progression'
 import { hasPower, isHushed, nextPrompt, promptKey, remainingSeconds, type Run } from './domain/run'
 import { DAMPED_PROMPTS, type PromptRecord } from './domain/prompts'
 import { DAMPED_WORDS } from './data/damped-words'
@@ -886,7 +888,15 @@ setMenuPage(null)
     topUpModeration(lang).then((released) => {
       if (released > 0) refreshModeration()
     })
+    // Le bilan des votes tranchés depuis la dernière visite : réclamé une fois,
+    // son XP entre au profil, que l'appareil envoie lui-même au serveur.
+    claimModerationRewards().then((claimed) => {
+      if (!claimed) return
+      if (claimed.xp > 0) dispatch({ type: 'profile-loaded', profile: rewardModeration(profile.current, claimed.xp) })
+      if (claimed.settled > 0) setModerationRewards(claimed)
+    })
   }, [moderator, lang, refreshModeration])
+  const [moderationRewards, setModerationRewards] = useState<ModerationRewards | null>(null)
 
   // On opening, and on each sign-in: the player's words let in since they last
   // looked, and how many ever were — the third brings Challenge.
@@ -3185,6 +3195,7 @@ avatarFocus={avatarFocus}
             }}
             onRequestsSeen={refreshModeration}
             onRequestsOpen={topUpRequests}
+            moderationRewards={moderationRewards}
             lang={lang}
             onWordsBoard={on('wordsBoard') ? setWordsBoard : undefined}
             onFeatures={moderation?.super ? () => setFeaturesBoard(true) : undefined}

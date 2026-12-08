@@ -19,6 +19,7 @@ import {
   type Account,
   type BlockedPlayer,
   type Friend,
+  type ModerationRewards,
   type ModerationStatus,
 } from '../lib/cloud'
 import {
@@ -151,6 +152,8 @@ avatarFocus?: number | null
   onChallengeFriend?(friendId: string): void
   onRequestsSeen(): void
   onRequestsOpen(): void
+  /** What settled among the moderator's votes since their last visit, claimed on opening « Mes demandes ». */
+  moderationRewards?: ModerationRewards | null
   /** La langue du dictionnaire, comme celle de la partie : celle de l'interface. */
   lang: string
   /** Le tableau des mots : l'autre mode débug, ouvert par cinq tapes sur « Mes catégories ». */
@@ -336,6 +339,7 @@ export function Menu({ onClose, page, leaving = false, ...props }: MenuProps) {
               onProfiles={props.onProfiles}
               onSeen={props.onRequestsSeen}
               onOpen={props.onRequestsOpen}
+              rewards={props.moderationRewards ?? null}
             />
           )}
           {sub === 'categories' && (

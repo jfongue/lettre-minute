@@ -246,7 +246,7 @@ export const it: Messages = {
       discoveries: { label: 'Scoperte', caption: 'Parole che nessuno aveva scritto da una settimana', unit: (count) => plural(count, 'parola', 'parole') },
       combo: { label: 'Serie', caption: 'La serie più lunga di parole di fila', unit: (count) => plural(count, 'parola', 'parole') },
       added: { label: 'Parole aggiunte', caption: 'Proposte, poi convalidate dai moderatori', unit: (count) => plural(count, 'parola', 'parole') },
-      moderation: { label: 'Sessioni di moderazione', caption: 'Code giudicate fino in fondo', unit: (count) => plural(count, 'sessione', 'sessioni') },
+      moderation: { label: 'Verdetti confermati', caption: 'Voti seguiti dal verdetto finale', unit: (count) => plural(count, 'voto', 'voti') },
     },
     empty: { day: 'Oggi non c’è ancora nessuno.', week: 'In questa sfida non c’è ancora nessuno.', all: 'Non c’è ancora nessuno.' },
     offline: 'La classifica non risponde per ora.',
@@ -455,6 +455,12 @@ export const it: Messages = {
     score: (score: number) => `Severità: ${score}/100`,
     scoreLead: 'Il tuo punteggio sale quando gli altri moderatori condividono i tuoi rifiuti, e scende quando rifiutano una parola che hai accettato.',
     scoreSoon: 'Il tuo punteggio di severità apparirà non appena una parola che hai giudicato sarà decisa.',
+    rewards: {
+      lead: 'Ogni voto confermato dal verdetto finale ti fa guadagnare XP, aggiungere o rifiutare allo stesso modo. «Non lo so» non costa nulla.',
+      settled: (settled, agreed) =>
+        `Dalla tua ultima visita, ${plural(settled, 'uno dei tuoi voti è stato deciso', `${settled} dei tuoi voti sono stati decisi`)}: ${agreed} come te.`,
+      xp: (xp) => `+${xp} XP`,
+    },
     profiles: {
       open: (count: number) => `Profili da giudicare · ${count}`,
       title: 'Profili da giudicare',

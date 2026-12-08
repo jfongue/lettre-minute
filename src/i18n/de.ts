@@ -245,7 +245,7 @@ export const de: Messages = {
       discoveries: { label: 'Entdeckungen', caption: 'Wörter, die seit einer Woche niemand geschrieben hatte', unit: (count) => plural(count, 'Wort', 'Wörter') },
       combo: { label: 'Serie', caption: 'Die längste Serie von Wörtern am Stück', unit: (count) => plural(count, 'Wort', 'Wörter') },
       added: { label: 'Neue Wörter', caption: 'Vorgeschlagen und von den Moderatoren bestätigt', unit: (count) => plural(count, 'Wort', 'Wörter') },
-      moderation: { label: 'Moderationssitzungen', caption: 'Warteschlangen bis zum Ende durchgesehen', unit: (count) => plural(count, 'Sitzung', 'Sitzungen') },
+      moderation: { label: 'Bestätigte Urteile', caption: 'Stimmen, denen das Endurteil folgte', unit: (count) => plural(count, 'Stimme', 'Stimmen') },
     },
     empty: { day: 'Heute steht noch niemand darauf.', week: 'In dieser Challenge steht noch niemand darauf.', all: 'Noch steht niemand darauf.' },
     offline: 'Die Rangliste antwortet gerade nicht.',
@@ -453,6 +453,12 @@ export const de: Messages = {
     score: (score: number) => `Strenge: ${score}/100`,
     scoreLead: 'Dein Wert steigt, wenn andere Moderatoren deine Ablehnungen teilen, und sinkt, wenn sie ein Wort ablehnen, das du angenommen hast.',
     scoreSoon: 'Dein Strenge-Wert erscheint, sobald ein von dir beurteiltes Wort entschieden ist.',
+    rewards: {
+      lead: 'Jede Stimme, die das Endurteil bestätigt, bringt dir XP – Hinzufügen und Ablehnen gleich. „Weiß nicht“ kostet nichts.',
+      settled: (settled, agreed) =>
+        `Seit deinem letzten Besuch ${plural(settled, 'wurde eine deiner Stimmen entschieden', `wurden ${settled} deiner Stimmen entschieden`)}: ${agreed} wie du.`,
+      xp: (xp) => `+${xp} XP`,
+    },
     profiles: {
       open: (count: number) => `Profile zu beurteilen · ${count}`,
       title: 'Profile zu beurteilen',
