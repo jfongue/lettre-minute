@@ -1032,15 +1032,7 @@ export function Play({ table }: { table: DuelTable }) {
               {!mine && draft.trim() !== '' ? (
                 <span className={`duel-ahead${canEcho ? ' duel-ahead--echo' : ''}`}>{canEcho ? t.ranked.echoBonus(formatNumber(t, echoDelta)) : t.duel.advance}</span>
               ) : null}
-              {inviting && draft.trim() === '' ? (
-                // One flex item, so the call runs on the hint's line instead of taking its own.
-                <span>
-                  <b className="duel-echo-call">{t.ranked.echoCall}</b>
-                  {said}
-                </span>
-              ) : (
-                said
-              )}
+              {said}
             </p>
             <div className="answer-actions">
               <button

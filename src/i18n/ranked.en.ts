@@ -72,7 +72,6 @@ export const rankedEn: RankedMessages = {
   overVoided: 'Unranked game: the results didn’t match.',
   awayTurn: (name: string) => `${name} isn’t answering: their reserve runs on`,
   echoHint: 'Find a word during their turn and earn bonus time.',
-  echoCall: 'You too!',
   echoBonus: (seconds: string) => `Bonus +${seconds} s`,
   echoSpent: 'Three bonus words this turn: wait for yours.',
   feedEcho: (name: string) => `${name} found a word`,

@@ -72,7 +72,6 @@ export const rankedIt: RankedMessages = {
   overVoided: 'Partita non classificata: i risultati non coincidevano.',
   awayTurn: (name: string) => `${name} non risponde: la sua riserva scorre`,
   echoHint: 'Trova una parola durante il loro turno e guadagna tempo bonus.',
-  echoCall: 'Anche tu!',
   echoBonus: (seconds: string) => `Bonus +${seconds} s`,
   echoSpent: 'Tre parole bonus in questo turno: aspetta il tuo.',
   feedEcho: (name: string) => `${name} ha trovato una parola`,

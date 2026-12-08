@@ -1346,11 +1346,6 @@
   filter: saturate(0.55);
 }
 
-.duel-echo-call {
-  margin-right: 0.35em;
-  color: var(--blue);
-  font-weight: 800;
-}
 
 .stage--duel-watching .answer--echo:not(.answer--valid) .answer-line {
   background: var(--blue);
