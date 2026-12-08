@@ -14,6 +14,10 @@ Prepared on 8 December 2026. 1.10.2 is 1.10.1 with the following.
 - **Duel turns.** While another player has the turn, the answer field stands
   out from the dimmed table with a short line saying that a word found now
   earns bonus time; a duel in play reads its table less often.
+- **Moderation.** A signed-in moderator earns XP for each vote the final
+  verdict confirms, collected from one button that shows the judged words one
+  by one; a session ends on an offer to judge the next words, and a requested
+  word's spelling can be fixed or given variants.
 - **Layout and dark theme.** Pop-ups stand apart from the page behind a darker
   backdrop, the landscape summary keeps its figures in view, a leaderboard
   name keeps its full touch area, and the duel's « server stopped answering »
