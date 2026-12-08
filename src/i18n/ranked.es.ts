@@ -71,7 +71,7 @@ export const rankedEs: RankedMessages = {
   overSettling: 'Calculando la clasificación…',
   overVoided: 'Partida sin clasificación: los resultados no coincidían.',
   awayTurn: (name: string) => `${name} no responde: su reserva sigue bajando`,
-  echoHint: 'Encuentra una palabra en su turno: +1 s al primero, +0,5 s después.',
+  echoHint: 'Encuentra una palabra durante su turno y gana tiempo extra.',
   echoCall: '¡Tú también!',
   echoBonus: (seconds: string) => `Bonus +${seconds} s`,
   echoSpent: 'Tres palabras extra en este turno: espera el tuyo.',
