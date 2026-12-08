@@ -45,6 +45,8 @@ export interface CommunityWord {
   display: string
   sitelinks: number
   frequency: number
+  /** The word this one is another spelling of (0144): a form, not a word of its own. */
+  of?: string
 }
 
 /**
@@ -132,18 +134,22 @@ export function fetchCommunityWords(lang: string): Promise<Record<string, Commun
     // The API hands out 1 000 rows at most: past that, the words accepted last
     // went missing in play, while the review screens still showed them added.
     // Only the language's own rows are asked for, page by page.
-    const rows: { category_id: unknown; display: unknown; sitelinks: unknown; frequency: unknown }[] = []
+    const rows: { category_id: unknown; display: unknown; sitelinks: unknown; frequency: unknown; of?: unknown }[] = []
+    // A server without 0144 has no `of`: its words still come, without forms.
+    let columns = 'category_id, word, display, sitelinks, frequency, of'
     for (let from = 0; ; from += COMMUNITY_PAGE) {
-      const query = supabase!
-        .from('dictionary_words')
-        .select('category_id, word, display, sitelinks, frequency')
-        .eq('source', 'community')
+      const query = supabase!.from('dictionary_words').select(columns).eq('source', 'community')
       const { data, error } = await (lang === 'fr' ? query.not('category_id', 'like', '%:%') : query.like('category_id', `${lang}:%`))
         .order('category_id')
         .order('word')
         .range(from, from + COMMUNITY_PAGE - 1)
+      if (error && from === 0 && columns.endsWith(', of') && MISSING_COLUMN.has(error.code)) {
+        columns = 'category_id, word, display, sitelinks, frequency'
+        from -= COMMUNITY_PAGE
+        continue
+      }
       if (error) throw error
-      rows.push(...(data ?? []))
+      rows.push(...((data ?? []) as unknown as typeof rows))
       if ((data?.length ?? 0) < COMMUNITY_PAGE) break
     }
 
@@ -152,11 +158,13 @@ export function fetchCommunityWords(lang: string): Promise<Record<string, Commun
       const categoryId = unscoped(lang, row.category_id as string)
       if (categoryId === null) continue
       const list = (byCategory[categoryId] ??= [])
+      const of = typeof row.of === 'string' ? unscoped(lang, row.of) : null
       list.push({
         categoryId,
         display: row.display as string,
         sitelinks: Number(row.sitelinks) || 0,
         frequency: Number(row.frequency) || 0,
+        ...(of ? { of } : {}),
       })
     }
     return byCategory
@@ -945,8 +953,10 @@ export interface ReviewCard {
   special: boolean
   /** Why a moderator sent it to the super moderators. */
   note: string | null
-  /** Nobody has voted yet: the spelling can still be fixed. */
+  /** An addition that is no special case: its spellings can be fixed, added to or dropped (0144). */
   canRespell: boolean
+  /** The other spellings the word would enter with, as forms of it (0144). */
+  spellings: string[]
   /** The moderator's friends among those who asked: their words come first. */
   friends: string[]
   /** What the moderators before them wrote with their vote, oldest first, unsigned (0116). */
@@ -976,6 +986,7 @@ function reviewCardOf(row: Record<string, unknown>): ReviewCard {
     special: row.special === true,
     note: (row.note as string | null) ?? null,
     canRespell: row.can_respell === true,
+    spellings: Array.isArray(row.spellings) ? (row.spellings as string[]) : [],
     friends: (row.friends as string[] | null) ?? [],
     reasons: reasonsOf(row.reasons),
   }
@@ -1040,11 +1051,9 @@ export function proposeBan(
 
 export function castVote(
   card: ReviewCard,
-  lang: string,
   verdict: Verdict,
-  extra: { note?: string; respell?: string } = {},
+  extra: { note?: string } = {},
 ): Promise<VoteOutcome> {
-  const respell = extra.respell?.trim()
   return guard(async () => {
     if (card.witness) {
       const { data, error } = await supabase!.rpc('cast_witness_vote', {
@@ -1059,10 +1068,27 @@ export function castVote(
       p_review: card.id,
       p_verdict: verdict,
       p_note: extra.note?.trim() || null,
-      p_word: respell ? scoped(lang, respell.toLowerCase()) : null,
-      p_display: respell || null,
     })
     return error ? 'unreachable' : (data as VoteOutcome)
+  }, 'unreachable')
+}
+
+/** What became of a review's spellings: `known` is a word of the dictionary, `taken` one another review waits on. */
+export type SpellingsOutcome = 'ok' | 'gone' | 'taken' | 'known' | 'invalid' | 'unreachable'
+
+/**
+ * Every spelling of an addition, its own first (0144). A witness is a word
+ * already settled: its spellings are never written, and the answer is the one
+ * a real card would give, so that nothing tells it apart.
+ */
+export function editSpellings(card: ReviewCard, lang: string, spellings: readonly string[]): Promise<SpellingsOutcome> {
+  if (card.witness) return Promise.resolve('ok')
+  return guard(async () => {
+    const { data, error } = await supabase!.rpc('edit_review_spellings', {
+      p_review: card.id,
+      p_spellings: spellings.map((display) => ({ word: scoped(lang, display.trim().toLowerCase()), display: display.trim() })),
+    })
+    return error ? 'unreachable' : (data as SpellingsOutcome)
   }, 'unreachable')
 }
 

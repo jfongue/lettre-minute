@@ -1243,7 +1243,8 @@ setStartedAt((at) => at ?? Date.now())
             withExtraWords(
               pack,
               (community.current[pack.categoryId] ?? []).map((word) => ({
-                key: '',
+                // Another spelling of a word (0144) counts as that word, once per run.
+                key: word.of ? normalizeWord(word.of) : '',
                 display: word.display,
                 sitelinks: word.sitelinks,
                 frequency: word.frequency,

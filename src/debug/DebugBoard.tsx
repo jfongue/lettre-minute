@@ -1296,6 +1296,7 @@ const MODERATION_QUEUE: readonly ReviewCard[] = [
     special: false,
     note: 'Ce n’est pas un animal : c’est le nom d’un genre de passereaux.',
     canRespell: false,
+    spellings: [],
     friends: [],
     reasons: [{ verdict: 'correct', note: 'Ce n’est pas un animal : c’est le nom d’un genre de passereaux.' }],
   },
@@ -1308,8 +1309,26 @@ const MODERATION_QUEUE: readonly ReviewCard[] = [
     special: false,
     note: null,
     canRespell: true,
+    spellings: [],
     friends: [],
     reasons: [],
+  },
+]
+
+/** Une demande à trois orthographes (0144), déjà jugée une fois : la correction reste ouverte. */
+const SPELLINGS_QUEUE: readonly ReviewCard[] = [
+  {
+    id: 'add-spellings',
+    categoryId: 'pays',
+    kind: 'add',
+    display: 'Kirghizstan',
+    proposals: 2,
+    special: false,
+    note: null,
+    canRespell: true,
+    spellings: ['Kirghizistan', 'Kyrgyzstan'],
+    friends: [],
+    reasons: [{ verdict: 'unsure', note: 'Les deux orthographes se trouvent, laquelle garder ?' }],
   },
 ]
 
@@ -1327,7 +1346,8 @@ const REASONED_QUEUE: readonly ReviewCard[] = [
     proposals: 4,
     special: false,
     note: null,
-    canRespell: false,
+    canRespell: true,
+    spellings: [],
     friends: [],
     reasons: [
       { verdict: 'incorrect', note: 'Animal imaginaire, il n’existe pas.' },
@@ -1343,6 +1363,7 @@ const REASONED_QUEUE: readonly ReviewCard[] = [
     special: false,
     note: 'Ce pays n’existe plus depuis 2003.',
     canRespell: false,
+    spellings: [],
     friends: [],
     reasons: [
       { verdict: 'correct', note: 'Ce pays n’existe plus depuis 2003.' },
@@ -3515,6 +3536,14 @@ const SCENARIOS: readonly Scenario[] = [
     how: 'File de jugement avec un mot signalé et un ajout : « Retirer » à droite, « Garder » à gauche, ni correction ni cas spécial',
     phase: 'home',
     render: (back) => <ModerationQueueScenario onBack={back} />,
+  },
+  {
+    id: 'moderation-spellings',
+    group: 'Modération',
+    title: 'Corriger les orthographes d’une demande',
+    how: 'Une demande à trois orthographes, déjà jugée : « Corriger l’orthographe » ouvre l’éditeur (changer, ajouter, retirer)',
+    phase: 'home',
+    render: (back) => <ModerationScreen lang="fr" queue={SPELLINGS_QUEUE} onDone={back} />,
   },
   {
     id: 'moderation-reasons',

@@ -1,4 +1,4 @@
-import { useId, type InputHTMLAttributes } from 'react'
+import { useId, type InputHTMLAttributes, type Ref } from 'react'
 import { initialOf } from '../domain/text'
 import { useT } from '../i18n'
 
@@ -7,6 +7,7 @@ interface RespellFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 
   onChange(value: string): void
   /** The word as it was proposed: its letter is the one it was proposed for. */
   original: string
+  ref?: Ref<HTMLInputElement>
 }
 
 /**

@@ -6263,6 +6263,62 @@ referment d'un coup : `--way` donne le sens de chacune. */
   font-size: 0.8rem;
 }
 
+/* Les graphies d'une demande (0144) : la principale d'abord, chacune se retire
+   d'une croix à côté, jamais par-dessus le champ. */
+.spellings {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.spelling {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+}
+
+/* Sans base nulle, un champ garde sa largeur naturelle et pousse la carte. */
+.spelling .respell-field {
+  flex: 1 1 0;
+}
+
+.spelling input {
+  width: 100%;
+}
+
+.spelling:first-child input {
+  border-width: calc(var(--line) * 1.5);
+}
+
+.spelling-drop {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.8rem;
+  height: 2.8rem;
+  padding: 0.55rem;
+  border: var(--line) solid var(--ink);
+  background: var(--paper);
+  color: var(--red);
+  cursor: pointer;
+}
+
+.spelling-drop svg {
+  width: 100%;
+  height: 100%;
+}
+
+.spelling-add {
+  justify-self: start;
+}
+
+.word-card-spellings {
+  margin-top: -0.2rem;
+  font-weight: 700;
+}
+
 /* Ce que les modérateurs précédents ont écrit avec leur vote (0116) : lu avant
    de trancher, sans leur nom. */
 .word-card-reasons {

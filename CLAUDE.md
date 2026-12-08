@@ -517,7 +517,8 @@ propre téléphone.
   un mot déjà tranché sans doute ni voix contre, depuis plus d'un jour,
   accepté ou refusé à chances égales, que `fetchModerationQueue` glisse au
   hasard dans la session sans rien qui le distingue (ni raisons, ni
-  correction). Son vote (`cast_witness_vote`) ne touche pas au mot et
+  correction possible en plus : 0144 l'ouvre comme aux autres, et
+  `editSpellings` répond `ok` sans rien écrire). Son vote (`cast_witness_vote`) ne touche pas au mot et
   répond comme un vote qui ne tranche rien ; il nourrit tout de suite le
   score, symétrique — un accord vaut un, un désaccord un —, donc le poids du
   vote et l'offre de super modérateur. Ni XP ni classement.
@@ -525,6 +526,17 @@ propre téléphone.
   (`moderation_impact`, 0143) : mots entrés avec son « correct », bloqués avec
   son « incorrect », et le plus joué des premiers sur sept jours, lu mot par
   mot par l'index `run_words (category_id, word)` — jamais toute la table.
+- **Une demande d'ajout porte plusieurs graphies** (0144,
+  `edit_review_spellings`, `word_review_spellings`) : tant qu'elle attend,
+  tout modérateur corrige la principale, en ajoute, en change ou en retire
+  (six au plus), même après des votes ; le geste vaut son « correct » et
+  demande un « correct » de plus (`respelled`). Une graphie déjà au
+  dictionnaire (`known`) ou attendue ailleurs (`taken`) est refusée, jamais
+  fusionnée. Acceptées, les autres graphies entrent comme formes du mot
+  (`dictionary_words.of`) : le jeu les charge avec la clé du mot
+  (`CommunityWord.of`), et l'import les range dans
+  `scripts/community-aliases.json`, à commiter avec `community-words.json`,
+  qui n'en porte aucune.
 
 - **Une file de modération courte se remplit toute seule** (`top_up_moderation`,
   0019, 0037, 0052) : ouvrir « Mes demandes » avec moins de cinq mots à juger

@@ -21,7 +21,7 @@ import type { WordRow } from '../src/domain/words.ts'
 import { LANGUAGES, TOPICS, type Lang, type LanguageSource } from './languages.ts'
 import { loadFrequencies } from './wordfreq.ts'
 import { ADDED_ALIASES, ADDED_WORDS, DROPPED_WORDS, PLACEHOLDER_ELEMENT, SHORT_NAMES } from './dropped-words.ts'
-import { loadCommunityWords } from './community-words.ts'
+import { loadCommunityWords, readCommunityAliases } from './community-words.ts'
 import { loadBannedWords } from './banned-words.ts'
 import { applyAmendments, loadAmendedWords } from './amended-words.ts'
 import { acceptable } from './word-shape.ts'
@@ -1367,6 +1367,7 @@ function main(argv: readonly string[]) {
     }
     const frequencies = await loadFrequencies(lang, paths.wordfreq)
     const community = (await loadCommunityWords())[lang] ?? {}
+    const communityAliases = readCommunityAliases()[lang] ?? {}
     const banned = (await loadBannedWords())[lang] ?? {}
     const amended = (await loadAmendedWords())[lang] ?? {}
 
@@ -1562,6 +1563,10 @@ function main(argv: readonly string[]) {
           if (borrowed && !best.has(lemma)) continue
           pending.push({ key: normalizeWord(alias), display: alias, title: alias, sitelinks: 0, lemma, byHand: true })
         }
+      }
+      // The other spellings the moderators accepted with a word (0144).
+      for (const [alias, label] of Object.entries(communityAliases[category.id] ?? {})) {
+        pending.push({ key: normalizeWord(alias), display: alias, title: alias, sitelinks: 0, lemma: normalizeWord(label), byHand: true })
       }
       const aliasOf = new Map<string, { display: string; lemma: string }>()
       const orphans = new Map<string, Alias[]>()

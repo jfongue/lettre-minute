@@ -1,7 +1,6 @@
-import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { acceptable } from './word-shape.ts'
-import type { CommunityWords } from './community-words.ts'
+import { communityRows, type CommunityWords } from './community-words.ts'
 
 /**
  * What the moderators accepted online against the snapshot the dictionaries
@@ -18,18 +17,8 @@ import type { CommunityWords } from './community-words.ts'
 const SNAPSHOT = 'scripts/community-words.json'
 
 function serverWords(): CommunityWords {
-  const output = execFileSync(
-    'supabase',
-    [
-      'db', 'query', '--linked', '-o', 'json',
-      "select category_id, display from public.dictionary_words where source = 'community' order by category_id, word",
-    ],
-    { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'], timeout: 120_000 },
-  )
-  const parsed = JSON.parse(output) as
-    | { category_id: string; display: string }[]
-    | { rows: { category_id: string; display: string }[] }
-  const rows = Array.isArray(parsed) ? parsed : parsed.rows
+  // Another spelling of a word (0144) is a form, kept in its own snapshot.
+  const rows = communityRows('inherit').filter((row) => row.of === null)
   const words: CommunityWords = {}
   for (const row of rows) {
     // The same gate as the import: a spelling no dictionary could hold stays

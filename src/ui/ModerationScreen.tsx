@@ -1,13 +1,21 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type FormEvent, type PointerEvent, type ReactNode } from 'react'
 import { SWIPE_THRESHOLD, swipeVerdict, type Verdict } from '../domain/moderation'
-import { castVote, fetchModerationQueue, reportModerationSession, type ReviewCard, type VoteOutcome } from '../lib/cloud'
+import {
+  castVote,
+  editSpellings,
+  fetchModerationQueue,
+  reportModerationSession,
+  type ReviewCard,
+  type SpellingsOutcome,
+  type VoteOutcome,
+} from '../lib/cloud'
 import { sound } from '../lib/sound'
 import { categoryText, useT } from '../i18n'
 import { Burst, Figure } from './bauhaus'
 import { CategoryIcon } from './CategoryIcon'
 import { Pencil, VerdictMark } from './VerdictMark'
 import { categoryMotif, onTint } from './motifs'
-import { RespellField, respellValid } from './RespellField'
+import { SpellingsForm } from './SpellingsForm'
 
 type Judged = Exclude<Verdict, 'special'>
 type Mode = 'judge' | 'respell' | 'special' | 'explain'
@@ -99,7 +107,7 @@ export function ModerationScreen({ lang, onDone, queue, onVerdict }: ModerationS
   }, [finished])
 
   const vote = useCallback(
-    async (verdict: Verdict, extra: { note?: string; respell?: string } = {}, from = { dx: 0, dy: 0 }) => {
+    async (verdict: Verdict, extra: { note?: string } = {}, from = { dx: 0, dy: 0 }) => {
       if (!card || busy.current) return
       busy.current = true
       setDrag(null)
@@ -110,7 +118,7 @@ export function ModerationScreen({ lang, onDone, queue, onVerdict }: ModerationS
       const [outcome] = await Promise.all([
         // What a flagged word's review proposes is to take the word out: keeping
         // it is a « no », and the green gesture is the one that says so.
-        castVote(card, lang, card.kind === 'ban' ? OPPOSITE[verdict] : verdict, extra),
+        castVote(card, card.kind === 'ban' ? OPPOSITE[verdict] : verdict, extra),
         new Promise((resolve) => setTimeout(resolve, FLY_MS)),
       ])
       busy.current = false
@@ -179,11 +187,7 @@ export function ModerationScreen({ lang, onDone, queue, onVerdict }: ModerationS
     else setDrag(null)
   }
 
-  const openRespell = () => {
-    if (!card) return
-    setDraft(card.display)
-    setMode('respell')
-  }
+  const openRespell = () => setMode('respell')
 
   const openSpecial = () => {
     setDraft('')
@@ -195,11 +199,14 @@ export function ModerationScreen({ lang, onDone, queue, onVerdict }: ModerationS
     setMode('explain')
   }
 
-  const confirmRespell = (event: FormEvent) => {
-    event.preventDefault()
-    const next = draft.trim()
-    if (!card || !respellValid(next, card.display)) return
-    void vote('correct', next === card.display ? {} : { respell: next })
+  // Fixing the spellings vouches for the word: the vote follows, once the
+  // server took them. A spelling someone else holds keeps the form open.
+  const confirmSpellings = async (spellings: readonly string[]): Promise<SpellingsOutcome> => {
+    if (!card) return 'gone'
+    const same = spellings.join('\n') === [card.display, ...card.spellings].join('\n')
+    const outcome = same ? 'ok' : await editSpellings(card, lang, spellings)
+    if (outcome === 'ok' || outcome === 'gone') void vote('correct')
+    return outcome
   }
 
   const confirmSpecial = (event: FormEvent) => {
@@ -296,30 +303,7 @@ export function ModerationScreen({ lang, onDone, queue, onVerdict }: ModerationS
             onPointerCancel={release}
           >
             {mode === 'respell' && (
-              <form className="moderation-form" onSubmit={confirmRespell}>
-                <label className="note" htmlFor="respell">
-                  {t.moderation.screen.respellLabel}
-                </label>
-                <RespellField
-                  id="respell"
-                  value={draft}
-                  onChange={setDraft}
-                  original={card.display}
-                  autoComplete="off"
-                  autoFocus
-                  maxLength={60}
-                />
-                <p className="note">{t.moderation.screen.respellLead}</p>
-                <div className="moderation-form-actions">
-                  <button type="button" className="btn btn--quiet btn--muted" onClick={() => setMode('judge')}>
-                    {t.moderation.screen.back}
-                  </button>
-                  <button type="submit" className="btn btn--green" disabled={!respellValid(draft, card.display)}>
-                    <VerdictMark verdict="correct" />
-                    {t.moderation.screen.respellConfirm}
-                  </button>
-                </div>
-              </form>
+              <SpellingsForm card={card} onBack={() => setMode('judge')} onConfirm={confirmSpellings} />
             )}
             {mode === 'explain' && (
               <form className="moderation-form" onSubmit={confirmExplain}>
@@ -513,6 +497,9 @@ function WordCard({ card, behind, drag, leaving, lean, children, ...pointer }: W
         {card.kind === 'ban' ? t.moderation.screen.banQuestion : t.moderation.screen.question}
       </p>
       <p className="word-card-word">{card.display}</p>
+      {card.spellings.length > 0 && (
+        <p className="note word-card-spellings">{t.moderation.screen.alsoSpelled(card.spellings)}</p>
+      )}
       {card.kind === 'ban' && card.note && (
         <p className="note word-card-reason">{t.moderation.screen.banReason(card.note)}</p>
       )}
