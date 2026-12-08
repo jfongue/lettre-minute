@@ -27,8 +27,8 @@ describe('nextPop', () => {
   })
 
   it('shows one announcement per stay at home', () => {
-    expect(nextPop(due('shareNews', 'rankedNews', 'premieres'), null, true)).toBe('shareNews')
-    expect(nextPop(due('rankedNews', 'premieres'), null, true, true)).toBeNull()
+    expect(nextPop(due('rankedNews', 'premieres', 'rating'), null, true)).toBe('rankedNews')
+    expect(nextPop(due('premieres', 'rating'), null, true, true)).toBeNull()
   })
 
   it('still shows what concerns the player once an announcement is past', () => {

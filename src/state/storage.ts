@@ -19,7 +19,6 @@ const TUTORIAL_KEY = 'lettre-minute.tutorial.v1'
 const QUIET_SIGN_IN_KEY = 'lettre-minute.quiet-sign-in.v1'
 // The day « Mes demandes » was last opened: its « ! » waits for the next one.
 const QUEUE_SEEN_KEY = 'lettre-minute.queue-seen.v1'
-const SHARE_NEWS_KEY = 'lettre-minute.share-news.v1'
 // Le duel classé présenté une fois à un joueur qui jouait déjà ; gardé par clearLocalData.
 const RANKED_NEWS_KEY = 'lettre-minute.ranked-news.v1'
 const AVATAR_NUDGE_KEY = 'lettre-minute.avatar-nudge.v1'
@@ -179,14 +178,6 @@ export function loadQueueSeenOn(): string | null {
 
 export function saveQueueSeenOn(day: string): void {
   write(QUEUE_SEEN_KEY, day)
-}
-
-export function loadShareNewsSeen(): boolean {
-  return parsed(SHARE_NEWS_KEY) === true
-}
-
-export function saveShareNewsSeen(): void {
-  write(SHARE_NEWS_KEY, true)
 }
 
 export function loadRankedNewsSeen(): boolean {
