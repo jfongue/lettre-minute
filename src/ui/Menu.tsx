@@ -152,8 +152,9 @@ avatarFocus?: number | null
   onChallengeFriend?(friendId: string): void
   onRequestsSeen(): void
   onRequestsOpen(): void
-  /** What settled among the moderator's votes since their last visit, claimed on opening « Mes demandes ». */
+  /** What settled among the moderator's votes since their last claim, waiting to be collected (0147). */
   moderationRewards?: ModerationRewards | null
+  onClaimModeration?(): void
   /** La langue du dictionnaire, comme celle de la partie : celle de l'interface. */
   lang: string
   /** Le tableau des mots : l'autre mode débug, ouvert par cinq tapes sur « Mes catégories ». */
@@ -340,6 +341,7 @@ export function Menu({ onClose, page, leaving = false, ...props }: MenuProps) {
               onSeen={props.onRequestsSeen}
               onOpen={props.onRequestsOpen}
               rewards={props.moderationRewards ?? null}
+              onClaim={props.onClaimModeration}
               lang={props.lang}
             />
           )}

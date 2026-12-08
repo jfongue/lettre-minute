@@ -1,22 +1,22 @@
-import { useEffect } from 'react'
 import { MODERATION_MIN_QUEUE } from '../domain/moderation'
 import { useT } from '../i18n'
 import type { ModerationImpact, ModerationRewards, ModerationStatus } from '../lib/cloud'
-import { sound } from '../lib/sound'
-import { Burst, Figure } from './bauhaus'
+import { Figure } from './bauhaus'
 import { CategoryIcon } from './CategoryIcon'
 import { categoryMotif } from './motifs'
-import { useCountUp, useTween } from './useCountUp'
+import { useTween } from './useCountUp'
 import { VerdictMark } from './VerdictMark'
 
 interface ModeratorSpaceProps {
   status: ModerationStatus
-  /** What settled since the last visit, already added to the profile (0143). */
+  /** What settled since the last claim and waits to be collected (0147). */
   rewards?: ModerationRewards | null
   /** What their votes changed (0145); null until the server answers. */
   impact?: ModerationImpact | null
   onModerate(): void
   onProfiles?(): void
+  /** Collects what waits: the pop-up that follows is the app's. */
+  onClaim?(): void
 }
 
 /**
@@ -25,17 +25,12 @@ interface ModeratorSpaceProps {
  * changed, and the rules folded away. The call to judge is the one thing the
  * eye lands on; the rest rewards the work done, never its pace.
  */
-export function ModeratorSpace({ status, rewards = null, impact = null, onModerate, onProfiles }: ModeratorSpaceProps) {
+export function ModeratorSpace({ status, rewards = null, impact = null, onModerate, onProfiles, onClaim }: ModeratorSpaceProps) {
   const t = useT()
   const s = t.moderation.space
   const ready = status.queue >= MODERATION_MIN_QUEUE
-  const gained = rewards !== null && rewards.settled > 0 ? rewards : null
-  const xp = useCountUp(gained?.xp ?? 0, 900, 0, 350)
+  const waiting = rewards !== null && rewards.settled > 0 ? rewards : null
   const score = useTween(status.score ?? 0, 1100, 0, 250)
-
-  useEffect(() => {
-    if (gained && gained.xp > 0) sound.xp(0.9, 0.35)
-  }, [gained])
 
   return (
     <section className={`modspace${status.super ? ' modspace--super' : ''}`} aria-labelledby="modspace-title">
@@ -52,14 +47,11 @@ export function ModeratorSpace({ status, rewards = null, impact = null, onModera
         </p>
       </header>
 
-      {gained && (
-        <div className="modspace-reward" role="status">
-          <span className="modspace-reward-xp">
-            {gained.xp > 0 && <Burst />}+{xp}
-            <small> XP</small>
-          </span>
-          <span className="modspace-reward-ratio">{s.reward(gained.agreed, gained.settled)}</span>
-        </div>
+      {waiting && onClaim && (
+        <button type="button" className="modspace-claim" onClick={onClaim}>
+          <span className="modspace-claim-xp">{t.moderation.claim.button(waiting.xp)}</span>
+          <span className="modspace-claim-count">{t.moderation.claim.pending(waiting.settled)}</span>
+        </button>
       )}
 
       <div className={`modspace-cta${ready ? '' : ' modspace-cta--idle'}`}>

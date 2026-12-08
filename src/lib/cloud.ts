@@ -898,20 +898,84 @@ export function fetchModerationStatus(lang: string): Promise<ModerationStatus | 
   }, null)
 }
 
-/** What settled among a moderator's votes since their last visit (0143): `xp` is theirs to add. */
+/** A word settled among a moderator's votes, as the claim names it (0147). */
+export interface ClaimedWord {
+  display: string
+  categoryId: string
+  kind: 'add' | 'ban'
+  /** What the word became: `accepted` let an addition in, or took a flagged word out. */
+  status: 'accepted' | 'rejected'
+  /** The verdict followed the moderator's vote. */
+  agreed: boolean
+  xp: number
+}
+
+/** What settled among a moderator's votes since their last claim (0143): `xp` is theirs to add. */
 export interface ModerationRewards {
   settled: number
   agreed: number
   xp: number
+  /** The words themselves, oldest first, fifty at most; only a claim names them (0147). */
+  words?: ClaimedWord[]
+  /** Where the Paris day stands (0147); absent from a server without it. */
+  day?: {
+    /** Decisive votes on words still pending: their XP comes with the verdict. */
+    waiting: number
+    /** Votes cast today already paid, against the daily cap. */
+    paidToday: number
+    cap: number
+    /** The XP of a confirmed vote. */
+    per: number
+  }
+}
+
+function rewardsOf(row: Record<string, unknown>): ModerationRewards {
+  const words = Array.isArray(row.words)
+    ? (row.words as Record<string, unknown>[]).map(
+        (word): ClaimedWord => ({
+          display: String(word.display),
+          categoryId: split(String(word.category)).value,
+          kind: word.kind === 'ban' ? 'ban' : 'add',
+          status: word.status === 'accepted' ? 'accepted' : 'rejected',
+          agreed: word.agreed === true,
+          xp: Number(word.xp) || 0,
+        }),
+      )
+    : undefined
+  return {
+    settled: Number(row.settled) || 0,
+    agreed: Number(row.agreed) || 0,
+    xp: Number(row.xp) || 0,
+    ...(words ? { words } : {}),
+    ...(typeof row.cap === 'number'
+      ? {
+          day: {
+            waiting: Number(row.waiting) || 0,
+            paidToday: Number(row.paid_today) || 0,
+            cap: row.cap,
+            per: Number(row.per) || 0,
+          },
+        }
+      : {}),
+  }
+}
+
+/**
+ * What waits to be claimed, marking nothing (0147). A server without it
+ * answers null, and the screen claims at once as it did before.
+ */
+export function peekModerationRewards(): Promise<ModerationRewards | null> {
+  return guard(async () => {
+    const { data, error } = await supabase!.rpc('peek_moderation_rewards')
+    return error || !data ? null : rewardsOf(data as Record<string, unknown>)
+  }, null)
 }
 
 /** Marks the rewards claimed on the server: a lost answer loses them, never doubles them. */
 export function claimModerationRewards(): Promise<ModerationRewards | null> {
   return guard(async () => {
     const { data, error } = await supabase!.rpc('claim_moderation_rewards')
-    if (error || !data) return null
-    const row = data as Record<string, unknown>
-    return { settled: Number(row.settled) || 0, agreed: Number(row.agreed) || 0, xp: Number(row.xp) || 0 }
+    return error || !data ? null : rewardsOf(data as Record<string, unknown>)
   }, null)
 }
 

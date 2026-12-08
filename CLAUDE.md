@@ -518,8 +518,16 @@ propre téléphone.
   partagé, n'entre pas ici —, au plus `moderation.rewardedPerDay` votes payés
   par jour de vote (Paris) ; « je ne sais pas » ne rapporte ni ne coûte.
   L'XP du profil s'écrivant depuis l'appareil (`pushProfile`), le serveur ne
-  la verse pas : « Mes demandes » la réclame (`claim_moderation_rewards`), une
-  fois, et l'ajoute au profil avec le bilan. Le classement `moderation` compte
+  la verse pas : le modérateur la récupère d'un bouton
+  (`claim_moderation_rewards`, qui rend aussi les mots tranchés, 0147), une
+  fois, et le jeu l'ajoute au profil en les faisant défiler (`ClaimPop`) ;
+  avant, « Mes demandes » et la fin de session ne font que regarder
+  (`peek_moderation_rewards`, qui ne marque rien). La fin de session
+  (`ModerationDone`) enchaîne la suivante dès que la file a cinq mots, cumule
+  l'XP récupérée sur la série et dit la journée (`day` : votes en attente de
+  verdict, votes payés et plafond), pour ne jamais promettre d'XP qu'un vote
+  ne rapportera pas. La file de la planche debug n'écrit rien : un vote y
+  répond `pending`. Le classement `moderation` compte
   ces votes confirmés, sans les voix allégées (`lax_moderator`).
 - **Une carte sur dix environ est un témoin** (0144, `moderation_witness`) :
   un mot déjà tranché sans doute ni voix contre, depuis plus d'un jour,

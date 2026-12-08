@@ -34,6 +34,7 @@ import {
   markRequestsSeen,
   topUpModeration,
   claimModerationRewards,
+  peekModerationRewards,
   type ModerationRewards,
   type Submission,
   logIn,
@@ -248,6 +249,7 @@ const DebugBoard = lazyScreen(() => import('./debug/DebugBoard').then((module) =
 const ChallengePowers = lazyScreen(() => import('./ui/ChallengePowers').then((module) => module.ChallengePowers))
 const ChallengeSetup = lazyScreen(() => import('./ui/ChallengeSetup').then((module) => module.ChallengeSetup))
 const ChallengeScreen = lazyScreen(() => import('./ui/ChallengeScreen').then((module) => module.ChallengeScreen))
+const ClaimPop = lazyScreen(() => import('./ui/ClaimPop').then((module) => module.ClaimPop))
 const PoolNewsPop = lazyScreen(() => import('./ui/PoolResult').then((module) => module.PoolNewsPop))
 const FriendPicker = lazyScreen(() => import('./ui/FriendPicker').then((module) => module.FriendPicker))
 const CountdownScreen = lazyScreen(() => import('./ui/CountdownScreen').then((module) => module.CountdownScreen))
@@ -275,7 +277,7 @@ const WEEKLY_SCREENS = [WeeklyScreen, WeeklyResults, WeeklyDone, WeeklyRecap]
 
 /** One screen at a time, in the order a player is likely to need them. */
 async function preloadScreens(): Promise<void> {
-  for (const screen of [Menu, CountdownScreen, RunScreen, OverScreen, ChallengeScreen, FriendPicker, ChallengeSetup, ChallengePowers, ModerationScreen, ProfileReviewScreen, ...WEEKLY_SCREENS]) {
+  for (const screen of [Menu, CountdownScreen, RunScreen, OverScreen, ChallengeScreen, FriendPicker, ChallengeSetup, ChallengePowers, ModerationScreen, ClaimPop, ProfileReviewScreen, ...WEEKLY_SCREENS]) {
     await screen.preload().catch(() => undefined)
   }
 }
@@ -886,15 +888,21 @@ setMenuPage(null)
     topUpModeration(lang).then((released) => {
       if (released > 0) refreshModeration()
     })
-    // Le bilan des votes tranchés depuis la dernière visite : réclamé une fois,
-    // son XP entre au profil, que l'appareil envoie lui-même au serveur.
-    claimModerationRewards().then((claimed) => {
-      if (!claimed) return
-      if (claimed.xp > 0) dispatch({ type: 'profile-loaded', profile: rewardModeration(profile.current, claimed.xp) })
-      if (claimed.settled > 0) setModerationRewards(claimed)
-    })
+    // Ce qui attend d'être récupéré : le modérateur l'encaisse d'un bouton.
+    peekModerationRewards().then(setModerationRewards)
   }, [moderator, lang, refreshModeration])
   const [moderationRewards, setModerationRewards] = useState<ModerationRewards | null>(null)
+  const [claimShown, setClaimShown] = useState<ModerationRewards | null>(null)
+  // Réclamé une fois sur le serveur, son XP entre au profil, que l'appareil
+  // envoie lui-même ; la fenêtre ne fait que montrer d'où elle vient.
+  const claimModeration = useCallback(async () => {
+    const claimed = await claimModerationRewards()
+    if (!claimed) return null
+    if (claimed.xp > 0) dispatch({ type: 'profile-loaded', profile: rewardModeration(profile.current, claimed.xp) })
+    setModerationRewards(null)
+    if (claimed.settled > 0) setClaimShown(claimed)
+    return claimed
+  }, [])
 
   // On opening, and on each sign-in: the player's words let in since they last
   // looked, and how many ever were — the third brings Challenge.
@@ -2642,6 +2650,7 @@ setStartedAt((at) => at ?? Date.now())
           <ModerationScreen
             lang={lang}
             onVerdict={() => dispatch({ type: 'profile-loaded', profile: settleReview(profile.current) })}
+            onClaim={claimModeration}
             onDone={() => {
               setModerating(false)
               refreshModeration()
@@ -3031,6 +3040,12 @@ setStartedAt((at) => at ?? Date.now())
           <PowerGiftPop powerId="complication" onClose={() => dispatch({ type: 'grant-power', powerId: 'complication' })} />
         )}
 
+      {claimShown && (
+        <ScreenBoundary>
+          <ClaimPop rewards={claimShown} onClose={() => setClaimShown(null)} />
+        </ScreenBoundary>
+      )}
+
       {pop === 'poolNews' && (
         <ScreenBoundary>
           <PoolNewsPop results={poolNews} onSeen={(pool) => void markPoolSeen(pool)} onClose={() => setPoolNews([])} />
@@ -3185,6 +3200,7 @@ avatarFocus={avatarFocus}
             onRequestsSeen={refreshModeration}
             onRequestsOpen={topUpRequests}
             moderationRewards={moderationRewards}
+            onClaimModeration={() => void claimModeration()}
             lang={lang}
             onWordsBoard={on('wordsBoard') ? setWordsBoard : undefined}
             onFeatures={moderation?.super ? () => setFeaturesBoard(true) : undefined}

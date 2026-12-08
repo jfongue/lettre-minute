@@ -41,9 +41,9 @@ select tests.is((select agreed from public.moderation_rewards r
 
 -- La réclamation rend le bilan une fois.
 select tests.login('m1');
-select tests.is(public.claim_moderation_rewards(), '{"settled": 3, "agreed": 2, "xp": 10}'::jsonb,
+select tests.is(public.claim_moderation_rewards() - array['waiting', 'paid_today', 'cap', 'per', 'words'], '{"settled": 3, "agreed": 2, "xp": 10}'::jsonb,
                 'the claim sums what settled since the last visit');
-select tests.is(public.claim_moderation_rewards(), '{"settled": 0, "agreed": 0, "xp": 0}'::jsonb,
+select tests.is(public.claim_moderation_rewards() - array['waiting', 'paid_today', 'cap', 'per', 'words'], '{"settled": 0, "agreed": 0, "xp": 0}'::jsonb,
                 'a second claim finds nothing');
 select tests.logout();
 select tests.login_anon();
