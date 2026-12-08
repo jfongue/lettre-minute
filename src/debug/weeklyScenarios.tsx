@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { DEFAULT_AVATAR, type AvatarChoice } from '../domain/avatar'
 import type { GameMode } from '../domain/modes'
 import type { KeptWord, Prompt, Run } from '../domain/run'
+import { DEFAULT_RUN_TUNING } from '../domain/tuning'
 import { weekOf, type WeeklyMeasures, type SpecialtyId } from '../domain/weekly'
 import type { ReactionEmoji, WeeklyBoardRow, WeeklyReactionCount, WeeklyRecap } from '../lib/cloud'
 import type { Cheer } from '../state/session'
@@ -223,6 +224,7 @@ const runOf = (mode: GameMode, words: readonly ScenarioWord[], prompt: Prompt, s
   heldSeconds: 0,
   latecomerSeconds: 0,
   bonusSeconds: 17.5,
+  tuning: DEFAULT_RUN_TUNING,
 } as unknown as Run)
 
 const ENDURANCE_RUN = runOf('endurance', RUN_WORDS, { categoryId: 'animaux', letter: 'M' }, 130)

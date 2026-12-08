@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react'
 import { DEFAULT_RUN_TUNING } from '../domain/tuning'
 import { DEFAULT_AVATAR, type AvatarChoice } from '../domain/avatar'
-import type { ChallengeWord } from '../domain/challenge'
+import { CHALLENGE_MAX_PLAYERS, type ChallengeWord } from '../domain/challenge'
 import { choosePower } from '../domain/powers'
 import { chooseBonus } from '../domain/bonus'
 import { NEW_PROFILE, xpForLevel, type Profile } from '../domain/progression'
@@ -3853,15 +3853,19 @@ function HeldScenario({ back }: { back(): void }) {
 }
 
 function CreateScenario({ back, powers }: { back(): void; powers: boolean }) {
+  const t = useT()
   const [rules, setRules] = useState<ChallengeRules>({ categoryIds: ['animaux', 'pays', 'couleurs'], powers, name: '' })
+  // The sheet as the app opens it (`App.tsx`), the link's way out included.
   return (
     <FriendPicker
-      title="Défier des amis"
+      title={t.challenge.create}
+      lead={`${t.challenge.createLead(CHALLENGE_MAX_PLAYERS - 1)} ${t.openChallenge.orLink}`}
       exclude={[]}
-      max={7}
+      max={CHALLENGE_MAX_PLAYERS - 1}
       busy={false}
       message={null}
-      confirmLabel={(count) => `Lancer (${count})`}
+      confirmLabel={t.challenge.launch}
+      noneLabel={t.openChallenge.launchLink}
       onConfirm={back}
       onClose={back}
     >

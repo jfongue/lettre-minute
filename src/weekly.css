@@ -261,7 +261,8 @@
 }
 
 .wk-stat-value {
-  font-size: 1.6rem;
+  /* « 12th of 342 » holds on one line in a half-width box at 375 px. */
+  font-size: min(1.6rem, 5.6vw);
   font-weight: 800;
   line-height: 1.05;
   font-variant-numeric: tabular-nums;

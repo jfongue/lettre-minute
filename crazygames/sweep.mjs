@@ -6,7 +6,7 @@
 // nothing written to the server.
 //
 //   npm run crazygames:build && npm run crazygames:harness   (another shell)
-//   node crazygames/sweep.mjs [http://localhost:5747] [--size=926x476] [--only=home-news,stats] [--lang=de] [--shots]
+//   node crazygames/sweep.mjs [http://localhost:5747] [--size=926x476] [--only=home-news,stats] [--lang=de] [--dark] [--shots]
 //
 // Without --size every frame is walked, one Chrome each, side by side. --shots
 // keeps a capture of every scene and contact sheets under
@@ -23,6 +23,7 @@ const args = process.argv.slice(2)
 const option = (name) => args.find((arg) => arg.startsWith(`--${name}=`))?.slice(name.length + 3)
 const base = args.find((arg) => arg.startsWith('http')) ?? 'http://localhost:5747'
 const shots = args.includes('--shots')
+const dark = args.includes('--dark')
 // The portal's frames: its laptop and small windows, a maximised desktop, the
 // smallest it lists, a Chromebook's, a tall laptop's, a full-screen monitor, the near-square frame of a narrow
 // window (the review's own captures) and a phone held upright.
@@ -56,7 +57,7 @@ const PORT = Number(option('port') ?? 9440)
 const only = option('only')?.split(',')
 const lang = option('lang') ?? 'en'
 const label = `${width}×${height}${option('lang') ? ` ${option('lang')}` : ''}`
-const dir = join(OUT, `${width}x${height}`)
+const dir = join(OUT, `${width}x${height}${dark ? '-dark' : ''}`)
 mkdirSync(dir, { recursive: true })
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms))
 
@@ -179,23 +180,28 @@ await sleep(1500)
 await evaluate(`localStorage.clear()
   localStorage.setItem('lettre-minute.tutorial.v1', 'true')
   localStorage.setItem('lettre-minute.locale.v1', '${lang}')
+  ${dark ? "localStorage.setItem('lettre-minute.theme.v1', 'dark')" : ''}
   localStorage.setItem('lettre-minute.profile.v1', ${JSON.stringify(JSON.stringify(PLAYER))})
   localStorage.setItem('lettre-minute.features.v1', JSON.stringify({ flags: {}, roles: { moderator: true, superModerator: true } }))
   true`)
-await send('Page.navigate', { url: `${base}/frame.html?w=${width}&h=${height}&at=%23debug` })
-let scenes = []
-for (let tries = 0; tries < 40 && scenes.length === 0; tries++) {
-  await sleep(250)
-  scenes = (await inGame(`return [...d.querySelectorAll('[data-scenario]')].map((button) => button.dataset.scenario)`).catch(() => [])) ?? []
+async function openBoard() {
+  await send('Page.navigate', { url: `${base}/frame.html?w=${width}&h=${height}&at=%23debug` })
+  let found = []
+  for (let tries = 0; tries < 40 && found.length === 0; tries++) {
+    await sleep(250)
+    found = (await inGame(`return [...d.querySelectorAll('[data-scenario]')].map((button) => button.dataset.scenario)`).catch(() => [])) ?? []
+  }
+  if (found.length === 0) {
+    console.log(`FAIL ${label}: the debug board did not open`)
+    chrome.kill()
+    process.exit(1)
+  }
+  // The entrances are for players: a scene is measured where it comes to rest.
+  await inGame(`const style = d.createElement('style'); style.textContent = '*, *::before, *::after { animation-duration: 0s !important; animation-delay: 0s !important; transition: none !important } .debug-bar { opacity: 0 }'; d.head.append(style)`)
+  await evaluate(`document.querySelector('nav').remove()`)
+  return found
 }
-if (scenes.length === 0) {
-  console.log(`FAIL ${label}: the debug board did not open`)
-  chrome.kill()
-  process.exit(1)
-}
-// The entrances are for players: a scene is measured where it comes to rest.
-await inGame(`const style = d.createElement('style'); style.textContent = '*, *::before, *::after { animation-duration: 0s !important; animation-delay: 0s !important; transition: none !important } .debug-bar { opacity: 0 }'; d.head.append(style)`)
-await evaluate(`document.querySelector('nav').remove()`)
+const scenes = await openBoard()
 const frame = await evaluate(`(() => { const box = document.querySelector('iframe').getBoundingClientRect(); return { x: box.left, y: box.top, width: box.width, height: box.height } })()`)
 
 let failed = 0
@@ -221,7 +227,13 @@ for (const id of scenes) {
       console.log(`FAIL ${label} ${scene}\n       ${found.fails.join('\n       ')}`)
     }
   }
-  await inGame(`d.querySelector('.debug-bar button').click()`)
+  // A scene that leaves the board (a button that navigates) is a failure of
+  // its own, not the end of the walk.
+  if (!(await inGame(`const close = d.querySelector('.debug-bar button'); close?.click(); return !!close`))) {
+    failed++
+    console.log(`FAIL ${label} ${id}\n       left the debug board`)
+    await openBoard()
+  }
   await sleep(150)
 }
 
@@ -237,7 +249,7 @@ if (shots) {
     await send('Page.navigate', { url: String(pathToFileURL(join(dir, `sheet-${page}.html`))) })
     await sleep(900)
     const { data } = await send('Page.captureScreenshot', { format: 'jpeg', quality: 80, captureBeyondViewport: true })
-    writeFileSync(join(OUT, `sheet-${width}x${height}-${page}.jpg`), Buffer.from(data, 'base64'))
+    writeFileSync(join(OUT, `sheet-${width}x${height}${dark ? '-dark' : ''}-${page}.jpg`), Buffer.from(data, 'base64'))
   }
 }
 
