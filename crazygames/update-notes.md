@@ -1,5 +1,26 @@
 # Update notes for CrazyGames review
 
+## 1.10.2
+
+Prepared on 8 December 2026. 1.10.2 is 1.10.1 with the following.
+
+- **Banner size.** The banner on the word recap and on the summary is now a
+  320×50 strip on every screen, as the last review asked, instead of a 468×60
+  or 728×90 one.
+- **Fewer pop-ups on the home screen.** At most one announcement comes up per
+  visit to the home screen, the next one waiting until the player comes back
+  from a run; the weekly challenge's winner no longer gets a pop-up about a
+  premium membership the portal does not offer.
+- **Duel turns.** While another player has the turn, the answer field stands
+  out from the dimmed table with a short line saying that a word found now
+  earns bonus time; a duel in play reads its table less often.
+- **Layout and dark theme.** Pop-ups stand apart from the page behind a darker
+  backdrop, the landscape summary keeps its figures in view, a leaderboard
+  name keeps its full touch area, and the duel's « server stopped answering »
+  line is centred again.
+
+The portal leaderboard is unchanged, built with the same key.
+
 ## 1.10.1
 
 Prepared on 7 December 2026. 1.10.1 is 1.10.0 with the following.
