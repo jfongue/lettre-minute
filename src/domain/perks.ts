@@ -347,14 +347,6 @@ export function markFeedbackAsked(profile: Profile): Profile {
   return profile.feedbackAskedAt === profile.runs ? profile : { ...profile, feedbackAskedAt: profile.runs }
 }
 
-/** Runs after which even an anonymous player hears that the game can be shared. */
-export const SHARE_NEWS_RUNS = DEFAULT_TUNING['asks.shareNewsRuns']
-
-/** The one-time news that friends can now be invited: a named account at once, anyone else after fifteen runs. */
-export function shareNewsDue(profile: Profile, named: boolean, seen: boolean): boolean {
-  return !seen && (named || profile.runs >= TUNING['asks.shareNewsRuns'])
-}
-
 /**
  * Les avant-premières qu'un envoi vient de livrer : celles du catalogue que la
  * langue courante sait jouer, et que la pop-up n'a pas encore annoncées. Une

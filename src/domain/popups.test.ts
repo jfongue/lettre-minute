@@ -25,4 +25,14 @@ describe('nextPop', () => {
     expect(nextPop(due('feedback'), 'rating', true)).toBe('feedback')
     expect(nextPop(due(), 'rating', true)).toBeNull()
   })
+
+  it('shows one announcement per stay at home', () => {
+    expect(nextPop(due('rankedNews', 'premieres', 'rating'), null, true)).toBe('rankedNews')
+    expect(nextPop(due('premieres', 'rating'), null, true, true)).toBeNull()
+  })
+
+  it('still shows what concerns the player once an announcement is past', () => {
+    expect(nextPop(due('rankedNews', 'challenge', 'wordsNews'), null, true, true)).toBe('challenge')
+    expect(nextPop(due('rankedNews', 'wordsNews'), null, true, true)).toBe('wordsNews')
+  })
 })
