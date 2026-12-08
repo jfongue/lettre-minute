@@ -1,5 +1,6 @@
-• Beter gedoseerde vragen: combinaties die bijna niemand weet komen veel minder voor, en het spel wordt pittiger naarmate je scoort
-• 'Mijn vrienden uitdagen' opent de uitdaging om de link meteen te delen, via WhatsApp, Messenger, sms, Telegram of Discord
-• Een uitnodiging toont het podium en wie er nu speelt
-• Minder meldingen over uitdagingen
+• Moderatoren: elke stem die het oordeel bevestigt levert XP op, op te halen met één knop terwijl de beoordeelde woorden voorbijkomen, en sessies volgen elkaar op
+• Moderatoren: verbeter de spelling van een voorgesteld woord of voeg varianten toe
+• Op het startscherm één aankondiging tegelijk
+• Duel: tijdens de beurt van een ander springt het invoerveld eruit – een woord dat je nu vindt levert tijd op
+• Donker thema en opmaak bijgewerkt
 • Bugfixes

@@ -1,5 +1,6 @@
-• Preguntas mejor dosificadas: las parejas que casi nadie encuentra salen mucho menos, y la partida se complica a medida que aciertas
-• «Retar a mis amigos» abre el reto para compartir su enlace al momento, por WhatsApp, Messenger, SMS, Telegram o Discord
-• Una invitación a un reto muestra el podio y quién está jugando ahora
-• Menos notificaciones de retos
+• Moderadores: cada voto que confirma el veredicto da XP, que recoges con un botón mientras pasan las palabras juzgadas, y las sesiones se encadenan
+• Moderadores: corrige la ortografía de una palabra propuesta o añádele variantes
+• En el inicio, un solo anuncio a la vez
+• Duelo: durante el turno de otro, el campo destaca para recordarte que una palabra encontrada ahora da tiempo
+• Tema oscuro y diseño pulidos
 • Corrección de errores

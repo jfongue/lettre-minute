@@ -1,5 +1,6 @@
-• Questions mieux dosées : les couples que presque personne ne trouve sortent beaucoup moins, et la partie se corse à mesure que tu enchaînes
-• « Défier mes amis » ouvre le défi pour partager son lien tout de suite, sur WhatsApp, Messenger, SMS, Telegram ou Discord
-• Une invitation à un défi montre le podium et qui joue en ce moment
-• Moins de notifications de défi
+• Modérateurs : chaque vote confirmé par le verdict rapporte de l’XP, à récupérer d’un bouton en revoyant les mots jugés, et les sessions s’enchaînent
+• Modérateurs : corrige l’orthographe d’un mot proposé, ou ajoute-lui des variantes
+• À l’accueil, une seule annonce à la fois
+• Duel : pendant le tour d’un autre, le champ ressort pour rappeler qu’un mot trouvé rapporte du temps
+• Thème sombre et mise en page soignés
 • Corrections de bugs

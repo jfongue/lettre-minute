@@ -1,5 +1,6 @@
-• Perguntas mais equilibradas: os pares que quase ninguém acerta saem bem menos, e a partida fica mais difícil conforme você acerta
-• "Desafiar os meus amigos" abre o desafio para compartilhar o link na hora, pelo WhatsApp, Messenger, SMS, Telegram ou Discord
-• Um convite para desafio mostra o pódio e quem está jogando agora
-• Menos notificações de desafios
+• Moderadores: cada voto confirmado pelo veredito rende XP, que você pega com um botão enquanto as palavras julgadas passam, e as sessões se encadeiam
+• Moderadores: corrija a grafia de uma palavra sugerida ou adicione variantes
+• Na tela inicial, um anúncio por vez
+• Duelo: durante a vez de outro jogador, o campo se destaca para lembrar que uma palavra encontrada agora rende tempo
+• Tema escuro e layout refinados
 • Correções de bugs
