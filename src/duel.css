@@ -1332,6 +1332,53 @@
   opacity: 0.85;
 }
 
+/* Un mot bonus reste à trouver : le champ sort du voile, son trait respire en
+   bleu. Le couple, lui, reste en retrait : c'est le tour de l'autre. */
+.stage--duel-watching .answer--echo,
+.stage--duel-watching .answer--echo:focus-within {
+  opacity: 1;
+  filter: none;
+}
+
+/* Les boutons restent dans le voile : seul le champ appelle. */
+.stage--duel-watching .answer--echo .answer-actions {
+  opacity: 0.62;
+  filter: saturate(0.55);
+}
+
+.duel-echo-call {
+  margin-right: 0.35em;
+  color: var(--blue);
+  font-weight: 800;
+}
+
+.stage--duel-watching .answer--echo:not(.answer--valid) .answer-line {
+  background: var(--blue);
+  transform: scaleX(1);
+}
+
+/* Il ne respire que vide : dès la première lettre, le trait se tient. */
+.stage--duel-watching .answer--echo input:placeholder-shown + .answer-line {
+  animation: duel-echo-breathe 2.4s var(--ease-out) infinite;
+}
+
+@keyframes duel-echo-breathe {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage--duel-watching .answer--echo input:placeholder-shown + .answer-line {
+    animation: none;
+  }
+}
+
 .stage--duel-play .duel-prompt,
 .stage--duel-play .answer {
   transition:

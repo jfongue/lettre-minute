@@ -72,6 +72,7 @@ export const rankedPt: RankedMessages = {
   overVoided: 'Partida fora do ranking: os resultados não batiam.',
   awayTurn: (name: string) => `${name} não responde: a reserva continua caindo`,
   echoHint: 'Ache uma palavra no turno dele: +1 s para o primeiro, depois +0,5 s.',
+  echoCall: 'Você também!',
   echoBonus: (seconds: string) => `Bônus +${seconds} s`,
   echoSpent: 'Três palavras bônus neste turno: espere o seu.',
   feedEcho: (name: string) => `${name} achou uma palavra`,

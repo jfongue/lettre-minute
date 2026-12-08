@@ -77,6 +77,7 @@ export const rankedFr = {
   overVoided: 'Partie non classée : les résultats ne concordaient pas.',
   awayTurn: (name: string) => `${name} ne répond plus : sa réserve coule`,
   echoHint: 'Trouve un mot pendant son tour : +1 s au premier, +0,5 s ensuite.',
+  echoCall: 'Toi aussi !',
   echoBonus: (seconds: string) => `Bonus +${seconds} s`,
   echoSpent: 'Trois mots bonus ce tour-ci : attends ton tour.',
   feedEcho: (name: string) => `${name} a trouvé un mot`,

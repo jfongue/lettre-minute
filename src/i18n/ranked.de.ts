@@ -72,6 +72,7 @@ export const rankedDe: RankedMessages = {
   overVoided: 'Ohne Wertung: Die Ergebnisse stimmten nicht überein.',
   awayTurn: (name: string) => `${name} antwortet nicht mehr: die Reserve läuft weiter`,
   echoHint: 'Finde ein Wort in seinem Zug: +1 s für den Ersten, danach +0,5 s.',
+  echoCall: 'Du auch!',
   echoBonus: (seconds: string) => `Bonus +${seconds} s`,
   echoSpent: 'Drei Bonuswörter in diesem Zug: Warte auf deinen.',
   feedEcho: (name: string) => `${name} hat ein Wort gefunden`,
