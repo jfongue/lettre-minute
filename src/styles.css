@@ -6151,6 +6151,16 @@ referment d'un coup : `--way` donne le sens de chacune. */
   color: var(--blue);
 }
 
+/* Ce que ses voix ont changé : le mot le plus joué, en gras, sous le compte. */
+.moderation-impact {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.moderation-impact-best {
+  font-weight: 700;
+}
+
 /* Les profils qu'un super modérateur juge : un joueur, ses derniers mots. */
 .profile-review {
   user-select: text;

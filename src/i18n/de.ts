@@ -453,6 +453,12 @@ export const de: Messages = {
     score: (score: number) => `Strenge: ${score}/100`,
     scoreLead: 'Dein Wert steigt, wenn andere Moderatoren deine Ablehnungen teilen, und sinkt, wenn sie ein Wort ablehnen, das du angenommen hast.',
     scoreSoon: 'Dein Strenge-Wert erscheint, sobald ein von dir beurteiltes Wort entschieden ist.',
+    impact: {
+      tally: (entered, blocked) =>
+        `Mit deiner Stimme: ${plural(entered, 'ein Wort aufgenommen', `${entered} Wörter aufgenommen`)}, ${plural(blocked, 'eines blockiert', `${blocked} blockiert`)}.`,
+      played: (word, category, plays) =>
+        `„${word}“ (${category}), das du aufgenommen hast, wurde diese Woche ${plural(plays, 'einmal', `${plays}-mal`)} gespielt.`,
+    },
     rewards: {
       lead: 'Jede Stimme, die das Endurteil bestätigt, bringt dir XP – Hinzufügen und Ablehnen gleich. „Weiß nicht“ kostet nichts.',
       settled: (settled, agreed) =>

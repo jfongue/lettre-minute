@@ -340,6 +340,7 @@ export function Menu({ onClose, page, leaving = false, ...props }: MenuProps) {
               onSeen={props.onRequestsSeen}
               onOpen={props.onRequestsOpen}
               rewards={props.moderationRewards ?? null}
+              lang={props.lang}
             />
           )}
           {sub === 'categories' && (

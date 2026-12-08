@@ -455,6 +455,12 @@ export const es: Messages = {
     score: (score: number) => `Exigencia: ${score}/100`,
     scoreLead: 'Tu puntuación sube cuando los demás moderadores comparten tus rechazos, y baja cuando rechazan una palabra que aceptaste.',
     scoreSoon: 'Tu puntuación de exigencia aparecerá en cuanto se resuelva una palabra que juzgaste.',
+    impact: {
+      tally: (entered, blocked) =>
+        `Con tu voto: ${plural(entered, 'una palabra admitida', `${entered} palabras admitidas`)} en el diccionario, ${plural(blocked, 'una bloqueada', `${blocked} bloqueadas`)}.`,
+      played: (word, category, plays) =>
+        `«${word}» (${category}), que hiciste entrar, se jugó ${plural(plays, 'una vez', `${plays} veces`)} esta semana.`,
+    },
     rewards: {
       lead: 'Cada voto que confirma el veredicto final te da XP, añadir o rechazar por igual. «No lo sé» no cuesta nada.',
       settled: (settled, agreed) =>

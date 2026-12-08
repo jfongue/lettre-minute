@@ -521,6 +521,10 @@ propre téléphone.
   répond comme un vote qui ne tranche rien ; il nourrit tout de suite le
   score, symétrique — un accord vaut un, un désaccord un —, donc le poids du
   vote et l'offre de super modérateur. Ni XP ni classement.
+- **« Mes demandes » montre l'effet des voix d'un modérateur**
+  (`moderation_impact`, 0143) : mots entrés avec son « correct », bloqués avec
+  son « incorrect », et le plus joué des premiers sur sept jours, lu mot par
+  mot par l'index `run_words (category_id, word)` — jamais toute la table.
 
 - **Une file de modération courte se remplit toute seule** (`top_up_moderation`,
   0019, 0037, 0052) : ouvrir « Mes demandes » avec moins de cinq mots à juger

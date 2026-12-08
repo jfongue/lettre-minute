@@ -455,6 +455,12 @@ export const pt: Messages = {
     score: (score: number) => `Rigor: ${score}/100`,
     scoreLead: 'Sua pontuação sobe quando os outros moderadores compartilham suas recusas, e cai quando recusam uma palavra que você aceitou.',
     scoreSoon: 'Sua pontuação de rigor aparecerá assim que uma palavra que você julgou for decidida.',
+    impact: {
+      tally: (entered, blocked) =>
+        `Com o seu voto: ${plural(entered, 'uma palavra entrou', `${entered} palavras entraram`)} no dicionário, ${plural(blocked, 'uma bloqueada', `${blocked} bloqueadas`)}.`,
+      played: (word, category, plays) =>
+        `«${word}» (${category}), que você fez entrar, foi jogada ${plural(plays, 'uma vez', `${plays} vezes`)} esta semana.`,
+    },
     rewards: {
       lead: 'Cada voto que o veredicto final confirma te dá XP, adicionar ou recusar por igual. «Não sei» não custa nada.',
       settled: (settled, agreed) =>

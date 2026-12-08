@@ -894,6 +894,31 @@ export function claimModerationRewards(): Promise<ModerationRewards | null> {
   }, null)
 }
 
+/** What a moderator's votes changed (0143): words let in and blocked with them, and the most played this week. */
+export interface ModerationImpact {
+  entered: number
+  blocked: number
+  /** The word let in with their vote that players wrote most over seven days; null when none was played. */
+  best: { display: string; categoryId: string; plays: number } | null
+}
+
+export function fetchModerationImpact(lang: string): Promise<ModerationImpact | null> {
+  return guard(async () => {
+    const { data, error } = await supabase!.rpc('moderation_impact', { p_lang: lang })
+    if (error || !data) return null
+    const row = data as Record<string, unknown>
+    const plays = Number(row.plays) || 0
+    return {
+      entered: Number(row.entered) || 0,
+      blocked: Number(row.blocked) || 0,
+      best:
+        typeof row.word === 'string' && typeof row.category === 'string' && plays > 0
+          ? { display: row.word, categoryId: split(row.category).value, plays }
+          : null,
+    }
+  }, null)
+}
+
 /**
  * On opening « Mes demandes »: a moderator who finished his queue last time
  * gets it topped up from the server's reserve (0019). How many words came in.

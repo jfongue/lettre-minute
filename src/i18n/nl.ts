@@ -454,6 +454,12 @@ export const nl: Messages = {
     score: (score: number) => `Strengheid: ${score}/100`,
     scoreLead: 'Je score stijgt als andere moderators je afwijzingen delen, en daalt als ze een woord afwijzen dat jij goedkeurde.',
     scoreSoon: 'Je strengheidsscore verschijnt zodra een woord dat je beoordeelde beslist is.',
+    impact: {
+      tally: (entered, blocked) =>
+        `Met jouw stem: ${plural(entered, 'één woord toegelaten', `${entered} woorden toegelaten`)}, ${plural(blocked, 'één geblokkeerd', `${blocked} geblokkeerd`)}.`,
+      played: (word, category, plays) =>
+        `‘${word}’ (${category}), dat jij toeliet, werd deze week ${plural(plays, 'één keer', `${plays} keer`)} gespeeld.`,
+    },
     rewards: {
       lead: 'Elke stem die het eindoordeel bevestigt, levert je XP op, toevoegen en weigeren gelijk. ‘Weet ik niet’ kost niets.',
       settled: (settled, agreed) =>

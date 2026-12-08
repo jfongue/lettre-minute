@@ -10,6 +10,8 @@ import {
   fetchMySubmissions,
   markRequestsSeen,
   submitIdea,
+  fetchModerationImpact,
+  type ModerationImpact,
   type ModerationRewards,
   type ModerationStatus,
   type Removal,
@@ -67,10 +69,27 @@ interface RequestsPageProps {
   onOpen(): void
   /** The votes settled since the last visit, once claimed (0141). */
   rewards?: ModerationRewards | null
+  /** Given by the debug board; read from the server otherwise. */
+  impact?: ModerationImpact | null
+  /** The dictionary's language, the interface's: the impact counts its words. */
+  lang?: string
 }
 
-export function RequestsPage({ moderation, onModerate, onProfiles, onSeen, onOpen, rewards = null }: RequestsPageProps) {
+export function RequestsPage({ moderation, onModerate, onProfiles, onSeen, onOpen, rewards = null, impact: given, lang = 'fr' }: RequestsPageProps) {
   const t = useT()
+  const moderator = moderation?.moderator === true
+  const [read, setRead] = useState<ModerationImpact | null>(null)
+  useEffect(() => {
+    if (!moderator || given !== undefined) return
+    let live = true
+    fetchModerationImpact(lang).then((found) => {
+      if (live) setRead(found)
+    })
+    return () => {
+      live = false
+    }
+  }, [moderator, lang, given])
+  const impact = given === undefined ? read : given
   const moderating = useFeature('moderation')
   const ideas = useFeature('ideasBox')
   const [server, setServer] = useState<Submission[] | null | 'loading'>('loading')
@@ -217,7 +236,7 @@ export function RequestsPage({ moderation, onModerate, onProfiles, onSeen, onOpe
   return (
     <>
       {moderating && moderation?.moderator && (moderation.queue >= MODERATION_MIN_QUEUE || (moderation.super && moderation.profiles > 0)) && (
-        <ModerationPanel status={moderation} rewards={rewards} onModerate={onModerate} onProfiles={onProfiles} />
+        <ModerationPanel status={moderation} rewards={rewards} impact={impact} onModerate={onModerate} onProfiles={onProfiles} />
       )}
       {moderation?.banned && <p className="note note--warn">{t.requests.banned}</p>}
       {server === 'loading' && <p className="note" role="status">{t.loading}</p>}
@@ -460,11 +479,13 @@ function IdeaBox() {
 export function ModerationPanel({
   status,
   rewards = null,
+  impact = null,
   onModerate,
   onProfiles,
 }: {
   status: ModerationStatus
   rewards?: ModerationRewards | null
+  impact?: ModerationImpact | null
   onModerate(): void
   onProfiles?(): void
 }) {
@@ -484,6 +505,16 @@ export function ModerationPanel({
         <div className="moderation-rewards" role="status">
           <p className="moderation-rewards-title">{t.moderation.rewards.settled(rewards.settled, rewards.agreed)}</p>
           {rewards.xp > 0 && <p className="moderation-rewards-xp">{t.moderation.rewards.xp(rewards.xp)}</p>}
+        </div>
+      )}
+      {impact !== null && impact.entered + impact.blocked > 0 && (
+        <div className="moderation-impact">
+          <p>{t.moderation.impact.tally(impact.entered, impact.blocked)}</p>
+          {impact.best && (
+            <p className="moderation-impact-best">
+              {t.moderation.impact.played(impact.best.display, categoryText(t, impact.best.categoryId).label, impact.best.plays)}
+            </p>
+          )}
         </div>
       )}
       <p className="note">{t.moderation.rewards.lead}</p>

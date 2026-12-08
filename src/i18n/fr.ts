@@ -492,6 +492,12 @@ hostSignIn: 'Les amis passent par ton compte : connecte-toi pour retrouver les
     score: (score: number) => `Exigence : ${score}/100`,
     scoreLead: 'Ton score monte quand les autres modérateurs partagent tes refus, et baisse quand ils refusent un mot que tu as validé.',
     scoreSoon: 'Ton score d’exigence apparaîtra dès qu’un mot que tu as jugé sera tranché.',
+    impact: {
+      tally: (entered: number, blocked: number) =>
+        `Avec ta voix : ${plural(entered, 'un mot entré', `${entered} mots entrés`)} au dictionnaire, ${plural(blocked, 'un bloqué', `${blocked} bloqués`)}.`,
+      played: (word: string, category: string, plays: number) =>
+        `« ${word} » (${category}), que tu as fait entrer, a été joué ${plural(plays, 'une fois', `${plays} fois`)} cette semaine.`,
+    },
     rewards: {
       lead: 'Chaque vote que le verdict final confirme te rapporte de l’XP, ajouter ou refuser à égalité. « Je ne sais pas » ne coûte rien.',
       settled: (settled: number, agreed: number) =>

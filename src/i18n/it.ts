@@ -455,6 +455,12 @@ export const it: Messages = {
     score: (score: number) => `Severità: ${score}/100`,
     scoreLead: 'Il tuo punteggio sale quando gli altri moderatori condividono i tuoi rifiuti, e scende quando rifiutano una parola che hai accettato.',
     scoreSoon: 'Il tuo punteggio di severità apparirà non appena una parola che hai giudicato sarà decisa.',
+    impact: {
+      tally: (entered, blocked) =>
+        `Con il tuo voto: ${plural(entered, 'una parola entrata', `${entered} parole entrate`)} nel dizionario, ${plural(blocked, 'una bloccata', `${blocked} bloccate`)}.`,
+      played: (word, category, plays) =>
+        `«${word}» (${category}), che hai fatto entrare, è stata giocata ${plural(plays, 'una volta', `${plays} volte`)} questa settimana.`,
+    },
     rewards: {
       lead: 'Ogni voto confermato dal verdetto finale ti fa guadagnare XP, aggiungere o rifiutare allo stesso modo. «Non lo so» non costa nulla.',
       settled: (settled, agreed) =>

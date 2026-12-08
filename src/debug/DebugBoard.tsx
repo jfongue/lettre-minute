@@ -9,7 +9,7 @@ import type { PlayedWord, RunRecord } from '../domain/history'
 import type { RarityTier } from '../domain/rarity'
 import type { KeptWord, Run, Verdict } from '../domain/run'
 import { chooseCategory } from '../domain/unlocks'
-import type { Account, ChallengeBoardRow, ChallengeDetail, ChallengePlayer, ChallengePreview, ChallengeSummary, ModerationRewards, ModerationStatus, PoolResult, ProfileReview, ReviewCard, SpiedProfile, Submission, SubmissionStatus } from '../lib/cloud'
+import type { Account, ChallengeBoardRow, ChallengeDetail, ChallengePlayer, ChallengePreview, ChallengeSummary, ModerationImpact, ModerationRewards, ModerationStatus, PoolResult, ProfileReview, ReviewCard, SpiedProfile, Submission, SubmissionStatus } from '../lib/cloud'
 import type { ModeratorOfferReason } from '../domain/moderation'
 import type { AccountActions } from '../ui/AccountPanel'
 import { AchievementsPanel } from '../ui/AchievementsPanel'
@@ -1400,10 +1400,18 @@ const GUARDED_STATUS: ModerationStatus = {
 }
 
 /** « Mes demandes » : score d'exigence, session et profils à juger ; ou un joueur banni. */
-function GuardedRequestsScenario({ status, rewards = null }: { status: ModerationStatus; rewards?: ModerationRewards | null }) {
+function GuardedRequestsScenario({
+  status,
+  rewards = null,
+  impact = null,
+}: {
+  status: ModerationStatus
+  rewards?: ModerationRewards | null
+  impact?: ModerationImpact | null
+}) {
   return (
     <div className="sheet">
-      <RequestsPage moderation={status} rewards={rewards} onModerate={noop} onProfiles={noop} onSeen={noop} onOpen={noop} />
+      <RequestsPage moderation={status} rewards={rewards} impact={impact} onModerate={noop} onProfiles={noop} onSeen={noop} onOpen={noop} />
     </div>
   )
 }
@@ -3527,10 +3535,12 @@ const SCENARIOS: readonly Scenario[] = [
     id: 'requests-moderator-rewards',
     group: 'Modération',
     title: 'Mes demandes : bilan des votes tranchés',
-    how: 'Un modérateur revient : cinq de ses votes ont été tranchés depuis sa dernière visite, quatre comme lui, +40 XP',
+    how: 'Un modérateur revient : cinq de ses votes tranchés, quatre comme lui, +40 XP ; douze mots entrés avec sa voix, huit bloqués, « Ornithorynque » joué 37 fois cette semaine',
     phase: 'home',
     render: () => (
-      <GuardedRequestsScenario status={{ ...GUARDED_STATUS, super: false, profiles: 0, score: 72 }} rewards={{ settled: 5, agreed: 4, xp: 40 }} />
+      <GuardedRequestsScenario status={{ ...GUARDED_STATUS, super: false, profiles: 0, score: 72 }} rewards={{ settled: 5, agreed: 4, xp: 40 }}
+        impact={{ entered: 12, blocked: 8, best: { display: 'Ornithorynque', categoryId: 'animaux', plays: 37 } }}
+      />
     ),
   },
   {
