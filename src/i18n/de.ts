@@ -455,7 +455,7 @@ export const de: Messages = {
       title: 'Moderationsbereich',
       reward: (agreed, settled) => `${agreed}/${settled} bestätigt`,
       waiting: (count) => plural(count, 'Wort wartet auf deine Stimme', 'Wörter warten auf deine Stimme'),
-      go: (size) => `${size} ${plural(size, 'Wort', 'Wörter')} beurteilen`,
+      go: 'Sitzung starten',
       idleTitle: 'Alles erledigt',
       entered: 'Mit dir aufgenommen',
       blocked: 'Mit dir blockiert',

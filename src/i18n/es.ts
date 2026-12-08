@@ -457,7 +457,7 @@ export const es: Messages = {
       title: 'Espacio de moderación',
       reward: (agreed, settled) => `${agreed}/${settled} confirmados`,
       waiting: (count) => plural(count, 'palabra espera tu voto', 'palabras esperan tu voto'),
-      go: (size) => `Juzgar ${size} ${plural(size, 'palabra', 'palabras')}`,
+      go: 'Empezar una sesión',
       idleTitle: 'Cola al día',
       entered: 'Admitidas contigo',
       blocked: 'Bloqueadas contigo',

@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { MODERATION_MIN_QUEUE, MODERATION_SESSION_SIZE } from '../domain/moderation'
+import { MODERATION_MIN_QUEUE } from '../domain/moderation'
 import { useT } from '../i18n'
 import type { ModerationImpact, ModerationRewards, ModerationStatus } from '../lib/cloud'
 import { sound } from '../lib/sound'
@@ -29,7 +29,6 @@ export function ModeratorSpace({ status, rewards = null, impact = null, onModera
   const t = useT()
   const s = t.moderation.space
   const ready = status.queue >= MODERATION_MIN_QUEUE
-  const size = Math.min(MODERATION_SESSION_SIZE, status.queue)
   const gained = rewards !== null && rewards.settled > 0 ? rewards : null
   const xp = useCountUp(gained?.xp ?? 0, 900, 0, 350)
   const score = useTween(status.score ?? 0, 1100, 0, 250)
@@ -71,7 +70,7 @@ export function ModeratorSpace({ status, rewards = null, impact = null, onModera
               <span>{s.waiting(status.queue)}</span>
             </p>
             <button type="button" className="btn btn--block modspace-go" onClick={onModerate}>
-              {s.go(size)}
+              {s.go}
             </button>
           </>
         ) : (

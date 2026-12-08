@@ -461,7 +461,7 @@ export const en: Messages = {
       title: 'Moderator space',
       reward: (agreed, settled) => `${agreed}/${settled} confirmed`,
       waiting: (count) => plural(count, 'word awaits your vote', 'words await your vote'),
-      go: (size) => `Judge ${size} ${plural(size, 'word', 'words')}`,
+      go: 'Start a session',
       idleTitle: 'Queue cleared',
       entered: 'Let in with you',
       blocked: 'Blocked with you',

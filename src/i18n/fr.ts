@@ -494,7 +494,7 @@ hostSignIn: 'Les amis passent par ton compte : connecte-toi pour retrouver les
       title: 'Espace modérateur',
       reward: (agreed: number, settled: number) => `${agreed}/${settled} confirmés`,
       waiting: (count: number) => plural(count, 'mot attend ta voix', 'mots attendent ta voix'),
-      go: (size: number) => `Juger ${size} ${plural(size, 'mot', 'mots')}`,
+      go: 'Lancer une session',
       idleTitle: 'File à jour',
       entered: 'Entrés avec toi',
       blocked: 'Bloqués avec toi',

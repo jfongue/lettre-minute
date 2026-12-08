@@ -456,7 +456,7 @@ export const nl: Messages = {
       title: 'Moderatorruimte',
       reward: (agreed, settled) => `${agreed}/${settled} bevestigd`,
       waiting: (count) => plural(count, 'woord wacht op je stem', 'woorden wachten op je stem'),
-      go: (size) => `${size} ${plural(size, 'woord', 'woorden')} beoordelen`,
+      go: 'Sessie starten',
       idleTitle: 'Wachtrij bijgewerkt',
       entered: 'Met jou toegelaten',
       blocked: 'Met jou geblokkeerd',
