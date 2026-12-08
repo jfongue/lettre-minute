@@ -1,1 +1,0 @@
-import{Dn as e}from"./unlocks-D-A41EMD.js";import{h as t}from"./platform-CaPAWadG.js";function n(n,r){return t(r.id)?n.ach[r.id]:{name:e(n.avatar.milestone(r.goal)),desc:``}}export{n as t};
