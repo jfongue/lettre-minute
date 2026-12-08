@@ -37,7 +37,7 @@ export async function liveSocket(): Promise<LiveSocket | null> {
   return {
     listen(topic, ring, up) {
       const channel = live.channel(topic, { config: { private: true } })
-      channel.on('broadcast', { event: '*' }, ring)
+      channel.on('broadcast', { event: '*' }, (message) => ring(message.payload))
       channel.subscribe((status) => {
         if (status === 'SUBSCRIBED') up(true)
         else up(false)

@@ -2623,6 +2623,19 @@ export interface DuelSnapshot {
   moves: readonly DuelMove[]
 }
 
+/**
+ * Le battement de présence à une table (0141), sans relecture. `missing` pour
+ * un serveur qui ne le connaît pas encore : la relecture doit alors garder sa
+ * cadence, seule à rafraîchir la présence.
+ */
+export function beatDuel(table: string): Promise<'ok' | 'missing' | 'unreachable'> {
+  return guard<'ok' | 'missing' | 'unreachable'>(async () => {
+    const { error } = await supabase!.rpc('duel_seen', { p_table: table })
+    if (!error) return 'ok'
+    return missingFunction(error) ? 'missing' : 'unreachable'
+  }, 'unreachable')
+}
+
 /** La table et les coups après `after` ; null si le joueur n'y est pas, 'unreachable' si le serveur se tait. */
 export function syncDuel(table: string, after: number): Promise<DuelSnapshot | null | 'unreachable'> {
   return guard<DuelSnapshot | null | 'unreachable'>(async () => {

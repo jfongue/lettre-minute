@@ -14,6 +14,17 @@ celle du jour et se tait sans elle (0127). Vérifié avant de basculer : une
 sonnerie `realtime.send` depuis la base arrive à un client abonné. Les sections
 ci-dessous décrivent l'état d'avant.
 
+**Allégé le 8 décembre 2026** (0141) : en partie, le filet passe de 1 s à 3 s.
+Ce qui l'empêchait — le risque « meneur » plus bas — est levé de deux côtés :
+un battement `duel_seen` toutes les 2 s, qui n'écrit que `last_seen` (au plus
+une fois par seconde) et ne sonne pas, donné par le transport tant que le canal
+est abonné (`WatchOptions.beat`) ; et une présence jugée à l'heure du serveur de
+la dernière relecture (`silenceOf`, `src/domain/duelLog.ts`), figée
+`DUEL_READ_GRACE` (4 s) avant de vieillir. Une sonnerie `moves` passe son `seq`
+à l'écran, qui saute la lecture quand son journal le connaît déjà ; un réveil
+arrivé pendant une relecture n'est plus perdu, il en relance une. Un serveur
+sans 0141 répond PGRST202 au battement : le filet revient à 1 s.
+
 ## Aujourd'hui
 
 Le client n'embarque pas Realtime (`src/lib/supabase.ts` : `auth-js` et

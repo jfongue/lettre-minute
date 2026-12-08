@@ -14,6 +14,15 @@
 
 export type LiveTopic = { kind: 'duelTable'; table: string } | { kind: 'duelInvites' }
 
+/**
+ * Ce qu'une sonnerie dit d'elle-même : le numéro du dernier coup écrit (`seq`,
+ * zéro pour un journal effacé), que les déclencheurs de 0121 mettent dans le
+ * message. Un réveil du relevé ou d'un abonnement n'en porte pas.
+ */
+export interface LiveRing {
+  seq?: number
+}
+
 export interface WatchOptions {
   /**
    * La cadence du relevé, en millisecondes. Un transport prévenu des
@@ -25,6 +34,12 @@ export interface WatchOptions {
    * absence qui ne se voit qu'au temps qui passe se rattrapent à ce rythme.
    */
   net?: number
+  /**
+   * Un battement de présence tant que le filet est étiré : la relecture ne le
+   * donne plus assez souvent. Jamais page cachée, jamais sous le relevé seul,
+   * qui le donne déjà.
+   */
+  beat?: { run: () => void; every: number }
 }
 
 export interface LiveTransport {
@@ -33,8 +48,10 @@ export interface LiveTransport {
    * Appelle `wake` chaque fois que `topic` a pu changer, jusqu'à l'appel de la
    * fonction rendue. Jamais page cachée : l'écran relit de lui-même à son retour.
    * La première lecture reste à l'écran, qui la fait avant de s'abonner.
+   * Une sonnerie passe ce qu'elle porte : l'écran peut sauter une lecture
+   * qu'il a déjà faite.
    */
-  watch(topic: LiveTopic, wake: () => void, options: WatchOptions): () => void
+  watch(topic: LiveTopic, wake: (ring?: LiveRing) => void, options: WatchOptions): () => void
 }
 
 /** Ce que le relevé lit du navigateur, remplacé par une doublure dans les tests. */
@@ -77,7 +94,13 @@ export function channelOf(topic: LiveTopic, player: string | null): string | nul
  * sonneries et savoir s'il est abonné. Remplacée par une doublure dans les tests.
  */
 export interface LiveSocket {
-  listen(channel: string, ring: () => void, up: (subscribed: boolean) => void): () => void
+  listen(channel: string, ring: (payload: unknown) => void, up: (subscribed: boolean) => void): () => void
+}
+
+/** Le numéro qu'une sonnerie porte, s'il en porte un lisible : le message vient du réseau. */
+export function ringOf(payload: unknown): LiveRing {
+  const seq = payload && typeof payload === 'object' ? (payload as { seq?: unknown }).seq : undefined
+  return typeof seq === 'number' && Number.isInteger(seq) && seq >= 0 ? { seq } : {}
 }
 
 /**
@@ -94,25 +117,36 @@ export function realtimeTransport(
 ): LiveTransport {
   return {
     name: 'realtime',
-    watch(topic, wake, { every, net = every }) {
+    watch(topic, wake, { every, net = every, beat }) {
       let handle: unknown = null
+      let beating: unknown = null
       let closed = false
       let stop = () => {}
-      const nudge = () => {
-        if (!closed && !clock.hidden()) wake()
+      const nudge = (ring?: LiveRing) => {
+        if (!closed && !clock.hidden()) wake(ring)
       }
       const poll = (ms: number) => {
         if (handle !== null) clock.clearInterval(handle)
-        handle = clock.setInterval(nudge, ms)
+        handle = clock.setInterval(() => nudge(), ms)
+      }
+      const pulse = (on: boolean) => {
+        if (beating !== null) clock.clearInterval(beating)
+        beating = null
+        if (on && beat && net > every) {
+          beating = clock.setInterval(() => {
+            if (!closed && !clock.hidden()) beat.run()
+          }, beat.every)
+        }
       }
       poll(every)
       void Promise.all([socket(), topic.kind === 'duelInvites' ? player() : Promise.resolve(null)])
         .then(([live, me]) => {
           const channel = channelOf(topic, me)
           if (closed || !live || !channel) return
-          stop = live.listen(channel, nudge, (subscribed) => {
+          stop = live.listen(channel, (payload) => nudge(ringOf(payload)), (subscribed) => {
             if (closed) return
             poll(subscribed ? Math.max(every, net) : every)
+            pulse(subscribed)
             if (subscribed) nudge()
           })
         })
@@ -121,6 +155,7 @@ export function realtimeTransport(
         closed = true
         stop()
         if (handle !== null) clock.clearInterval(handle)
+        pulse(false)
       }
     },
   }

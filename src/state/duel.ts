@@ -26,12 +26,12 @@ import {
   type Duel,
   type DuelReward,
 } from '../domain/duel'
-import { DUEL_ANNOUNCE_SECONDS, driverMove, driverOf, mergeJournal, postMove, replay, sameMove, settle, type DuelFact, type DuelMove, type DuelPost, type DuelSetup } from '../domain/duelLog'
+import { DUEL_ANNOUNCE_SECONDS, driverMove, driverOf, mergeJournal, postMove, replay, sameMove, settle, silenceOf, type DuelFact, type DuelMove, type DuelPost, type DuelSetup } from '../domain/duelLog'
 import { createRng } from '../domain/rng'
 import { botLevel } from '../domain/ranked'
 import { sharedCategoryIds } from '../domain/catalogue'
 import { playableCategoryIds } from '../domain/perks'
-import { liveTransport } from '../lib/live'
+import { liveTransport, type LiveRing } from '../lib/live'
 import { onAppActive } from '../lib/native'
 import { host } from '../platform'
 import { applyDuel, type Profile } from '../domain/progression'
@@ -57,6 +57,7 @@ import {
   setDuelPublic,
   setDuelReady,
   syncDuel,
+  beatDuel,
   unstartDuel,
   type DuelSnapshot,
 } from '../lib/cloud'
@@ -279,6 +280,9 @@ export interface DuelRatingResult {
 /** Une place qui ne relit plus la table depuis ce temps a perdu sa connexion. */
 export const AWAY_SECONDS = 6
 
+/** Le battement de présence en partie sous Realtime : `duel_seen` n'écrit pas plus d'une fois par seconde (0141). */
+const DUEL_BEAT_MS = 2000
+
 interface TableData {
   id: string | null
   hostId: string
@@ -299,6 +303,8 @@ interface TableData {
   seats: readonly (Seat & { seat: number | null; gone: boolean; kicked: boolean; seen: number })[]
   invites: readonly Seat[]
   moves: readonly DuelMove[]
+  /** L'heure du serveur à la dernière relecture : la présence des places se juge à elle (`silenceOf`). */
+  readAt: number | null
 }
 
 const wall = () => Date.now() / 1000
@@ -348,6 +354,7 @@ function freshLocal(lang: string, me: Seat, bots: readonly string[], categories:
     ],
     invites: [],
     moves: [],
+    readAt: null,
   }
 }
 
@@ -393,6 +400,7 @@ function fromSnapshot(snapshot: DuelSnapshot): TableData {
     }),
     invites: snapshot.invites.map((invite) => ({ id: invite.player, name: invite.name, avatar: invite.avatar, bot: false, owned: 0, ready: false, pending: true })),
     moves: snapshot.moves,
+    readAt: snapshot.now || null,
   }
 }
 
@@ -472,7 +480,6 @@ export function useDuelTable({ lang, mode, join = null, onExit, onProfile, quick
   const syncing = useRef(false)
   /** Un renoncement au départ périme la relecture en vol : sa réponse décrit une table qui n'existe plus. */
   const epoch = useRef(0)
-  const lastSeq = table?.moves.at(-1)?.seq ?? 0
   // Le journal que l'appareil connaît, lisible hors du rendu : un coup renvoyé
   // après un `stale` doit partir du journal que la relecture vient d'inscrire,
   // pas de la copie d'où l'envoi est parti.
@@ -481,16 +488,25 @@ export function useDuelTable({ lang, mode, join = null, onExit, onProfile, quick
     journal.current = { id: table?.id ?? null, moves: table?.moves ?? [] }
   }, [table?.id, table?.moves])
 
-  const sync = useCallback(async () => {
-    if (mode !== 'online' || !tableId || syncing.current) return
+  /** Un réveil arrivé pendant une relecture : sa réponse peut précéder le coup qui a sonné. */
+  const again = useRef(false)
+  const sync = useCallback(async (): Promise<void> => {
+    if (mode !== 'online' || !tableId) return
+    if (syncing.current) {
+      again.current = true
+      return
+    }
     syncing.current = true
+    again.current = false
     const sent = wall()
-    const after = table?.id === tableId ? lastSeq : 0
+    // Le journal plutôt que le rendu : une relecture enchaînée part avant que la précédente ne soit rendue.
+    const after = journal.current.id === tableId ? (journal.current.moves.at(-1)?.seq ?? 0) : 0
     const seen = epoch.current
     const snapshot = await syncDuel(tableId, after)
     const back = wall()
     syncing.current = false
     if (seen !== epoch.current) return
+    if (again.current && snapshot !== 'unreachable' && snapshot !== null) queueMicrotask(() => void sync())
     if (snapshot === 'unreachable') {
       setOffline(true)
       return
@@ -508,7 +524,7 @@ export function useDuelTable({ lang, mode, join = null, onExit, onProfile, quick
     const merged = mergeJournal(journal.current, fresh)
     journal.current = merged
     setTable((current) => (!current || current.id !== fresh.id ? fresh : { ...fresh, moves: merged.moves }))
-  }, [lastSeq, mode, table?.id, tableId])
+  }, [mode, tableId])
 
   // Les coups que la table n'a pas encore pris : une coupure les garde au lieu
   // de les jeter, et le retour du serveur les emporte dans l'ordre. Chacun
@@ -621,16 +637,31 @@ export function useDuelTable({ lang, mode, join = null, onExit, onProfile, quick
     })
   }, [mode])
 
+  // Un serveur sans `duel_seen` (0141) : la relecture reste seule à dire qui est là.
+  const [beatless, setBeatless] = useState(false)
   const status = table?.status ?? 'lobby'
   useEffect(() => {
     if (mode !== 'online' || !tableId) return
     void sync()
     const every = status === 'playing' ? 450 : status === 'over' ? 2500 : 1000
-    // Under Realtime the read in play stays under DRIVER_SILENCE's reach: `seen`
-    // only refreshes on a read, and a slower one would pass the lead around.
-    const net = status === 'playing' ? 1000 : 2500
-    return liveTransport(realtime).watch({ kind: 'duelTable', table: tableId }, () => void sync(), { every, net })
-  }, [mode, realtime, status, sync, tableId])
+    // In play `seen` must stay under DRIVER_SILENCE: the beat keeps it fresh
+    // while the net stretches to 3 s; without the beat, only a read does.
+    const net = status !== 'playing' ? 2500 : beatless ? 1000 : 3000
+    const wake = (ring?: LiveRing) => {
+      // A ring for a move this device has already read costs nothing.
+      if (ring?.seq && journal.current.id === tableId && ring.seq <= (journal.current.moves.at(-1)?.seq ?? 0)) return
+      void sync()
+    }
+    const beat = () =>
+      void beatDuel(tableId).then((answer) => {
+        if (answer === 'missing') setBeatless(true)
+      })
+    return liveTransport(realtime).watch({ kind: 'duelTable', table: tableId }, wake, {
+      every,
+      net,
+      beat: status === 'playing' && !beatless ? { run: beat, every: DUEL_BEAT_MS } : undefined,
+    })
+  }, [beatless, mode, realtime, status, sync, tableId])
 
   // L'horloge de l'écran : un battement de 100 ms, la finesse de ce que la réserve affiche.
   useEffect(() => {
@@ -914,8 +945,8 @@ export function useDuelTable({ lang, mode, join = null, onExit, onProfile, quick
   // Celui qui mène la table déclare ce que personne d'autre ne déclarera : le
   // premier joueur présent, dans l'ordre des places, qui relit encore la table.
   const driver = useMemo(
-    () => (mode === 'local' ? true : driverOf(players, at, { id: myId, hidden }) === myId),
-    [at, hidden, mode, myId, players],
+    () => (mode === 'local' ? true : driverOf(players, at, { id: myId, hidden }, table?.readAt ?? null) === myId),
+    [at, hidden, mode, myId, players, table?.readAt],
   )
 
   useEffect(() => {
@@ -1249,7 +1280,7 @@ export function useDuelTable({ lang, mode, join = null, onExit, onProfile, quick
       : null
   const away =
     mode === 'online' && table?.status === 'playing'
-      ? players.flatMap((seat, index) => (!seat.bot && seat.id !== myId && (seat.gone || at - seat.seen > AWAY_SECONDS) ? [index] : []))
+      ? players.flatMap((seat, index) => (!seat.bot && seat.id !== myId && (seat.gone || silenceOf(seat.seen, table.readAt, at) > AWAY_SECONDS) ? [index] : []))
       : []
 
   return {

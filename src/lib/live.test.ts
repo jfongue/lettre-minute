@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { channelOf, liveTransport, pollingTransport, realtimeTransport, type LiveSocket, type PollClock } from './live'
+import { channelOf, liveTransport, pollingTransport, realtimeTransport, ringOf, type LiveRing, type LiveSocket, type PollClock } from './live'
 
 /** Une horloge à la main : les battements partent quand le test le dit. */
 function fakeClock() {
@@ -78,7 +78,7 @@ describe('liveTransport', () => {
 
 /** Une socket à la main : le test dit quand le canal s'abonne, tombe ou sonne. */
 function fakeSocket() {
-  const channels = new Map<string, { ring: () => void; up: (subscribed: boolean) => void }>()
+  const channels = new Map<string, { ring: (payload?: unknown) => void; up: (subscribed: boolean) => void }>()
   const socket: LiveSocket = {
     listen(channel, ring, up) {
       channels.set(channel, { ring, up })
@@ -151,5 +151,67 @@ describe('realtimeTransport', () => {
     await settle()
     expect(live.channels.size).toBe(0)
     expect(fake.timers.size).toBe(0)
+  })
+
+  it('passes on the number a ring carries, and nothing for its own nudges', async () => {
+    const fake = fakeClock()
+    const live = fakeSocket()
+    const rings: (LiveRing | undefined)[] = []
+    realtimeTransport(async () => live.socket, async () => 'me', fake.clock).watch({ kind: 'duelTable', table: 't1' }, (ring) => rings.push(ring), { every: 450, net: 3000 })
+    await settle()
+    const channel = live.channels.get('duel:t1')!
+    channel.up(true)
+    channel.ring({ seq: 12 })
+    channel.ring({})
+    fake.beat()
+    expect(rings).toEqual([undefined, { seq: 12 }, {}, undefined])
+  })
+
+  it('beats only while the net is stretched, and never hidden', async () => {
+    const fake = fakeClock()
+    const live = fakeSocket()
+    let beats = 0
+    realtimeTransport(async () => live.socket, async () => 'me', fake.clock).watch({ kind: 'duelTable', table: 't1' }, () => {}, {
+      every: 450,
+      net: 3000,
+      beat: { run: () => beats++, every: 2000 },
+    })
+    await settle()
+    expect([...fake.timers.values()].map((timer) => timer.ms)).toEqual([450])
+    const channel = live.channels.get('duel:t1')!
+    channel.up(true)
+    expect([...fake.timers.values()].map((timer) => timer.ms).sort()).toEqual([2000, 3000])
+    fake.beat()
+    expect(beats).toBe(1)
+    fake.hide(true)
+    fake.beat()
+    expect(beats).toBe(1)
+    fake.hide(false)
+    channel.up(false)
+    expect([...fake.timers.values()].map((timer) => timer.ms)).toEqual([450])
+  })
+
+  it('does not beat when the net is no longer than the poll', async () => {
+    const fake = fakeClock()
+    const live = fakeSocket()
+    realtimeTransport(async () => live.socket, async () => 'me', fake.clock).watch({ kind: 'duelTable', table: 't1' }, () => {}, {
+      every: 2500,
+      net: 2500,
+      beat: { run: () => {}, every: 2000 },
+    })
+    await settle()
+    live.channels.get('duel:t1')!.up(true)
+    expect([...fake.timers.values()].map((timer) => timer.ms)).toEqual([2500])
+  })
+})
+
+describe('ringOf', () => {
+  it('reads a whole, non-negative seq and ignores anything else', () => {
+    expect(ringOf({ seq: 7 })).toEqual({ seq: 7 })
+    expect(ringOf({ seq: 0 })).toEqual({ seq: 0 })
+    expect(ringOf({ seq: '7' })).toEqual({})
+    expect(ringOf({ seq: 1.5 })).toEqual({})
+    expect(ringOf(null)).toEqual({})
+    expect(ringOf({})).toEqual({})
   })
 })
