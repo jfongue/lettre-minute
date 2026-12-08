@@ -433,7 +433,7 @@ export const it: Messages = {
     fresh: 'nuova',
     locked: 'in moderazione',
     pending: 'In attesa',
-    sessions: 'Sessioni di moderazione',
+    mineTitle: 'Le mie proposte',
     mine: 'la tua parola',
     entered: 'entrata nel dizionario',
     queued: 'non ancora inviata',
@@ -455,17 +455,26 @@ export const it: Messages = {
     score: (score: number) => `Severità: ${score}/100`,
     scoreLead: 'Il tuo punteggio sale quando gli altri moderatori condividono i tuoi rifiuti, e scende quando rifiutano una parola che hai accettato.',
     scoreSoon: 'Il tuo punteggio di severità apparirà non appena una parola che hai giudicato sarà decisa.',
+    space: {
+      title: 'Spazio moderatore',
+      judged: (count) => (count === 0 ? 'I tuoi primi verdetti ti aspettano' : `${count} ${plural(count, 'parola giudicata', 'parole giudicate')} e decis${count > 1 ? 'e' : 'a'}`),
+      reward: (agreed, settled) => `${agreed} dei tuoi ${settled} voti decisi dalla tua ultima visita hanno seguito il verdetto.`,
+      waiting: (count) => plural(count, 'parola aspetta il tuo voto', 'parole aspettano il tuo voto'),
+      go: (size) => `Giudica ${size} ${plural(size, 'parola', 'parole')}`,
+      idleTitle: 'Coda in pari',
+      idleLead: 'Le prossime parole arrivano con le proposte dei giocatori. Torna un po’ più tardi.',
+      entered: 'Entrate con te',
+      blocked: 'Bloccate con te',
+      confirmed: 'Voti confermati',
+      scoreLabel: 'Severità',
+      rules: 'Come funziona',
+    },
     impact: {
-      tally: (entered, blocked) =>
-        `Con il tuo voto: ${plural(entered, 'una parola entrata', `${entered} parole entrate`)} nel dizionario, ${plural(blocked, 'una bloccata', `${blocked} bloccate`)}.`,
       played: (word, category, plays) =>
         `«${word}» (${category}), che hai fatto entrare, è stata giocata ${plural(plays, 'una volta', `${plays} volte`)} questa settimana.`,
     },
     rewards: {
       lead: 'Ogni voto confermato dal verdetto finale ti fa guadagnare XP, aggiungere o rifiutare allo stesso modo. «Non lo so» non costa nulla.',
-      settled: (settled, agreed) =>
-        `Dalla tua ultima visita, ${plural(settled, 'uno dei tuoi voti è stato deciso', `${settled} dei tuoi voti sono stati decisi`)}: ${agreed} come te.`,
-      xp: (xp) => `+${xp} XP`,
     },
     profiles: {
       open: (count: number) => `Profili da giudicare · ${count}`,

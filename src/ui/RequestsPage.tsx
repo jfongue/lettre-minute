@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { ScreenBoundary } from './ScreenBoundary'
-import { MODERATION_MIN_QUEUE, MODERATION_SESSION_SIZE } from '../domain/moderation'
 import { SUBMISSION_REWARD_XP } from '../domain/progression'
 import {
   cancelRemoval,
@@ -23,7 +22,7 @@ import { loadSubmissions, saveSubmissions, type PendingSubmission } from '../sta
 import { Figure } from './bauhaus'
 import { categoryMotif } from './motifs'
 import { CategoryIcon } from './CategoryIcon'
-import { VerdictMark } from './VerdictMark'
+import { ModeratorSpace } from './ModeratorSpace'
 import { RespellField, respellValid } from './RespellField'
 import { availableCategoryIds, loadPack } from '../data/packs'
 import { useHiddenTaps } from './useHiddenTaps'
@@ -73,9 +72,11 @@ interface RequestsPageProps {
   impact?: ModerationImpact | null
   /** The dictionary's language, the interface's: the impact counts its words. */
   lang?: string
+  /** The debug board's requests: the page reads nothing from the server. */
+  preview?: Submission[]
 }
 
-export function RequestsPage({ moderation, onModerate, onProfiles, onSeen, onOpen, rewards = null, impact: given, lang = 'fr' }: RequestsPageProps) {
+export function RequestsPage({ moderation, onModerate, onProfiles, onSeen, onOpen, rewards = null, impact: given, lang = 'fr', preview }: RequestsPageProps) {
   const t = useT()
   const moderator = moderation?.moderator === true
   const [read, setRead] = useState<ModerationImpact | null>(null)
@@ -92,10 +93,10 @@ export function RequestsPage({ moderation, onModerate, onProfiles, onSeen, onOpe
   const impact = given === undefined ? read : given
   const moderating = useFeature('moderation')
   const ideas = useFeature('ideasBox')
-  const [server, setServer] = useState<Submission[] | null | 'loading'>('loading')
+  const [server, setServer] = useState<Submission[] | null | 'loading'>(preview ?? 'loading')
   // Les retraits en attente se lisent à part : ils n'entrent ni dans
   // « Ajoutés grâce à toi » ni dans « Refusées », et ne se corrigent pas.
-  const [removals, setRemovals] = useState<Removal[] | null>(null)
+  const [removals, setRemovals] = useState<Removal[] | null>(preview ? [] : null)
   const [queue, setQueue] = useState<PendingSubmission[]>(loadSubmissions)
   const [failed, setFailed] = useState(false)
   // La liste des mots entrés se replie sur ses dix derniers : la queue de
@@ -107,15 +108,17 @@ export function RequestsPage({ moderation, onModerate, onProfiles, onSeen, onOpe
 
   const refresh = useCallback(() => {
     setQueue(loadSubmissions())
+    if (preview) return Promise.resolve()
     return Promise.all([fetchMySubmissions(), fetchMyRemovals()]).then(([found, bans]) => {
       setServer(found)
       setRemovals(bans ?? [])
     })
-  }, [])
+  }, [preview])
 
   useEffect(onOpen, [onOpen])
 
   useEffect(() => {
+    if (preview) return
     fetchMySubmissions().then((found) => {
       setServer(found)
       const news = (found ?? []).filter((submission) => submission.fresh)
@@ -124,6 +127,7 @@ export function RequestsPage({ moderation, onModerate, onProfiles, onSeen, onOpe
       markRequestsSeen().then((seen) => seen && onSeen())
     })
     fetchMyRemovals().then((found) => setRemovals(found ?? []))
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the preview is fixed for the page's life
   }, [onSeen])
 
   const rewrite = (next: PendingSubmission[]) => {
@@ -186,9 +190,6 @@ export function RequestsPage({ moderation, onModerate, onProfiles, onSeen, onOpe
   const added = allAdded ? accepted : accepted.slice(0, ADDED_SHOWN)
   const rejected = submissions.filter((submission) => submission.status === 'rejected').map(fromServer)
   const nothing = server !== 'loading' && removals !== null && pending.length === 0 && accepted.length === 0 && rejected.length === 0
-  // Le serveur garde l'historique des sessions jugées (0068) : le compte vient de
-  // lui, comme le classement, pour qu'une déconnexion ne le remette pas à zéro.
-  const sessions = moderation?.sessions ?? 0
 
   // A proposal the dictionary now spells letter for letter asks for nothing:
   // it says so, then leaves the list on its own. Un retrait vise un mot déjà au
@@ -203,6 +204,7 @@ export function RequestsPage({ moderation, onModerate, onProfiles, onSeen, onOpe
     pendingNow.current = pending
   })
   useEffect(() => {
+    if (preview) return
     let live = true
     let timer: ReturnType<typeof setTimeout> | undefined
     const entries = pendingNow.current
@@ -231,13 +233,14 @@ export function RequestsPage({ moderation, onModerate, onProfiles, onSeen, onOpe
       live = false
       clearTimeout(timer)
     }
-  }, [probe, refresh])
+  }, [probe, refresh, preview])
 
   return (
     <>
-      {moderating && moderation?.moderator && (moderation.queue >= MODERATION_MIN_QUEUE || (moderation.super && moderation.profiles > 0)) && (
-        <ModerationPanel status={moderation} rewards={rewards} impact={impact} onModerate={onModerate} onProfiles={onProfiles} />
+      {moderating && moderation?.moderator && (
+        <ModeratorSpace status={moderation} rewards={rewards} impact={impact} onModerate={onModerate} onProfiles={onProfiles} />
       )}
+      {moderating && moderation?.moderator && <p className="section-title requests-title">{t.requests.mineTitle}</p>}
       {moderation?.banned && <p className="note note--warn">{t.requests.banned}</p>}
       {server === 'loading' && <p className="note" role="status">{t.loading}</p>}
       {server === null && <p className="note">{t.requests.offline}</p>}
@@ -245,10 +248,9 @@ export function RequestsPage({ moderation, onModerate, onProfiles, onSeen, onOpe
       {nothing && <p className="note">{t.requests.empty}</p>}
 
       {server !== 'loading' && (
-        <div className="figures figures--three">
+        <div className="figures figures--two">
           <Figure tint="green" value={accepted.length} label={t.requests.added} />
           <Figure tint="yellow" value={pending.length} label={t.requests.pending} />
-          <Figure tint="blue" value={sessions} label={t.requests.sessions} />
         </div>
       )}
 
@@ -472,72 +474,3 @@ function IdeaBox() {
   )
 }
 
-/**
- * The moderator's corner of the page: their standing, their score, the button
- * that deals the next five words, and for a super moderator the profiles to judge.
- */
-export function ModerationPanel({
-  status,
-  rewards = null,
-  impact = null,
-  onModerate,
-  onProfiles,
-}: {
-  status: ModerationStatus
-  rewards?: ModerationRewards | null
-  impact?: ModerationImpact | null
-  onModerate(): void
-  onProfiles?(): void
-}) {
-  const t = useT()
-  return (
-    <section className={`moderation-panel${status.super ? ' moderation-panel--super' : ''}`}>
-      <div className="moderation-panel-head">
-        <span className="moderation-panel-badge" aria-hidden="true">
-          <VerdictMark verdict="correct" />
-        </span>
-        <div className="stack">
-          <p className="section-title">{status.super ? t.moderation.superTitle : t.moderation.title}</p>
-          <p className="note">{status.super ? t.moderation.superLead : t.moderation.lead}</p>
-        </div>
-      </div>
-      {rewards !== null && rewards.settled > 0 && (
-        <div className="moderation-rewards" role="status">
-          <p className="moderation-rewards-title">{t.moderation.rewards.settled(rewards.settled, rewards.agreed)}</p>
-          {rewards.xp > 0 && <p className="moderation-rewards-xp">{t.moderation.rewards.xp(rewards.xp)}</p>}
-        </div>
-      )}
-      {impact !== null && impact.entered + impact.blocked > 0 && (
-        <div className="moderation-impact">
-          <p>{t.moderation.impact.tally(impact.entered, impact.blocked)}</p>
-          {impact.best && (
-            <p className="moderation-impact-best">
-              {t.moderation.impact.played(impact.best.display, categoryText(t, impact.best.categoryId).label, impact.best.plays)}
-            </p>
-          )}
-        </div>
-      )}
-      <p className="note">{t.moderation.rewards.lead}</p>
-      <div className="moderation-score">
-        {status.score === null ? (
-          <p className="note">{t.moderation.scoreSoon}</p>
-        ) : (
-          <>
-            <p className="moderation-score-value">{t.moderation.score(status.score)}</p>
-            <p className="note">{t.moderation.scoreLead}</p>
-          </>
-        )}
-      </div>
-      {status.queue >= MODERATION_MIN_QUEUE && (
-        <button type="button" className="btn btn--blue btn--block" onClick={onModerate}>
-          {t.moderation.start(Math.min(MODERATION_SESSION_SIZE, status.queue))}
-        </button>
-      )}
-      {status.super && status.profiles > 0 && onProfiles && (
-        <button type="button" className="btn btn--block" onClick={onProfiles}>
-          {t.moderation.profiles.open(status.profiles)}
-        </button>
-      )}
-    </section>
-  )
-}

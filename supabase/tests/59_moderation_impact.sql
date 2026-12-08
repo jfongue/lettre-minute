@@ -27,14 +27,14 @@ select tests.run_at('p1', now() - interval '30 days', 50, array['loutre']);
 
 select tests.login('m1');
 select tests.is(public.moderation_impact('fr'),
-                '{"entered": 2, "blocked": 1, "word": "Castor", "category": "animaux", "plays": 3}'::jsonb,
+                '{"entered": 2, "blocked": 1, "confirmed": 3, "word": "Castor", "category": "animaux", "plays": 3}'::jsonb,
                 'two words in, one blocked, castor played three times this week');
 select tests.is(public.moderation_impact('de') ->> 'entered', '0', 'another language counts its own');
 select tests.logout();
 
 select tests.login('m3');
 select tests.is(public.moderation_impact('fr'),
-                '{"entered": 1, "blocked": 1, "word": null, "category": null, "plays": 0}'::jsonb,
+                '{"entered": 1, "blocked": 1, "confirmed": 2, "word": null, "category": null, "plays": 0}'::jsonb,
                 'a word in that nobody played names none');
 select tests.logout();
 

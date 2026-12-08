@@ -432,7 +432,7 @@ export const nl: Messages = {
     fresh: 'nieuw',
     locked: 'wordt beoordeeld',
     pending: 'In afwachting',
-    sessions: 'Moderatiesessies',
+    mineTitle: 'Mijn voorstellen',
     mine: 'jouw woord',
     entered: 'in het woordenboek opgenomen',
     queued: 'nog niet verstuurd',
@@ -454,17 +454,26 @@ export const nl: Messages = {
     score: (score: number) => `Strengheid: ${score}/100`,
     scoreLead: 'Je score stijgt als andere moderators je afwijzingen delen, en daalt als ze een woord afwijzen dat jij goedkeurde.',
     scoreSoon: 'Je strengheidsscore verschijnt zodra een woord dat je beoordeelde beslist is.',
+    space: {
+      title: 'Moderatorruimte',
+      judged: (count) => (count === 0 ? 'Je eerste oordelen wachten' : `${count} ${plural(count, 'woord beoordeeld', 'woorden beoordeeld')} en beslist`),
+      reward: (agreed, settled) => `${agreed} van je ${settled} stemmen die sinds je laatste bezoek beslist zijn, volgden het oordeel.`,
+      waiting: (count) => plural(count, 'woord wacht op je stem', 'woorden wachten op je stem'),
+      go: (size) => `${size} ${plural(size, 'woord', 'woorden')} beoordelen`,
+      idleTitle: 'Wachtrij bijgewerkt',
+      idleLead: 'De volgende woorden komen met de voorstellen van spelers. Kom wat later terug.',
+      entered: 'Met jou toegelaten',
+      blocked: 'Met jou geblokkeerd',
+      confirmed: 'Bevestigde stemmen',
+      scoreLabel: 'Strengheid',
+      rules: 'Zo werkt het',
+    },
     impact: {
-      tally: (entered, blocked) =>
-        `Met jouw stem: ${plural(entered, 'één woord toegelaten', `${entered} woorden toegelaten`)}, ${plural(blocked, 'één geblokkeerd', `${blocked} geblokkeerd`)}.`,
       played: (word, category, plays) =>
         `‘${word}’ (${category}), dat jij toeliet, werd deze week ${plural(plays, 'één keer', `${plays} keer`)} gespeeld.`,
     },
     rewards: {
       lead: 'Elke stem die het eindoordeel bevestigt, levert je XP op, toevoegen en weigeren gelijk. ‘Weet ik niet’ kost niets.',
-      settled: (settled, agreed) =>
-        `Sinds je laatste bezoek ${plural(settled, 'is één van je stemmen beslist', `zijn ${settled} van je stemmen beslist`)}: ${agreed} zoals jij.`,
-      xp: (xp) => `+${xp} XP`,
     },
     profiles: {
       open: (count: number) => `Profielen te beoordelen · ${count}`,

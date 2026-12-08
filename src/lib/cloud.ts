@@ -898,6 +898,8 @@ export function claimModerationRewards(): Promise<ModerationRewards | null> {
 export interface ModerationImpact {
   entered: number
   blocked: number
+  /** Their votes the final verdict followed (0141). */
+  confirmed: number
   /** The word let in with their vote that players wrote most over seven days; null when none was played. */
   best: { display: string; categoryId: string; plays: number } | null
 }
@@ -911,6 +913,7 @@ export function fetchModerationImpact(lang: string): Promise<ModerationImpact | 
     return {
       entered: Number(row.entered) || 0,
       blocked: Number(row.blocked) || 0,
+      confirmed: Number(row.confirmed) || 0,
       best:
         typeof row.word === 'string' && typeof row.category === 'string' && plays > 0
           ? { display: row.word, categoryId: split(row.category).value, plays }

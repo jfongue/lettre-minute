@@ -1,6 +1,7 @@
 -- Ce que les voix d'un modérateur ont changé au jeu, lu dans « Mes demandes » :
 -- les mots entrés au dictionnaire avec son « correct », ceux bloqués avec son
--- « incorrect », et le plus joué des premiers sur les sept derniers jours.
+-- « incorrect », ses votes que le verdict final a suivis (0141), et le plus
+-- joué des mots entrés sur les sept derniers jours.
 -- C'est la récompense la plus saine : elle montre l'effet du travail, pas son
 -- volume. Seuls les ajouts comptent : un retrait ne se joue pas.
 --
@@ -12,6 +13,7 @@ language plpgsql stable security definer set search_path = public as $$
 declare
   v_entered integer;
   v_blocked integer;
+  v_confirmed integer;
   v_best record;
 begin
   if not public.is_moderator() then
@@ -31,6 +33,13 @@ begin
          count(*) filter (where verdict = 'incorrect' and status = 'rejected')::integer
     into v_entered, v_blocked
     from mine;
+
+  select count(*)::integer into v_confirmed
+    from public.moderation_rewards w
+    join public.word_reviews r on r.id = w.review_id
+   where w.moderator_id = auth.uid() and w.agreed
+     and case when p_lang = 'fr' then position(':' in r.category_id) = 0
+              else r.category_id like p_lang || ':%' end;
 
   select r.display, r.category_id, plays.n
     into v_best
@@ -54,6 +63,7 @@ begin
   return jsonb_build_object(
     'entered', v_entered,
     'blocked', v_blocked,
+    'confirmed', v_confirmed,
     'word', v_best.display,
     'category', v_best.category_id,
     'plays', coalesce(v_best.n, 0)

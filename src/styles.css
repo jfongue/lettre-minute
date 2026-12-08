@@ -5386,6 +5386,216 @@ referment d'un coup : `--way` donne le sens de chacune. */
   }
 }
 
+.figures--two {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+/* « Mes demandes » : l'espace du modérateur, puis ses propres propositions. */
+.modspace {
+  display: grid;
+  gap: 0.9rem;
+  padding: 1rem;
+  border: 3px solid var(--ink);
+  box-shadow: 6px 6px 0 var(--blue);
+  animation: pop-in 480ms var(--ease-spring) backwards;
+}
+
+.modspace--super {
+  box-shadow: 6px 6px 0 var(--yellow);
+}
+
+.modspace-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.8rem;
+  align-items: center;
+}
+
+.modspace-badge {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  background: var(--blue);
+  color: var(--cream);
+  font-size: 1.5rem;
+  animation: spin-in 640ms var(--ease-spring) 120ms both;
+}
+
+.modspace--super .modspace-badge {
+  background: var(--yellow);
+  color: var(--black);
+}
+
+.modspace-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.modspace-sub {
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+}
+
+/* L'XP revenue depuis la dernière visite : le chiffre d'abord, l'éclat autour. */
+.modspace-reward {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.4rem 0.9rem;
+  align-items: center;
+  padding: 0.7rem 0.9rem;
+  background: var(--yellow);
+  color: var(--black);
+  animation: pop-in 520ms var(--ease-spring) 200ms backwards;
+}
+
+.modspace-reward-xp {
+  position: relative;
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.modspace-reward-xp small {
+  font-size: 0.9rem;
+  letter-spacing: 0.08em;
+}
+
+.modspace-reward-xp .burst {
+  z-index: -1;
+}
+
+.modspace-reward-text {
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+/* L'appel à juger : un aplat bleu, le nombre en grand, un seul bouton. */
+.modspace-cta {
+  display: grid;
+  gap: 0.8rem;
+  padding: 1rem;
+  background: var(--blue);
+  color: var(--cream);
+}
+
+.modspace-queue {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.modspace-queue-count {
+  font-size: 2.6rem;
+  font-weight: 800;
+  line-height: 0.9;
+  font-variant-numeric: tabular-nums;
+}
+
+.modspace-go {
+  background: var(--cream);
+  border-color: var(--cream);
+  color: var(--black);
+  min-height: 3.6rem;
+  font-size: 1.05rem;
+  box-shadow: 4px 4px 0 var(--black);
+  animation: modspace-nudge 2.6s ease-in-out 1.2s infinite;
+}
+
+.modspace-go:active:not(:disabled) {
+  box-shadow: 1px 1px 0 var(--black);
+  transform: translate(3px, 3px);
+}
+
+@keyframes modspace-nudge {
+  0%, 88%, 100% { transform: none; }
+  92% { transform: translateY(-3px); }
+  96% { transform: translateY(1px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modspace-go {
+    animation: none;
+  }
+}
+
+.modspace-cta--idle {
+  background: var(--paper-2);
+  color: var(--ink);
+}
+
+.modspace-queue-idle {
+  font-size: 1.1rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.modspace-queue-lead {
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+.modspace-figures .figure {
+  min-height: 4.6rem;
+}
+
+.modspace-best {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.7rem;
+  align-items: center;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.modspace-best-icon {
+  width: 2.4rem;
+  height: 2.4rem;
+}
+
+.modspace-score {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.modspace-score-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.modspace-score-value {
+  font-weight: 800;
+  font-size: 1.1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.modspace-rules summary {
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.modspace-rules[open] {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.requests-title {
+  margin-top: 0.6rem;
+}
+
 /* Le succès du bilan se lit ligne à ligne : sa condition est écrite à côté de
    son nom, sans titre, et la ligne amène à l'avatar qu'elle a valu. */
 .earned-list {
@@ -5699,43 +5909,6 @@ referment d'un coup : `--way` donne le sens de chacune. */
   letter-spacing: 0.08em;
   text-transform: uppercase;
   vertical-align: 0.1em;
-}
-
-/* « Mes demandes » : le coin du modérateur. */
-.moderation-panel {
-  display: grid;
-  gap: 0.8rem;
-  padding: 1rem;
-  border: 3px solid var(--ink);
-  box-shadow: 6px 6px 0 var(--blue);
-  animation: pop-in 480ms var(--ease-spring) backwards;
-}
-
-.moderation-panel--super {
-  box-shadow: 6px 6px 0 var(--yellow);
-}
-
-.moderation-panel-head {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 0.8rem;
-  align-items: start;
-}
-
-.moderation-panel-badge {
-  display: grid;
-  place-items: center;
-  width: 2.8rem;
-  height: 2.8rem;
-  background: var(--blue);
-  color: var(--cream);
-  font-size: 1.4rem;
-  animation: spin-in 640ms var(--ease-spring) 120ms both;
-}
-
-.moderation-panel--super .moderation-panel-badge {
-  background: var(--yellow);
-  color: var(--black);
 }
 
 /* La session : un paquet de cartes, trois gestes. */
@@ -6115,50 +6288,6 @@ referment d'un coup : `--way` donne le sens de chacune. */
 
 .word-card-said--correct > :first-child {
   color: var(--green);
-}
-
-/* Le score d'exigence du modérateur, sous sa présentation. */
-.moderation-score {
-  display: grid;
-  gap: 0.2rem;
-}
-
-.moderation-score-value {
-  font-weight: 800;
-  font-size: 1.05rem;
-}
-
-/* Le bilan des votes tranchés depuis la dernière visite : l'XP à côté, jamais derrière. */
-.moderation-rewards {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.4rem 0.8rem;
-  padding: 0.7rem 0.8rem;
-  border: 2px solid var(--ink);
-  animation: pop-in 480ms var(--ease-spring) 160ms backwards;
-}
-
-.moderation-rewards-title {
-  flex: 1 1 12rem;
-  font-weight: 700;
-}
-
-.moderation-rewards-xp {
-  font-weight: 800;
-  font-size: 1.15rem;
-  color: var(--blue);
-}
-
-/* Ce que ses voix ont changé : le mot le plus joué, en gras, sous le compte. */
-.moderation-impact {
-  display: grid;
-  gap: 0.3rem;
-}
-
-.moderation-impact-best {
-  font-weight: 700;
 }
 
 /* Les profils qu'un super modérateur juge : un joueur, ses derniers mots. */

@@ -470,7 +470,7 @@ hostSignIn: 'Les amis passent par ton compte : connecte-toi pour retrouver les
     fresh: 'nouveau',
     locked: 'en cours de modération',
     pending: 'En attente',
-    sessions: 'Sessions de modération',
+    mineTitle: 'Mes propositions',
     mine: 'ton mot',
     entered: 'entré au dictionnaire',
     queued: 'pas encore envoyé',
@@ -492,17 +492,27 @@ hostSignIn: 'Les amis passent par ton compte : connecte-toi pour retrouver les
     score: (score: number) => `Exigence : ${score}/100`,
     scoreLead: 'Ton score monte quand les autres modérateurs partagent tes refus, et baisse quand ils refusent un mot que tu as validé.',
     scoreSoon: 'Ton score d’exigence apparaîtra dès qu’un mot que tu as jugé sera tranché.',
+    space: {
+      title: 'Espace modérateur',
+      judged: (count: number) => (count === 0 ? 'Tes premiers verdicts t’attendent' : `${count} ${plural(count, 'mot jugé', 'mots jugés')} et tranché${count > 1 ? 's' : ''}`),
+      reward: (agreed: number, settled: number) =>
+        `${agreed} sur ${settled} de tes votes tranchés depuis ta dernière visite ont suivi le verdict.`,
+      waiting: (count: number) => plural(count, 'mot attend ta voix', 'mots attendent ta voix'),
+      go: (size: number) => `Juger ${size} ${plural(size, 'mot', 'mots')}`,
+      idleTitle: 'File à jour',
+      idleLead: 'Les prochains mots arrivent avec les propositions des joueurs. Reviens un peu plus tard.',
+      entered: 'Entrés avec toi',
+      blocked: 'Bloqués avec toi',
+      confirmed: 'Votes confirmés',
+      scoreLabel: 'Exigence',
+      rules: 'Comment ça marche',
+    },
     impact: {
-      tally: (entered: number, blocked: number) =>
-        `Avec ta voix : ${plural(entered, 'un mot entré', `${entered} mots entrés`)} au dictionnaire, ${plural(blocked, 'un bloqué', `${blocked} bloqués`)}.`,
       played: (word: string, category: string, plays: number) =>
         `« ${word} » (${category}), que tu as fait entrer, a été joué ${plural(plays, 'une fois', `${plays} fois`)} cette semaine.`,
     },
     rewards: {
       lead: 'Chaque vote que le verdict final confirme te rapporte de l’XP, ajouter ou refuser à égalité. « Je ne sais pas » ne coûte rien.',
-      settled: (settled: number, agreed: number) =>
-        `Depuis ta dernière visite, ${plural(settled, 'un de tes votes a été tranché', `${settled} de tes votes ont été tranchés`)} : ${agreed} comme toi.`,
-      xp: (xp: number) => `+${xp} XP`,
     },
     profiles: {
       open: (count: number) => `Profils à juger · ${count}`,

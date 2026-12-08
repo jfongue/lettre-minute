@@ -437,7 +437,7 @@ export const en: Messages = {
     fresh: 'new',
     locked: 'under review',
     pending: 'Waiting',
-    sessions: 'Moderation sessions',
+    mineTitle: 'My proposals',
     mine: 'your word',
     entered: 'entered the dictionary',
     queued: 'not sent yet',
@@ -459,17 +459,26 @@ export const en: Messages = {
     score: (score: number) => `Strictness: ${score}/100`,
     scoreLead: 'Your score rises when other moderators share your refusals, and drops when they refuse a word you accepted.',
     scoreSoon: 'Your strictness score will appear once a word you judged is settled.',
+    space: {
+      title: 'Moderator space',
+      judged: (count) => (count === 0 ? 'Your first verdicts await' : `${count} ${plural(count, 'word judged', 'words judged')} and settled`),
+      reward: (agreed, settled) => `${agreed} of your ${settled} votes settled since your last visit followed the verdict.`,
+      waiting: (count) => plural(count, 'word awaits your vote', 'words await your vote'),
+      go: (size) => `Judge ${size} ${plural(size, 'word', 'words')}`,
+      idleTitle: 'Queue cleared',
+      idleLead: 'The next words come with players’ proposals. Come back a little later.',
+      entered: 'Let in with you',
+      blocked: 'Blocked with you',
+      confirmed: 'Confirmed votes',
+      scoreLabel: 'Strictness',
+      rules: 'How it works',
+    },
     impact: {
-      tally: (entered, blocked) =>
-        `With your vote: ${plural(entered, 'one word let in', `${entered} words let in`)}, ${plural(blocked, 'one blocked', `${blocked} blocked`)}.`,
       played: (word, category, plays) =>
         `“${word}” (${category}), which you let in, was played ${plural(plays, 'once', `${plays} times`)} this week.`,
     },
     rewards: {
       lead: 'Every vote the final verdict confirms earns you XP, adding or refusing alike. “I don’t know” costs nothing.',
-      settled: (settled, agreed) =>
-        `Since your last visit, ${plural(settled, 'one of your votes was settled', `${settled} of your votes were settled`)}: ${agreed} your way.`,
-      xp: (xp) => `+${xp} XP`,
     },
     profiles: {
       open: (count: number) => `Profiles to judge · ${count}`,

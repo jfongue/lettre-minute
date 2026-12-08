@@ -431,7 +431,7 @@ export const de: Messages = {
     fresh: 'neu',
     locked: 'wird geprüft',
     pending: 'Ausstehend',
-    sessions: 'Moderationssitzungen',
+    mineTitle: 'Meine Vorschläge',
     mine: 'dein Wort',
     entered: 'ins Wörterbuch aufgenommen',
     queued: 'noch nicht gesendet',
@@ -453,17 +453,26 @@ export const de: Messages = {
     score: (score: number) => `Strenge: ${score}/100`,
     scoreLead: 'Dein Wert steigt, wenn andere Moderatoren deine Ablehnungen teilen, und sinkt, wenn sie ein Wort ablehnen, das du angenommen hast.',
     scoreSoon: 'Dein Strenge-Wert erscheint, sobald ein von dir beurteiltes Wort entschieden ist.',
+    space: {
+      title: 'Moderationsbereich',
+      judged: (count) => (count === 0 ? 'Deine ersten Urteile warten' : `${count} ${plural(count, 'Wort beurteilt', 'Wörter beurteilt')} und entschieden`),
+      reward: (agreed, settled) => `${agreed} von ${settled} deiner seit dem letzten Besuch entschiedenen Stimmen folgten dem Urteil.`,
+      waiting: (count) => plural(count, 'Wort wartet auf deine Stimme', 'Wörter warten auf deine Stimme'),
+      go: (size) => `${size} ${plural(size, 'Wort', 'Wörter')} beurteilen`,
+      idleTitle: 'Alles erledigt',
+      idleLead: 'Die nächsten Wörter kommen mit den Vorschlägen der Spieler. Schau etwas später wieder vorbei.',
+      entered: 'Mit dir aufgenommen',
+      blocked: 'Mit dir blockiert',
+      confirmed: 'Bestätigte Stimmen',
+      scoreLabel: 'Strenge',
+      rules: 'So funktioniert’s',
+    },
     impact: {
-      tally: (entered, blocked) =>
-        `Mit deiner Stimme: ${plural(entered, 'ein Wort aufgenommen', `${entered} Wörter aufgenommen`)}, ${plural(blocked, 'eines blockiert', `${blocked} blockiert`)}.`,
       played: (word, category, plays) =>
         `„${word}“ (${category}), das du aufgenommen hast, wurde diese Woche ${plural(plays, 'einmal', `${plays}-mal`)} gespielt.`,
     },
     rewards: {
       lead: 'Jede Stimme, die das Endurteil bestätigt, bringt dir XP – Hinzufügen und Ablehnen gleich. „Weiß nicht“ kostet nichts.',
-      settled: (settled, agreed) =>
-        `Seit deinem letzten Besuch ${plural(settled, 'wurde eine deiner Stimmen entschieden', `wurden ${settled} deiner Stimmen entschieden`)}: ${agreed} wie du.`,
-      xp: (xp) => `+${xp} XP`,
     },
     profiles: {
       open: (count: number) => `Profile zu beurteilen · ${count}`,

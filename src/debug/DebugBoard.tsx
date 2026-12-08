@@ -1409,9 +1409,18 @@ function GuardedRequestsScenario({
   rewards?: ModerationRewards | null
   impact?: ModerationImpact | null
 }) {
+  const hour = 3_600_000
+  const now = Date.now()
+  const requests: Submission[] = [
+    { id: 'r1', lang: 'fr', categoryId: 'animaux', display: 'Ornithorynque', status: 'accepted', at: now - 30 * hour, locked: true, fresh: true },
+    { id: 'r2', lang: 'fr', categoryId: 'pays', display: 'Kiribati', status: 'accepted', at: now - 90 * hour, locked: true, fresh: false },
+    { id: 'r3', lang: 'fr', categoryId: 'fruits-legumes', display: 'Pomme d’amour', status: 'pending', at: now - 2 * hour, locked: false, fresh: false },
+    { id: 'r4', lang: 'fr', categoryId: 'objets', display: 'Trombone géant', status: 'pending', at: now - 5 * hour, locked: true, fresh: false },
+    { id: 'r5', lang: 'fr', categoryId: 'couleurs', display: 'Bleu fluo', status: 'rejected', at: now - 200 * hour, locked: true, fresh: false },
+  ]
   return (
     <div className="sheet">
-      <RequestsPage moderation={status} rewards={rewards} impact={impact} onModerate={noop} onProfiles={noop} onSeen={noop} onOpen={noop} />
+      <RequestsPage moderation={status} rewards={rewards} impact={impact} preview={requests} onModerate={noop} onProfiles={noop} onSeen={noop} onOpen={noop} />
     </div>
   )
 }
@@ -3539,9 +3548,30 @@ const SCENARIOS: readonly Scenario[] = [
     phase: 'home',
     render: () => (
       <GuardedRequestsScenario status={{ ...GUARDED_STATUS, super: false, profiles: 0, score: 72 }} rewards={{ settled: 5, agreed: 4, xp: 40 }}
-        impact={{ entered: 12, blocked: 8, best: { display: 'Ornithorynque', categoryId: 'animaux', plays: 37 } }}
+        impact={{ entered: 12, blocked: 8, confirmed: 31, best: { display: 'Ornithorynque', categoryId: 'animaux', plays: 37 } }}
       />
     ),
+  },
+  {
+    id: 'requests-moderator-empty',
+    group: 'Modération',
+    title: 'Mes demandes : modérateur, file à jour',
+    how: 'Un modérateur sans mot à juger ni bilan : la file est à jour, ses chiffres restent',
+    phase: 'home',
+    render: () => (
+      <GuardedRequestsScenario
+        status={{ ...GUARDED_STATUS, super: false, profiles: 0, score: 64, queue: 2, judged: 23 }}
+        impact={{ entered: 9, blocked: 4, confirmed: 13, best: null }}
+      />
+    ),
+  },
+  {
+    id: 'requests-player',
+    group: 'Modération',
+    title: 'Mes demandes : joueur',
+    how: 'Un joueur qui n’est pas modérateur : ses propositions seules',
+    phase: 'home',
+    render: () => <GuardedRequestsScenario status={{ ...GUARDED_STATUS, moderator: false, super: false, score: null, judged: 0, profiles: 0 }} />,
   },
   {
     id: 'requests-banned',
