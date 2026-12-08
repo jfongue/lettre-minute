@@ -1,5 +1,6 @@
-• Better-balanced prompts: pairs almost nobody can answer come up far less, and the run gets tougher as you keep scoring
-• "Challenge my friends" opens the challenge to share its link right away, on WhatsApp, Messenger, SMS, Telegram or Discord
-• A challenge invitation shows the podium and who is playing right now
-• Fewer challenge notifications
+• Moderators: every vote the verdict confirms earns XP, collected with one button while the judged words roll by, and sessions follow one another
+• Moderators: fix a suggested word's spelling, or add its variants
+• One announcement at a time on the home screen
+• Duel: during another player's turn, the answer field stands out to remind you a word found now earns time
+• Polished dark theme and layout
 • Bug fixes

@@ -1,5 +1,6 @@
-• Domande più equilibrate: le coppie che quasi nessuno trova escono molto meno, e la partita si fa più dura man mano che indovini
-• «Sfida i miei amici» apre la sfida per condividerne subito il link, su WhatsApp, Messenger, SMS, Telegram o Discord
-• Un invito a una sfida mostra il podio e chi sta giocando ora
-• Meno notifiche delle sfide
+• Moderatori: ogni voto confermato dal verdetto fa guadagnare XP, da riscuotere con un pulsante mentre scorrono le parole giudicate, e le sessioni si susseguono
+• Moderatori: correggi l’ortografia di una parola proposta o aggiungine le varianti
+• Nella schermata iniziale, un solo annuncio alla volta
+• Duello: durante il turno di un altro, il campo risalta per ricordarti che una parola trovata ora fa guadagnare tempo
+• Tema scuro e impaginazione rifiniti
 • Correzioni di bug

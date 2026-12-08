@@ -1,5 +1,6 @@
-• Besser dosierte Fragen: Paare, die fast niemand lösen kann, kommen viel seltener, und die Runde wird schwieriger, je mehr du triffst
-• „Freunde herausfordern“ öffnet die Herausforderung, um ihren Link sofort zu teilen – per WhatsApp, Messenger, SMS, Telegram oder Discord
-• Eine Einladung zeigt das Podium und wer gerade spielt
-• Weniger Benachrichtigungen zu Herausforderungen
+• Moderation: Jede vom Urteil bestätigte Stimme bringt XP, die du per Knopf abholst, während die beurteilten Wörter vorbeiziehen, und Sitzungen folgen aufeinander
+• Moderation: Korrigiere die Schreibweise eines vorgeschlagenen Worts oder füge Varianten hinzu
+• Auf dem Startbildschirm nur noch eine Ankündigung auf einmal
+• Duell: Während des Zugs eines anderen hebt sich das Eingabefeld hervor – ein jetzt gefundenes Wort bringt Zeit
+• Dunkles Design und Layout verfeinert
 • Fehlerbehebungen
