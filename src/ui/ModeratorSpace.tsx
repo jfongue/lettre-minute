@@ -1,6 +1,6 @@
-import { useEffect, type CSSProperties } from 'react'
+import { useEffect } from 'react'
 import { MODERATION_MIN_QUEUE, MODERATION_SESSION_SIZE } from '../domain/moderation'
-import { categoryText, useT } from '../i18n'
+import { useT } from '../i18n'
 import type { ModerationImpact, ModerationRewards, ModerationStatus } from '../lib/cloud'
 import { sound } from '../lib/sound'
 import { Burst, Figure } from './bauhaus'
@@ -44,12 +44,13 @@ export function ModeratorSpace({ status, rewards = null, impact = null, onModera
         <span className="modspace-badge" aria-hidden="true">
           <VerdictMark verdict="correct" />
         </span>
-        <div className="modspace-who">
-          <h2 id="modspace-title" className="modspace-title">
-            {status.super ? t.moderation.superTitle : s.title}
-          </h2>
-          <p className="modspace-sub">{s.judged(status.judged)}</p>
-        </div>
+        <h2 id="modspace-title" className="modspace-title">
+          {status.super ? t.moderation.superTitle : s.title}
+        </h2>
+        <p className="modspace-score">
+          <span className="modspace-score-value">{status.score === null ? '–' : Math.round(score)}</span>
+          <span className="modspace-score-label">{s.scoreLabel}</span>
+        </p>
       </header>
 
       {gained && (
@@ -58,7 +59,7 @@ export function ModeratorSpace({ status, rewards = null, impact = null, onModera
             {gained.xp > 0 && <Burst />}+{xp}
             <small> XP</small>
           </span>
-          <p className="modspace-reward-text">{s.reward(gained.agreed, gained.settled)}</p>
+          <span className="modspace-reward-ratio">{s.reward(gained.agreed, gained.settled)}</span>
         </div>
       )}
 
@@ -74,10 +75,7 @@ export function ModeratorSpace({ status, rewards = null, impact = null, onModera
             </button>
           </>
         ) : (
-          <>
-            <p className="modspace-queue-idle">{s.idleTitle}</p>
-            <p className="modspace-queue-lead">{s.idleLead}</p>
-          </>
+          <p className="modspace-queue-idle">{s.idleTitle}</p>
         )}
       </div>
 
@@ -102,31 +100,16 @@ export function ModeratorSpace({ status, rewards = null, impact = null, onModera
             tint={categoryMotif(impact.best.categoryId).tint}
             className="modspace-best-icon"
           />
-          <span>{t.moderation.impact.played(impact.best.display, categoryText(t, impact.best.categoryId).label, impact.best.plays)}</span>
+          <strong>{impact.best.display}</strong>
+          <span className="modspace-best-plays">{t.moderation.impact.played(impact.best.plays)}</span>
         </p>
       )}
-
-      <div className="modspace-score">
-        <div className="modspace-score-head">
-          <span className="section-title">{s.scoreLabel}</span>
-          {status.score !== null && <span className="modspace-score-value">{Math.round(score)}/100</span>}
-        </div>
-        {status.score === null ? (
-          <p className="note">{t.moderation.scoreSoon}</p>
-        ) : (
-          <>
-            <div className="progress" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={status.score}>
-              <span style={{ '--ratio': score / 100 } as CSSProperties} />
-            </div>
-            <p className="note">{t.moderation.scoreLead}</p>
-          </>
-        )}
-      </div>
 
       <details className="modspace-rules">
         <summary>{s.rules}</summary>
         <p className="note">{status.super ? t.moderation.superLead : t.moderation.lead}</p>
         <p className="note">{t.moderation.rewards.lead}</p>
+        <p className="note">{status.score === null ? t.moderation.scoreSoon : t.moderation.scoreLead}</p>
       </details>
     </section>
   )

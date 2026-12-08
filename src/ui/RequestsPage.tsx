@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { ScreenBoundary } from './ScreenBoundary'
-import { SUBMISSION_REWARD_XP } from '../domain/progression'
 import {
   cancelRemoval,
   cancelSubmission,
@@ -19,7 +18,6 @@ import {
 import { categoryText, useT } from '../i18n'
 import { sound } from '../lib/sound'
 import { loadSubmissions, saveSubmissions, type PendingSubmission } from '../state/storage'
-import { Figure } from './bauhaus'
 import { categoryMotif } from './motifs'
 import { CategoryIcon } from './CategoryIcon'
 import { ModeratorSpace } from './ModeratorSpace'
@@ -240,23 +238,18 @@ export function RequestsPage({ moderation, onModerate, onProfiles, onSeen, onOpe
       {moderating && moderation?.moderator && (
         <ModeratorSpace status={moderation} rewards={rewards} impact={impact} onModerate={onModerate} onProfiles={onProfiles} />
       )}
-      {moderating && moderation?.moderator && <p className="section-title requests-title">{t.requests.mineTitle}</p>}
       {moderation?.banned && <p className="note note--warn">{t.requests.banned}</p>}
       {server === 'loading' && <p className="note" role="status">{t.loading}</p>}
       {server === null && <p className="note">{t.requests.offline}</p>}
       {failed && <p className="note note--warn">{t.requests.failed}</p>}
       {nothing && <p className="note">{t.requests.empty}</p>}
 
-      {server !== 'loading' && (
-        <div className="figures figures--two">
-          <Figure tint="green" value={accepted.length} label={t.requests.added} />
-          <Figure tint="yellow" value={pending.length} label={t.requests.pending} />
-        </div>
-      )}
-
       {server !== 'loading' && !nothing && (
         <section className="stack">
-          <p className="section-title">{t.requests.added}</p>
+          <p className="section-title">
+            {t.requests.added}
+            <span className="section-count">{accepted.length}</span>
+          </p>
           {accepted.length === 0 ? (
             <p className="note">{t.requests.noneAdded}</p>
           ) : (
@@ -271,7 +264,6 @@ export function RequestsPage({ moderation, onModerate, onProfiles, onSeen, onOpe
                   {allAdded ? t.requests.less : t.requests.more(accepted.length - ADDED_SHOWN)}
                 </button>
               )}
-              <p className="note">{t.requests.addedNote(SUBMISSION_REWARD_XP)}</p>
             </>
           )}
         </section>
@@ -279,7 +271,10 @@ export function RequestsPage({ moderation, onModerate, onProfiles, onSeen, onOpe
 
       {pending.length > 0 && (
         <section className="stack">
-          <p className="section-title">{t.requests.pending}</p>
+          <p className="section-title">
+            {t.requests.pending}
+            <span className="section-count">{pending.length}</span>
+          </p>
           <ul className="requests">
             {pending.map((entry) => (
               <RequestRow
@@ -296,7 +291,10 @@ export function RequestsPage({ moderation, onModerate, onProfiles, onSeen, onOpe
 
       {rejected.length > 0 && (
         <details className="requests-archive">
-          <summary className="section-title">{t.requests.rejected(rejected.length)}</summary>
+          <summary className="section-title">
+            {t.requests.rejected}
+            <span className="section-count">{rejected.length}</span>
+          </summary>
           <ul className="requests requests--rejected">
             {rejected.map((entry) => (
               <RequestRow key={entry.key} entry={entry} />

@@ -462,7 +462,6 @@ hostSignIn: 'Les amis passent par ton compte : connecte-toi pour retrouver les
     loadFailed: 'Impossible de charger tes demandes pour l’instant.',
     empty: 'Aucune demande pour l’instant. En partie, un mot inconnu du dictionnaire se propose d’une touche.',
     added: 'Ajoutés grâce à toi',
-    addedNote: (xp: number) => `${xp} XP gagnés pour chacun.`,
     noneAdded: 'Aucun encore : un mot entre quand deux à sept modérateurs l’ont validé.',
     /** « Ajoutés grâce à toi » se replie sur ses dix derniers. */
     more: (count: number) => `Voir plus (${count})`,
@@ -470,12 +469,11 @@ hostSignIn: 'Les amis passent par ton compte : connecte-toi pour retrouver les
     fresh: 'nouveau',
     locked: 'en cours de modération',
     pending: 'En attente',
-    mineTitle: 'Mes propositions',
     mine: 'ton mot',
     entered: 'entré au dictionnaire',
     queued: 'pas encore envoyé',
   removal: 'retrait proposé',
-    rejected: (count: number) => `Refusées (${count})`,
+    rejected: 'Refusées',
     correct: 'Corriger',
     correctLabel: (word: string) => `Corriger « ${word} »`,
     sameLetter: (letter: string) => `Le mot doit toujours commencer par ${letter}.`,
@@ -494,13 +492,10 @@ hostSignIn: 'Les amis passent par ton compte : connecte-toi pour retrouver les
     scoreSoon: 'Ton score d’exigence apparaîtra dès qu’un mot que tu as jugé sera tranché.',
     space: {
       title: 'Espace modérateur',
-      judged: (count: number) => (count === 0 ? 'Tes premiers verdicts t’attendent' : `${count} ${plural(count, 'mot jugé', 'mots jugés')} et tranché${count > 1 ? 's' : ''}`),
-      reward: (agreed: number, settled: number) =>
-        `${agreed} sur ${settled} de tes votes tranchés depuis ta dernière visite ont suivi le verdict.`,
+      reward: (agreed: number, settled: number) => `${agreed}/${settled} confirmés`,
       waiting: (count: number) => plural(count, 'mot attend ta voix', 'mots attendent ta voix'),
       go: (size: number) => `Juger ${size} ${plural(size, 'mot', 'mots')}`,
       idleTitle: 'File à jour',
-      idleLead: 'Les prochains mots arrivent avec les propositions des joueurs. Reviens un peu plus tard.',
       entered: 'Entrés avec toi',
       blocked: 'Bloqués avec toi',
       confirmed: 'Votes confirmés',
@@ -508,8 +503,7 @@ hostSignIn: 'Les amis passent par ton compte : connecte-toi pour retrouver les
       rules: 'Comment ça marche',
     },
     impact: {
-      played: (word: string, category: string, plays: number) =>
-        `« ${word} » (${category}), que tu as fait entrer, a été joué ${plural(plays, 'une fois', `${plays} fois`)} cette semaine.`,
+      played: (plays: number) => `joué ${plural(plays, 'une fois', `${plays} fois`)} cette semaine`,
     },
     rewards: {
       lead: 'Chaque vote que le verdict final confirme te rapporte de l’XP, ajouter ou refuser à égalité. « Je ne sais pas » ne coûte rien.',
