@@ -1962,7 +1962,7 @@ const SCENARIOS: readonly Scenario[] = [
     id: 'premium-news',
     group: 'Premium',
     title: 'Avant-premières livrées',
-    how: 'Deux catégories nouvelles : la pop-up les annonce, et son bouton mène à « Mes catégories »',
+    how: 'Membre Premium, avant-premières nouvelles : la pop-up les annonce, et son bouton mène à « Mes catégories »',
     phase: 'home',
     render: (back) => <PlusNewsPop names="Ingrédients, Lieux et bâtiments" onOpen={back} onClose={back} />,
   },

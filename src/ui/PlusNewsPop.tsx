@@ -8,8 +8,7 @@ import { useBackDismiss } from './useBackDismiss'
 
 /**
  * Au retour à l'accueil : les catégories en avant-première qu'un envoi vient de
- * livrer. Premium les joue déjà ; les autres passent par sa fiche, d'où le
- * bouton que l'appelant mène à l'un ou à l'autre.
+ * livrer, à un membre Premium seul, qui les joue déjà.
  */
 export function PlusNewsPop({ names, onOpen, onClose }: { names: string; onOpen(): void; onClose(): void }) {
   const t = useT()

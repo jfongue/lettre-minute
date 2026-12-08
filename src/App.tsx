@@ -2566,7 +2566,8 @@ setStartedAt((at) => at ?? Date.now())
       rankedNews: quietHome && on('duel') && rankedNewsDue(session.profile.runs, rankedNewsSeen) && (named || (duelSignIn !== undefined && host.anonymousAccounts)),
       avatarNudge:
         quietHome && avatarNudgeAsk && on('avatar') && !ownsEveryDesign(account?.name) && avatarNudgeDue(session.profile, avatar, avatarNudgeSeen, discoveries ?? undefined),
-      premieres: quietHome && on('premium') && freshPremieres.length > 0,
+      // News for a Premium member only: to anyone else it was a sales pitch under « playable » categories they cannot play.
+      premieres: quietHome && on('premium') && isPlus(session.profile) && freshPremieres.length > 0,
       // Without a store page (an iPhone) the pop-up draws nothing: queued, it would hold every later one.
       rating: quietHome && ratingAsk && on('support') && storeUrl() !== null,
     },
@@ -3076,14 +3077,12 @@ setStartedAt((at) => at ?? Date.now())
         />
       )}
 
-      {/* Premium les joue déjà : la pop-up mène aux catégories, et les autres à sa fiche. */}
       {pop === 'premieres' && (
         <PlusNewsPop
           names={freshPremieres.map((id) => categoryText(t, id).label).join(', ')}
           onOpen={() => {
             settlePremieres()
-            if (isPlus(session.profile)) setMenuPage('categories')
-            else openPremium('premiere')
+            setMenuPage('categories')
           }}
           onClose={settlePremieres}
         />
