@@ -11,9 +11,9 @@ import { VerdictMark } from './VerdictMark'
 
 interface ModeratorSpaceProps {
   status: ModerationStatus
-  /** What settled since the last visit, already added to the profile (0141). */
+  /** What settled since the last visit, already added to the profile (0143). */
   rewards?: ModerationRewards | null
-  /** What their votes changed (0143); null until the server answers. */
+  /** What their votes changed (0145); null until the server answers. */
   impact?: ModerationImpact | null
   onModerate(): void
   onProfiles?(): void

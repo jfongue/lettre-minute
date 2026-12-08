@@ -64,7 +64,7 @@ interface RequestsPageProps {
   onSeen(): void
   /** Once per visit: the moderation queue may be topped up. */
   onOpen(): void
-  /** The votes settled since the last visit, once claimed (0141). */
+  /** The votes settled since the last visit, once claimed (0143). */
   rewards?: ModerationRewards | null
   /** Given by the debug board; read from the server otherwise. */
   impact?: ModerationImpact | null

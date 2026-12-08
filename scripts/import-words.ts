@@ -1564,7 +1564,7 @@ function main(argv: readonly string[]) {
           pending.push({ key: normalizeWord(alias), display: alias, title: alias, sitelinks: 0, lemma, byHand: true })
         }
       }
-      // The other spellings the moderators accepted with a word (0144).
+      // The other spellings the moderators accepted with a word (0146).
       for (const [alias, label] of Object.entries(communityAliases[category.id] ?? {})) {
         pending.push({ key: normalizeWord(alias), display: alias, title: alias, sitelinks: 0, lemma: normalizeWord(label), byHand: true })
       }

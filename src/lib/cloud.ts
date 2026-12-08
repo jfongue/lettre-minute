@@ -45,7 +45,7 @@ export interface CommunityWord {
   display: string
   sitelinks: number
   frequency: number
-  /** The word this one is another spelling of (0144): a form, not a word of its own. */
+  /** The word this one is another spelling of (0146): a form, not a word of its own. */
   of?: string
 }
 
@@ -148,7 +148,7 @@ export function fetchCommunityWords(lang: string): Promise<Record<string, Commun
     // went missing in play, while the review screens still showed them added.
     // Only the language's own rows are asked for, page by page.
     const rows: { category_id: unknown; display: unknown; sitelinks: unknown; frequency: unknown; of?: unknown }[] = []
-    // A server without 0144 has no `of`: its words still come, without forms.
+    // A server without 0146 has no `of`: its words still come, without forms.
     let columns = 'category_id, word, display, sitelinks, frequency, of'
     for (let from = 0; ; from += COMMUNITY_PAGE) {
       const query = supabase!.from('dictionary_words').select(columns).eq('source', 'community')
@@ -898,7 +898,7 @@ export function fetchModerationStatus(lang: string): Promise<ModerationStatus | 
   }, null)
 }
 
-/** What settled among a moderator's votes since their last visit (0141): `xp` is theirs to add. */
+/** What settled among a moderator's votes since their last visit (0143): `xp` is theirs to add. */
 export interface ModerationRewards {
   settled: number
   agreed: number
@@ -915,11 +915,11 @@ export function claimModerationRewards(): Promise<ModerationRewards | null> {
   }, null)
 }
 
-/** What a moderator's votes changed (0143): words let in and blocked with them, and the most played this week. */
+/** What a moderator's votes changed (0145): words let in and blocked with them, and the most played this week. */
 export interface ModerationImpact {
   entered: number
   blocked: number
-  /** Their votes the final verdict followed (0141). */
+  /** Their votes the final verdict followed (0143). */
   confirmed: number
   /** The word let in with their vote that players wrote most over seven days; null when none was played. */
   best: { display: string; categoryId: string; plays: number } | null
@@ -966,15 +966,15 @@ export interface ReviewCard {
   special: boolean
   /** Why a moderator sent it to the super moderators. */
   note: string | null
-  /** An addition that is no special case: its spellings can be fixed, added to or dropped (0144). */
+  /** An addition that is no special case: its spellings can be fixed, added to or dropped (0146). */
   canRespell: boolean
-  /** The other spellings the word would enter with, as forms of it (0144). */
+  /** The other spellings the word would enter with, as forms of it (0146). */
   spellings: string[]
   /** The moderator's friends among those who asked: their words come first. */
   friends: string[]
   /** What the moderators before them wrote with their vote, oldest first, unsigned (0116). */
   reasons: { verdict: Verdict; note: string }[]
-  /** A word already settled, judged only to tell the moderator's score (0142): never shown as such. */
+  /** A word already settled, judged only to tell the moderator's score (0144): never shown as such. */
   witness?: true
 }
 
@@ -1007,7 +1007,7 @@ function reviewCardOf(row: Record<string, unknown>): ReviewCard {
 
 /**
  * Null when the server could not be reached, which the screen tells apart from
- * nothing to judge. About one session in two carries a witness (0142): a word
+ * nothing to judge. About one session in two carries a witness (0144): a word
  * already settled unanimously, slipped in at random among the others and
  * judged like them, whose vote only tells the moderator's score.
  */
@@ -1090,7 +1090,7 @@ export function castVote(
 export type SpellingsOutcome = 'ok' | 'gone' | 'taken' | 'known' | 'invalid' | 'unreachable'
 
 /**
- * Every spelling of an addition, its own first (0144). A witness is a word
+ * Every spelling of an addition, its own first (0146). A witness is a word
  * already settled: its spellings are never written, and the answer is the one
  * a real card would give, so that nothing tells it apart.
  */

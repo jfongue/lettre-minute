@@ -1,4 +1,4 @@
--- Ce que les voix d'un modérateur ont changé (0143) : mots entrés avec son
+-- Ce que les voix d'un modérateur ont changé (0145) : mots entrés avec son
 -- « correct », bloqués avec son « incorrect », et le plus joué de la semaine.
 
 select tests.new_user('p1');

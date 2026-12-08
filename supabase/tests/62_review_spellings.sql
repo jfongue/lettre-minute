@@ -1,4 +1,4 @@
--- Les graphies d'une demande d'ajout (0144) : corrigées après un premier vote,
+-- Les graphies d'une demande d'ajout (0146) : corrigées après un premier vote,
 -- ajoutées, changées, retirées ; acceptées, elles entrent comme formes.
 
 select tests.new_user('p1');

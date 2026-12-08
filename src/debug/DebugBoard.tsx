@@ -1315,7 +1315,7 @@ const MODERATION_QUEUE: readonly ReviewCard[] = [
   },
 ]
 
-/** Une demande à trois orthographes (0144), déjà jugée une fois : la correction reste ouverte. */
+/** Une demande à trois orthographes (0146), déjà jugée une fois : la correction reste ouverte. */
 const SPELLINGS_QUEUE: readonly ReviewCard[] = [
   {
     id: 'add-spellings',

@@ -248,7 +248,7 @@ $$;
 revoke execute on function public.moderation_queue(text, integer) from public, anon;
 grant execute on function public.moderation_queue(text, integer) to authenticated;
 
--- Le témoin de 0142, de la même forme : il doit se corriger comme les autres,
+-- Le témoin de 0144, de la même forme : il doit se corriger comme les autres,
 -- sinon le bouton manquant le trahirait. Ses graphies sont celles du mot
 -- tranché.
 drop function public.moderation_witness(text);

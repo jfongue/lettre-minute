@@ -1,4 +1,4 @@
--- Les cartes témoins (0142) : un mot tranché à l'unanimité revient, environ
+-- Les cartes témoins (0144) : un mot tranché à l'unanimité revient, environ
 -- une carte sur dix, à un modérateur qui ne l'a pas jugé ; son vote ne touche
 -- pas au mot et nourrit son score tout de suite.
 

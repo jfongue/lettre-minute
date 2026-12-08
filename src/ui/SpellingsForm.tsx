@@ -5,7 +5,7 @@ import type { ReviewCard, SpellingsOutcome } from '../lib/cloud'
 import { RespellField, respellValid } from './RespellField'
 import { VerdictMark } from './VerdictMark'
 
-/** As many as the server takes (0144): the word's own and five more. */
+/** As many as the server takes (0146): the word's own and five more. */
 const MAX_SPELLINGS = 6
 
 interface SpellingsFormProps {

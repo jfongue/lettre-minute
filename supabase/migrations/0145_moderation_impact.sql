@@ -1,6 +1,6 @@
 -- Ce que les voix d'un modérateur ont changé au jeu, lu dans « Mes demandes » :
 -- les mots entrés au dictionnaire avec son « correct », ceux bloqués avec son
--- « incorrect », ses votes que le verdict final a suivis (0141), et le plus
+-- « incorrect », ses votes que le verdict final a suivis (0143), et le plus
 -- joué des mots entrés sur les sept derniers jours.
 -- C'est la récompense la plus saine : elle montre l'effet du travail, pas son
 -- volume. Seuls les ajouts comptent : un retrait ne se joue pas.

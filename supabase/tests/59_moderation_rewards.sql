@@ -1,4 +1,4 @@
--- La modération récompense l'accord avec le verdict, après coup (0141) :
+-- La modération récompense l'accord avec le verdict, après coup (0143) :
 -- chaque vote tranché qui suivait le verdict rapporte de l'XP à réclamer,
 -- plafonnée par jour de vote, et le classement compte ces votes confirmés.
 

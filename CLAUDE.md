@@ -511,7 +511,7 @@ propre téléphone.
   définitif. La file montre les raisons des votes précédents (`reasons`).
   Les joueurs maison échappent au plafond et au jugement. Les tests SQL
   lèvent le plafond dans `helpers.sql` : un fichier qui le teste le remet.
-- **La modération paie l'accord, après coup, jamais le volume** (0141,
+- **La modération paie l'accord, après coup, jamais le volume** (0143,
   `moderation_rewards`) : quand un mot est tranché, chaque « correct » ou
   « incorrect » qui suivait le verdict rapporte `moderation.xpPerVerdict`,
   ajouter et refuser à égalité — le score d'exigence, qui pèse double un refus
@@ -521,20 +521,20 @@ propre téléphone.
   la verse pas : « Mes demandes » la réclame (`claim_moderation_rewards`), une
   fois, et l'ajoute au profil avec le bilan. Le classement `moderation` compte
   ces votes confirmés, sans les voix allégées (`lax_moderator`).
-- **Une carte sur dix environ est un témoin** (0142, `moderation_witness`) :
+- **Une carte sur dix environ est un témoin** (0144, `moderation_witness`) :
   un mot déjà tranché sans doute ni voix contre, depuis plus d'un jour,
   accepté ou refusé à chances égales, que `fetchModerationQueue` glisse au
   hasard dans la session sans rien qui le distingue (ni raisons, ni
-  correction possible en plus : 0144 l'ouvre comme aux autres, et
+  correction possible en plus : 0146 l'ouvre comme aux autres, et
   `editSpellings` répond `ok` sans rien écrire). Son vote (`cast_witness_vote`) ne touche pas au mot et
   répond comme un vote qui ne tranche rien ; il nourrit tout de suite le
   score, symétrique — un accord vaut un, un désaccord un —, donc le poids du
   vote et l'offre de super modérateur. Ni XP ni classement.
 - **« Mes demandes » montre l'effet des voix d'un modérateur**
-  (`moderation_impact`, 0143) : mots entrés avec son « correct », bloqués avec
+  (`moderation_impact`, 0145) : mots entrés avec son « correct », bloqués avec
   son « incorrect », et le plus joué des premiers sur sept jours, lu mot par
   mot par l'index `run_words (category_id, word)` — jamais toute la table.
-- **Une demande d'ajout porte plusieurs graphies** (0144,
+- **Une demande d'ajout porte plusieurs graphies** (0146,
   `edit_review_spellings`, `word_review_spellings`) : tant qu'elle attend,
   tout modérateur corrige la principale, en ajoute, en change ou en retire
   (six au plus), même après des votes ; le geste vaut son « correct » et

@@ -10,7 +10,7 @@ import { acceptable } from './word-shape.ts'
 const SNAPSHOT = 'scripts/community-words.json'
 
 /**
- * The other spellings the moderators accepted with a word (0144), as the same
+ * The other spellings the moderators accepted with a word (0146), as the same
  * import read them: forms of it, which the import adds as aliases.
  */
 const ALIASES_SNAPSHOT = 'scripts/community-aliases.json'
@@ -33,7 +33,7 @@ export function readCommunityAliases(): CommunityAliases {
 interface CommunityRow {
   category_id: string
   display: string
-  /** The word this row is another spelling of (0144); null for a word. */
+  /** The word this row is another spelling of (0146); null for a word. */
   of: string | null
   /** That word's display; null when it left the dictionary. */
   label: string | null
@@ -54,7 +54,7 @@ function query(sql: string, stderr: 'ignore' | 'inherit'): CommunityRow[] {
 
 /**
  * Every community row of `dictionary_words`, each spelling with the word it
- * spells. A project without 0144 has no `of`: its rows are all words.
+ * spells. A project without 0146 has no `of`: its rows are all words.
  */
 export function communityRows(stderr: 'ignore' | 'inherit' = 'ignore'): CommunityRow[] {
   try {
