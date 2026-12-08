@@ -296,10 +296,13 @@
   bottom: max(0.5rem, env(safe-area-inset-bottom));
   z-index: 34;
   width: fit-content;
-  margin-inline: auto;
   max-width: min(30rem, calc(100% - 2 * var(--gutter)));
-  margin: 0;
+  /* After the shorthand, or it pins the line to the left edge. */
+  margin: 0 auto;
   padding: 0.45rem 0.7rem;
+  /* It says why nothing moves; a tap meant for « Leave the table » beneath it
+     still gets there. */
+  pointer-events: none;
   border: var(--line) solid var(--ink);
   background: var(--paper);
   color: var(--ink);

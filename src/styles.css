@@ -59,7 +59,7 @@
   --watch-veil: rgb(0 0 0 / 42%);
     --watch-veil: rgb(0 0 0 / 42%);
     /* Le papier sombre est déjà presque noir : le voile n'y peut que descendre. */
-    --scrim: rgba(0, 0, 0, 0.6);
+    --scrim: rgba(0, 0, 0, 0.72);
     --grid: rgba(242, 236, 223, 0.045);
     --rule: rgba(242, 236, 223, 0.16);
 
@@ -85,7 +85,7 @@
   --ink-soft: #bdb6a8;
   --ink-faint: #948d80;
   /* Le papier sombre est déjà presque noir : le voile n'y peut que descendre. */
-  --scrim: rgba(0, 0, 0, 0.6);
+  --scrim: rgba(0, 0, 0, 0.72);
   --grid: rgba(242, 236, 223, 0.045);
   --rule: rgba(242, 236, 223, 0.16);
 

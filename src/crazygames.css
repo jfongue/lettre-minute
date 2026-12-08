@@ -355,6 +355,15 @@ textarea {
     align-content: start;
   }
 
+  /* No word to list: the line sits level with the score, not alone in the corner. */
+  .reveal > .reveal-words:has(> .reveal-empty) {
+    align-content: center;
+  }
+
+  .reveal-empty {
+    font-size: 1.1rem;
+  }
+
   /* Un panneau déplié peut lister plus de mots que le cadre n'en tient : il
   défile pour lui-même, et la barre qui le replie reste en tête. */
   .reveal > .hidden-answers {
