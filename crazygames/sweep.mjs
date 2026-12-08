@@ -134,9 +134,14 @@ const MEASURE = `
     const box = el.getBoundingClientRect(), style = w.getComputedStyle(el)
     if (box.width < 2 || box.height < 2 || style.visibility === 'hidden' || Number(style.opacity) === 0 || el.closest('[aria-hidden="true"], [inert]')) continue
     let verdict = null
+    // A fixed layer escapes its ancestors' overflow, unless one of them makes
+    // itself the containing block (a transform, a filter, a paint containment).
+    let escaped = style.position === 'fixed'
     for (let parent = el.parentElement; parent && !verdict; parent = parent.parentElement) {
       if (parent === d.body || parent === d.documentElement) break
       const clip = w.getComputedStyle(parent), frame = parent.getBoundingClientRect()
+      if (escaped && clip.transform === 'none' && clip.filter === 'none' && !/paint|layout|strict|content/.test(clip.contain)) continue
+      escaped = clip.position === 'fixed'
       const below = box.bottom > frame.bottom + 2 || box.top < frame.top - 2
       const aside = box.right > frame.right + 2 || box.left < frame.left - 2
       // A carousel's other pages are a swipe away, however tall they are.
