@@ -427,6 +427,14 @@ propre téléphone.
   classement lu reste sur l'appareil (`saveBoardsMemory`) et s'affiche quand
   le serveur ne répond pas — ceux du jour et de la semaine en cours
   seulement (`boardsStillValid`).
+- **Rien de ce qu'un client lit souvent ne recompte toute la base** (0110,
+  0142) : les classements se lisent dans `board_cache`, refait toutes les cinq
+  minutes pour le jour et la semaine, toutes les heures pour ce qui se compte
+  depuis toujours et les découvertes ; la part des mots (`word_popularity`)
+  dans `word_popularity_cache`, refait toutes les heures, et lue par langue,
+  page par page — l'API ne rend jamais plus de 1 000 lignes. Une lecture
+  nouvelle qui agrégerait `runs` ou `run_words` à l'appel passe par un cache du
+  même genre.
 - **Les joueurs ordinateur sont hors classements** (0024, `bots`) : Maxitoon et
   Terretciel jouent toujours — la liste d'amis et les défis les lisent —, mais
   `leaderboard_board`, `leaderboard_stat` et la vue `leaderboard` les écartent
