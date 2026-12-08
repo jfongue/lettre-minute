@@ -97,6 +97,7 @@ import {
   prepareInterstitial,
   pushState,
   storeUpdateAvailable,
+  storeUrl,
   tapFeedback,
   type PushData,
   onInstallTraces,
@@ -136,7 +137,7 @@ import { challengeCodeIn, clearChallengeCode, guestPlayed, keepChallengeCode, lo
 import { guestDetail } from './state/openChallenge'
 import { createJudge } from './state/judge'
 import { todayKey } from './lib/today'
-import { adoptOfferedPlus, banNews, feedbackDue, grantPlus, hiddenAnswers, hiddenAnswersOf, isPlus, playableCategoryIds, plusThanksDue, premiereNews, revealBudget, shareNewsDue } from './domain/perks'
+import { adoptOfferedPlus, banNews, feedbackDue, grantPlus, hiddenAnswers, hiddenAnswersOf, isPlus, playableCategoryIds, plusThanksDue, premiereNews, revealBudget } from './domain/perks'
 import { enabledFeatures, type FeatureId, type Roles } from './domain/features'
 import { ratingDue } from './domain/rating'
 import { weeklyUnlocked } from './domain/weekly'
@@ -165,7 +166,6 @@ import {
   saveQuietSignInTried,
   loadQueueSeenOn,
   loadSeenDesignsOrNull,
-  loadShareNewsSeen,
   loadSubmissions,
   loadTutorialDone,
   saveAccount,
@@ -177,7 +177,6 @@ import {
   savePremiereNewsSeen,
   saveProfile,
   saveQueueSeenOn,
-  saveShareNewsSeen,
   saveSubmissions,
   type PendingSubmission,
   saveTutorialDone,
@@ -213,7 +212,7 @@ import { ChallengeInvite } from './ui/ChallengeInvite'
 import { OpenChallengeContext, type OpenChallengeActions } from './ui/share'
 import { UpdateNotice } from './ui/UpdateNotice'
 import { useLeaving } from './ui/useLeaving'
-import { PowerGiftPop, ShareNewsPop, WordsNewsPop } from './ui/WordsNews'
+import { PowerGiftPop, WordsNewsPop } from './ui/WordsNews'
 import { PlusNewsPop, PlusThanksPop } from './ui/PlusNewsPop'
 import type { ChallengeRules } from './ui/ChallengeSetup'
 import { DEFAULT_PLAYER_ACTIONS, PlayerActionsContext, type PlayerActions } from './ui/PlayerSheet'
@@ -411,7 +410,6 @@ export function App() {
     if (drawerMoved.current) sound.drawer(menuOpen)
     drawerMoved.current = true
   }, [menuOpen])
-  const [shareNewsSeen, setShareNewsSeen] = useState(loadShareNewsSeen)
   const [rankedNewsSeen, setRankedNewsSeen] = useState(loadRankedNewsSeen)
   const [openChallengeNewsSeen, setOpenChallengeNewsSeen] = useState(loadOpenChallengeNewsSeen)
   const [avatarNudgeSeen, setAvatarNudgeSeen] = useState(loadAvatarNudgeSeen)
@@ -2530,10 +2528,6 @@ setStartedAt((at) => at ?? Date.now())
     saveAvatarNudgeSeen()
     setAvatarNudgeSeen(true)
   }
-  const settleShareNews = () => {
-    saveShareNewsSeen()
-    setShareNewsSeen(true)
-  }
   // Les avant-premières qu'un envoi vient de livrer, annoncées au retour à
   // l'accueil : une catégorie nouvelle les fait toutes repasser, une fois.
   const freshPremieres = useMemo(() => premiereNews(premiereNewsSeen, availableCategoryIds(lang)), [premiereNewsSeen, lang])
@@ -2551,9 +2545,8 @@ setStartedAt((at) => at ?? Date.now())
       poolNews: quietHome && poolNews.length > 0,
       weeklyRecap: quietHome && weeklyFlow.recap !== null,
       weeklyPrize: quietHome && weeklyFlow.prizePop !== null,
-      name: atHome && nameAsk !== null,
-      // Over the menu too: the friendship is often made there, and the offer follows it at once.
-      push: atHome && pushOffer !== null && on('pushOffer'),
+      name: quietHome && nameAsk !== null,
+      push: quietHome && pushOffer !== null && on('pushOffer'),
       // Le défi ouvert annoncé au bilan de la première partie seule après la mise à jour (0133).
       openChallengeNews:
         quietOver &&
@@ -2567,7 +2560,6 @@ setStartedAt((at) => at ?? Date.now())
       gift: quietHome && giftDue,
       thanks: quietHome && thanksDue,
       feedback: quietHome && feedbackAsk && !thanksDue && on('feedback'),
-      shareNews: quietHome && on('friendInvite') && shareNewsDue(session.profile, named, shareNewsSeen),
       // Le duel classé, présenté une fois à qui jouait déjà : il faut un compte, ou de quoi en ouvrir un.
       // Un invité sans compte possible ici (CrazyGames) n'a pas à passer par une
       // pop-up avant « Jouer » : le portail veut la partie au premier geste.
@@ -2575,11 +2567,19 @@ setStartedAt((at) => at ?? Date.now())
       avatarNudge:
         quietHome && avatarNudgeAsk && on('avatar') && !ownsEveryDesign(account?.name) && avatarNudgeDue(session.profile, avatar, avatarNudgeSeen, discoveries ?? undefined),
       premieres: quietHome && on('premium') && freshPremieres.length > 0,
-      rating: quietHome && ratingAsk && on('support'),
+      // Without a store page (an iPhone) the pop-up draws nothing: queued, it would hold every later one.
+      rating: quietHome && ratingAsk && on('support') && storeUrl() !== null,
     },
     updateKnown,
+    session.phase === 'playing',
   )
   const pop = nameGate ? null : queuedPop
+  // An ask counts as made once it shows, not when it is queued: one held back
+  // behind another announcement would otherwise wait its next ten or twenty runs.
+  useEffect(() => {
+    if (pop === 'feedback') dispatch({ type: 'feedback-asked' })
+    if (pop === 'rating') dispatch({ type: 'rating-asked' })
+  }, [pop])
   const settlePremieres = () => {
     const seen = [...new Set([...premiereNewsSeen, ...freshPremieres])]
     savePremiereNewsSeen(seen)
@@ -3076,17 +3076,6 @@ setStartedAt((at) => at ?? Date.now())
         />
       )}
 
-      {pop === 'shareNews' && (
-        <ShareNewsPop
-          onLater={settleShareNews}
-          onOpen={() => {
-            settleShareNews()
-            setInviteOpen(true)
-            setMenuPage('social')
-          }}
-        />
-      )}
-
       {/* Premium les joue déjà : la pop-up mène aux catégories, et les autres à sa fiche. */}
       {pop === 'premieres' && (
         <PlusNewsPop
@@ -3321,10 +3310,8 @@ setMenuPage('avatar')
               setAvatarNudgeAsk(true)
               // Asked on the way home, never over the summary: after the tenth run, then every thirty.
               if (cloudConfigured() && feedbackDue(session.profile) && on('feedback')) {
-                dispatch({ type: 'feedback-asked' })
                 setFeedbackAsk(true)
               } else if (on('support') && ratingDue(session.profile) && !plusThanksDue(session.profile)) {
-                dispatch({ type: 'rating-asked' })
                 setRatingAsk(true)
               }
               dispatch({ type: 'home' })

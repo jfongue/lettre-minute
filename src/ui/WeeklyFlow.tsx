@@ -265,7 +265,8 @@ export function useWeeklyFlow({ enabled, lang, t, session, dispatch, judgeFor, p
       const week = recapWeek
       // Le rang final ne se lit que du serveur, et c'est lui qui décide du prix :
       // sa réponse est demandée avant que le récap ne soit marqué vu.
-      const rank = week && !plus && !loadWeeklyWinGiven() ? fetchWeeklyRecap(week, lang) : null
+      // Premium as a prize only where Premium exists: a portal sells none, and most of what it lists is not there.
+      const rank = week && premiumOpen && !plus && !loadWeeklyWinGiven() ? fetchWeeklyRecap(week, lang) : null
       if (week) markRecapSeen(week)
       setRecapWeek(null)
       if (then) setView(then)
@@ -279,7 +280,7 @@ export function useWeeklyFlow({ enabled, lang, t, session, dispatch, judgeFor, p
         setPrize(true)
       })
     },
-    [recapWeek, plus, lang, session.profile, joinPlus, dispatch],
+    [recapWeek, plus, premiumOpen, lang, session.profile, joinPlus, dispatch],
   )
 
   // Les tentatives de la journée, telles que la pastille du profil les compte.

@@ -20,7 +20,7 @@ import { ChallengeQr } from '../ui/ChallengeShare'
 import { ChallengeInvite } from '../ui/ChallengeInvite'
 import { OpenChallengeContext } from '../ui/share'
 import { guestDetail } from '../state/openChallenge'
-import { PowerGiftPop, ShareNewsPop, WordsNewsPop } from '../ui/WordsNews'
+import { PowerGiftPop, WordsNewsPop } from '../ui/WordsNews'
 import { HomeScreen, POSTER } from '../ui/HomeScreen'
 import { AvatarPanel } from '../ui/AvatarPanel'
 import { LanguagePicker } from '../ui/LanguagePicker'
@@ -2611,14 +2611,6 @@ const SCENARIOS: readonly Scenario[] = [
         onOpen={back}
       />
     ),
-  },
-  {
-    id: 'share-news',
-    group: 'Amis',
-    title: 'Annonce : inviter ses amis',
-    how: 'Une seule fois, à l’ouverture : compte nommé, ou quinzième partie jouée',
-    phase: 'home',
-    render: (back) => <ShareNewsPop onLater={back} onOpen={back} />,
   },
   {
     id: 'words-news-long',

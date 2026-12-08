@@ -10,7 +10,6 @@ import {
   bannedOf,
   banVerdict,
   feedbackDue,
-  shareNewsDue,
   BASE_REVEALS,
   REVEAL_BONUS_MAX,
   REVEALS_PER_AD,
@@ -321,14 +320,6 @@ expect(learned.professorWordsPlayed).toBe(0)
 })
 })
 
-describe('shareNewsDue', () => {
-  it('tells a named account at once, anyone else from the fifteenth run, and only once', () => {
-    expect(shareNewsDue(NEW_PROFILE, true, false)).toBe(true)
-    expect(shareNewsDue({ ...NEW_PROFILE, runs: 14 }, false, false)).toBe(false)
-    expect(shareNewsDue({ ...NEW_PROFILE, runs: 15 }, false, false)).toBe(true)
-    expect(shareNewsDue({ ...NEW_PROFILE, runs: 40 }, true, true)).toBe(false)
-  })
-})
 
 describe('what Premium brought', () => {
   const DAY = '2026-10-09'

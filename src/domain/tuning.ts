@@ -93,6 +93,7 @@ const SPEC = {
   'asks.feedbackEvery': [30, 1, 1000, 'int'],
   'asks.ratingFirst': [10, 1, 1000, 'int'],
   'asks.ratingEvery': [20, 1, 1000, 'int'],
+  // No longer read: its pop-up is gone, but 0125 seeds the row.
   'asks.shareNewsRuns': [15, 0, 1000, 'int'],
   'weekly.freeAttempts': [1, 0, 5, 'int'],
   'weekly.adAttempts': [2, 0, 5, 'int'],
