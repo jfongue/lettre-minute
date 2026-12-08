@@ -2540,9 +2540,8 @@ setStartedAt((at) => at ?? Date.now())
       poolNews: quietHome && poolNews.length > 0,
       weeklyRecap: quietHome && weeklyFlow.recap !== null,
       weeklyPrize: quietHome && weeklyFlow.prizePop !== null,
-      name: atHome && nameAsk !== null,
-      // Over the menu too: the friendship is often made there, and the offer follows it at once.
-      push: atHome && pushOffer !== null && on('pushOffer'),
+      name: quietHome && nameAsk !== null,
+      push: quietHome && pushOffer !== null && on('pushOffer'),
       // Le défi ouvert annoncé au bilan de la première partie seule après la mise à jour (0133).
       openChallengeNews:
         quietOver &&
@@ -2567,8 +2566,15 @@ setStartedAt((at) => at ?? Date.now())
       rating: quietHome && ratingAsk && on('support'),
     },
     updateKnown,
+    session.phase === 'playing',
   )
   const pop = nameGate ? null : queuedPop
+  // An ask counts as made once it shows, not when it is queued: one held back
+  // behind another announcement would otherwise wait its next ten or twenty runs.
+  useEffect(() => {
+    if (pop === 'feedback') dispatch({ type: 'feedback-asked' })
+    if (pop === 'rating') dispatch({ type: 'rating-asked' })
+  }, [pop])
   const settlePremieres = () => {
     const seen = [...new Set([...premiereNewsSeen, ...freshPremieres])]
     savePremiereNewsSeen(seen)
@@ -3309,10 +3315,8 @@ setMenuPage('avatar')
               setAvatarNudgeAsk(true)
               // Asked on the way home, never over the summary: after the tenth run, then every thirty.
               if (cloudConfigured() && feedbackDue(session.profile) && on('feedback')) {
-                dispatch({ type: 'feedback-asked' })
                 setFeedbackAsk(true)
               } else if (on('support') && ratingDue(session.profile) && !plusThanksDue(session.profile)) {
-                dispatch({ type: 'rating-asked' })
                 setRatingAsk(true)
               }
               dispatch({ type: 'home' })
