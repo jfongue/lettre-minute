@@ -73,6 +73,7 @@ const SPEC = {
   // Lus par le serveur seul (0141) : listés ici pour la planche et la migration.
   'moderation.xpPerVerdict': [10, 0, 200, 'int'],
   'moderation.rewardedPerDay': [15, 0, 200, 'int'],
+  'moderation.witnessEvery': [9, 1, 100, 'int'],
   'powers.firstLevel': [3, 1, 50, 'int'],
   'powers.levelStep': [2, 1, 20, 'int'],
   'powers.offerSize': [2, 1, 6, 'int'],

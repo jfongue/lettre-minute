@@ -923,6 +923,8 @@ export interface ReviewCard {
   friends: string[]
   /** What the moderators before them wrote with their vote, oldest first, unsigned (0116). */
   reasons: { verdict: Verdict; note: string }[]
+  /** A word already settled, judged only to tell the moderator's score (0142): never shown as such. */
+  witness?: true
 }
 
 const VERDICTS: readonly Verdict[] = ['correct', 'unsure', 'incorrect', 'special']
@@ -936,23 +938,40 @@ function reasonsOf(raw: unknown): ReviewCard['reasons'] {
   })
 }
 
-/** Null when the server could not be reached, which the screen tells apart from nothing to judge. */
+function reviewCardOf(row: Record<string, unknown>): ReviewCard {
+  return {
+    id: row.id as string,
+    categoryId: split(row.category_id as string).value,
+    kind: row.kind === 'ban' ? 'ban' : 'add',
+    display: row.display as string,
+    proposals: Number(row.proposals) || 1,
+    special: row.special === true,
+    note: (row.note as string | null) ?? null,
+    canRespell: row.can_respell === true,
+    friends: (row.friends as string[] | null) ?? [],
+    reasons: reasonsOf(row.reasons),
+  }
+}
+
+/**
+ * Null when the server could not be reached, which the screen tells apart from
+ * nothing to judge. About one session in two carries a witness (0142): a word
+ * already settled unanimously, slipped in at random among the others and
+ * judged like them, whose vote only tells the moderator's score.
+ */
 export function fetchModerationQueue(lang: string): Promise<ReviewCard[] | null> {
   return guard(async () => {
-    const { data, error } = await supabase!.rpc('moderation_queue', { p_lang: lang, p_limit: MODERATION_SESSION_SIZE })
-    if (error) return null
-    return ((data ?? []) as Record<string, unknown>[]).map((row) => ({
-      id: row.id as string,
-      categoryId: split(row.category_id as string).value,
-      kind: row.kind === 'ban' ? 'ban' : 'add',
-      display: row.display as string,
-      proposals: Number(row.proposals) || 1,
-      special: row.special === true,
-      note: (row.note as string | null) ?? null,
-      canRespell: row.can_respell === true,
-      friends: (row.friends as string[] | null) ?? [],
-      reasons: reasonsOf(row.reasons),
-    }))
+    const [queue, witness] = await Promise.all([
+      supabase!.rpc('moderation_queue', { p_lang: lang, p_limit: MODERATION_SESSION_SIZE }),
+      supabase!.rpc('moderation_witness', { p_lang: lang }),
+    ])
+    if (queue.error) return null
+    const cards = ((queue.data ?? []) as Record<string, unknown>[]).map(reviewCardOf)
+    const found = witness.error ? undefined : ((witness.data ?? []) as Record<string, unknown>[])[0]
+    if (!found || cards.length === 0) return cards
+    if (cards.length >= MODERATION_SESSION_SIZE) cards.pop()
+    cards.splice(Math.floor(Math.random() * (cards.length + 1)), 0, { ...reviewCardOf(found), witness: true })
+    return cards
   }, null)
 }
 
@@ -999,6 +1018,15 @@ export function castVote(
 ): Promise<VoteOutcome> {
   const respell = extra.respell?.trim()
   return guard(async () => {
+    if (card.witness) {
+      const { data, error } = await supabase!.rpc('cast_witness_vote', {
+        p_review: card.id,
+        p_verdict: verdict === 'special' ? 'unsure' : verdict,
+      })
+      if (error) return 'unreachable'
+      // A special case answers as one would, sent on to the super moderators.
+      return data === 'pending' && verdict === 'special' ? 'special' : (data as VoteOutcome)
+    }
     const { data, error } = await supabase!.rpc('cast_vote', {
       p_review: card.id,
       p_verdict: verdict,

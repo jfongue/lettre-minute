@@ -513,6 +513,14 @@ propre téléphone.
   la verse pas : « Mes demandes » la réclame (`claim_moderation_rewards`), une
   fois, et l'ajoute au profil avec le bilan. Le classement `moderation` compte
   ces votes confirmés, sans les voix allégées (`lax_moderator`).
+- **Une carte sur dix environ est un témoin** (0142, `moderation_witness`) :
+  un mot déjà tranché sans doute ni voix contre, depuis plus d'un jour,
+  accepté ou refusé à chances égales, que `fetchModerationQueue` glisse au
+  hasard dans la session sans rien qui le distingue (ni raisons, ni
+  correction). Son vote (`cast_witness_vote`) ne touche pas au mot et
+  répond comme un vote qui ne tranche rien ; il nourrit tout de suite le
+  score, symétrique — un accord vaut un, un désaccord un —, donc le poids du
+  vote et l'offre de super modérateur. Ni XP ni classement.
 
 - **Une file de modération courte se remplit toute seule** (`top_up_moderation`,
   0019, 0037, 0052) : ouvrir « Mes demandes » avec moins de cinq mots à juger
