@@ -5472,34 +5472,79 @@ referment d'un coup : `--way` donne le sens de chacune. */
   color: var(--black);
 }
 
-/* L'XP revenue depuis la dernière visite : le chiffre d'abord, l'éclat autour. */
-.modspace-reward {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.9rem;
-  align-items: center;
-  padding: 0.7rem 0.9rem;
+/* L'XP que les verdicts ont payée attend d'être récupérée : un bouton doré
+   qu'un reflet traverse, qui sautille de temps en temps. */
+.modspace-claim {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.15rem;
+  width: 100%;
+  padding: 0.8rem 1rem;
+  overflow: hidden;
+  border: var(--line) solid var(--black);
   background: var(--yellow);
   color: var(--black);
-  animation: pop-in 520ms var(--ease-spring) 200ms backwards;
+  box-shadow: 4px 4px 0 var(--black);
+  font: inherit;
+  cursor: pointer;
+  animation:
+    pop-in 520ms var(--ease-spring) 200ms backwards,
+    claim-hop 2.4s ease-in-out 1.4s infinite;
 }
 
-.modspace-reward-xp {
-  position: relative;
-  font-size: 2rem;
+.modspace-claim::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.65) 50%, transparent 65%);
+  transform: translateX(-120%);
+  animation: claim-shine 2.4s ease-in-out 1.4s infinite;
+  pointer-events: none;
+}
+
+.modspace-claim:active:not(:disabled) {
+  box-shadow: 1px 1px 0 var(--black);
+  transform: translate(3px, 3px);
+}
+
+.modspace-claim:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.modspace-claim-xp {
+  font-size: 1.35rem;
   font-weight: 800;
-  line-height: 1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
   font-variant-numeric: tabular-nums;
 }
 
-.modspace-reward-xp small {
-  font-size: 0.9rem;
-  letter-spacing: 0.08em;
+.modspace-claim-count {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
-.modspace-reward-xp .burst {
-  z-index: -1;
+@keyframes claim-hop {
+  0%, 80%, 100% { transform: none; }
+  85% { transform: translateY(-4px) rotate(-1deg); }
+  90% { transform: translateY(0) rotate(1deg); }
+  95% { transform: translateY(-2px); }
+}
+
+@keyframes claim-shine {
+  0%, 55% { transform: translateX(-120%); }
+  85%, 100% { transform: translateX(120%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modspace-claim,
+  .modspace-claim::after {
+    animation: none;
+  }
 }
 
 /* L'appel à juger : un aplat bleu, le nombre en grand, un seul bouton. */
@@ -5563,13 +5608,6 @@ referment d'un coup : `--way` donne le sens de chacune. */
   font-size: 1rem;
   font-weight: 800;
   letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.modspace-reward-ratio {
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
@@ -5658,6 +5696,301 @@ referment d'un coup : `--way` donne le sens de chacune. */
 
 .earned .btn--ghost {
   justify-self: start;
+}
+
+/* La récupération, mot par mot : chaque mot tombe avec son verdict, le
+   compteur monte avec ceux que le verdict a suivis, les confettis à la fin. */
+.claim-pop {
+  box-shadow: 8px 8px 0 var(--yellow);
+  cursor: pointer;
+}
+
+.claim-pop.is-done {
+  cursor: auto;
+}
+
+.claim-pop-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 999px;
+  background: var(--green);
+  color: var(--cream);
+  font-size: 2.2rem;
+  animation: spin-in 640ms var(--ease-spring) both;
+}
+
+.claim-pop-xp {
+  position: relative;
+  font-size: clamp(2.6rem, 14vw, 3.6rem);
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.claim-pop-xp small {
+  font-size: 1rem;
+  letter-spacing: 0.08em;
+}
+
+.claim-pop.is-done .claim-pop-xp {
+  animation: claim-land 520ms var(--ease-spring);
+}
+
+@keyframes claim-land {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.18) rotate(-2deg); }
+  100% { transform: scale(1); }
+}
+
+.claim-pop-ratio {
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.claim-words {
+  display: grid;
+  gap: 0.35rem;
+  width: 100%;
+  max-height: min(16.5rem, 38dvh);
+  margin: 0;
+  padding: 0.2rem 0.35rem 0.35rem 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  text-align: left;
+}
+
+.claim-word {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 0.6rem;
+  border: var(--line) solid var(--ink);
+  background: var(--paper);
+  animation: claim-drop 380ms var(--ease-spring) both;
+}
+
+@keyframes claim-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-0.9rem) scale(0.92);
+  }
+}
+
+.claim-word-icon {
+  flex: none;
+  width: 1.8rem;
+  height: 1.8rem;
+}
+
+.claim-word-text {
+  display: grid;
+  flex: 1 1 auto;
+  min-width: 0;
+  line-height: 1.15;
+}
+
+.claim-word-text strong {
+  overflow-wrap: anywhere;
+}
+
+.claim-word-text .note {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.claim-word-chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.2rem 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.claim-word-chip svg {
+  width: 0.85rem;
+  height: 0.85rem;
+}
+
+.claim-word.is-paid .claim-word-chip {
+  background: var(--green);
+  color: var(--cream);
+  animation: claim-chip 460ms var(--ease-spring) 120ms both;
+}
+
+@keyframes claim-chip {
+  from {
+    transform: scale(0.3) rotate(-12deg);
+  }
+}
+
+.claim-word.is-capped .claim-word-chip {
+  background: var(--yellow);
+  color: var(--black);
+}
+
+.claim-word.is-missed {
+  opacity: 0.72;
+}
+
+.claim-word.is-missed .claim-word-chip {
+  background: var(--paper-2);
+  color: var(--ink);
+}
+
+.claim-pop-collect {
+  min-height: 3.4rem;
+  background: var(--green);
+  border-color: var(--green);
+  color: var(--cream);
+  font-size: 1.05rem;
+}
+
+.claim-pop-collect.is-waiting {
+  background: var(--paper);
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.claim-pop.is-done .claim-pop-collect {
+  animation: pop-in 420ms var(--ease-spring) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .claim-word,
+  .claim-word.is-paid .claim-word-chip,
+  .claim-pop.is-done .claim-pop-xp,
+  .claim-pop.is-done .claim-pop-collect {
+    animation: none;
+  }
+}
+
+/* La fin d'une session qui en appelle une autre : la série en carrés, l'XP
+   encaissée cumulée, la journée et son plafond, puis « Encore 5 mots ». */
+.chain-dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem;
+}
+
+.chain-dots span {
+  width: 0.85rem;
+  height: 0.85rem;
+  background: var(--ink);
+}
+
+.chain-dots span.is-new {
+  background: var(--blue);
+  animation: claim-chip 520ms var(--ease-spring) 300ms both;
+}
+
+.chain-xp {
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+  padding: 0.8rem 1rem;
+  background: var(--yellow);
+  color: var(--black);
+  animation: pop-in 520ms var(--ease-spring) 150ms backwards;
+}
+
+.chain-xp-value {
+  position: relative;
+  font-size: 2.6rem;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.chain-xp-value small {
+  font-size: 0.9rem;
+  letter-spacing: 0.08em;
+}
+
+.chain-xp-value .burst {
+  z-index: -1;
+}
+
+.chain-xp-session {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.chain-day {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.chain-day-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+
+.chain-day-bar {
+  display: block;
+  height: 0.7rem;
+  border: var(--line) solid var(--ink);
+  background: var(--paper);
+}
+
+.chain-day-bar span {
+  display: block;
+  height: 100%;
+  background: var(--green);
+  transform-origin: left;
+}
+
+.chain-day--capped .chain-day-bar span {
+  background: var(--red);
+}
+
+.chain-more {
+  min-height: 3.6rem;
+  background: var(--blue);
+  border-color: var(--blue);
+  color: var(--cream);
+  font-size: 1.05rem;
+  box-shadow: 4px 4px 0 var(--black);
+  animation: modspace-nudge 2.6s ease-in-out 1.2s infinite;
+}
+
+.chain-more:active {
+  box-shadow: 1px 1px 0 var(--black);
+  transform: translate(3px, 3px);
+}
+
+.chain-idle {
+  padding: 0.9rem;
+  background: var(--paper-2);
+  text-align: center;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chain-dots span.is-new,
+  .chain-xp,
+  .chain-more {
+    animation: none;
+  }
 }
 
 /* ------------------------------------------------------------ rank move - */

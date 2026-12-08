@@ -64,8 +64,9 @@ interface RequestsPageProps {
   onSeen(): void
   /** Once per visit: the moderation queue may be topped up. */
   onOpen(): void
-  /** The votes settled since the last visit, once claimed (0143). */
+  /** The votes settled since the last claim, waiting to be collected (0147). */
   rewards?: ModerationRewards | null
+  onClaim?(): void
   /** Given by the debug board; read from the server otherwise. */
   impact?: ModerationImpact | null
   /** The dictionary's language, the interface's: the impact counts its words. */
@@ -74,7 +75,18 @@ interface RequestsPageProps {
   preview?: Submission[]
 }
 
-export function RequestsPage({ moderation, onModerate, onProfiles, onSeen, onOpen, rewards = null, impact: given, lang = 'fr', preview }: RequestsPageProps) {
+export function RequestsPage({
+  moderation,
+  onModerate,
+  onProfiles,
+  onSeen,
+  onOpen,
+  rewards = null,
+  onClaim,
+  impact: given,
+  lang = 'fr',
+  preview,
+}: RequestsPageProps) {
   const t = useT()
   const moderator = moderation?.moderator === true
   const [read, setRead] = useState<ModerationImpact | null>(null)
@@ -236,7 +248,14 @@ export function RequestsPage({ moderation, onModerate, onProfiles, onSeen, onOpe
   return (
     <>
       {moderating && moderation?.moderator && (
-        <ModeratorSpace status={moderation} rewards={rewards} impact={impact} onModerate={onModerate} onProfiles={onProfiles} />
+        <ModeratorSpace
+          status={moderation}
+          rewards={rewards}
+          impact={impact}
+          onModerate={onModerate}
+          onProfiles={onProfiles}
+          onClaim={onClaim}
+        />
       )}
       {moderation?.banned && <p className="note note--warn">{t.requests.banned}</p>}
       {server === 'loading' && <p className="note" role="status">{t.loading}</p>}

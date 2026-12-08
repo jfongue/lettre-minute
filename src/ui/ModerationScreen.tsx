@@ -4,17 +4,20 @@ import {
   castVote,
   editSpellings,
   fetchModerationQueue,
+  peekModerationRewards,
   reportModerationSession,
+  type ModerationRewards,
   type ReviewCard,
   type SpellingsOutcome,
   type VoteOutcome,
 } from '../lib/cloud'
 import { sound } from '../lib/sound'
 import { categoryText, useT } from '../i18n'
-import { Burst, Figure } from './bauhaus'
+import { Burst } from './bauhaus'
 import { CategoryIcon } from './CategoryIcon'
 import { Pencil, VerdictMark } from './VerdictMark'
 import { categoryMotif, onTint } from './motifs'
+import { ModerationDone } from './ModerationDone'
 import { SpellingsForm } from './SpellingsForm'
 
 type Judged = Exclude<Verdict, 'special'>
@@ -63,9 +66,13 @@ interface ModerationScreenProps {
   queue?: readonly ReviewCard[]
   /** Un verdict rendu, quel qu'il soit : c'est ce que compte le succès de modération. */
   onVerdict?(): void
+  /** Collects what the verdicts paid: the app adds it to the profile and shows it. */
+  onClaim?(): Promise<ModerationRewards | null>
+  /** What waits to be collected; the server's unless the debug board gives its own. */
+  peek?(): Promise<ModerationRewards | null>
 }
 
-export function ModerationScreen({ lang, onDone, queue, onVerdict }: ModerationScreenProps) {
+export function ModerationScreen({ lang, onDone, queue, onVerdict, onClaim, peek = peekModerationRewards }: ModerationScreenProps) {
   const t = useT()
   const [cards, setCards] = useState<ReviewCard[] | null | 'loading'>(() => (queue ? [...queue] : 'loading'))
   const [index, setIndex] = useState(0)
@@ -75,7 +82,19 @@ export function ModerationScreen({ lang, onDone, queue, onVerdict }: ModerationS
   const [toast, setToast] = useState<{ key: number; outcome: VoteOutcome; ban: boolean } | null>(null)
   const [tally, setTally] = useState<Tally>(NO_TALLY)
   const [draft, setDraft] = useState('')
+  // Sessions played back to back: their tallies and the XP collected add up.
+  const [sessions, setSessions] = useState(1)
+  const [earlier, setEarlier] = useState<Tally>(NO_TALLY)
+  const [xp, setXp] = useState({ before: 0, after: 0 })
+  const [pending, setPending] = useState<ModerationRewards | null | 'loading'>('loading')
+  const [claiming, setClaiming] = useState(false)
+  const [following, setFollowing] = useState<ReviewCard[] | null | 'loading'>('loading')
   const busy = useRef(false)
+  // Read when a session ends, not on every render: the debug board hands new ones each time.
+  const sources = useRef({ peek, queue })
+  useEffect(() => {
+    sources.current = { peek, queue }
+  }, [peek, queue])
   const start = useRef<{ x: number; y: number } | null>(null)
 
   useEffect(() => {
@@ -102,9 +121,14 @@ export function ModerationScreen({ lang, onDone, queue, onVerdict }: ModerationS
     // La file vidée se rapporte au serveur : c'est lui qui garde les sessions, et
     // « Mes demandes » comme le classement y lisent le même compte.
     void reportModerationSession()
+    // What the verdicts paid meanwhile, and the next words, ready before the
+    // moderator decides to go on.
+    void sources.current.peek().then(setPending)
+    const replay = sources.current.queue
+    ;(replay ? Promise.resolve([...replay]) : fetchModerationQueue(lang)).then(setFollowing)
     const timer = setTimeout(sound.news, 450)
     return () => clearTimeout(timer)
-  }, [finished])
+  }, [finished, lang])
 
   const vote = useCallback(
     async (verdict: Verdict, extra: { note?: string } = {}, from = { dx: 0, dy: 0 }) => {
@@ -118,7 +142,8 @@ export function ModerationScreen({ lang, onDone, queue, onVerdict }: ModerationS
       const [outcome] = await Promise.all([
         // What a flagged word's review proposes is to take the word out: keeping
         // it is a « no », and the green gesture is the one that says so.
-        castVote(card, card.kind === 'ban' ? OPPOSITE[verdict] : verdict, extra),
+        // The debug board's words are invented: a vote on them never leaves the device.
+        queue ? Promise.resolve<VoteOutcome>('pending') : castVote(card, card.kind === 'ban' ? OPPOSITE[verdict] : verdict, extra),
         new Promise((resolve) => setTimeout(resolve, FLY_MS)),
       ])
       busy.current = false
@@ -148,7 +173,7 @@ export function ModerationScreen({ lang, onDone, queue, onVerdict }: ModerationS
       setMode('judge')
       setIndex((at) => at + 1)
     },
-    [card, lang],
+    [card, queue, onVerdict],
   )
 
   // Arrows for a keyboard: the same three verdicts as the thumb.
@@ -204,7 +229,7 @@ export function ModerationScreen({ lang, onDone, queue, onVerdict }: ModerationS
   const confirmSpellings = async (spellings: readonly string[]): Promise<SpellingsOutcome> => {
     if (!card) return 'gone'
     const same = spellings.join('\n') === [card.display, ...card.spellings].join('\n')
-    const outcome = same ? 'ok' : await editSpellings(card, lang, spellings)
+    const outcome = same || queue ? 'ok' : await editSpellings(card, lang, spellings)
     if (outcome === 'ok' || outcome === 'gone') void vote('correct')
     return outcome
   }
@@ -249,28 +274,42 @@ export function ModerationScreen({ lang, onDone, queue, onVerdict }: ModerationS
   }
 
   if (finished) {
-    const judged = tally.correct + tally.unsure + tally.incorrect + tally.special
+    const claim = async () => {
+      if (!onClaim || claiming) return
+      setClaiming(true)
+      const claimed = await onClaim()
+      setClaiming(false)
+      if (!claimed) return
+      setXp((before) => ({ before: before.after, after: before.after + claimed.xp }))
+      setPending({ settled: 0, agreed: 0, xp: 0, ...(claimed.day ? { day: claimed.day } : {}) })
+    }
+    const more = () => {
+      if (!Array.isArray(following)) return
+      setEarlier((before) => addTally(before, tally))
+      setTally(NO_TALLY)
+      setSessions((count) => count + 1)
+      setXp((before) => ({ before: before.after, after: before.after }))
+      setPending('loading')
+      setFollowing('loading')
+      setCards(following)
+      setIndex(0)
+      setMode('judge')
+      window.scrollTo(0, 0)
+      sound.pop()
+    }
     return (
-      <div className="sheet moderation cascade">
-        <div className="moderation-done">
-          <span className="moderation-done-art" aria-hidden="true">
-            <VerdictMark verdict="correct" />
-            <Burst />
-          </span>
-          <h1 className="section-title">{t.moderation.screen.done}</h1>
-          <p>{t.moderation.screen.judged(judged)}</p>
-          {tally.entered > 0 && <p className="moderation-entered">{t.moderation.screen.entered(tally.entered)}</p>}
-        </div>
-        <div className="figures">
-          <Figure tint="green" value={tally.correct} label={t.moderation.screen.gestures.correct} />
-          <Figure tint="yellow" value={tally.unsure} label={t.moderation.screen.gestures.unsure} />
-          <Figure tint="red" value={tally.incorrect} label={t.moderation.screen.gestures.incorrect} />
-          <Figure tint="blue" value={tally.special} label={t.moderation.screen.gestures.special} />
-        </div>
-        <button type="button" className="btn btn--block" onClick={onDone}>
-          {t.moderation.screen.finish}
-        </button>
-      </div>
+      <ModerationDone
+        sessions={sessions}
+        tally={addTally(earlier, tally)}
+        xpBefore={xp.before}
+        xpAfter={xp.after}
+        pending={onClaim ? pending : null}
+        claiming={claiming}
+        next={Array.isArray(following) ? following.length : following}
+        onClaim={() => void claim()}
+        onMore={more}
+        onFinish={onDone}
+      />
     )
   }
 
@@ -411,6 +450,16 @@ export function ModerationScreen({ lang, onDone, queue, onVerdict }: ModerationS
       )}
     </div>
   )
+}
+
+function addTally(a: Tally, b: Tally): Tally {
+  return {
+    correct: a.correct + b.correct,
+    unsure: a.unsure + b.unsure,
+    incorrect: a.incorrect + b.incorrect,
+    special: a.special + b.special,
+    entered: a.entered + b.entered,
+  }
 }
 
 /** How far the drag leans towards each verdict, from 0 to 1: the stamp and its button light up with it. */

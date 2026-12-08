@@ -26,6 +26,7 @@ import { AvatarPanel } from '../ui/AvatarPanel'
 import { LanguagePicker } from '../ui/LanguagePicker'
 import { ModeratorOffer } from '../ui/ModeratorOffer'
 import { ModerationScreen } from '../ui/ModerationScreen'
+import { ClaimPop } from '../ui/ClaimPop'
 import { ProfileReviewScreen } from '../ui/ProfileReviewScreen'
 import { RequestsPage } from '../ui/RequestsPage'
 import { OverScreen, type RunProposal } from '../ui/OverScreen'
@@ -1439,10 +1440,70 @@ function GuardedRequestsScenario({
     { id: 'r4', lang: 'fr', categoryId: 'objets', display: 'Trombone géant', status: 'pending', at: now - 5 * hour, locked: true, fresh: false },
     { id: 'r5', lang: 'fr', categoryId: 'couleurs', display: 'Bleu fluo', status: 'rejected', at: now - 200 * hour, locked: true, fresh: false },
   ]
+  const [waiting, setWaiting] = useState(rewards)
+  const [shown, setShown] = useState<ModerationRewards | null>(null)
   return (
     <div className="sheet">
-      <RequestsPage moderation={status} rewards={rewards} impact={impact} preview={requests} onModerate={noop} onProfiles={noop} onSeen={noop} onOpen={noop} />
+      <RequestsPage
+        moderation={status}
+        rewards={waiting}
+        onClaim={() => {
+          setShown(CLAIMED)
+          setWaiting(null)
+        }}
+        impact={impact}
+        preview={requests}
+        onModerate={noop}
+        onProfiles={noop}
+        onSeen={noop}
+        onOpen={noop}
+      />
+      {shown && <ClaimPop rewards={shown} onClose={() => setShown(null)} />}
     </div>
+  )
+}
+
+/** Cinq votes tranchés depuis la dernière récupération : quatre suivis, dont un au-delà du plafond. */
+const CLAIMED: ModerationRewards = {
+  settled: 6,
+  agreed: 5,
+  xp: 40,
+  words: [
+    { display: 'Ornithorynque', categoryId: 'animaux', kind: 'add', status: 'accepted', agreed: true, xp: 10 },
+    { display: 'Kiribati', categoryId: 'pays', kind: 'add', status: 'accepted', agreed: true, xp: 10 },
+    { display: 'Bleu fluo', categoryId: 'couleurs', kind: 'add', status: 'rejected', agreed: true, xp: 10 },
+    { display: 'Licorne', categoryId: 'animaux', kind: 'add', status: 'rejected', agreed: false, xp: 0 },
+    { display: 'Yougoslavie', categoryId: 'pays', kind: 'ban', status: 'accepted', agreed: true, xp: 10 },
+    { display: 'Pomme d’amour', categoryId: 'fruits-legumes', kind: 'add', status: 'accepted', agreed: true, xp: 0 },
+  ],
+  day: { waiting: 3, paidToday: 15, cap: 15, per: 10 },
+}
+
+/** Cinq mots, le seuil d'une session : moins, la fin de session n'offrirait pas la suivante. */
+const CHAIN_QUEUE: readonly ReviewCard[] = [...MODERATION_QUEUE, ...SPELLINGS_QUEUE, ...REASONED_QUEUE]
+
+/** La fin d'une session qu'on enchaîne : la récupération et la file suivante sont inventées. */
+function ModerationChainScenario({ onBack }: { onBack(): void }) {
+  const [shown, setShown] = useState<ModerationRewards | null>(null)
+  const [claimed, setClaimed] = useState(0)
+  const peek = () =>
+    later<ModerationRewards>(
+      claimed === 0
+        ? { settled: 6, agreed: 5, xp: 40, day: { waiting: 4, paidToday: 11, cap: 15, per: 10 } }
+        : { settled: 2, agreed: 2, xp: 20, day: { waiting: 5, paidToday: 13, cap: 15, per: 10 } },
+    )
+  const claim = async () => {
+    const result: ModerationRewards =
+      claimed === 0 ? CLAIMED : { ...CLAIMED, settled: 2, agreed: 2, xp: 20, words: CLAIMED.words!.slice(0, 2) }
+    setClaimed((count) => count + 1)
+    setShown(result)
+    return result
+  }
+  return (
+    <>
+      <ModerationScreen lang="fr" queue={CHAIN_QUEUE} onDone={onBack} peek={peek} onClaim={claim} />
+      {shown && <ClaimPop rewards={shown} onClose={() => setShown(null)} />}
+    </>
   )
 }
 
@@ -3538,6 +3599,22 @@ const SCENARIOS: readonly Scenario[] = [
     render: (back) => <ModerationScreen lang="fr" queue={SPELLINGS_QUEUE} onDone={back} />,
   },
   {
+    id: 'moderation-chain',
+    group: 'Modération',
+    title: 'Enchaîner les sessions de modération',
+    how: 'Juger les deux mots : la fin propose de récupérer +40 XP (fenêtre mot par mot), puis « Encore 2 mots » ; à la deuxième fin, la série compte deux sessions et l’XP encaissée s’additionne',
+    phase: 'home',
+    render: (back) => <ModerationChainScenario onBack={back} />,
+  },
+  {
+    id: 'moderation-claim',
+    group: 'Modération',
+    title: 'Récupérer l’XP des votes tranchés',
+    how: 'La fenêtre seule : six mots tombent un à un, +10 par vote suivi, « plafond » et « pas suivi » pour les autres ; toucher passe à la fin',
+    phase: 'home',
+    render: (back) => <ClaimPop rewards={CLAIMED} onClose={back} />,
+  },
+  {
     id: 'moderation-reasons',
     group: 'Modération',
     title: 'Juger avec les raisons des autres',
@@ -3565,7 +3642,7 @@ const SCENARIOS: readonly Scenario[] = [
     id: 'requests-moderator-rewards',
     group: 'Modération',
     title: 'Mes demandes : bilan des votes tranchés',
-    how: 'Un modérateur revient : cinq de ses votes tranchés, quatre comme lui, +40 XP ; douze mots entrés avec sa voix, huit bloqués, « Ornithorynque » joué 37 fois cette semaine',
+    how: 'Un modérateur revient : six votes tranchés à récupérer (+40 XP) ; le bouton doré ouvre la fenêtre qui les égrène mot par mot ; douze mots entrés avec sa voix, huit bloqués',
     phase: 'home',
     render: () => (
       <GuardedRequestsScenario status={{ ...GUARDED_STATUS, super: false, profiles: 0, score: 72 }} rewards={{ settled: 5, agreed: 4, xp: 40 }}
