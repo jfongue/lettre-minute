@@ -21,7 +21,8 @@ Prepared on 8 December 2026. 1.10.2 is 1.10.1 with the following.
 - **Layout and dark theme.** Pop-ups stand apart from the page behind a darker
   backdrop, the landscape summary keeps its figures in view, a leaderboard
   name keeps its full touch area, and the duel's « server stopped answering »
-  line is centred again.
+  line is centred again; on a short landscape frame the home poster shrinks
+  with its row instead of covering the title.
 
 The portal leaderboard is unchanged, built with the same key.
 
