@@ -109,15 +109,12 @@ import { DEFAULT_AVATAR, isDefaultAvatar, sameAvatar, type AvatarChoice } from '
 import { appendRecord, mergeHistory, recordOf, type RunRecord } from './domain/history'
 import { boardsStillValid, completeBoards, HOUSE_PLAYER, projectBoards, type Boards } from './domain/boards'
 import {
-  challengePowers,
   CHALLENGE_MAX_PLAYERS,
-  defaultChallengePowers,
-  needsPowerPick,
   openChallengeNewsDue,
   scoreAt,
 } from './domain/challenge'
 import { barredBonuses } from './domain/bonus'
-import { complicationDue, ownedPowers, slotsOf, type PowerId } from './domain/powers'
+import { complicationDue, ownedPowers, type PowerId } from './domain/powers'
 import { completeLeaderboard } from './domain/leaderboards'
 import { withGuest } from './ui/guestBoards'
 import { localBoards } from './ui/localBoards'
@@ -248,7 +245,6 @@ applyTuning(storedTuning)
 // parses what it shows. `preloadScreens` fetches them once the home screen has
 // settled, and a run awaits its own before it starts.
 const DebugBoard = lazyScreen(() => import('./debug/DebugBoard').then((module) => module.DebugBoard))
-const ChallengePowers = lazyScreen(() => import('./ui/ChallengePowers').then((module) => module.ChallengePowers))
 const ChallengeSetup = lazyScreen(() => import('./ui/ChallengeSetup').then((module) => module.ChallengeSetup))
 const ChallengeScreen = lazyScreen(() => import('./ui/ChallengeScreen').then((module) => module.ChallengeScreen))
 const ClaimPop = lazyScreen(() => import('./ui/ClaimPop').then((module) => module.ClaimPop))
@@ -279,7 +275,7 @@ const WEEKLY_SCREENS = [WeeklyScreen, WeeklyResults, WeeklyDone, WeeklyRecap]
 
 /** One screen at a time, in the order a player is likely to need them. */
 async function preloadScreens(): Promise<void> {
-  for (const screen of [Menu, CountdownScreen, RunScreen, OverScreen, ChallengeScreen, FriendPicker, ChallengeSetup, ChallengePowers, ModerationScreen, ClaimPop, ProfileReviewScreen, ...WEEKLY_SCREENS]) {
+  for (const screen of [Menu, CountdownScreen, RunScreen, OverScreen, ChallengeScreen, FriendPicker, ChallengeSetup, ModerationScreen, ClaimPop, ProfileReviewScreen, ...WEEKLY_SCREENS]) {
     await screen.preload().catch(() => undefined)
   }
 }
@@ -527,7 +523,6 @@ setMenuPage(null)
     /** Ticked on opening: the friend whose name was tapped. */
     friends: readonly string[]
   } | null>(null)
-  const [picking, setPicking] = useState<ChallengeDetail | null>(null)
   // The challenge being played, for the race; then what became of the run sent to it.
   const [played, setPlayed] = useState<ChallengeDetail | null>(null)
   const [afterRun, setAfterRun] = useState<ChallengeDetail | 'sending' | 'waiting' | 'failed'>('sending')
@@ -1752,7 +1747,6 @@ setStartedAt((at) => at ?? Date.now())
     async (detail: ChallengeDetail, powers: readonly PowerId[]) => {
       await host.midgame(isPlus(session.profile) || !featuresNow.current.has('adBreaks'))
       rememberMultiplayer()
-      setPicking(null)
       setChallengeOpen(null)
       setChallengeSharing(null)
       setMenuPage(null)
@@ -1816,22 +1810,15 @@ setStartedAt((at) => at ?? Date.now())
     }
   }, [cancelQueue, judgeFor, lang, rememberMultiplayer, session.profile, startQueue, t])
 
-  /** Straight into the run, unless the player has more allowed powers than slots to fill. */
+  /** Straight into the run: a challenge never has powers (0150). */
   const startChallenge = useCallback(
     (detail: ChallengeDetail) => {
       const me = detail.players.find((player) => player.me)
       if (detail.finished || !me || me.playedAt !== null) return setChallengeOpen(detail.id)
       markChallengeSeen(detail.id, 'invite')
-      if (!detail.powersAllowed) {
-        launchChallenge(detail, [])
-      } else if (needsPowerPick(session.profile)) {
-        setChallengeOpen(null)
-        setPicking(detail)
-      } else {
-        launchChallenge(detail, defaultChallengePowers(session.profile))
-      }
+      launchChallenge(detail, [])
     },
-    [session.profile, launchChallenge],
+    [launchChallenge],
   )
 
   const startChallengeById = useCallback(
@@ -2472,7 +2459,6 @@ setStartedAt((at) => at ?? Date.now())
       // Revenir ne quitte pas la file : la pastille de l'accueil la garde.
       setMatching(false)
     } else if (together) setTogether(false)
-    else if (picking) setPicking(null)
     else if (creating) setCreating(null)
     else if (challengeOpen) setChallengeOpen(null)
     else return false
@@ -2509,7 +2495,7 @@ setStartedAt((at) => at ?? Date.now())
   )
 
   const quietHome =
-    session.phase === 'home' && !tutorial && !modeLesson && !menuOpen && !moderating && !challengeOpen && !invite && !creating && !picking && !together && !matching && !modesOpen && !loadout && !duelOpen && !weeklyFlow.covering
+    session.phase === 'home' && !tutorial && !modeLesson && !menuOpen && !moderating && !challengeOpen && !invite && !creating && !together && !matching && !modesOpen && !loadout && !duelOpen && !weeklyFlow.covering
   // The moderator card may also open over the summary, once the recap has been
   // revealed: moderators are scarce, and a run's end is when a player is most inclined.
   const quietOver = session.phase === 'over' && overSummary && !session.weekly && !menuOpen && !moderating && !loadout
@@ -2912,17 +2898,6 @@ setStartedAt((at) => at ?? Date.now())
         </ScreenBoundary>
       )}
 
-      {picking && session.phase === 'home' && (
-        <ScreenBoundary>
-          <ChallengePowers
-            allowed={challengePowers(session.profile)}
-            initial={defaultChallengePowers(session.profile)}
-            slots={slotsOf(session.profile)}
-            onStart={(powers) => launchChallenge(picking, powers)}
-            onClose={() => setPicking(null)}
-          />
-        </ScreenBoundary>
-      )}
 
       {nameGate && (
         <NamePrompt

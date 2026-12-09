@@ -14,7 +14,6 @@ import type { ModeratorOfferReason } from '../domain/moderation'
 import type { AccountActions } from '../ui/AccountPanel'
 import { AchievementsPanel } from '../ui/AchievementsPanel'
 import { ChallengeNotice } from '../ui/ChallengeHome'
-import { ChallengePowers } from '../ui/ChallengePowers'
 import { ChallengeView } from '../ui/ChallengeScreen'
 import { ChallengeQr } from '../ui/ChallengeShare'
 import { ChallengeInvite } from '../ui/ChallengeInvite'
@@ -2854,16 +2853,7 @@ const SCENARIOS: readonly Scenario[] = [
       </div>
     ),
   },
-  {
-    id: 'challenge-powers',
-    group: 'Défi entre amis',
-    title: 'Choix des pouvoirs avant un défi',
-    how: 'Plus de deux pouvoirs admis',
-    phase: 'home',
-    render: (back) => (
-      <ChallengePowers allowed={['joker', 'dodge', 'hush', 'divination', 'chatter']} initial={['joker', 'dodge']} slots={2} onStart={back} onClose={back} />
-    ),
-  },
+
   // Les identifiants restent littéraux : `npm run debug:recent` les relit dans
   // le fichier pour nommer les planches touchées depuis la dernière version.
   {
