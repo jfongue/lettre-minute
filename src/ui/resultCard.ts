@@ -1,7 +1,7 @@
 import type { RarityTier } from '../domain/rarity'
 
 /**
- * The picture a player shares after a run or a challenge: drawn on a canvas,
+ * The picture a player shares after a run or a running challenge: drawn on a canvas,
  * in the paper theme whatever the device's, at the size a chat shows whole
  * (1080 × 1350). No word of a challenge is written on it — the grid tells
  * the rarity of each find, not what it was — so it spoils nothing for those
@@ -23,19 +23,19 @@ export interface ResultCard {
 
 const WIDTH = 1080
 const HEIGHT = 1350
-const PAPER = '#f2ecdf'
-const PAPER_2 = '#e6ddca'
-const INK = '#151515'
-const INK_FAINT = '#8a8478'
-const RED = '#e0402a'
-const BLUE = '#1f48c7'
-const YELLOW = '#f4b41a'
-const GREEN = '#17614c'
-const PINK = '#f1a3b3'
-const FONT = "'Jost Variable', Futura, 'Century Gothic', system-ui, sans-serif"
+export const PAPER = '#f2ecdf'
+export const PAPER_2 = '#e6ddca'
+export const INK = '#151515'
+export const INK_FAINT = '#8a8478'
+export const RED = '#e0402a'
+export const BLUE = '#1f48c7'
+export const YELLOW = '#f4b41a'
+export const GREEN = '#17614c'
+export const PINK = '#f1a3b3'
+export const FONT = "'Jost Variable', Futura, 'Century Gothic', system-ui, sans-serif"
 
 // As the game tints the tiers (`TIER_TINTS`, bauhaus.tsx): a common word in faint ink.
-const TIER_COLORS: Record<RarityTier, string> = { courant: PAPER_2, 'peu commun': BLUE, rare: RED, 'très rare': YELLOW }
+export const TIER_COLORS: Record<RarityTier, string> = { courant: PAPER_2, 'peu commun': BLUE, rare: RED, 'très rare': YELLOW }
 
 type Draw = (context: CanvasRenderingContext2D, x: number, y: number, size: number) => void
 
@@ -96,7 +96,7 @@ const POSTER: readonly [Draw, string, string][] = [
   ],
 ]
 
-function fit(context: CanvasRenderingContext2D, text: string, weight: number, size: number, width: number): void {
+export function fit(context: CanvasRenderingContext2D, text: string, weight: number, size: number, width: number): void {
   let font = size
   context.font = `${weight} ${font}px ${FONT}`
   while (font > 24 && context.measureText(text).width > width) {
@@ -105,13 +105,27 @@ function fit(context: CanvasRenderingContext2D, text: string, weight: number, si
   }
 }
 
+/** The poster's row across the top of a card `width` wide; returns its height. */
+export function paintPoster(c: CanvasRenderingContext2D, width: number): number {
+  const tile = width / POSTER.length
+  POSTER.forEach(([draw, tint, ground], index) => {
+    c.fillStyle = ground
+    c.fillRect(index * tile, 0, tile, tile)
+    c.fillStyle = tint
+    draw(c, index * tile, 0, tile)
+  })
+  return tile
+}
+
+/** The fonts a card is drawn in, loaded before it is. */
+export function loadCardFonts(): Promise<unknown> {
+  return Promise.all([document.fonts.load(`700 200px 'Jost Variable'`), document.fonts.load(`500 40px 'Jost Variable'`)]).catch(() => [])
+}
+
 /** The card as a PNG; null where the browser cannot draw one. */
 export async function drawResultCard(card: ResultCard): Promise<Blob | null> {
   try {
-    await Promise.all([
-      document.fonts.load(`700 200px 'Jost Variable'`),
-      document.fonts.load(`500 40px 'Jost Variable'`),
-    ]).catch(() => [])
+    await loadCardFonts()
     const canvas = document.createElement('canvas')
     canvas.width = WIDTH
     canvas.height = HEIGHT
@@ -120,13 +134,7 @@ export async function drawResultCard(card: ResultCard): Promise<Blob | null> {
     c.fillStyle = PAPER
     c.fillRect(0, 0, WIDTH, HEIGHT)
 
-    const tile = WIDTH / POSTER.length
-    POSTER.forEach(([draw, tint, ground], index) => {
-      c.fillStyle = ground
-      c.fillRect(index * tile, 0, tile, tile)
-      c.fillStyle = tint
-      draw(c, index * tile, 0, tile)
-    })
+    const tile = paintPoster(c, WIDTH)
 
     const margin = 90
     const inner = WIDTH - 2 * margin

@@ -13,11 +13,13 @@ const mocks = vi.hoisted(() => ({
   shareText: vi.fn(),
   shareChallenge: vi.fn(),
   drawResultCard: vi.fn(),
+  drawRecapCard: vi.fn(),
 }))
 vi.mock('../platform', () => ({ host: mocks.host }))
 vi.mock('../lib/native', () => ({ shareImage: mocks.shareImage, shareText: mocks.shareText }))
 vi.mock('../lib/cloud', () => ({ shareChallenge: mocks.shareChallenge }))
 vi.mock('./resultCard', () => ({ drawResultCard: mocks.drawResultCard }))
+vi.mock('./recapCard', () => ({ drawRecapCard: mocks.drawRecapCard }))
 
 const { shareChallengeLink, shareRunResult } = await import('./share')
 
@@ -73,8 +75,9 @@ const MINE = settleChallenge(detail().players).find((standing) => standing.playe
 
 beforeEach(() => {
   delete mocks.host.challengeLinks
-  for (const mock of [mocks.shareImage, mocks.shareText, mocks.shareChallenge, mocks.drawResultCard]) mock.mockReset()
+  for (const mock of [mocks.shareImage, mocks.shareText, mocks.shareChallenge, mocks.drawResultCard, mocks.drawRecapCard]) mock.mockReset()
   mocks.drawResultCard.mockResolvedValue(PNG)
+  mocks.drawRecapCard.mockResolvedValue(PNG)
   mocks.shareImage.mockResolvedValue('shared')
   mocks.shareText.mockResolvedValue('shared')
 })
@@ -122,7 +125,12 @@ describe('shareChallengeLink', () => {
     expect(mocks.shareChallenge).not.toHaveBeenCalled()
     const text = fr.openChallenge.messageOver(fr.openChallenge.card.rank(2, 2), points(MINE))
     expect(mocks.shareImage).toHaveBeenCalledWith(PNG, text, fr.openChallenge.shareChallenge)
-    expect(mocks.drawResultCard.mock.calls[0]![0]).toMatchObject({ brag: fr.openChallenge.card.over, call: fr.openChallenge.card.startCall })
+    expect(mocks.drawRecapCard.mock.calls[0]![0]).toMatchObject({
+      lead: fr.openChallenge.card.won('lea', points(settleChallenge(detail().players)[0]!.score)),
+      standings: [{ rank: 1, name: 'lea', me: false }, { rank: 2, me: true }],
+      call: fr.openChallenge.card.startCall,
+    })
+    expect(mocks.drawResultCard).not.toHaveBeenCalled()
   })
 
   it('keeps a portal’s player on its page: its own link, to the clipboard, no picture', async () => {

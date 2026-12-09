@@ -1,13 +1,16 @@
 import { createContext, useContext } from 'react'
-import { settleChallenge, type Standing } from '../domain/challenge'
+import { awardTrophies, settleChallenge, type Standing } from '../domain/challenge'
 import type { RarityTier } from '../domain/rarity'
+import { capitalized } from '../domain/text'
 import type { Run } from '../domain/run'
-import { formatNumber, type Messages } from '../i18n'
+import { categoryText, formatNumber, type Messages } from '../i18n'
 import { shareChallenge, type ChallengeDetail } from '../lib/cloud'
 import { shareImage, shareText, type ShareOutcome } from '../lib/native'
 import { host } from '../platform'
 import { challengeUrl } from '../state/challengeLink'
+import { drawRecapCard, type CardTint, type RecapCard } from './recapCard'
 import { drawResultCard, type ResultCard } from './resultCard'
+import { TROPHY_TINTS } from './TrophyIcon'
 
 /**
  * Sharing an open challenge (0133) and a result. A host with links of its
@@ -47,9 +50,9 @@ async function copy(text: string): Promise<ShareFeedback> {
   }
 }
 
-async function send(text: string, card: ResultCard | null, title: string): Promise<ShareFeedback> {
+async function send(text: string, card: ResultCard | (() => Promise<Blob | null>) | null, title: string): Promise<ShareFeedback> {
   if (host.challengeLinks) return copy(text)
-  const png = card ? await drawResultCard(card) : null
+  const png = !card ? null : typeof card === 'function' ? await card() : await drawResultCard(card)
   const pictured = png ? await shareImage(png, text, title) : null
   return pictured ?? shareText(text)
 }
@@ -97,6 +100,66 @@ export async function challengeMessage(t: Messages, detail: ChallengeDetail): Pr
   }
 }
 
+const CARD_TINTS: readonly CardTint[] = ['red', 'blue', 'yellow', 'green', 'pink']
+
+/**
+ * A finished challenge as its recap reads, in the sharer's voice: every
+ * standing, the trophies, and their words with what each paid.
+ */
+export function recapCardOf(t: Messages, detail: ChallengeDetail): RecapCard {
+  const standings = settleChallenge(detail.players)
+  const byId = new Map(detail.players.map((player) => [player.playerId, player]))
+  const card = t.openChallenge.card
+  const nameOf = (id: string) => {
+    const player = byId.get(id)
+    if (!player) return ''
+    if (player.me) return player.anonymous ? card.me : player.name
+    return player.anonymous ? t.openChallenge.anonymous : player.name
+  }
+  const winner = standings[0]
+  const mine = standings.find((standing) => byId.get(standing.playerId)?.me)
+  return {
+    appName: t.appName,
+    title: detail.name ?? (detail.owned ? card.myChallenge : t.challenge.by(detail.ownerName)),
+    categories: detail.categoryIds.map((id) => categoryText(t, id).label),
+    lead: !winner
+      ? t.challenge.final
+      : byId.get(winner.playerId)?.me
+        ? card.iWon(formatNumber(t, winner.score))
+        : card.won(nameOf(winner.playerId), formatNumber(t, winner.score)),
+    standingsTitle: t.challenge.final,
+    points: card.points,
+    standings: standings.map((standing, index) => ({
+      rank: index + 1,
+      name: nameOf(standing.playerId),
+      score: standing.score,
+      me: byId.get(standing.playerId)?.me === true,
+    })),
+    trophiesTitle: t.challenge.trophiesTitle,
+    trophies: awardTrophies(detail.players).map((trophy) => {
+      const [name, line] = t.challenge.trophies[trophy.id]
+      const tint = TROPHY_TINTS[trophy.id]
+      return {
+        name,
+        who: nameOf(trophy.playerId),
+        line: line(trophy.value, capitalized(trophy.word ?? '')),
+        tint: (CARD_TINTS as readonly string[]).includes(tint) ? (tint as CardTint) : 'blue',
+      }
+    }),
+    wordsTitle: card.myWords,
+    words: (mine?.words ?? []).map((word) => ({
+      letter: word.letter,
+      display: capitalized(word.display),
+      category: categoryText(t, word.categoryId).label,
+      points: word.settled,
+      tier: word.tier,
+      note: word.sharedWith === 0 ? card.alone : card.shared(word.sharedWith),
+    })),
+    call: card.startCall,
+    tagline: card.tagline,
+  }
+}
+
 /**
  * « Share my challenge »: while it runs, an invitation to play it — its link,
  * with the card of the sharer's run when `picture` and they have played; once
@@ -108,18 +171,18 @@ export async function shareChallengeLink(t: Messages, detail: ChallengeDetail, p
   if (typeof message === 'string') return message
   const { text, mine } = message
   if (!mine) return send(text, null, t.openChallenge.shareChallenge)
-  const over = detail.finished
-  const card =
-    picture || over
-      ? cardOf(
-          t,
-          mine.score,
-          t.openChallenge.card.rank(mine.rank, mine.of),
-          mine.words.map((word) => ({ tier: word.tier, approximate: word.approximate })),
-          over ? t.openChallenge.card.over : null,
-          over ? t.openChallenge.card.startCall : t.openChallenge.card.challengeCall,
-        )
-      : null
+  // Over, the whole recap goes: nothing is left to spoil.
+  if (detail.finished) return send(text, () => drawRecapCard(recapCardOf(t, detail)), t.openChallenge.shareChallenge)
+  const card = picture
+    ? cardOf(
+        t,
+        mine.score,
+        t.openChallenge.card.rank(mine.rank, mine.of),
+        mine.words.map((word) => ({ tier: word.tier, approximate: word.approximate })),
+        null,
+        t.openChallenge.card.challengeCall,
+      )
+    : null
   return send(text, card, t.openChallenge.shareChallenge)
 }
 
