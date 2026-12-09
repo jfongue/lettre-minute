@@ -7,7 +7,7 @@ import { categoryText, formatNumber, type Messages } from '../i18n'
 import { shareChallenge, type ChallengeDetail } from '../lib/cloud'
 import { shareImage, shareText, type ShareOutcome } from '../lib/native'
 import { host } from '../platform'
-import { challengeUrl } from '../state/challengeLink'
+import { challengeUrl, gameUrl } from '../state/challengeLink'
 import { drawRecapCard, type CardTint, type RecapCard } from './recapCard'
 import { drawResultCard, type ResultCard } from './resultCard'
 import { TROPHY_TINTS } from './TrophyIcon'
@@ -82,7 +82,7 @@ export interface ChallengeMessage {
  * played, the link while it runs. The first ask opens the challenge to the link.
  */
 export async function challengeMessage(t: Messages, detail: ChallengeDetail): Promise<ChallengeMessage | 'closed' | 'failed'> {
-  // Once over, its link leads nowhere: the result goes alone.
+  // Once over, its link leads nowhere: the result goes with the game's page.
   const code = detail.finished ? null : (detail.code ?? (await shareChallenge(detail.id)))
   if (!code && !detail.finished) return 'closed'
   const link = code ? linkOf(code, detail) : null
@@ -94,7 +94,7 @@ export async function challengeMessage(t: Messages, detail: ChallengeDetail): Pr
   const points = formatNumber(t, standing.score)
   return {
     // Fini, le défi ne s'invite plus : son bilan pousse à lancer le sien.
-    text: link ? t.openChallenge.message(points, link) : t.openChallenge.messageOver(t.openChallenge.card.rank(index + 1, standings.length), points),
+    text: link ? t.openChallenge.message(points, link) : t.openChallenge.messageOver(t.openChallenge.card.rank(index + 1, standings.length), points, gameUrl(host.challengeLinks !== undefined)),
     link,
     mine: { score: standing.score, rank: index + 1, of: standings.length, words: standing.words },
   }
@@ -193,7 +193,7 @@ export function copyText(text: string): Promise<ShareFeedback> {
 
 const RARE: readonly RarityTier[] = ['rare', 'très rare']
 
-/** A run of one's own, its card and a line inviting to beat it; no link to any challenge. */
+/** A run of one's own, its card and a line inviting to beat it, with the game's page. */
 export async function shareRunResult(t: Messages, run: Run, record: boolean): Promise<ShareFeedback> {
   const rarest = [...run.found]
     .filter((found) => !found.approximate && RARE.includes(found.tier))
@@ -206,5 +206,5 @@ export async function shareRunResult(t: Messages, run: Run, record: boolean): Pr
     rarest ? t.openChallenge.card.rare(rarest.display) : null,
     t.openChallenge.card.call,
   )
-  return send(t.openChallenge.messageRun(formatNumber(t, run.score)), card, t.openChallenge.shareResult)
+  return send(t.openChallenge.messageRun(formatNumber(t, run.score), gameUrl(host.challengeLinks !== undefined)), card, t.openChallenge.shareResult)
 }

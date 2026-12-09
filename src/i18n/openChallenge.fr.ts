@@ -40,8 +40,8 @@ export const openChallengeFr = {
   shareFailed: 'Le partage n’a pas pu s’ouvrir.',
   message: (points: string, link: string) => `J’ai fait ${points} pts à Lettre Minute. Tu fais mieux en 60 secondes ? ${link}`,
   messageFresh: (link: string) => `Je te défie à Lettre Minute : une lettre, une catégorie, 60 secondes. ${link}`,
-  messageRun: (points: string) => `${points} pts à Lettre Minute. Une lettre, une catégorie, 60 secondes : tu fais mieux ?`,
-  messageOver: (place: string, points: string) => `Défi terminé : ${place} avec ${points} pts à Lettre Minute. Lance le tien : une lettre, une catégorie, 60 secondes.`,
+  messageRun: (points: string, link: string | null) => `${points} pts à Lettre Minute. Une lettre, une catégorie, 60 secondes : tu fais mieux ?${link ? ` ${link}` : ''}`,
+  messageOver: (place: string, points: string, link: string | null) => `Défi terminé : ${place} avec ${points} pts à Lettre Minute. Lance le tien : une lettre, une catégorie, 60 secondes.${link ? ` ${link}` : ''}`,
   arrivals: (count: number, ago: string) => `${count} ${plural(count, 'joueur', 'joueurs')} · dernier ${ago}`,
   ago: (minutes: number) =>
     minutes < 1 ? 'à l’instant' : minutes < 60 ? `il y a ${minutes} min` : `il y a ${Math.floor(minutes / 60)} h`,

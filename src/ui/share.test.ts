@@ -5,7 +5,7 @@ import { settleChallenge } from '../domain/challenge'
 import { formatNumber } from '../i18n'
 import { fr } from '../i18n/fr'
 import type { ChallengeDetail, ChallengePlayer } from '../lib/cloud'
-import { challengeUrl } from '../state/challengeLink'
+import { challengeUrl, gameUrl } from '../state/challengeLink'
 
 const mocks = vi.hoisted(() => ({
   host: {} as { challengeLinks?: { link(code: string): string | null } },
@@ -123,7 +123,7 @@ describe('shareChallengeLink', () => {
   it('shares a finished challenge as the card of its result, calling for a challenge of one’s own, without its link', async () => {
     await shareChallengeLink(fr, detail({ finished: true }), false)
     expect(mocks.shareChallenge).not.toHaveBeenCalled()
-    const text = fr.openChallenge.messageOver(fr.openChallenge.card.rank(2, 2), points(MINE))
+    const text = fr.openChallenge.messageOver(fr.openChallenge.card.rank(2, 2), points(MINE), gameUrl(false))
     expect(mocks.shareImage).toHaveBeenCalledWith(PNG, text, fr.openChallenge.shareChallenge)
     expect(mocks.drawRecapCard.mock.calls[0]![0]).toMatchObject({
       lead: fr.openChallenge.card.won('lea', points(settleChallenge(detail().players)[0]!.score)),
@@ -169,7 +169,7 @@ describe('shareRunResult', () => {
     const card = mocks.drawResultCard.mock.calls[0]![0]
     expect(card).toMatchObject({ score: 412, line: fr.openChallenge.card.words(4), brag: fr.openChallenge.card.rare('Ornithorynque') })
     expect(card.tiers).toHaveLength(4)
-    expect(mocks.shareImage).toHaveBeenCalledWith(PNG, fr.openChallenge.messageRun(points(412)), fr.openChallenge.shareResult)
+    expect(mocks.shareImage).toHaveBeenCalledWith(PNG, fr.openChallenge.messageRun(points(412), gameUrl(false)), fr.openChallenge.shareResult)
   })
 
   it('says « record » on a record, and brags of nothing without a rare word', async () => {
