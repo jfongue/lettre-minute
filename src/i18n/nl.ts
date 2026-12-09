@@ -420,6 +420,8 @@ export const nl: Messages = {
     empty: 'Nog geen voorstellen. Tijdens het spel stel je een onbekend woord met één tik voor.',
     added: 'Toegevoegd dankzij jou',
     noneAdded: 'Nog geen: een woord komt erin zodra twee tot zeven moderators het hebben goedgekeurd.',
+    /** Sous un mot entré : combien de parties l’ont joué depuis. */
+    plays: (count: number) => (count === 0 ? 'nog niet gespeeld' : count === 1 ? 'één keer gespeeld' : `${count} keer gespeeld`),
     more: (count: number) => `Meer tonen (${count})`,
     less: 'Minder tonen',
     fresh: 'nieuw',
