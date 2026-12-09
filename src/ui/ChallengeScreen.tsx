@@ -340,61 +340,65 @@ export function ChallengeBoard({ detail, onChanged, onOpenFinal, onPlay, sharing
   const sharable = open && !detail.finished
 
   return (
-    <>
-      <section className="panel challenge-board">
-        <LeadLine detail={detail} standings={standings} />
-        {arrival && (
-          <p className="challenge-arrival" role="status">
-            {arrival}
-          </p>
-        )}
-        {standings.length > 0 && <Standings detail={detail} standings={standings} fresh={fresh} />}
-        <Waiting detail={detail} />
-        {standings.length > 1 && <p className="note">{t.challenge.rules}</p>}
-      </section>
-      {guestPending && <GuestScore />}
-      {onOpenFinal && (
-        <button type="button" className="btn btn--blue btn--block" onClick={onOpenFinal}>
-          {t.challenge.overPop.open}
-        </button>
-      )}
-      {mine && <MyWords detail={detail} standing={mine} />}
-      {(toPlay || sharable) && (
-        <div className={`challenge-foot${toPlay ? '' : ' challenge-foot--share'}`}>
-          {toPlay && (
-            <button type="button" className="btn btn--play btn--block" onClick={toPlay}>
-              <span>{t.openChallenge.lobby.playMine}</span>
-              <span className="play-glyph" aria-hidden="true">
-                <Shape kind="circle" tint="yellow" />
-                <span className="motion play-triangle">
-                  <Shape kind="triangle" tint="red" />
-                </span>
-              </span>
-            </button>
+    <div className={`challenge-columns${mine ? ' challenge-columns--split' : ''}`}>
+      <div className="challenge-column">
+        <section className="panel challenge-board">
+          <LeadLine detail={detail} standings={standings} />
+          {arrival && (
+            <p className="challenge-arrival" role="status">
+              {arrival}
+            </p>
           )}
-          {sharable &&
-            (toPlay ? (
-              <button type="button" className="btn btn--blue challenge-foot-share" onClick={() => setSheet('more')} aria-label={t.openChallenge.lobby.shareAria}>
-                <ShareGlyph />
+          {standings.length > 0 && <Standings detail={detail} standings={standings} fresh={fresh} />}
+          <Waiting detail={detail} />
+          {standings.length > 1 && <p className="note">{t.challenge.rules}</p>}
+        </section>
+        {guestPending && <GuestScore />}
+        {onOpenFinal && (
+          <button type="button" className="btn btn--blue btn--block" onClick={onOpenFinal}>
+            {t.challenge.overPop.open}
+          </button>
+        )}
+      </div>
+      <div className="challenge-column">
+        {mine && <MyWords detail={detail} standing={mine} />}
+        {(toPlay || sharable) && (
+          <div className={`challenge-foot${toPlay ? '' : ' challenge-foot--share'}`}>
+            {toPlay && (
+              <button type="button" className="btn btn--play btn--block" onClick={toPlay}>
+                <span>{t.openChallenge.lobby.playMine}</span>
+                <span className="play-glyph" aria-hidden="true">
+                  <Shape kind="circle" tint="yellow" />
+                  <span className="motion play-triangle">
+                    <Shape kind="triangle" tint="red" />
+                  </span>
+                </span>
               </button>
-            ) : (
-              <button type="button" className="btn btn--blue btn--block" data-track="challenge-share-link" onClick={() => setSheet('more')}>
-                {mine ? t.openChallenge.shareResult : t.openChallenge.shareLink}
-                <ShareGlyph />
-              </button>
-            ))}
-        </div>
-      )}
-      {sheet !== 'no' && (
-        <ChallengeShare
-          detail={detail}
-          fresh={sheet === 'fresh'}
-          onClose={() => setSheet('no')}
-          onPlay={toPlay}
-          onChanged={onChanged}
-        />
-      )}
-    </>
+            )}
+            {sharable &&
+              (toPlay ? (
+                <button type="button" className="btn btn--blue challenge-foot-share" onClick={() => setSheet('more')} aria-label={t.openChallenge.lobby.shareAria}>
+                  <ShareGlyph />
+                </button>
+              ) : (
+                <button type="button" className="btn btn--blue btn--block" data-track="challenge-share-link" onClick={() => setSheet('more')}>
+                  {mine ? t.openChallenge.shareResult : t.openChallenge.shareLink}
+                  <ShareGlyph />
+                </button>
+              ))}
+          </div>
+        )}
+        {sheet !== 'no' && (
+          <ChallengeShare
+            detail={detail}
+            fresh={sheet === 'fresh'}
+            onClose={() => setSheet('no')}
+            onPlay={toPlay}
+            onChanged={onChanged}
+          />
+        )}
+      </div>
+    </div>
   )
 }
 
@@ -896,8 +900,10 @@ export function ChallengeView({
     onHold?.('no')
     window.scrollTo(0, 0)
   }
+  // Une fois ma partie jouée, un écran large range mes mots à côté du classement.
+  const split = detail !== 'loading' && !!detail && !finished && detail.players.some((player) => player.me && player.playedAt !== null)
   return (
-    <div className="sheet cascade challenge-screen">
+    <div className={`sheet cascade challenge-screen${split ? ' challenge-screen--wide' : ''}`}>
       <div className="subpage-head">
         <button type="button" className="subpage-back" onClick={onBack} aria-label={t.challenge.back}>
           <svg viewBox="0 0 24 24" aria-hidden="true">

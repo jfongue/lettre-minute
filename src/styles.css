@@ -13124,6 +13124,42 @@ ligne, et se referme par une seconde tape. */
   grid-template-columns: minmax(0, 1fr);
 }
 
+/* Le tableau d'un défi : sur un téléphone, une seule colonne, comme si les
+   deux enveloppes n'existaient pas ; sur un écran large, le classement à
+   gauche, mes mots et le bouton de jeu à droite. */
+.challenge-columns,
+.challenge-column {
+  display: contents;
+}
+
+@media (min-width: 900px) {
+  .sheet.challenge-screen--wide {
+    width: min(62rem, 100%);
+  }
+
+  .challenge-columns--split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--step) calc(var(--step) * 1.5);
+  }
+
+  .challenge-columns--split > .challenge-column {
+    display: grid;
+    gap: var(--step);
+    min-width: 0;
+  }
+
+  /* Dans sa colonne, le pied reste collé en bas, sans déborder jusqu'aux
+     bords de l'écran : dans un cadre bas, les mots ne le poussent pas hors
+     de vue. */
+  .challenge-columns--split .challenge-foot {
+    margin-inline: 0;
+    padding-inline: 0;
+    border-top: 0;
+  }
+}
+
 .challenge-foot-share {
   width: 3.6rem;
   padding: 0;
