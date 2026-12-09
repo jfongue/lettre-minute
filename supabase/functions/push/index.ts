@@ -67,9 +67,9 @@ Deno.serve(async (request) => {
             token: row.token,
             title,
             body,
-            data: table ? { kind: row.kind, table } : { kind: row.kind, challenge: row.challenge_id ?? '' },
+            data: table ? { kind: row.kind, table } : row.kind === 'pool' ? { kind: row.kind } : { kind: row.kind, challenge: row.challenge_id ?? '' },
             // A challenge's arrivals fold into one notification: the latest says it all.
-            tag: table ? duelTag(table) : row.kind === 'joined' || row.kind === 'passed' ? `open:${row.challenge_id}` : `${row.kind}:${row.challenge_id}`,
+            tag: table ? duelTag(table) : row.kind === 'pool' ? 'pool' : row.kind === 'joined' || row.kind === 'passed' ? `open:${row.challenge_id}` : `${row.kind}:${row.challenge_id}`,
           })
         }
       } catch {

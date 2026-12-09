@@ -107,5 +107,6 @@ export const rankedPt: RankedMessages = {
   historyPool: 'Adiada',
   historyPlace: (place: number, players: number) => `${place}º de ${players}`,
   historyWaiting: (score: number) => `Sua grade (${score} pontos) espera um adversário.`,
+  historyPlaying: (score: number) => `Alguém está jogando sua grade (${score} pontos) agora…`,
   poolNewsOk: 'Continuar',
 }

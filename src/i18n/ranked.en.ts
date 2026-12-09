@@ -107,5 +107,6 @@ export const rankedEn: RankedMessages = {
   historyPool: 'Delayed',
   historyPlace: (place: number, players: number) => `${place} of ${players}`,
   historyWaiting: (score: number) => `Your grid (${score} points) is waiting for an opponent.`,
+  historyPlaying: (score: number) => `Someone is playing your grid (${score} points) right now…`,
   poolNewsOk: 'Continue',
 }

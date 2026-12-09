@@ -3210,7 +3210,8 @@ export function markPoolSeen(pool: string): Promise<boolean> {
 export type RankedGame =
   | { kind: 'live'; id: string; at: number; place: number; players: number; before: number; after: number; opponents: { player: string; name: string; avatar: AvatarChoice; place: number }[] }
   | ({ kind: 'pool'; id: string } & PoolDuel)
-  | { kind: 'waiting'; id: string; at: number; score: number }
+  /** `playing`: someone took the seat against this grid minutes ago and is on it now (0152). */
+  | { kind: 'waiting'; id: string; at: number; score: number; playing: boolean }
 
 function parseRankedGame(value: unknown): RankedGame | null {
   const row = (value ?? {}) as Record<string, unknown>
@@ -3243,7 +3244,7 @@ function parseRankedGame(value: unknown): RankedGame | null {
       words: ((row.words ?? []) as unknown[]).map(challengeWord),
     }
   }
-  if (row.kind === 'waiting') return { kind: 'waiting', id, at, score: Number(row.score) || 0 }
+  if (row.kind === 'waiting') return { kind: 'waiting', id, at, score: Number(row.score) || 0, playing: row.playing === true }
   return null
 }
 

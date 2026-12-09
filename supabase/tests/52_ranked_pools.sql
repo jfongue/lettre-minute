@@ -231,6 +231,25 @@ select tests.ok(
   (select count(*) from history_q1, jsonb_array_elements(h) g where g->>'kind' = 'waiting') = 1,
   'a grid nobody has played yet waits in the history'
 );
+select tests.ok(
+  (select not (g->>'playing')::boolean from history_q1, jsonb_array_elements(h) g where g->>'kind' = 'waiting'),
+  'and nobody is playing it yet'
+);
+select tests.logout();
+select tests.ok(
+  exists (select 1 from public.push_outbox where player_id = tests.uid('q1') and kind = 'pool' and actor = tests.uid('q2')),
+  'whoever waited on a grid is told once it has been played (0152)'
+);
+insert into public.duel_pool_entries (pool, player, rating, opponent)
+select (select id from pool_q1_other), tests.uid('q6'), 3000, e.id
+  from public.duel_pool_entries e where e.pool = (select id from pool_q1_other) and e.player = tests.uid('q1');
+select tests.login('q1');
+select tests.ok(
+  (select (g->>'playing')::boolean from jsonb_array_elements(public.duel_ranked_history(30)) g where g->>'kind' = 'waiting'),
+  'the history says when someone is playing the grid right now'
+);
+select tests.logout();
+delete from public.duel_pool_entries where pool = (select id from pool_q1_other) and player = tests.uid('q6');
 select tests.login('panon');
 select tests.is(public.duel_ranked_history(30), '[]'::jsonb, 'an anonymous account has no ranked history');
 

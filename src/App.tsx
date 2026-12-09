@@ -634,6 +634,8 @@ setMenuPage(null)
   const [poolAfter, setPoolAfter] = useState<PoolResult | 'sending' | 'failed' | null>(null)
   // Les files que d'autres ont jouées après moi, dont le bilan attend à l'accueil.
   const [poolNews, setPoolNews] = useState<readonly PoolResult[]>([])
+  // Bumped by a `pool` push: the settled game's result is read again at once.
+  const [poolTick, setPoolTick] = useState(0)
   // The host's rooms (CrazyGames): a friend's table the portal launched the
   // game for or brings the player to while it runs, or the portal's « play
   // with friends » that wants a joinable table at once. A guest is first
@@ -1664,7 +1666,7 @@ setStartedAt((at) => at ?? Date.now())
     return () => {
       live = false
     }
-  }, [poolsOn, session.phase])
+  }, [poolsOn, session.phase, poolTick])
 
   // La carte de l'adversaire trouvé se charge dès qu'on entre dans la file.
   const queueActive = queueState.kind === 'searching' || queueState.kind === 'found'
@@ -2069,6 +2071,7 @@ setStartedAt((at) => at ?? Date.now())
         if (data.kind === 'duel_cancel') return clearPushes([duelPushTag(data.table)])
         // Un adversaire trouvé, l'app ouverte : la carte s'affiche déjà, la notification s'efface.
         if (data.kind === 'match') return clearPushes([duelPushTag(data.table)])
+        if (data.kind === 'pool') return setPoolTick((tick) => tick + 1)
         refreshNow.current()
       }),
     [],
@@ -2100,6 +2103,8 @@ setStartedAt((at) => at ?? Date.now())
     }
     // Le retrait d'une invitation : la notification n'a plus rien à dire.
     if (tapped.kind === 'duel_cancel') clearPushes([duelPushTag(tapped.table)])
+    // Its result waits at home, read again in case the app was already there.
+    if (tapped.kind === 'pool') setPoolTick((tick) => tick + 1)
     // L'adversaire trouvé l'app fermée : on revient sur la recherche, qui relit
     // aussitôt sa place et rouvre la carte à accepter.
     if (tapped.kind === 'match') {

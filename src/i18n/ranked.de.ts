@@ -107,5 +107,6 @@ export const rankedDe: RankedMessages = {
   historyPool: 'Zeitversetzt',
   historyPlace: (place: number, players: number) => `Platz ${place} von ${players}`,
   historyWaiting: (score: number) => `Dein Raster (${score} Punkte) wartet auf einen Gegner.`,
+  historyPlaying: (score: number) => `Gerade spielt jemand dein Raster (${score} Punkte)…`,
   poolNewsOk: 'Weiter',
 }

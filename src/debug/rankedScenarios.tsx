@@ -179,7 +179,8 @@ export function fakeRankedHistory(): RankedGame[] {
   const duel = (pair: PoolResult['pairs'][number], at: number): RankedGame => ({ kind: 'pool', ...pair, id: `${pair.player}:${at}`, at })
   const base = poolResult().pairs[0]!
   return [
-    { kind: 'waiting', id: 'w1', at: now - 600, score: 136 },
+    { kind: 'waiting', id: 'w0', at: now - 120, score: 152, playing: true },
+    { kind: 'waiting', id: 'w1', at: now - 600, score: 136, playing: false },
     duel({ ...base, mine: 142, theirs: 90, before: 1084, after: 1102 }, now - 3600),
     duel({ ...base, player: 'selma', name: 'Selma', avatar: SELMA, mine: 120, theirs: 151, before: 1102, after: 1088 }, now - 5400),
     { kind: 'live', id: 'l1', at: now - 86400, place: 1, players: 2, before: 1070, after: 1084, opponents: [{ player: 'ondine', name: 'Ondine', avatar: ONDINE, place: 2 }] },

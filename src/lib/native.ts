@@ -428,6 +428,8 @@ export function openPushSettings(): void {
 export type PushData =
   | { kind: 'invite' | 'recap' | 'joined' | 'passed'; challenge: string }
   | { kind: 'duel' | 'duel_cancel' | 'match'; table: string }
+  /** A delayed ranked game the player waited on was played and settled (0152). */
+  | { kind: 'pool' }
 
 function pushData(data: unknown): PushData | null {
   const row = (data ?? {}) as Record<string, unknown>
@@ -437,6 +439,7 @@ function pushData(data: unknown): PushData | null {
   if ((row.kind === 'duel' || row.kind === 'duel_cancel' || row.kind === 'match') && typeof row.table === 'string') {
     return { kind: row.kind, table: row.table }
   }
+  if (row.kind === 'pool') return { kind: 'pool' }
   return null
 }
 

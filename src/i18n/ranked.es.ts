@@ -107,5 +107,6 @@ export const rankedEs: RankedMessages = {
   historyPool: 'En diferido',
   historyPlace: (place: number, players: number) => `${place}.º de ${players}`,
   historyWaiting: (score: number) => `Tu cuadrícula (${score} puntos) espera a su rival.`,
+  historyPlaying: (score: number) => `Alguien está jugando tu cuadrícula (${score} puntos) ahora mismo…`,
   poolNewsOk: 'Continuar',
 }

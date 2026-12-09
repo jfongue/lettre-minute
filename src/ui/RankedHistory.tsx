@@ -82,8 +82,8 @@ export function RankedHistory({ load = fetchRankedHistory }: { load?: typeof fet
               }
               if (game.kind === 'waiting') {
                 return (
-                  <li key={game.id} className="ranked-history__waiting">
-                    <span className="note">{t.ranked.historyWaiting(game.score)}</span>
+                  <li key={game.id} className={game.playing ? 'ranked-history__waiting ranked-history__waiting--live' : 'ranked-history__waiting'}>
+                    <span className="note">{game.playing ? t.ranked.historyPlaying(game.score) : t.ranked.historyWaiting(game.score)}</span>
                     <span className="ranked-history__meta">{time}</span>
                   </li>
                 )
