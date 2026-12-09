@@ -1099,22 +1099,6 @@ sont donc posées sur la pièce, pas sur la tuile. */
   }
 }
 
-/* Un défi ouvert (0133) : trente lignes repliées, chaque trou dit combien il
-   cache et se déplie d'une touche. */
-.standing-gap {
-  min-height: 2.75rem;
-  padding: 0.55rem 0.5rem;
-  border: 0;
-  border-bottom: 1px dashed var(--rule);
-  background: none;
-  color: var(--ink-soft);
-  font: inherit;
-  font-size: 0.85rem;
-  font-weight: 600;
-  text-align: center;
-  cursor: pointer;
-}
-
 .standing-fresh {
   justify-self: start;
   margin-top: 0.2rem;

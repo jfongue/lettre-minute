@@ -39,8 +39,6 @@ export const openChallengeEn: OpenChallengeMessages = {
   ago: (minutes: number) => (minutes < 1 ? 'just now' : minutes < 60 ? `${minutes} min ago` : `${Math.floor(minutes / 60)} h ago`),
   fresh: 'new',
   hidden: (count: number) => `${count} more`,
-  showAll: (count: number) => `See all ${count}`,
-  showLess: 'Fold',
   anonymous: 'Anonymous',
   you: 'That’s you',
   signIn: 'Sign in to show your name',

@@ -46,8 +46,6 @@ export const openChallengeFr = {
     minutes < 1 ? 'à l’instant' : minutes < 60 ? `il y a ${minutes} min` : `il y a ${Math.floor(minutes / 60)} h`,
   fresh: 'nouveau',
   hidden: (count: number) => `${count} de plus`,
-  showAll: (count: number) => `Voir les ${count}`,
-  showLess: 'Replier',
   anonymous: 'Anonyme',
   you: 'C’est toi',
   signIn: 'Connecte-toi pour afficher ton nom',

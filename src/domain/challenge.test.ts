@@ -3,8 +3,6 @@ import {
   answersTo,
   applyChallengeRun,
   challengeCapacity,
-  foldStandings,
-  friendStandings,
   nextReveal,
   openChallengeNewsDue,
   OPEN_CHALLENGE_MAX_PLAYERS,
@@ -197,39 +195,6 @@ describe('open challenges', () => {
   it('seats thirty when open, eight otherwise', () => {
     expect(challengeCapacity(true)).toBe(OPEN_CHALLENGE_MAX_PLAYERS)
     expect(challengeCapacity(false)).toBe(8)
-  })
-
-  it('shows every standing of a short list', () => {
-    expect(foldStandings(8, 7)).toEqual(Array.from({ length: 8 }, (_, index) => ({ kind: 'row', index })))
-  })
-
-  it('finds the player’s friends among the standings, wherever they stand', () => {
-    const standings = Array.from({ length: 30 }, (_, index) => ({ playerId: `p${index}` }))
-    const friends = friendStandings(standings, new Set(['p22', 'p2', 'stranger']))
-    expect(friends).toEqual([2, 22])
-    const kept = foldStandings(30, 14, friends).flatMap((row) => (row.kind === 'row' ? [row.index] : []))
-    expect(kept).toContain(22)
-    expect(friendStandings(standings, new Set())).toEqual([])
-  })
-
-  it('folds a long list to the top five, the player and their neighbours, and friends', () => {
-    const rows = foldStandings(30, 14, [22])
-    expect(rows).toEqual([
-      ...[0, 1, 2, 3, 4].map((index) => ({ kind: 'row', index })),
-      { kind: 'gap', hidden: 8 },
-      { kind: 'row', index: 13 },
-      { kind: 'row', index: 14 },
-      { kind: 'row', index: 15 },
-      { kind: 'gap', hidden: 6 },
-      { kind: 'row', index: 22 },
-      { kind: 'gap', hidden: 7 },
-    ])
-  })
-
-  it('joins the player to the podium when they stand next to it', () => {
-    const rows = foldStandings(12, 5)
-    expect(rows.filter((row) => row.kind === 'row').map((row) => (row.kind === 'row' ? row.index : -1))).toEqual([0, 1, 2, 3, 4, 5, 6])
-    expect(rows.at(-1)).toEqual({ kind: 'gap', hidden: 5 })
   })
 
   it('lifts the tail of a long reveal at once, then the last five one by one', () => {

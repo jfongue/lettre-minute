@@ -39,8 +39,6 @@ export const openChallengeNl: OpenChallengeMessages = {
   ago: (minutes: number) => (minutes < 1 ? 'zonet' : minutes < 60 ? `${minutes} min geleden` : `${Math.floor(minutes / 60)} u geleden`),
   fresh: 'nieuw',
   hidden: (count: number) => `nog ${count}`,
-  showAll: (count: number) => `Alle ${count} tonen`,
-  showLess: 'Inklappen',
   anonymous: 'Anoniem',
   you: 'Dat ben jij',
   signIn: 'Log in om je naam te tonen',
