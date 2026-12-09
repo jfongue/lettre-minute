@@ -1246,7 +1246,7 @@ latecomer: ['Retardataire', 'Valide un mot dans les 10 dernières secondes : +
     matchOffline: 'Le serveur ne répond pas pour l’instant.',
     challengeCard: 'Défi 24h',
     challengeCardNote: 'La même partie pour tous, à jouer dans la journée.',
-    challengeCardPlayers: '2 à 8 joueurs',
+    challengeCardPlayers: '2 à 30 joueurs',
     offlineTitle: 'La table en ligne ne s’ouvre pas',
     offlineLead: 'Il faut un compte nommé et le serveur pour jouer avec tes amis. Tu peux jouer tout de suite contre les joueurs ordinateur.',
     cutLead: 'Le serveur ne répond plus. On réessaie : tes coups partiront dès qu’il revient.',
