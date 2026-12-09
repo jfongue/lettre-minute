@@ -1850,7 +1850,7 @@ setStartedAt((at) => at ?? Date.now())
     return sharedCategoryIds(ownedCategoryIds(session.profile).filter((id) => shipped.has(id)))
   }, [lang, session.profile])
 
-  /** The form opens on a dealt lineup and powers allowed, when the owner has any. */
+  /** The form opens on a dealt lineup; a challenge never has powers (0150). */
   const openCreate = useCallback(
     (friends: readonly string[] = []) => {
       const seed = Date.now() >>> 0
@@ -1858,7 +1858,6 @@ setStartedAt((at) => at ?? Date.now())
       setCreating({
         busy: false,
         message: null,
-        // Powers off unless the owner turns them on: everyone plays the same bare-handed game by default.
         rules: { categoryIds: challengeLineup(seed, lang), name: '' },
         friends,
       })
