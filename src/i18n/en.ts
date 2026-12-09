@@ -138,6 +138,7 @@ export const en: Messages = {
 
 
   over: {
+    adNotice: 'Quick ad break…',
     timeUp: 'Time’s up',
     points: 'points',
     survived: 'seconds survived',

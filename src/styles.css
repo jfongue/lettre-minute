@@ -13409,3 +13409,22 @@ ligne, et se referme par une seconde tape. */
   color: var(--red);
   font-variant-numeric: tabular-nums;
 }
+
+/* ------------------------------------------------------------ ad notice - */
+
+/* A second's warning before the phone's interstitial, over the recap's foot. */
+.ad-notice {
+  position: fixed;
+  z-index: 60;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom) + 6rem);
+  translate: -50% 0;
+  margin: 0;
+  padding: 0.5rem 1rem;
+  border: var(--line) solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 700;
+  box-shadow: 4px 4px 0 var(--ink);
+  animation: toast 1000ms var(--ease-spring) both;
+}

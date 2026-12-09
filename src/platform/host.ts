@@ -112,8 +112,9 @@ export interface Host {
    * run. `adFree` (Premium, or the `adBreaks` feature closed) keeps the count
    * but never shows the ad: `spared` says one was due. `afterAd` (the recap's
    * rewarded ad just played) skips a due break too: never two ads in a row.
+   * `announce` says an ad is coming, and the ad waits for it to resolve.
    */
-  breakAfterRecap(adFree: boolean, afterAd?: boolean): Promise<AdBreak>
+  breakAfterRecap(adFree: boolean, afterAd?: boolean, announce?: () => Promise<void>): Promise<AdBreak>
   /**
    * The host's midgame ad, asked by the button that leads to gameplay (Play,
    * Play again, a duel's rematch or its way out) and by nothing else; the host

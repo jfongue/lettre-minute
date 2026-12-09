@@ -133,6 +133,7 @@ export const pt: Messages = {
 
 
   over: {
+    adNotice: 'Pequena pausa para anúncio…',
     timeUp: 'Tempo esgotado',
     points: 'pontos',
     survived: 'segundos de sobrevivência',

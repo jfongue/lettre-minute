@@ -14,7 +14,7 @@ const LOAD_AHEAD_RUNS = 2
  */
 let finishedRuns = 0
 let pendingBreak: Promise<AdBreak> | null = null
-function breakAfterRecap(adFree: boolean, afterAd = false): Promise<AdBreak> {
+function breakAfterRecap(adFree: boolean, afterAd = false, announce?: () => Promise<void>): Promise<AdBreak> {
   if (pendingBreak) return pendingBreak
   finishedRuns += 1
   if (!adsSupported()) return Promise.resolve('none')
@@ -27,7 +27,8 @@ function breakAfterRecap(adFree: boolean, afterAd = false): Promise<AdBreak> {
     loadAhead()
     return Promise.resolve('none')
   }
-  const played = playInterstitial().then((result) => {
+  // Told a second ahead, the player is not cut off mid-gesture by the ad.
+  const played = (announce ? announce() : Promise.resolve()).then(playInterstitial).then((result) => {
     pendingBreak = null
     loadAhead()
     return result

@@ -132,6 +132,7 @@ export const nl: Messages = {
 
 
   over: {
+    adNotice: 'Even een reclamepauze…',
     timeUp: 'Tijd is om',
     points: 'punten',
     survived: 'seconden overleefd',

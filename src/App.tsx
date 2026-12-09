@@ -1090,7 +1090,10 @@ setMenuPage(null)
 
   useEffect(() => {
     if (!session.cheer) return
-    tapFeedback()
+    // The rarer the word, the harder the phone knocks: a very rare one knocks twice.
+    const tier = session.cheer.approximate ? 'courant' : session.cheer.tier
+    tapFeedback(tier === 'très rare' || tier === 'rare' ? 'heavy' : tier === 'peu commun' ? 'medium' : 'light')
+    if (tier === 'très rare') setTimeout(() => tapFeedback('heavy'), 140)
     // The combo counts this prompt's finds, this one included: the note climbs with it.
     sound.found(tierSound(session.cheer.tier, session.cheer.approximate), Math.max(0, (session.run?.combo ?? 1) - 1))
     if (session.cheer.boost > 1) sound.power('complication', 0.7)

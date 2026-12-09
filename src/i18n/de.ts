@@ -132,6 +132,7 @@ export const de: Messages = {
 
 
   over: {
+    adNotice: 'Kurze Werbepause…',
     timeUp: 'Zeit ist um',
     points: 'Punkte',
     survived: 'Sekunden überlebt',

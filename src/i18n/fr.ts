@@ -159,6 +159,7 @@ export const fr = {
 
 
   over: {
+    adNotice: 'Petite pause pub…',
     timeUp: 'Temps écoulé',
     points: 'points',
     survived: 'secondes de survie',
