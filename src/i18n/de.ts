@@ -18,6 +18,7 @@ export const de: Messages = {
   loadFailed: 'Das Wörterbuch konnte nicht geladen werden. Versuch es noch einmal.',
 
   home: {
+    haveAccount: 'Schon ein Konto? Anmelden',
     tagline: (seconds) => `Ein Buchstabe · ein Thema · ${seconds} Sekunden`,
     play: 'Spielen',
     multiplayer: 'Mit Freunden spielen',

@@ -24,6 +24,7 @@ export const en: Messages = {
   loadFailed: 'The dictionary could not be loaded. Try again.',
 
   home: {
+    haveAccount: 'Already have an account? Sign in',
     tagline: (seconds) => `One letter · one theme · ${seconds} seconds`,
     play: 'Play',
     multiplayer: 'Play with friends',

@@ -18,6 +18,7 @@ export const nl: Messages = {
   loadFailed: 'Het woordenboek kon niet worden geladen. Probeer het opnieuw.',
 
   home: {
+    haveAccount: 'Al een account? Inloggen',
     tagline: (seconds) => `Eén letter · één thema · ${seconds} seconden`,
     play: 'Spelen',
     multiplayer: 'Spelen met vrienden',

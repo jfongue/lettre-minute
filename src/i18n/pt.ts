@@ -18,6 +18,7 @@ export const pt: Messages = {
   loadFailed: 'Não foi possível carregar o dicionário. Tente de novo.',
 
   home: {
+    haveAccount: 'Já tens conta? Inicia sessão',
     tagline: (seconds) => `Uma letra · um tema · ${seconds} segundos`,
     play: 'Jogar',
     multiplayer: 'Jogar com amigos',

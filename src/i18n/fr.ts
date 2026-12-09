@@ -43,6 +43,7 @@ export const fr = {
   loadFailed: 'Le dictionnaire n’a pas pu être chargé. Réessaie.',
 
   home: {
+    haveAccount: 'Déjà un compte ? Se connecter',
     tagline: (seconds: number) => `Une lettre · un thème · ${seconds} secondes`,
     play: 'Jouer',
     /** Le second appel à l’action de l’accueil : les défis et le duel. */
