@@ -1,10 +1,7 @@
-import { useContext, useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import {
   answersTo,
   awardTrophies,
-  FOLD_ABOVE,
-  friendStandings,
-  foldStandings,
   nextReveal,
   tallyAnswers,
   UNIQUE_WORD_BONUS,
@@ -41,7 +38,7 @@ import { Burst, LetterMark, Shape, TierTag } from './bauhaus'
 import { ChallengeNotice } from './ChallengeHome'
 import { ChallengeShare } from './ChallengeShare'
 import { categoryMotif, onTint } from './motifs'
-import { PlayerActionsContext, PlayerName } from './PlayerSheet'
+import { PlayerName } from './PlayerSheet'
 import { Reactable, useRecapReactions, type RecapReactions } from './Reactions'
 import { ScoreRace } from './ScoreRace'
 import { ShareSoon } from './ShareSoon'
@@ -99,52 +96,16 @@ interface StandingsProps {
   fresh?: ReadonlySet<string>
 }
 
-const NO_FRIENDS: ReadonlySet<string> = new Set()
-
-/** The player's friends, asked only when a list is long enough to fold them away. */
-function useFriendIds(asked: boolean): ReadonlySet<string> {
-  const actions = useContext(PlayerActionsContext)
-  const friends = useFeature('friends')
-  const [ids, setIds] = useState(NO_FRIENDS)
-  useEffect(() => {
-    if (!asked || !friends || !actions.friendIds) return
-    let live = true
-    actions.friendIds().then(
-      (found) => live && setIds(found),
-      () => {},
-    )
-    return () => {
-      live = false
-    }
-  }, [asked, friends, actions])
-  return ids
-}
-
 function Standings({ detail, standings, revealed = standings.length, crown = false, lift = false, fresh }: StandingsProps) {
   const t = useT()
   const { onSignIn } = useOpenChallenge()
-  const [unfolded, setUnfolded] = useState(false)
-  const friendIds = useFriendIds(standings.length > FOLD_ABOVE)
   const player = playerOf(detail)
   const veiled = standings.length - revealed
-  const mine = standings.findIndex((standing) => player(standing.playerId)?.me)
-  const rows = unfolded
-    ? standings.map((_, index) => ({ kind: 'row' as const, index }))
-    : foldStandings(standings.length, mine, friendStandings(standings, friendIds))
   const toMyWords = () => document.getElementById(MY_WORDS_ID)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   return (
     <div className="standings">
       {veiled === 1 && standings.length > 1 && <p className="standings-drumroll">{t.challenge.drumroll}</p>}
-      {rows.map((row, at) => {
-        if (row.kind === 'gap') {
-          return (
-            <button key={`gap-${at}`} type="button" className="standing-gap" onClick={() => setUnfolded(true)}>
-              {t.openChallenge.hidden(row.hidden)}
-            </button>
-          )
-        }
-        const index = row.index
-        const standing = standings[index]!
+      {standings.map((standing, index) => {
         const who = player(standing.playerId)
         const hidden = index < veiled
         const anonymous = who?.anonymous === true
@@ -187,11 +148,6 @@ function Standings({ detail, standings, revealed = standings.length, crown = fal
           </div>
         )
       })}
-      {unfolded && standings.length > FOLD_ABOVE && (
-        <button type="button" className="standing-gap" onClick={() => setUnfolded(false)}>
-          {t.openChallenge.showLess}
-        </button>
-      )}
     </div>
   )
 }
@@ -341,61 +297,65 @@ export function ChallengeBoard({ detail, onChanged, onOpenFinal, onPlay, sharing
   const sharable = open && !detail.finished
 
   return (
-    <>
-      <section className="panel challenge-board">
-        <LeadLine detail={detail} standings={standings} />
-        {arrival && (
-          <p className="challenge-arrival" role="status">
-            {arrival}
-          </p>
-        )}
-        {standings.length > 0 && <Standings detail={detail} standings={standings} fresh={fresh} />}
-        <Waiting detail={detail} />
-        {standings.length > 1 && <p className="note">{t.challenge.rules}</p>}
-      </section>
-      {guestPending && <GuestScore />}
-      {onOpenFinal && (
-        <button type="button" className="btn btn--blue btn--block" onClick={onOpenFinal}>
-          {t.challenge.overPop.open}
-        </button>
-      )}
-      {mine && <MyWords detail={detail} standing={mine} />}
-      {(toPlay || sharable) && (
-        <div className={`challenge-foot${toPlay ? '' : ' challenge-foot--share'}`}>
-          {toPlay && (
-            <button type="button" className="btn btn--play btn--block" onClick={toPlay}>
-              <span>{t.openChallenge.lobby.playMine}</span>
-              <span className="play-glyph" aria-hidden="true">
-                <Shape kind="circle" tint="yellow" />
-                <span className="motion play-triangle">
-                  <Shape kind="triangle" tint="red" />
-                </span>
-              </span>
-            </button>
+    <div className={`challenge-columns${mine ? ' challenge-columns--split' : ''}`}>
+      <div className="challenge-column">
+        <section className="panel challenge-board">
+          <LeadLine detail={detail} standings={standings} />
+          {arrival && (
+            <p className="challenge-arrival" role="status">
+              {arrival}
+            </p>
           )}
-          {sharable &&
-            (toPlay ? (
-              <button type="button" className="btn btn--blue challenge-foot-share" onClick={() => setSheet('more')} aria-label={t.openChallenge.lobby.shareAria}>
-                <ShareGlyph />
+          {standings.length > 0 && <Standings detail={detail} standings={standings} fresh={fresh} />}
+          <Waiting detail={detail} />
+          {standings.length > 1 && <p className="note">{t.challenge.rules}</p>}
+        </section>
+        {guestPending && <GuestScore />}
+        {onOpenFinal && (
+          <button type="button" className="btn btn--blue btn--block" onClick={onOpenFinal}>
+            {t.challenge.overPop.open}
+          </button>
+        )}
+      </div>
+      <div className="challenge-column">
+        {mine && <MyWords detail={detail} standing={mine} />}
+        {(toPlay || sharable) && (
+          <div className={`challenge-foot${toPlay ? '' : ' challenge-foot--share'}`}>
+            {toPlay && (
+              <button type="button" className="btn btn--play btn--block" onClick={toPlay}>
+                <span>{t.openChallenge.lobby.playMine}</span>
+                <span className="play-glyph" aria-hidden="true">
+                  <Shape kind="circle" tint="yellow" />
+                  <span className="motion play-triangle">
+                    <Shape kind="triangle" tint="red" />
+                  </span>
+                </span>
               </button>
-            ) : (
-              <button type="button" className="btn btn--blue btn--block" data-track="challenge-share-link" onClick={() => setSheet('more')}>
-                {mine ? t.openChallenge.shareResult : t.openChallenge.shareLink}
-                <ShareGlyph />
-              </button>
-            ))}
-        </div>
-      )}
-      {sheet !== 'no' && (
-        <ChallengeShare
-          detail={detail}
-          fresh={sheet === 'fresh'}
-          onClose={() => setSheet('no')}
-          onPlay={toPlay}
-          onChanged={onChanged}
-        />
-      )}
-    </>
+            )}
+            {sharable &&
+              (toPlay ? (
+                <button type="button" className="btn btn--blue challenge-foot-share" onClick={() => setSheet('more')} aria-label={t.openChallenge.lobby.shareAria}>
+                  <ShareGlyph />
+                </button>
+              ) : (
+                <button type="button" className="btn btn--blue btn--block" data-track="challenge-share-link" onClick={() => setSheet('more')}>
+                  {t.openChallenge.shareChallenge}
+                  <ShareGlyph />
+                </button>
+              ))}
+          </div>
+        )}
+        {sheet !== 'no' && (
+          <ChallengeShare
+            detail={detail}
+            fresh={sheet === 'fresh'}
+            onClose={() => setSheet('no')}
+            onPlay={toPlay}
+            onChanged={onChanged}
+          />
+        )}
+      </div>
+    </div>
   )
 }
 
@@ -435,7 +395,8 @@ function LeadLine({ detail, standings }: { detail: ChallengeDetail; standings: r
 function Waiting({ detail }: { detail: ChallengeDetail }) {
   const t = useT()
   if (detail.finished) return null
-  const { shown, hidden } = waitingSeats(detail.players)
+  // Toutes les places qui attendent, comme tout le classement : rien ne se replie.
+  const { shown, hidden } = waitingSeats(detail.players, Infinity)
   if (shown.length === 0) return null
   return (
     <div className="standings challenge-waiting-seats">
@@ -746,7 +707,7 @@ function useShareNote(): [string | null, (feedback: ShareFeedback) => void] {
   ]
 }
 
-/** Once over, the result alone: the link of a finished challenge leads nowhere. */
+/** Once over, the card of the result, calling for a challenge of one's own: the link of a finished challenge leads nowhere. */
 function ShareRecap({ detail }: { detail: ChallengeDetail }) {
   const t = useT()
   const open = useFeature('challenges') && !host.challengeLinksOff
@@ -770,7 +731,7 @@ function ShareRecap({ detail }: { detail: ChallengeDetail }) {
           setBusy(false)
         }}
       >
-        {busy ? t.openChallenge.sharing : t.openChallenge.shareResult}
+        {busy ? t.openChallenge.sharing : t.openChallenge.shareChallenge}
         <ShareCheer cheer={cheer} />
       </button>
       {note && <p className="note">{note}</p>}
@@ -897,8 +858,10 @@ export function ChallengeView({
     onHold?.('no')
     window.scrollTo(0, 0)
   }
+  // Une fois ma partie jouée, un écran large range mes mots à côté du classement.
+  const split = detail !== 'loading' && !!detail && !finished && detail.players.some((player) => player.me && player.playedAt !== null)
   return (
-    <div className="sheet cascade challenge-screen">
+    <div className={`sheet cascade challenge-screen${split ? ' challenge-screen--wide' : ''}`}>
       <div className="subpage-head">
         <button type="button" className="subpage-back" onClick={onBack} aria-label={t.challenge.back}>
           <svg viewBox="0 0 24 24" aria-hidden="true">

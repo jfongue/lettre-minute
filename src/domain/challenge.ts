@@ -316,40 +316,8 @@ export function applyChallengeRun(profile: Profile, outcome: RunOutcome): Profil
   }
 }
 
-/** Up to this many standings, the list shows them all. */
+/** Past this many players, the score race names only some of them. */
 export const FOLD_ABOVE = 8
-/** The podium and two more always show in a folded list. */
-export const FOLDED_TOP = 5
-
-export type StandingRow = { kind: 'row'; index: number } | { kind: 'gap'; hidden: number }
-
-/**
- * A long list of standings, folded to what a player reads: the top five, the
- * player with one neighbour on each side, and their friends; each run of
- * standings left out becomes one gap that says how many. `me` is the player's
- * index, or -1 when they have not played.
- */
-export function foldStandings(count: number, me: number, friends: readonly number[] = []): StandingRow[] {
-  if (count <= FOLD_ABOVE) return Array.from({ length: count }, (_, index) => ({ kind: 'row', index }))
-  const kept = new Set<number>()
-  for (let index = 0; index < Math.min(FOLDED_TOP, count); index++) kept.add(index)
-  if (me >= 0) for (const index of [me - 1, me, me + 1]) if (index >= 0 && index < count) kept.add(index)
-  for (const index of friends) if (index >= 0 && index < count) kept.add(index)
-  const rows: StandingRow[] = []
-  let hidden = 0
-  for (let index = 0; index < count; index++) {
-    if (!kept.has(index)) {
-      hidden++
-      continue
-    }
-    if (hidden > 0) rows.push({ kind: 'gap', hidden })
-    hidden = 0
-    rows.push({ kind: 'row', index })
-  }
-  if (hidden > 0) rows.push({ kind: 'gap', hidden })
-  return rows
-}
-
 /** A seat whose run is not in yet, as the lobby reads it. */
 export interface WaitingSeat {
   playerId: string
@@ -378,11 +346,6 @@ export function waitingSeats<S extends WaitingSeat>(seats: readonly S[], max = W
   return { shown: waiting.slice(0, kept), hidden: Math.max(0, waiting.length - kept) }
 }
 
-/** Where the player's friends stand, for `foldStandings` to keep them in sight. */
-export function friendStandings(standings: readonly { playerId: string }[], friends: ReadonlySet<string>): number[] {
-  return standings.flatMap((standing, index) => (friends.has(standing.playerId) ? [index] : []))
-}
-
 /** The standings the reveal lifts one at a time, the winner's last: the rest lift together first. */
 export const REVEALED_ONE_BY_ONE = 5
 
@@ -394,8 +357,11 @@ export function nextReveal(shown: number, count: number): number {
   return shown < count - REVEALED_ONE_BY_ONE ? count - REVEALED_ONE_BY_ONE : shown + 1
 }
 
+/** The leaders a crowded score race draws in colour. */
+export const RACED_LEADERS = 5
+
 /** The players a race draws in colour: the leaders and the player; the others are drawn faint. */
-export function racedPlayers(standings: readonly Standing[], me: string | null, limit = FOLDED_TOP): Set<string> {
+export function racedPlayers(standings: readonly Standing[], me: string | null, limit = RACED_LEADERS): Set<string> {
   const raced = new Set(standings.slice(0, limit).map((standing) => standing.playerId))
   if (me) raced.add(me)
   return raced

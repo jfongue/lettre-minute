@@ -805,6 +805,8 @@ export interface Submission {
   locked: boolean
   /** Accepted since the player last opened « Mes demandes ». */
   fresh: boolean
+  /** How many times an accepted word has been played since; 0 otherwise, or from a server without 0149. */
+  plays: number
 }
 
 /** The language a scoped value was written in, and the value itself. */
@@ -829,6 +831,7 @@ export function fetchMySubmissions(): Promise<Submission[] | null> {
         at: Date.parse(row.created_at as string) || 0,
         locked: row.locked === true,
         fresh: row.fresh === true,
+        plays: Number(row.plays) || 0,
       }
     })
   }, null)

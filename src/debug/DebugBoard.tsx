@@ -192,6 +192,7 @@ const LONG_NEWS: Submission[] = (
     at: 0,
     locked: true,
     fresh: true,
+    plays: index * 3,
   })),
 )
 
@@ -1138,7 +1139,7 @@ function PastScenario({ back }: { back(): void }) {
 
 /** A request as the server would hand it back, for the scenarios that show one. */
 function submission(id: string, categoryId: string, display: string, status: SubmissionStatus, locked = false): Submission {
-  return { id, lang: 'fr', categoryId, display, status, at: 0, locked, fresh: false }
+  return { id, lang: 'fr', categoryId, display, status, at: 0, locked, fresh: false, plays: status === 'accepted' ? 7 : 0 }
 }
 
 /** The real end screen, its picks applied to a copy of the profile the way the session would. */
@@ -1434,11 +1435,11 @@ function GuardedRequestsScenario({
   const hour = 3_600_000
   const now = Date.now()
   const requests: Submission[] = [
-    { id: 'r1', lang: 'fr', categoryId: 'animaux', display: 'Ornithorynque', status: 'accepted', at: now - 30 * hour, locked: true, fresh: true },
-    { id: 'r2', lang: 'fr', categoryId: 'pays', display: 'Kiribati', status: 'accepted', at: now - 90 * hour, locked: true, fresh: false },
-    { id: 'r3', lang: 'fr', categoryId: 'fruits-legumes', display: 'Pomme d’amour', status: 'pending', at: now - 2 * hour, locked: false, fresh: false },
-    { id: 'r4', lang: 'fr', categoryId: 'objets', display: 'Trombone géant', status: 'pending', at: now - 5 * hour, locked: true, fresh: false },
-    { id: 'r5', lang: 'fr', categoryId: 'couleurs', display: 'Bleu fluo', status: 'rejected', at: now - 200 * hour, locked: true, fresh: false },
+    { id: 'r1', lang: 'fr', categoryId: 'animaux', display: 'Ornithorynque', status: 'accepted', at: now - 30 * hour, locked: true, fresh: true, plays: 0 },
+    { id: 'r2', lang: 'fr', categoryId: 'pays', display: 'Kiribati', status: 'accepted', at: now - 90 * hour, locked: true, fresh: false, plays: 42 },
+    { id: 'r3', lang: 'fr', categoryId: 'fruits-legumes', display: 'Pomme d’amour', status: 'pending', at: now - 2 * hour, locked: false, fresh: false, plays: 0 },
+    { id: 'r4', lang: 'fr', categoryId: 'objets', display: 'Trombone géant', status: 'pending', at: now - 5 * hour, locked: true, fresh: false, plays: 0 },
+    { id: 'r5', lang: 'fr', categoryId: 'couleurs', display: 'Bleu fluo', status: 'rejected', at: now - 200 * hour, locked: true, fresh: false, plays: 0 },
   ]
   const [waiting, setWaiting] = useState(rewards)
   const [shown, setShown] = useState<ModerationRewards | null>(null)
@@ -2641,8 +2642,8 @@ const SCENARIOS: readonly Scenario[] = [
     render: (back) => (
       <WordsNewsPop
         words={[
-          { id: 'a', lang: 'fr', categoryId: 'animaux', display: 'axolotl', status: 'accepted', at: 0, locked: true, fresh: true },
-          { id: 'b', lang: 'fr', categoryId: 'pays', display: 'tuvalu', status: 'accepted', at: 0, locked: true, fresh: true },
+          { id: 'a', lang: 'fr', categoryId: 'animaux', display: 'axolotl', status: 'accepted', at: 0, locked: true, fresh: true, plays: 3 },
+          { id: 'b', lang: 'fr', categoryId: 'pays', display: 'tuvalu', status: 'accepted', at: 0, locked: true, fresh: true, plays: 1 },
         ]}
         onClose={back}
         onOpen={back}
@@ -2659,8 +2660,8 @@ const SCENARIOS: readonly Scenario[] = [
       <WordsNewsPop
         reveal
         words={[
-          { id: 'a', lang: 'fr', categoryId: 'animaux', display: 'axolotl', status: 'accepted', at: 0, locked: true, fresh: true },
-          { id: 'b', lang: 'fr', categoryId: 'pays', display: 'tuvalu', status: 'accepted', at: 0, locked: true, fresh: true },
+          { id: 'a', lang: 'fr', categoryId: 'animaux', display: 'axolotl', status: 'accepted', at: 0, locked: true, fresh: true, plays: 3 },
+          { id: 'b', lang: 'fr', categoryId: 'pays', display: 'tuvalu', status: 'accepted', at: 0, locked: true, fresh: true, plays: 1 },
         ]}
         onClose={back}
         onOpen={back}
@@ -3683,7 +3684,7 @@ const SCENARIOS: readonly Scenario[] = [
     id: 'requests-player',
     group: 'Modération',
     title: 'Mes demandes : joueur',
-    how: 'Un joueur qui n’est pas modérateur : ses propositions seules',
+    how: 'Un joueur qui n’est pas modérateur : ses propositions seules, chaque mot entré avec le nombre de parties qui l’ont joué depuis',
     phase: 'home',
     render: () => <GuardedRequestsScenario status={{ ...GUARDED_STATUS, moderator: false, super: false, score: null, judged: 0, profiles: 0 }} />,
   },

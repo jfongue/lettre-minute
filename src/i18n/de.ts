@@ -419,6 +419,8 @@ export const de: Messages = {
     empty: 'Noch keine Vorschläge. Im Spiel schlägst du ein unbekanntes Wort mit einem Tippen vor.',
     added: 'Dank dir aufgenommen',
     noneAdded: 'Noch keins: Ein Wort kommt hinein, sobald zwei bis sieben Moderatoren es bestätigt haben.',
+    /** Sous un mot entré : combien de parties l’ont joué depuis. */
+    plays: (count: number) => (count === 0 ? 'noch nicht gespielt' : count === 1 ? 'einmal gespielt' : `${count}-mal gespielt`),
     more: (count: number) => `Mehr zeigen (${count})`,
     less: 'Weniger anzeigen',
     fresh: 'neu',

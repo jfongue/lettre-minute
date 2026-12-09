@@ -425,6 +425,8 @@ export const en: Messages = {
     empty: 'No requests yet. During a game, a word the dictionary does not know can be proposed with one tap.',
     added: 'Added thanks to you',
     noneAdded: 'None yet: a word gets in once two to seven moderators have approved it.',
+    /** Sous un mot entré : combien de parties l’ont joué depuis. */
+    plays: (count: number) => (count === 0 ? 'not played yet' : count === 1 ? 'played once' : `played ${count} times`),
     more: (count: number) => `Show more (${count})`,
     less: 'Show less',
     fresh: 'new',

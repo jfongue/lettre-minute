@@ -457,6 +457,8 @@ hostSignIn: 'Les amis passent par ton compte : connecte-toi pour retrouver les
     empty: 'Aucune demande pour l’instant. En partie, un mot inconnu du dictionnaire se propose d’une touche.',
     added: 'Ajoutés grâce à toi',
     noneAdded: 'Aucun encore : un mot entre quand deux à sept modérateurs l’ont validé.',
+    /** Sous un mot entré : combien de parties l’ont joué depuis. */
+    plays: (count: number): string => (count === 0 ? 'pas encore joué' : count === 1 ? 'joué une fois' : `joué ${count} fois`),
     /** « Ajoutés grâce à toi » se replie sur ses dix derniers. */
     more: (count: number) => `Voir plus (${count})`,
     less: 'Voir moins',

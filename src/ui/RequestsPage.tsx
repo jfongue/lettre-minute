@@ -275,7 +275,12 @@ export function RequestsPage({
             <>
               <ul className="requests requests--added">
                 {added.map((entry) => (
-                  <RequestRow key={entry.key} entry={entry} fresh={fresh.has(entry.key)} />
+                  <RequestRow
+                    key={entry.key}
+                    entry={entry}
+                    fresh={fresh.has(entry.key)}
+                    note={entry.source === 'server' ? t.requests.plays(entry.submission.plays) : undefined}
+                  />
                 ))}
               </ul>
               {accepted.length > ADDED_SHOWN && (
