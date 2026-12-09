@@ -741,12 +741,12 @@ propre téléphone.
   jeton `--watch-veil`).
   L'écart d'Elo accepté s'élargit avec l'attente (`duel_rating_window`, ouvert
   à 30 s), l'attente estimée sort de `duel_queue_log`. Personne en face dix
-  secondes après l'attente annoncée (`botMatchAfter`) : l'app lance une vraie
-  partie locale contre « Bot », réglé sur l'Elo du joueur (`botLevel`,
-  `LEVEL_BOT_ID`) — et seulement depuis l'écran de recherche. Pendant les tests,
-  elle compte au classement (`duel_report_bot`, issue rapportée par le client,
-  une par minute) : la fonctionnalité `rankedBots` la referme, côté serveur
-  aussi, une fois l'app et CrazyGames livrées. La file vit dans
+  secondes après l'attente annoncée (`botMatchAfter`, dont les clés
+  `ranked.bot*` gardent le nom) : la recherche propose la file en différé.
+  **Il n'y a plus de bot de niveau** (décembre 2026) : ni partie locale contre
+  « Bot » en classé, ni repli sur lui quand le serveur se tait — la recherche
+  reprend. `duel_report_bot` et la fonctionnalité `rankedBots` ne restent que
+  pour les versions d'avant qui le lancent encore. La file vit dans
   `src/App.tsx` (`useDuelQueue`, `src/state/duelQueue.ts`), pas dans son
   écran : elle continue à l'accueil (`QueuePill`) et derrière la table des
   joueurs ordinateur, se met en veille hors de l'accueil (`busy`), et toute
@@ -773,21 +773,27 @@ propre téléphone.
   rang (`standing`, `LeagueChip`) — Bronze III à Diamant I, et « Maître
   n° 1 à 10 » pour le top 10 du classement. Jamais de joueur ordinateur ni de
   table d'amis classés.
-- **Les files classées en différé remplacent le bot de niveau** (0130,
-  `src/domain/pool.ts`, fonctionnalité `rankedPools`) : à l'heure où le bot
-  partait, la recherche propose un bouton — rien ne part tout seul. Une file
-  est une graine du catalogue partagé, jouée en partie solo de 60 s sans
-  pouvoir, par des joueurs dont l'Elo est près de celui de son ouvreur ;
-  chacun court contre les parties déjà jouées (`rivals`, comme un défi).
-  Chaque partie qui arrive se règle **par paires, une fois pour toutes**,
-  contre chaque partie déjà là : un mot que l'autre n'a pas vaut ×1,25, et
-  l'Elo du duel bouge de `K × (résultat − attendu) / n`, `n` les adversaires
-  rencontrés à l'arrivée. `pool.ts` est le double de `duel_pool_pair_scores`
-  et `duel_pool_deltas` (`pool.test.ts` et `supabase/tests/52_ranked_pools.sql`
-  tiennent les mêmes cas). Seul l'arrivant compte une partie ; une place pas
-  jouée en cinq minutes se règle à 0 point. Le premier d'une file retrouve son
-  bilan à l'accueil (`poolNews`). Sans réponse du serveur, le bot de niveau
-  revient, sans enjeu (`casual`).
+- **Les files classées en différé remplacent le bot de niveau** (0130, 0148,
+  `src/domain/pool.ts`, fonctionnalité `rankedPools`, ouverte à tous) : à
+  l'heure où le bot partait, la recherche propose un bouton — rien ne part
+  tout seul. Une file est une graine du catalogue partagé, jouée en partie
+  solo de 60 s sans pouvoir. **Elle ne garde que ses quatre dernières parties
+  jouées** (`duel_pool_kept`) : chaque arrivant court contre elles (`rivals`,
+  comme un défi) et s'y règle **par paires, une fois pour toutes** — un mot
+  que l'autre n'a pas vaut ×1,25, et l'Elo du duel bouge de
+  `K × (résultat − attendu) / n` pour l'arrivant comme pour chacun des quatre,
+  `n` les adversaires rencontrés. Un joueur la rejoue dès que sa partie en
+  est sortie, quatre parties plus tard : places et paires se désignent donc
+  par la partie (`duel_pool_entries.id`), jamais par le joueur. Sa cote est
+  la moyenne des quatre (la cote de chacun à sa place prise) et glisse avec
+  ceux qui la jouent ; l'écart accepté s'élargit avec le temps depuis sa
+  dernière partie, et vingt-quatre heures sans partie la ferment.
+  `pool.ts` est le double de `duel_pool_pair_scores` et `duel_pool_deltas`
+  (`pool.test.ts` et `supabase/tests/52_ranked_pools.sql` tiennent les mêmes
+  cas). Seul l'arrivant compte une partie ; une place pas jouée en cinq
+  minutes se règle à 0 point et ne reste pas dans la file. Un joueur retrouve
+  à l'accueil le bilan de sa dernière partie de chaque file (`poolNews`).
+  Sans réponse du serveur, la recherche reprend.
 - **Un mot trouvé pendant le tour d'un autre rend du temps** (`echo`,
   `echoWord`) : +1 s au premier de la table, +0,5 s ensuite, trois par joueur
   et par tour ; le mot reste caché à celui qui a la main. C'est une règle du

@@ -1,6 +1,8 @@
 # Files classées asynchrones — remplacer le bot de la file classée
 
-Décisions de Jérémy (2 décembre 2026).
+Décisions de Jérémy (2 décembre 2026), revues le 9 décembre : plus de bot du
+tout, et une file qui glisse sur ses quatre dernières parties (voir « Les
+règles depuis 0148 »).
 
 Aujourd'hui, la file classée du duel (`duel_queue_poll`, 0122) lance une
 partie locale contre « Bot », réglé sur l'Elo du joueur, quand personne n'est
@@ -60,6 +62,21 @@ D (Elo proche de la file 1)    → entre dans la file 1, joue contre A et B
 - **Abandon** : une place prise et pas jouée en 5 minutes est réglée comme une
   partie à 0 point. Un ouvreur qui abandonne ferme sa file.
 - **Plafond** : une partie classée en différé par minute, comme le bot.
+
+## Les règles depuis 0148 (9 décembre 2026)
+
+- Une file **ne garde que ses quatre dernières parties jouées** (pas les
+  abandons). L'arrivant court contre elles et s'y règle ; chacune des quatre
+  bouge aussi, de sa part `/ n`.
+- **Rejouer** : un joueur reprend une file dès que sa dernière partie en est
+  sortie, quatre parties plus tard. Places et paires se désignent par la
+  partie, plus par le joueur.
+- **La cote de la file** est la moyenne des cotes des quatre parties gardées,
+  prises à leur place ; elle glisse donc avec ceux qui la jouent. L'écart
+  accepté s'élargit avec le temps depuis sa dernière partie.
+- **Plus de plafond** de joueurs ni de durée de vie : vingt-quatre heures
+  sans partie ferment une file.
+- **Plus de bot** : sans réponse du serveur, la recherche reprend.
 
 ## Côté serveur — `0130_ranked_pools.sql`
 

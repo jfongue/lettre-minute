@@ -1,5 +1,6 @@
 -- Les files classées en différé (0130) : règlement par paires, Elo du duel,
--- appariement par cote, blocages, places abandonnées.
+-- appariement par cote, blocages, places abandonnées ; la fenêtre des quatre
+-- dernières parties (0148).
 
 select tests.new_user(n) from unnest(array['pa', 'pb', 'pc', 'pd', 'pe', 'pf']) n;
 select tests.new_user('panon', true);
@@ -135,3 +136,88 @@ select tests.login('pf');
 select public.duel_pool_join('fr', 9, array['animaux']);
 select tests.is(tests.pool_pairs((select (j->>'pool')::uuid from pool_a)), 3, 'a place left unplayed is settled as a run of nothing');
 select tests.ok(tests.pool_elo('pe') < 1000, 'and costs its player');
+
+-- ------------------------------------- la fenêtre des quatre parties (0148) --
+
+select tests.logout();
+select tests.new_user(n) from unnest(array['q1', 'q2', 'q3', 'q4', 'q5', 'q6']) n;
+select tests.pool_rating(l, 1200, 30) from unnest(array['q1', 'q2', 'q3', 'q4', 'q5', 'q6']) l;
+
+create function tests.pool_age_played(p_label text) returns void
+language sql security definer set search_path = public as $$
+  update public.duel_pool_entries set played_at = played_at - interval '2 minutes' where player = tests.uid(p_label)
+$$;
+create function tests.pool_entry_pairs(p_pool uuid, p_label text) returns int
+language sql stable security definer set search_path = public as $$
+  select count(*)::int from public.duel_pool_pairs p
+    join public.duel_pool_entries e on e.id = p.second_entry
+   where e.pool = p_pool and e.player = tests.uid(p_label)
+     and e.played_at = (select max(played_at) from public.duel_pool_entries where pool = p_pool and player = tests.uid(p_label))
+$$;
+create function tests.pool_rating_is_mean(p_pool uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select p.rating = (select round(avg(k.rating))::int from public.duel_pool_kept(p_pool) k)
+    from public.duel_pools p where p.id = p_pool
+$$;
+create function tests.pool_go_quiet(p_pool uuid) returns void
+language sql security definer set search_path = public as $$
+  update public.duel_pools set active_at = now() - interval '25 hours' where id = p_pool
+$$;
+create function tests.pool_is_closed(p_pool uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select closed_at is not null from public.duel_pools where id = p_pool
+$$;
+create function tests.pool_set_rating(p_pool uuid, p_rating int) returns void
+language sql security definer set search_path = public as $$
+  update public.duel_pools set rating = p_rating where id = p_pool
+$$;
+
+select tests.login('q1');
+create temp table pool_q as select (public.duel_pool_join('de', 77, array['animaux'])->>'pool')::uuid as id;
+select public.duel_pool_submit((select id from pool_q), 10, '[{"categoryId":"animaux","key":"hund","points":10,"at":4}]');
+select tests.pool_age_played('q1');
+
+select tests.login('q2');
+select public.duel_pool_join('de', 1, array['animaux']);
+select public.duel_pool_submit((select id from pool_q), 20, '[{"categoryId":"animaux","key":"katze","points":20,"at":4}]');
+select tests.login('q3');
+select public.duel_pool_join('de', 1, array['animaux']);
+select public.duel_pool_submit((select id from pool_q), 5, '[{"categoryId":"animaux","key":"hund","points":5,"at":4}]');
+select tests.login('q4');
+select public.duel_pool_join('de', 1, array['animaux']);
+select public.duel_pool_submit((select id from pool_q), 8, '[{"categoryId":"animaux","key":"maus","points":8,"at":4}]');
+
+select tests.login('q1');
+create temp table pool_q1_other as select (public.duel_pool_join('de', 78, array['animaux'])->>'pool')::uuid as id;
+select tests.ok((select id from pool_q1_other) <> (select id from pool_q), 'a player whose run the pool still keeps cannot play it again');
+select public.duel_pool_submit((select id from pool_q1_other), 3, '[]');
+select tests.pool_age_played('q1');
+select tests.pool_set_rating((select id from pool_q1_other), 3000);
+
+select tests.login('q5');
+select tests.is(jsonb_array_length(public.duel_pool_join('de', 1, array['animaux'])->'ghosts'), 4, 'the fifth player races the four kept runs');
+select public.duel_pool_submit((select id from pool_q), 12, '[{"categoryId":"animaux","key":"hund","points":12,"at":4}]');
+select tests.is(tests.pool_entry_pairs((select id from pool_q), 'q5'), 4, 'and is settled against the four');
+
+select tests.login('q6');
+create temp table join_q6 as select public.duel_pool_join('de', 1, array['animaux']) as j;
+select tests.is((select jsonb_array_length(j->'ghosts') from join_q6), 4, 'the pool keeps only its four latest runs');
+select tests.ok(
+  not exists (select 1 from join_q6, jsonb_array_elements(j->'ghosts') g where (g->>'player')::uuid = tests.uid('q1')),
+  'the oldest run has left the pool'
+);
+select public.duel_pool_submit((select id from pool_q), 9, '[{"categoryId":"animaux","key":"maus","points":9,"at":4}]');
+select tests.is(tests.pool_entry_pairs((select id from pool_q), 'q6'), 4, 'the sixth player meets four runs, not five');
+select tests.ok(tests.pool_rating_is_mean((select id from pool_q)), 'the pool''s rating is the mean of its kept runs');
+
+select tests.login('q1');
+select tests.is((public.duel_pool_join('de', 79, array['animaux'])->>'pool')::uuid, (select id from pool_q), 'four runs later the first player plays the pool again');
+create temp table result_q1 as select public.duel_pool_submit((select id from pool_q), 15, '[{"categoryId":"animaux","key":"hund","points":15,"at":4}]') as r;
+select tests.is(tests.pool_entry_pairs((select id from pool_q), 'q1'), 4, 'against the four kept runs of the others');
+select tests.is((select (r->>'score')::int from result_q1), 15, 'and their result is the latest run');
+select tests.is((select jsonb_array_length(r->'pairs') from result_q1), 4, 'with only its own pairs');
+
+select tests.pool_go_quiet((select id from pool_q));
+select tests.login('q2');
+select public.duel_pool_results();
+select tests.ok(tests.pool_is_closed((select id from pool_q)), 'a day without a run closes the pool');
