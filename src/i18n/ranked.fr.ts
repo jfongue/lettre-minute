@@ -39,7 +39,6 @@ export const rankedFr = {
   publicNote: 'Partie amicale, hors classement.',
   ladder: 'Classement du duel',
   meUnranked: 'Joue une partie classée pour entrer au classement.',
-  botSoon: (clock: string) => `Sans adversaire, un bot de ton niveau prend la place dans ${clock}.`,
   myPlace: (place: string) => `Ma place : ${place}`,
   views: { top: 'Top', master: 'Maîtres', me: 'Ma place' },
   viewEmpty: 'Personne dans ce rang pour l’instant.',

@@ -40,8 +40,8 @@ export const FEATURES: readonly FeatureDef[] = [
   // Jouer ensemble
   { id: 'challenges', label: 'Défis 24h entre amis', note: 'La liste de l’accueil, la création, l’écran et le bilan d’un défi', defaults: open },
   { id: 'openChallenge', label: 'Défi ouvert par lien', note: 'Lancer un défi d’un bilan ou sans invité, partager son lien, la carte d’invitation, l’image de résultat ; jusqu’à trente joueurs, anonymes compris', defaults: open },
-  { id: 'rankedBots', label: 'Bot de niveau classé (tests)', note: 'La partie contre le bot que la file lance faute d’adversaire compte au classement ; à fermer une fois l’app et CrazyGames livrées — le serveur la refuse alors aussi', defaults: open },
-  { id: 'rankedPools', label: 'Files classées en différé', note: 'Faute d’adversaire en direct, la file classée propose une partie sur une graine que des joueurs de niveau proche jouent tour à tour ; fermée, le bot de niveau reprend sa place', defaults: supers },
+  { id: 'rankedBots', label: 'Bot de niveau classé (versions d’avant)', note: 'Le bot de niveau n’existe plus ; seules les versions d’avant le lancent encore, et sa partie compte au classement tant que la case est ouverte — le serveur la refuse sinon', defaults: open },
+  { id: 'rankedPools', label: 'Files classées en différé', note: 'Faute d’adversaire en direct, la file classée propose une partie sur une graine que des joueurs de niveau proche jouent tour à tour ; fermée, la recherche attend un adversaire en direct', defaults: open },
   { id: 'realtime', label: 'Duel en temps réel', note: 'La table de duel et ses invitations sonnent par Supabase Realtime ; fermée, elles se relèvent à intervalle comme avant', defaults: open },
   { id: 'duel', label: 'Duel en direct', note: 'Tables de deux à quatre, en ligne, avec les joueurs ordinateur, le matchmaking et les tables publiques', defaults: open },
   { id: 'friends', label: 'Amis', note: 'L’onglet Social, les demandes, la fiche d’un joueur', defaults: open },

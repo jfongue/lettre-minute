@@ -197,23 +197,13 @@ export function rankedNewsDue(runs: number, seen: boolean): boolean {
 }
 
 /**
- * Sans adversaire, la file lance une vraie partie contre un bot de ton niveau
- * dix secondes après l'attente annoncée — 20 s quand rien ne l'annonce —, et
- * jamais après trois minutes.
+ * Sans adversaire, la recherche propose la file en différé dix secondes après
+ * l'attente annoncée — 20 s quand rien ne l'annonce —, et jamais après trois
+ * minutes. Les clés gardent le nom du bot de niveau qu'elle a remplacé.
  */
 export const BOT_MATCH_GRACE = D['ranked.botGrace']
 export function botMatchAfter(estimate: number | null): number {
   return Math.min(TUNING['ranked.botMaxWait'], (estimate ?? TUNING['ranked.botDefaultWait']) + TUNING['ranked.botGrace'])
-}
-
-/**
- * Le bot de la file joue au niveau du joueur : lent et hésitant au bas du
- * Bronze, vif et presque sans faute au Diamant.
- */
-export function botLevel(rating: number): { think: readonly [number, number]; answerChance: number } {
-  const level = Math.max(0, Math.min(1, (rating - 800) / 800))
-  const round = (value: number) => Math.round(value * 100) / 100
-  return { think: [round(6 - level * 4), round(11 - level * 6)], answerChance: round(TUNING['ranked.botAnswerMin'] + level * Math.max(0, TUNING['ranked.botAnswerMax'] - TUNING['ranked.botAnswerMin'])) }
 }
 
 /** L'attente a dépassé l'estimation d'assez pour le dire. */

@@ -34,7 +34,6 @@ export const rankedEn: RankedMessages = {
   publicNote: 'A friendly game, unranked.',
   ladder: 'Duel ladder',
   meUnranked: 'Play a ranked game to join the ladder.',
-  botSoon: (clock: string) => `No opponent? A bot of your level steps in in ${clock}.`,
   myPlace: (place: string) => `My place: ${place}`,
   views: { top: 'Top', master: 'Masters', me: 'My place' },
   viewEmpty: 'Nobody at this rank yet.',

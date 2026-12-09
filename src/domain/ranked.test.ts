@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { botLevel, botMatchAfter, leagueReached, MASTER_STEP, decayedRating, eloDeltas, overdue, ratingWindow, settledRating, stakes, standing, tierOrder, waitHint, RATING_START } from './ranked'
+import { botMatchAfter, leagueReached, MASTER_STEP, decayedRating, eloDeltas, overdue, ratingWindow, settledRating, stakes, standing, tierOrder, waitHint, RATING_START } from './ranked'
 
 describe('l’Elo', () => {
   // Les mêmes cas que supabase/tests/50_ranked_duel.sql : le serveur règle, l'écran annonce.
@@ -82,12 +82,6 @@ describe('la file', () => {
     expect(botMatchAfter(null)).toBe(30)
     expect(botMatchAfter(25)).toBe(35)
     expect(botMatchAfter(600)).toBe(180)
-  })
-
-  it('règle le bot sur le niveau du joueur', () => {
-    expect(botLevel(800)).toEqual({ think: [6, 11], answerChance: 0.55 })
-    expect(botLevel(1600)).toEqual({ think: [2, 5], answerChance: 0.95 })
-    expect(botLevel(1200).answerChance).toBeCloseTo(0.75)
   })
 
   it('dit quand l’attente dépasse nettement l’estimation', () => {

@@ -198,7 +198,7 @@ import { QueuePill } from './ui/QueuePill'
 import { RankedNewsPop } from './ui/RankedNewsPop'
 import { OpenChallengeNewsPop } from './ui/OpenChallengeNewsPop'
 import { AvatarNudgePop } from './ui/AvatarNudgePop'
-import { botMatchAfter, leagueReached, rankedNewsDue, EARLY_START } from './domain/ranked'
+import { leagueReached, rankedNewsDue } from './domain/ranked'
 import type { BoardFamily } from './ui/BoardSwitch'
 import { DuelResumeCard } from './ui/PlayTogether'
 import { applyTuning, runTuning } from './domain/tuning'
@@ -632,8 +632,7 @@ setMenuPage(null)
   // Le duel en direct : l'écran de choix, la table ouverte (neuve ou rejointe),
   // les invitations qui attendent, et ce que la table a dit en renvoyant le joueur.
   const [together, setTogether] = useState(false)
-  // `casual` : la table du bot de niveau lancée faute de file classée en différé (serveur muet) — elle ne compte jamais.
-  const [duelOpen, setDuelOpen] = useState<{ join: string | null; quick?: boolean; local?: boolean; room?: boolean; resume?: boolean; bot?: number; casual?: boolean } | null>(null)
+  const [duelOpen, setDuelOpen] = useState<{ join: string | null; quick?: boolean; local?: boolean; room?: boolean; resume?: boolean } | null>(null)
   // La place prise dans une file classée en différé (0130) : ses fantômes courent pendant la partie.
   const [poolSeat, setPoolSeat] = useState<PoolSeat | null>(null)
   const [poolAfter, setPoolAfter] = useState<PoolResult | 'sending' | 'failed' | null>(null)
@@ -1646,19 +1645,7 @@ setStartedAt((at) => at ?? Date.now())
     setDuelOpen({ join: matchedTable, quick: true })
     resetQueue()
   }, [matchedTable, resetQueue, rememberMultiplayer])
-  // Personne en face : dix secondes après l'attente annoncée, la file laisse la
-  // place à une vraie partie contre un bot de ton niveau — seulement depuis
-  // l'écran de recherche, jamais par-dessus ce que le joueur fait ailleurs.
-  const searchingInfo = queueState.kind === 'searching' ? queueState : null
-  const botDue =
-    matching &&
-    !ladderOpen &&
-    session.phase === 'home' &&
-    !!searchingInfo &&
-    !searchingInfo.offline &&
-    duelQueue.now - searchingInfo.since >= botMatchAfter(searchingInfo.info?.estimate ?? null)
-  const botRating = searchingInfo?.info?.me.rating ?? EARLY_START
-  // Les files en différé remplacent le bot : la recherche propose son bouton, rien ne part tout seul.
+  // Personne en face : la recherche propose la file en différé, rien ne part tout seul.
   const poolsOn = named && on('rankedPools')
   // Au retour à l'accueil, les files que d'autres ont jouées depuis : leur bilan attend en pop-up.
   useEffect(() => {
@@ -1671,12 +1658,6 @@ setStartedAt((at) => at ?? Date.now())
       live = false
     }
   }, [poolsOn, session.phase])
-  useEffect(() => {
-    if (!botDue || poolsOn) return
-    cancelQueue()
-    setMatching(false)
-    setDuelOpen({ join: null, local: true, bot: botRating })
-  }, [botDue, botRating, cancelQueue, poolsOn])
 
   // La carte de l'adversaire trouvé se charge dès qu'on entre dans la file.
   const queueActive = queueState.kind === 'searching' || queueState.kind === 'found'
@@ -1793,7 +1774,7 @@ setStartedAt((at) => at ?? Date.now())
   /**
    * Une partie classée en différé : une place dans une file de mon niveau, ou
    * une file neuve sur une graine et un tirage du catalogue partagé, comme le
-   * défi du moment. Sans réponse du serveur, le bot de niveau, sans enjeu.
+   * défi du moment. Sans réponse du serveur, la recherche reprend.
    */
   const launchPool = useCallback(async () => {
     cancelQueue()
@@ -1802,7 +1783,8 @@ setStartedAt((at) => at ?? Date.now())
     const lineup = [...dealLineup(seed, [...sharedCategoryIds(availableCategoryIds(lang))].sort()).dealt].slice(0, MAX_CATEGORIES_PER_RUN)
     const answer = await joinRankedPool(lang, seed, lineup)
     if (answer?.status !== 'joined') {
-      setDuelOpen({ join: null, local: true, bot: botRating, casual: true })
+      startQueue()
+      setMatching(true)
       return
     }
     const seat = answer.seat
@@ -1822,7 +1804,7 @@ setStartedAt((at) => at ?? Date.now())
     } catch {
       dispatch({ type: 'load-failed', message: t.loadFailed })
     }
-  }, [botRating, cancelQueue, judgeFor, lang, rememberMultiplayer, session.profile, t])
+  }, [cancelQueue, judgeFor, lang, rememberMultiplayer, session.profile, startQueue, t])
 
   /** Straight into the run, unless the player has more allowed powers than slots to fill. */
   const startChallenge = useCallback(
@@ -2691,8 +2673,6 @@ setStartedAt((at) => at ?? Date.now())
             quick={duelOpen.quick}
             room={duelOpen.room}
             resume={duelOpen.resume}
-            levelBot={duelOpen.bot ?? null}
-            rankedBot={named && on('rankedBots') && !duelOpen.casual}
             onTable={onSeated}
             onExit={leaveDuel}
             onProfile={duelProfile}

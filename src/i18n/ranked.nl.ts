@@ -34,7 +34,6 @@ export const rankedNl: RankedMessages = {
   publicNote: 'Vriendschappelijk potje, zonder ranking.',
   ladder: 'Duelranglijst',
   meUnranked: 'Speel een ranked potje om op de ranglijst te komen.',
-  botSoon: (clock: string) => `Geen tegenstander? Over ${clock} neemt een bot van jouw niveau het over.`,
   myPlace: (place: string) => `Mijn plek: ${place}`,
   views: { top: 'Top', master: 'Meesters', me: 'Mijn plek' },
   viewEmpty: 'Nog niemand in deze rang.',

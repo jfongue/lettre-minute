@@ -1413,9 +1413,9 @@ export function DuelMatchmaking({
   const estimate = info?.estimate ?? null
   const rating = info?.me ?? (state.kind === 'found' ? state.offer.me : null)
   const late = overdue(waited, estimate)
-  // Sans adversaire, un bot de ton niveau prend la place à cette heure-là.
-  const botIn = Math.max(0, botMatchAfter(estimate) - waited)
-  const poolDue = !!onPool && state.kind === 'searching' && !state.offline && botIn <= 0
+  // Sans adversaire, la file en différé s'offre à cette heure-là.
+  const poolIn = Math.max(0, botMatchAfter(estimate) - waited)
+  const poolDue = !!onPool && state.kind === 'searching' && !state.offline && poolIn <= 0
 
   return (
     <main className="stage stage--duel">
@@ -1485,8 +1485,8 @@ export function DuelMatchmaking({
                   : t.duel.matchLead}
             </p>
             {state.kind === 'searching' && state.bounced ? <p className="duel-wait__bounced">{t.ranked.bounced}</p> : null}
-            {state.kind === 'searching' && !state.offline && !poolDue ? (
-              <p className="note duel-wait__bot">{onPool ? t.ranked.poolSoon(clockOf(botIn)) : t.ranked.botSoon(clockOf(botIn))}</p>
+            {onPool && state.kind === 'searching' && !state.offline && !poolDue ? (
+              <p className="note duel-wait__bot">{t.ranked.poolSoon(clockOf(poolIn))}</p>
             ) : null}
             {poolDue ? <p className="note duel-wait__bot">{t.ranked.poolReady}</p> : null}
           </section>
@@ -1561,10 +1561,6 @@ export interface DuelScreenProps {
   room?: boolean
   /** Une partie en cours reprise après une coupure : la place est déjà reprise. */
   resume?: boolean
-  /** La file classée n'a trouvé personne : une partie aussitôt contre un bot de ce niveau (Elo). */
-  levelBot?: number | null
-  /** Pendant les tests, cette partie contre le bot compte au classement. */
-  rankedBot?: boolean
   /** La table où l'on est assis : l'app la quitte quand la file classée trouve un adversaire. */
   onTable?(table: string | null): void
   onExit?(reason: DuelExit): void
@@ -1574,7 +1570,7 @@ export interface DuelScreenProps {
   onSignIn?(): void
 }
 
-export function DuelScreen({ lang, mode = 'local', join = null, quick = false, room = false, resume = false, levelBot = null, rankedBot = false, onExit, onProfile, onSignIn, onTable }: DuelScreenProps) {
+export function DuelScreen({ lang, mode = 'local', join = null, quick = false, room = false, resume = false, onExit, onProfile, onSignIn, onTable }: DuelScreenProps) {
   // Hors ligne, la table en ligne cède la place à une table locale, sur le même écran.
   const [local, setLocal] = useState(false)
   return (
@@ -1586,8 +1582,6 @@ export function DuelScreen({ lang, mode = 'local', join = null, quick = false, r
       quick={quick && !local}
       room={room && !local}
       resume={resume && !local}
-      levelBot={levelBot}
-      rankedBot={rankedBot}
       onTable={onTable}
       onExit={onExit}
       onProfile={onProfile}
@@ -1604,22 +1598,20 @@ function DuelTableScreen({
   quick,
   room,
   resume,
-  levelBot,
-  rankedBot,
   onExit,
   onProfile,
   onSignIn,
   onTable,
   onBots,
-}: Required<Pick<DuelScreenProps, 'lang' | 'mode' | 'join' | 'quick' | 'room' | 'resume' | 'levelBot' | 'rankedBot'>> & Pick<DuelScreenProps, 'onExit' | 'onProfile' | 'onSignIn' | 'onTable'> & { onBots(): void }) {
+}: Required<Pick<DuelScreenProps, 'lang' | 'mode' | 'join' | 'quick' | 'room' | 'resume'>> & Pick<DuelScreenProps, 'onExit' | 'onProfile' | 'onSignIn' | 'onTable'> & { onBots(): void }) {
   const t = useT()
   const realtime = useFeature('realtime')
-  const table = useDuelTable({ lang, mode, join, quick, room, resume, levelBot, rankedBot, onExit, onProfile, onTable, realtime })
+  const table = useDuelTable({ lang, mode, join, quick, room, resume, onExit, onProfile, onTable, realtime })
   const { phase } = table
   // Les règles s'ouvrent au premier lancement de la table, puis se revoient du
   // salon. Pas devant l'ami qu'une salle du portail amène : une table l'attend
   // déjà, et le portail veut qu'il y arrive sans passer par une leçon.
-  const [rules, setRules] = useState(() => !room && !resume && levelBot === null && !loadDuelRulesSeen())
+  const [rules, setRules] = useState(() => !room && !resume && !loadDuelRulesSeen())
   // Elles montrent mon avatar et mon nom : tant que le serveur n'a pas posé ma
   // place en ligne, elles n'ont rien à montrer. Les ouvrir quand même donnait
   // une place absente au tutoriel, qui vidait l'écran.
@@ -1653,7 +1645,7 @@ function DuelTableScreen({
   // Un adversaire trouvé par le matchmaking : pas de salon, la table s'ouvre
   // sur le draft. Le salon attend, hors de vue, que les deux soient prêts.
   // Le bot de niveau part aussitôt, comme un adversaire de la file : pas de salon à montrer, sauf pour une revanche.
-  if ((quick || (levelBot !== null && !table.rematchOpen)) && phase === 'lobby')
+  if (quick && phase === 'lobby')
     return <Notice text={t.duel.connecting} onBack={() => (onExit ? onExit(null) : table.leave())} />
   if (phase === 'lobby' || phase === 'announcing') return <Lobby table={table} onRules={() => setRules(true)} onSignIn={mode === 'local' ? onSignIn : undefined} />
   if (phase === 'draft' && table.duel)

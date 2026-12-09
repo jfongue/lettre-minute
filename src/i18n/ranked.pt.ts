@@ -34,7 +34,6 @@ export const rankedPt: RankedMessages = {
   publicNote: 'Partida amistosa, fora do ranking.',
   ladder: 'Ranking do duelo',
   meUnranked: 'Jogue uma partida ranqueada para entrar no ranking.',
-  botSoon: (clock: string) => `Sem adversário? Em ${clock} um bot do seu nível entra no lugar.`,
   myPlace: (place: string) => `Minha posição: ${place}`,
   views: { top: 'Top', master: 'Mestres', me: 'Minha posição' },
   viewEmpty: 'Ninguém neste nível por enquanto.',

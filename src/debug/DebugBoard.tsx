@@ -3313,14 +3313,6 @@ const SCENARIOS: readonly Scenario[] = [
     render: (back) => <FlowSearchScenario side="b" onBack={back} />,
   },
   {
-    id: 'duel-level-bot',
-    group: 'Duel classé',
-    title: 'Personne en face : un bot de ton niveau',
-    how: 'Dix secondes après l’attente annoncée sans adversaire, la file lance une vraie partie contre « Bot », réglé sur l’Elo du joueur (ici Argent I) : pas de salon, le draft d’abord',
-    phase: 'duel',
-    render: () => <DuelScreen lang="fr" mode="local" levelBot={1093} />,
-  },
-  {
     id: 'duel-flow-found-a',
     group: 'Duel classé : le parcours à deux',
     title: '3. Jérémy : adversaire trouvé, accepté',
