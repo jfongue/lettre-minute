@@ -76,7 +76,7 @@ export function fakePoolResult(run: Run): PoolResult {
   return {
     pool: FAKE_POOL_ID,
     score: run.score,
-    pairs: [{ player: GHOST.player, name: GHOST.name, avatar: GHOST.avatar, mine, theirs, before: MY_RATING, after, words: [...FAKE_GHOST_WORDS] }],
+    pairs: [{ player: GHOST.player, name: GHOST.name, avatar: GHOST.avatar, mine, theirs, before: MY_RATING, after, words: [...FAKE_GHOST_WORDS], at: Date.now() / 1000 }],
     unseen: false,
     rating: { rating: after, games: MY_GAMES + 1, wins: 13 + (result === 1 ? 1 : 0), peak: Math.max(after, 1160), rank: null, masterRank: null },
   }

@@ -369,7 +369,87 @@ begin
 end;
 $$;
 
+-- ----------------------------------------------------- l'historique classé --
+
+-- Mes parties classées, la plus récente d'abord : les tables en direct que
+-- l'Elo a réglées (ma place, mes adversaires), chaque duel en différé (nos
+-- scores, ses mots, lettres comprises) et mes grilles qui attendent encore un
+-- adversaire. L'Elo avant et après, que l'écran ne montre qu'en rang.
+create function public.duel_ranked_history(p_limit integer default 30) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare
+  v_limit integer := least(greatest(coalesce(p_limit, 30), 1), 100);
+begin
+  if not public.is_named_account() then
+    return '[]'::jsonb;
+  end if;
+  return coalesce((
+    select jsonb_agg(h.game order by h.at desc)
+      from (
+        select * from (
+          select coalesce(t.started_at, t.created_at) as at, jsonb_build_object(
+            'kind', 'live',
+            'id', t.id,
+            'at', extract(epoch from coalesce(t.started_at, t.created_at)),
+            'place', c.place,
+            'players', (select count(*) from public.duel_rating_changes n where n.table_id = t.id),
+            'before', c.before,
+            'after', c.after,
+            'opponents', coalesce((
+              select jsonb_agg(jsonb_build_object('player', o.player, 'name', pr.display_name, 'avatar', pr.avatar, 'place', o.place) order by o.place)
+                from public.duel_rating_changes o join public.profiles pr on pr.id = o.player
+               where o.table_id = t.id and o.player <> auth.uid()
+            ), '[]'::jsonb)
+          ) as game
+            from public.duel_rating_changes c join public.duel_tables t on t.id = c.table_id
+           where c.player = auth.uid()
+           order by t.created_at desc
+           limit v_limit
+        ) live
+        union all
+        select * from (
+          select p.settled_at as at, jsonb_build_object(
+            'kind', 'pool',
+            'id', p.first_entry || ':' || p.second_entry,
+            'at', extract(epoch from p.settled_at),
+            'player', o.id,
+            'name', o.display_name,
+            'avatar', o.avatar,
+            'mine', case when p.first = auth.uid() then p.first_score else p.second_score end,
+            'theirs', case when p.first = auth.uid() then p.second_score else p.first_score end,
+            'before', case when p.first = auth.uid() then p.first_before else p.second_before end,
+            'after', case when p.first = auth.uid() then p.first_after else p.second_after end,
+            'words', (select e.words from public.duel_pool_entries e where e.id = case when p.first = auth.uid() then p.second_entry else p.first_entry end)
+          ) as game
+            from public.duel_pool_pairs p
+            join public.profiles o on o.id = case when p.first = auth.uid() then p.second else p.first end
+           where auth.uid() in (p.first, p.second)
+           order by p.settled_at desc
+           limit v_limit
+        ) pools
+        union all
+        select * from (
+          select e.played_at as at, jsonb_build_object(
+            'kind', 'waiting',
+            'id', e.id,
+            'at', extract(epoch from e.played_at),
+            'score', e.score
+          ) as game
+            from public.duel_pool_entries e
+           where e.player = auth.uid() and e.played_at is not null and not e.forfeited
+             and not exists (select 1 from public.duel_pool_pairs p where e.id in (p.first_entry, p.second_entry))
+           order by e.played_at desc
+           limit v_limit
+        ) waiting
+        order by at desc
+        limit v_limit
+      ) h
+  ), '[]'::jsonb);
+end;
+$$;
+
 revoke execute on function
   public.duel_pool_kept_size(), public.duel_pool_kept(uuid), public.duel_pool_rerate(uuid),
-  public.duel_pool_settle(uuid)
+  public.duel_pool_settle(uuid), public.duel_ranked_history(integer)
 from public, anon, authenticated;
+grant execute on function public.duel_ranked_history(integer) to authenticated;

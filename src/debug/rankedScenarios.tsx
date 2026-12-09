@@ -12,7 +12,7 @@ import { NO_USAGE } from '../domain/rarity'
 import { FAKE_GHOST_WORDS } from './fakePool'
 import type { Judge } from '../domain/run'
 import { buildWordPack, commonWord, findWord, lettersWithEnough, type WordPack } from '../domain/words'
-import type { DuelLadderRow, DuelLadderView, DuelOpponent, DuelRatingInfo, PoolResult } from '../lib/cloud'
+import type { DuelLadderRow, DuelLadderView, DuelOpponent, DuelRatingInfo, PoolResult, RankedGame } from '../lib/cloud'
 import { standing } from '../domain/ranked'
 import type { DuelTable, Seat } from '../state/duel'
 import type { DuelQueue, QueueState, WaitingInfo } from '../state/duelQueue'
@@ -76,13 +76,14 @@ export function MatchmakingScenario({ kind, onBack }: { kind: MatchmakingCase; o
 }
 
 const AUBIN: AvatarChoice = { design: 12, ground: 'vert', shape: 'rouge', accent: 'creme' }
+const SELMA: AvatarChoice = { design: 30, ground: 'jaune', shape: 'bleu', accent: 'noir' }
 
 /** Le bilan d'une partie classée en différé : un adversaire battu et ses mots, une promotion d'Argent II à Argent I. */
 export function poolResult(over: Partial<PoolResult> = {}): PoolResult {
   return {
     pool: 'board-pool',
     score: 142,
-    pairs: [{ player: 'aubin', name: 'Aubin', avatar: AUBIN, mine: 142, theirs: 90, before: 1084, after: 1102, words: [...FAKE_GHOST_WORDS] }],
+    pairs: [{ player: 'aubin', name: 'Aubin', avatar: AUBIN, mine: 142, theirs: 90, before: 1084, after: 1102, words: [...FAKE_GHOST_WORDS], at: Date.now() / 1000 - 3600 }],
     unseen: true,
     rating: { ...ME_RATING, rating: 1091, games: 24 },
     ...over,
@@ -172,9 +173,26 @@ export const badgesStub = (names: readonly string[]) =>
     ),
   )
 
-/** Les classements en pleine page, ouverts sur le duel classé. */
-export function LadderScenario({ onBack, load, initial = 'duel' }: { onBack(): void; load: Parameters<typeof LeaderboardsScreen>[0]['load']; initial?: 'runs' | 'duel' }) {
-  return <LeaderboardsScreen named duel initial={initial} load={load} loadLadder={ladderStub} badges={badgesStub} onBack={onBack} />
+/** Mes parties classées inventées, sur trois jours : direct, différé, grille en attente. */
+export function fakeRankedHistory(): RankedGame[] {
+  const now = Date.now() / 1000
+  const duel = (pair: PoolResult['pairs'][number], at: number): RankedGame => ({ kind: 'pool', ...pair, id: `${pair.player}:${at}`, at })
+  const base = poolResult().pairs[0]!
+  return [
+    { kind: 'waiting', id: 'w1', at: now - 600, score: 136 },
+    duel({ ...base, mine: 142, theirs: 90, before: 1084, after: 1102 }, now - 3600),
+    duel({ ...base, player: 'selma', name: 'Selma', avatar: SELMA, mine: 120, theirs: 151, before: 1102, after: 1088 }, now - 5400),
+    { kind: 'live', id: 'l1', at: now - 86400, place: 1, players: 2, before: 1070, after: 1084, opponents: [{ player: 'ondine', name: 'Ondine', avatar: ONDINE, place: 2 }] },
+    { kind: 'live', id: 'l2', at: now - 90000, place: 3, players: 3, before: 1081, after: 1070, opponents: [{ player: 'ondine', name: 'Ondine', avatar: ONDINE, place: 1 }, { player: 'aubin', name: 'Aubin', avatar: AUBIN, place: 2 }] },
+    duel({ ...base, player: 'maelle', name: 'Maëlle', mine: 98, theirs: 98, before: 1080, after: 1081 }, now - 2 * 86400),
+  ]
+}
+
+const historyStub = () => Promise.resolve(fakeRankedHistory())
+
+/** Les classements en pleine page, ouverts sur le duel classé — ou sur mes parties. */
+export function LadderScenario({ onBack, load, initial = 'duel', history = false }: { onBack(): void; load: Parameters<typeof LeaderboardsScreen>[0]['load']; initial?: 'runs' | 'duel'; history?: boolean }) {
+  return <LeaderboardsScreen named duel initial={initial} load={load} loadLadder={ladderStub} loadHistory={historyStub} duelHistory={history} badges={badgesStub} onBack={onBack} />
 }
 
 /** Le bilan d'un duel classé : réglé (une ligue franchie), en cours de règlement, ou annulé. */

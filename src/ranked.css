@@ -787,6 +787,143 @@
   text-align: left;
 }
 
+/* Plusieurs duels en une liste : chaque ligne s'ouvre sur les mots de l'adversaire. */
+.pool-duels {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pool-duel {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.pool-pair--fold {
+  width: 100%;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pool-pair--fold:disabled {
+  cursor: default;
+}
+
+.pool-pair--fold:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.pool-duel--open .pool-pair--fold {
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.pool-duel__words {
+  display: grid;
+  gap: 0.3rem;
+  padding: 0 0 0.3rem 0.6rem;
+  border-left: var(--line) solid var(--ink);
+}
+
+.pool-duel__words .section-title {
+  margin: 0;
+}
+
+.pool-pair__name {
+  display: grid;
+  min-width: 0;
+}
+
+.pool-pair__name > b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pool-tally {
+  margin: 0;
+  font-weight: 700;
+}
+
+/* Sur un téléphone, le nom garde sa place : score et issue se resserrent. */
+@media (max-width: 420px) {
+  .pool-pair {
+    gap: 0.4rem;
+    padding: 0.35rem 0.45rem;
+  }
+
+  .pool-pair__score {
+    font-size: 0.85rem;
+  }
+
+  .pool-pair__outcome {
+    padding: 0.1rem 0.3rem;
+    font-size: 0.65rem;
+    letter-spacing: 0.03em;
+  }
+}
+
+/* Une pop-up de plusieurs bilans : la liste défile, le titre et « Continuer » restent. */
+.pool-news--digest .pool-duels {
+  max-height: min(16rem, 40vh);
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.pool-news--digest .pool-duel__words .reveal-words {
+  max-height: none;
+}
+
+/* ---------------------------------------- mon historique classé - */
+
+.ranked-history {
+  display: grid;
+  gap: 1rem;
+}
+
+.ranked-history__day {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.ranked-history__day .section-title {
+  margin: 0;
+}
+
+.ranked-history__meta {
+  font-size: 0.75rem;
+  font-weight: 400;
+  opacity: 0.75;
+  white-space: nowrap;
+}
+
+.ranked-history__trend--up {
+  color: var(--green);
+}
+
+.ranked-history__trend--down {
+  color: var(--red);
+}
+
+.ranked-history__avatars {
+  display: inline-flex;
+}
+
+.ranked-history__avatars > * + * {
+  margin-left: -0.6rem;
+}
+
+.ranked-history__waiting {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.4rem 0.55rem;
+  border: var(--line) dashed var(--ink);
+}
+
 /* Les mots de l'adversaire, sous le duel : la liste du récap. */
 .pool-words {
   display: grid;

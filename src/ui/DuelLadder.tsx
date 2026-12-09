@@ -1,23 +1,36 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { LEAGUES, type LeagueId } from '../domain/ranked'
 import { useT } from '../i18n'
-import { fetchDuelLadderView, type DuelLadderView } from '../lib/cloud'
+import { fetchDuelLadderView, fetchRankedHistory, type DuelLadderView } from '../lib/cloud'
 import { loadAccount } from '../state/storage'
 import { Avatar } from './Avatar'
 import { LeagueChip, LeagueMark, TierMark } from './League'
+import { RankedHistory } from './RankedHistory'
 import '../ranked.css'
 
-/** Les onglets du classement, du haut vers le bas : le top, les Maîtres, chaque ligue, puis ma place. */
-const VIEWS: readonly DuelLadderView[] = ['top', 'master', ...[...LEAGUES].reverse().map((league) => league.id), 'me']
+type LadderTab = DuelLadderView | 'history'
+
+/** Les onglets du classement, du haut vers le bas : le top, les Maîtres, chaque ligue, ma place, puis mes parties. */
+const VIEWS: readonly LadderTab[] = ['top', 'master', ...[...LEAGUES].reverse().map((league) => league.id), 'me', 'history']
 
 /**
  * Le classement du duel classé, dans la page des classements : rang par rang
  * — le top, les Maîtres, chaque ligue —, jamais l'Elo, et en pied ma place,
  * qu'un geste ouvre au milieu de mes voisins.
  */
-export function DuelLadder({ load = fetchDuelLadderView }: { load?: typeof fetchDuelLadderView }) {
+export function DuelLadder({
+  load = fetchDuelLadderView,
+  loadHistory = fetchRankedHistory,
+  initial = 'top',
+}: {
+  load?: typeof fetchDuelLadderView
+  loadHistory?: typeof fetchRankedHistory
+  initial?: LadderTab
+}) {
   const t = useT()
-  const [view, setView] = useState<DuelLadderView>('top')
+  const [view, setView] = useState<LadderTab>(initial)
+  // L'historique ne relit pas le classement : la page de ma place reste celle qu'il montre en pied.
+  const ladderView: DuelLadderView = view === 'history' ? 'me' : view
   const [ladder, setLadder] = useState<Awaited<ReturnType<typeof fetchDuelLadderView>> | 'loading'>('loading')
   const [take, setTake] = useState(0)
   const me = useMemo(() => loadAccount(), [])
@@ -25,11 +38,11 @@ export function DuelLadder({ load = fetchDuelLadderView }: { load?: typeof fetch
   useEffect(() => {
     let live = true
     setLadder('loading')
-    void load(view, 50).then((rows) => live && setLadder(rows))
+    void load(ladderView, 50).then((rows) => live && setLadder(rows))
     return () => {
       live = false
     }
-  }, [load, view, take])
+  }, [load, ladderView, take])
 
   const rows = ladder === 'loading' || !ladder ? [] : ladder.rows
   // Pas de Maîtres avant dix joueurs Diamant : l'onglet n'existe pas encore.
@@ -60,12 +73,14 @@ export function DuelLadder({ load = fetchDuelLadderView }: { load?: typeof fetch
             className={`duel-ladder__view${view === id ? ' duel-ladder__view--on' : ''}`}
             onClick={() => setView(id)}
           >
-            {id === 'top' || id === 'me' ? null : id === 'master' ? <TierMark tier={{ kind: 'master', spot: 1 }} /> : <LeagueMark league={id as LeagueId} />}
-            {id === 'top' || id === 'master' || id === 'me' ? t.ranked.views[id] : t.ranked.leagues[id as LeagueId]}
+            {id === 'top' || id === 'me' || id === 'history' ? null : id === 'master' ? <TierMark tier={{ kind: 'master', spot: 1 }} /> : <LeagueMark league={id as LeagueId} />}
+            {id === 'top' || id === 'master' || id === 'me' || id === 'history' ? t.ranked.views[id] : t.ranked.leagues[id as LeagueId]}
           </button>
         ))}
       </div>
-      {ladder === 'loading' ? (
+      {view === 'history' ? (
+        <RankedHistory load={loadHistory} />
+      ) : ladder === 'loading' ? (
         <p className="note">{t.ranked.ladderLoading}</p>
       ) : !ladder ? (
         <div className="duel-ladder__failed">
@@ -91,7 +106,7 @@ export function DuelLadder({ load = fetchDuelLadderView }: { load?: typeof fetch
           })}
         </ol>
       )}
-      {mine ? (
+      {mine && view !== 'history' ? (
         <div className="duel-ladder__mine">
           <b>{t.ranked.ladderYou}</b>
           <span>{placed && mine.rank ? t.ranked.rank(mine.rank) : ''}</span>

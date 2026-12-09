@@ -219,3 +219,17 @@ select tests.pool_go_quiet((select id from pool_q));
 select tests.login('q2');
 select public.duel_pool_results();
 select tests.ok(tests.pool_is_closed((select id from pool_q)), 'a day without a run closes the pool');
+
+-- ------------------------------------------------- l'historique classé (0148) --
+
+select tests.login('q1');
+create temp table history_q1 as select public.duel_ranked_history(30) as h;
+select tests.is((select h->0->>'kind' from history_q1), 'pool', 'the history starts with the latest ranked game');
+select tests.is((select h->0->'words'->0->>'key' from history_q1), 'maus', 'a delayed duel brings the opponent''s words');
+select tests.ok((select (h->0->>'mine')::int = 15 from history_q1), 'and both scores');
+select tests.ok(
+  (select count(*) from history_q1, jsonb_array_elements(h) g where g->>'kind' = 'waiting') = 1,
+  'a grid nobody has played yet waits in the history'
+);
+select tests.login('panon');
+select tests.is(public.duel_ranked_history(30), '[]'::jsonb, 'an anonymous account has no ranked history');

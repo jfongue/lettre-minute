@@ -795,7 +795,11 @@ propre téléphone.
   `supabase/tests/52_ranked_pools.sql` tiennent les mêmes cas). Seul
   l'arrivant compte une partie ; une place pas jouée en cinq minutes se règle
   à 0 point et ne reste pas dans la file. L'ouvreur, et quiconque sert
-  d'adversaire à un arrivant, retrouve le bilan à l'accueil (`poolNews`). La
+  d'adversaire à un arrivant, retrouve le bilan à l'accueil (`poolNews`) —
+  plusieurs bilans en une seule carte, un duel par ligne repliée sur ses
+  mots (`PoolDigest`) —, et toutes ses parties classées, direct et différé,
+  dans le dernier onglet du classement du duel (`RankedHistory`,
+  `duel_ranked_history`). La
   planche debug en joue une fausse de bout en bout (`src/debug/fakePool.ts`).
   Sans réponse du serveur, la recherche reprend.
 - **Un mot trouvé pendant le tour d'un autre rend du temps** (`echo`,

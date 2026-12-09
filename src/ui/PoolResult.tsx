@@ -1,8 +1,9 @@
-import { useEffect, useState, type CSSProperties } from 'react'
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import { pairOutcome, poolTally, type PairOutcome } from '../domain/pool'
 import { capitalized } from '../domain/text'
 import { categoryText, formatNumber, useT } from '../i18n'
-import type { PoolResult } from '../lib/cloud'
+import type { ChallengeWord } from '../domain/challenge'
+import type { PoolDuel, PoolResult } from '../lib/cloud'
 import { sound } from '../lib/sound'
 import { Avatar } from './Avatar'
 import { LetterMark } from './bauhaus'
@@ -52,24 +53,100 @@ export function PoolBoard({ result, show = true }: { result: PoolResult; show?: 
         pair.words.length === 0 ? null : (
           <div key={pair.player} className="pool-words">
             <p className="section-title">{t.ranked.poolTheirWords(pair.name)}</p>
-            <ol className="reveal-words">
-              {pair.words.map((word) => (
-                <li key={`${word.categoryId}:${word.key}`}>
-                  <span className="reveal-word">
-                    <LetterMark letter={word.letter} motif={categoryMotif(word.categoryId)} size="sm" />
-                    <span className="reveal-word-text">
-                      {word.approximate && <span className="note">≈ </span>}
-                      {capitalized(word.display)}
-                      <span className="reveal-word-category">{categoryText(t, word.categoryId).label}</span>
-                    </span>
-                    <span className="reveal-word-points">+{word.points}</span>
-                  </span>
-                </li>
-              ))}
-            </ol>
+            <PoolWords words={pair.words} />
           </div>
         ),
       )}
+    </div>
+  )
+}
+
+/** Les mots d'un adversaire, comme au récap : lettre, mot, catégorie, points. */
+export function PoolWords({ words }: { words: readonly ChallengeWord[] }) {
+  const t = useT()
+  return (
+    <ol className="reveal-words">
+      {words.map((word) => (
+        <li key={`${word.categoryId}:${word.key}`}>
+          <span className="reveal-word">
+            <LetterMark letter={word.letter} motif={categoryMotif(word.categoryId)} size="sm" />
+            <span className="reveal-word-text">
+              {word.approximate && <span className="note">≈ </span>}
+              {capitalized(word.display)}
+              <span className="reveal-word-category">{categoryText(t, word.categoryId).label}</span>
+            </span>
+            <span className="reveal-word-points">+{word.points}</span>
+          </span>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+/**
+ * Une ligne de duel en différé qui s'ouvre sur les mots de l'adversaire :
+ * plusieurs bilans tiennent ainsi dans une seule liste, repliés.
+ */
+export function PoolDuelRow({ pair, index = 0, open, onToggle, extra }: { pair: PoolDuel; index?: number; open: boolean; onToggle(): void; extra?: ReactNode }) {
+  const t = useT()
+  const outcome = pairOutcome(pair.mine, pair.theirs)
+  const label: Record<PairOutcome, string> = { win: t.ranked.poolWin, draw: t.ranked.poolDraw, loss: t.ranked.poolLoss }
+  const fold = pair.words.length > 0
+  return (
+    <li className={`pool-duel${open ? ' pool-duel--open' : ''}`} style={{ '--i': index } as CSSProperties}>
+      <button type="button" className={`pool-pair pool-pair--${outcome} pool-pair--fold`} aria-expanded={fold ? open : undefined} disabled={!fold} onClick={onToggle}>
+        <Avatar choice={pair.avatar} size="sm" />
+        <span className="pool-pair__name">
+          <b>{pair.name}</b>
+          {extra}
+        </span>
+        <span className="pool-pair__score">
+          {formatNumber(t, pair.mine)} – {formatNumber(t, pair.theirs)}
+        </span>
+        <span className="pool-pair__outcome">{label[outcome]}</span>
+      </button>
+      {open && fold ? (
+        <div className="pool-duel__words">
+          <p className="section-title">{t.ranked.poolTheirWords(pair.name)}</p>
+          <PoolWords words={pair.words} />
+        </div>
+      ) : null}
+    </li>
+  )
+}
+
+/**
+ * Plusieurs bilans d'un coup, à l'accueil : le rang bougé de bout en bout,
+ * le compte des victoires, puis un duel par ligne, repliée sur ses mots.
+ * Une seule carte, lue d'un geste, au lieu d'une pop-up
+ * par file.
+ */
+function PoolDigest({ results }: { results: readonly PoolResult[] }) {
+  const t = useT()
+  const pairs = results.flatMap((result) => result.pairs).sort((a, b) => a.at - b.at)
+  const latest = results.reduce((best, result) => (result.rating.games >= best.rating.games ? result : best), results[0]!)
+  const tally = poolTally(pairs)
+  const [open, setOpen] = useState<string | null>(null)
+  return (
+    <div className="pool-board">
+      <RankShift
+        rating={{
+          settled: true,
+          voided: false,
+          before: tally.before ?? latest.rating.rating,
+          after: tally.after ?? latest.rating.rating,
+          games: latest.rating.games,
+          rank: latest.rating.masterRank,
+        }}
+        show
+      />
+      <p className="pool-tally">{t.ranked.poolTally(tally.wins, tally.draws, tally.losses)}</p>
+      <ol className="pool-duels">
+        {[...pairs].reverse().map((pair, index) => {
+          const id = `${pair.player}:${pair.at}`
+          return <PoolDuelRow key={id} pair={pair} index={index} open={open === id} onToggle={() => setOpen(open === id ? null : id)} />
+        })}
+      </ol>
     </div>
   )
 }
@@ -94,35 +171,47 @@ export function PoolSummary({ result }: { result: PoolResult | 'sending' | 'fail
 }
 
 /**
- * À l'accueil, le bilan d'une file que d'autres ont jouée après moi, une à la
- * fois : chacune se marque lue en passant à la suivante.
+ * À l'accueil, les bilans des grilles que d'autres ont jouées après moi : un
+ * seul s'affiche en entier, plusieurs se rassemblent en une carte
+ * (`PoolDigest`), toutes marquées lues d'un geste.
  */
-export function PoolNewsPop({ results, onSeen, onClose }: { results: readonly PoolResult[]; onSeen(pool: string): void; onClose(): void }) {
+export function PoolNewsPop({ results, onSeen, onClose, onHistory }: { results: readonly PoolResult[]; onSeen(pool: string): void; onClose(): void; onHistory?(): void }) {
   const t = useT()
-  const [index, setIndex] = useState(0)
-  const result = results[index]
-  const next = () => {
-    if (result) onSeen(result.pool)
-    if (index + 1 < results.length) setIndex(index + 1)
-    else onClose()
+  const shown = results.filter((result) => result.pairs.length > 0)
+  const duels = shown.reduce((sum, result) => sum + result.pairs.length, 0)
+  const close = () => {
+    for (const result of results) onSeen(result.pool)
+    onClose()
   }
-  useBackDismiss(next)
+  useBackDismiss(close)
   useEffect(() => sound.news(), [])
-  if (!result) return null
+  if (shown.length === 0) return null
   return (
     <div className="offer-pop-layer" role="dialog" aria-modal="true" aria-labelledby="pool-news-title">
-      <div className="offer-pop-scrim" onClick={next} />
-      <div className="offer-pop pool-news">
+      <div className="offer-pop-scrim" onClick={close} />
+      <div className={`offer-pop pool-news${duels > 1 ? ' pool-news--digest' : ''}`}>
         <p className="eyebrow">{t.ranked.eyebrow}</p>
         <h2 id="pool-news-title" className="offer-pop-title">
-          {t.ranked.poolNewsTitle(result.pairs.length)}
+          {t.ranked.poolNewsTitle(duels)}
         </h2>
-        <p className="note">{t.ranked.poolNewsLead}</p>
-        <PoolBoard key={result.pool} result={result} />
+        <p className="note">{t.ranked.poolNewsLead(duels)}</p>
+        {duels > 1 ? <PoolDigest results={shown} /> : <PoolBoard result={shown[0]!} />}
         <div className="offer-pop-actions">
-          <button type="button" className="btn btn--blue" onClick={next}>
+          <button type="button" className="btn btn--blue" onClick={close}>
             {t.ranked.poolNewsOk}
           </button>
+          {onHistory ? (
+            <button
+              type="button"
+              className="btn btn--quiet"
+              onClick={() => {
+                close()
+                onHistory()
+              }}
+            >
+              {t.ranked.historyOpen}
+            </button>
+          ) : null}
         </div>
       </div>
     </div>

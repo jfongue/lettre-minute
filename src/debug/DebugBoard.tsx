@@ -3177,15 +3177,36 @@ const SCENARIOS: readonly Scenario[] = [
     id: 'ranked-pool-news',
     group: 'Duel classé',
     title: 'Accueil : ta grille a été jouée',
-    how: 'Deux files où un joueur a joué ta grille après toi, une à la fois, avec ses mots ; « Continuer » passe à la suivante',
+    how: 'Un joueur a joué ta grille après toi : le bilan entier, ses mots, et « Mon historique »',
+    phase: 'home',
+    render: (back) => <PoolNewsPop results={[poolResult()]} onSeen={noop} onClose={back} onHistory={back} />,
+  },
+  {
+    id: 'ranked-pool-news-digest',
+    group: 'Duel classé',
+    title: 'Accueil : plusieurs grilles jouées',
+    how: 'Trois duels en différé réglés pendant ton absence : une seule carte, le rang de bout en bout, le compte des victoires, une ligne par duel qui s’ouvre sur ses mots',
     phase: 'home',
     render: (back) => (
       <PoolNewsPop
-        results={[poolResult(), poolResult({ pool: 'board-pool-2', pairs: [{ ...poolResult().pairs[0]!, player: 'selma', name: 'Selma', mine: 120, theirs: 151, before: 1102, after: 1088 }] })]}
+        results={[
+          poolResult({ pairs: [{ ...poolResult().pairs[0]!, at: 1_000 }] }),
+          poolResult({ pool: 'board-pool-2', pairs: [{ ...poolResult().pairs[0]!, player: 'selma', name: 'Selma', mine: 120, theirs: 151, before: 1102, after: 1088, at: 2_000 }] }),
+          poolResult({ pool: 'board-pool-3', pairs: [{ ...poolResult().pairs[0]!, player: 'maelle', name: 'Maëlle', mine: 131, theirs: 131, before: 1088, after: 1089, at: 3_000 }] }),
+        ]}
         onSeen={noop}
         onClose={back}
+        onHistory={back}
       />
     ),
+  },
+  {
+    id: 'ranked-history',
+    group: 'Duel classé',
+    title: 'Mon historique classé',
+    how: 'Le dernier onglet du classement du duel : mes parties rangées par jour, direct (ma place, mes adversaires) et différé (nos scores, ses mots en touchant la ligne), une grille qui attend son adversaire ; le sens où le rang a bougé, jamais l’Elo',
+    phase: 'duel',
+    render: (back) => <LadderScenario onBack={back} history load={(stat, period) => fakeLeaderboard(stat, period)} />,
   },
   {
     id: 'duel-match-found',

@@ -3110,11 +3110,19 @@ export interface PoolSeat {
 /** `refused` : pas de place à prendre (pause, trop tôt, fermé) — l'écran retombe sur le bot sans enjeu. */
 export type PoolJoinAnswer = { status: 'joined'; seat: PoolSeat } | { status: 'refused' }
 
+/** Un duel en différé : l'adversaire, nos scores, mon Elo avant et après, ses mots et l'heure du règlement. */
+export interface PoolDuel extends PoolPair {
+  avatar: AvatarChoice
+  words: ChallengeWord[]
+  /** Secondes depuis l'époque. */
+  at: number
+}
+
 export interface PoolResult {
   pool: string
   score: number
   /** Chaque adversaire rencontré, avec ses mots, lettres comprises : ma partie est jouée. */
-  pairs: (PoolPair & { avatar: AvatarChoice; words: ChallengeWord[] })[]
+  pairs: PoolDuel[]
   /** Un règlement que je n'ai pas encore lu. */
   unseen: boolean
   rating: DuelRatingInfo
@@ -3134,6 +3142,7 @@ function parsePoolResult(value: unknown): PoolResult {
       before: Number(pair.before) || 0,
       after: Number(pair.after) || 0,
       words: ((pair.words ?? []) as unknown[]).map(challengeWord),
+      at: Number(pair.at) || 0,
     })),
     unseen: row.unseen === true,
     rating: parseRatingInfo(row),
@@ -3188,6 +3197,60 @@ export function markPoolSeen(pool: string): Promise<boolean> {
     const { error } = await supabase!.rpc('duel_pool_seen', { p_pool: pool })
     return !error
   }, false)
+}
+
+/**
+ * Une partie de mon historique classé : une table en direct (ma place, mes
+ * adversaires), un duel en différé, ou une grille qui attend son adversaire.
+ * `at` en secondes depuis l'époque ; l'Elo n'est montré qu'en rang.
+ */
+export type RankedGame =
+  | { kind: 'live'; id: string; at: number; place: number; players: number; before: number; after: number; opponents: { player: string; name: string; avatar: AvatarChoice; place: number }[] }
+  | ({ kind: 'pool'; id: string } & PoolDuel)
+  | { kind: 'waiting'; id: string; at: number; score: number }
+
+function parseRankedGame(value: unknown): RankedGame | null {
+  const row = (value ?? {}) as Record<string, unknown>
+  const id = text(row.id)
+  const at = Number(row.at) || 0
+  if (row.kind === 'live') {
+    return {
+      kind: 'live',
+      id,
+      at,
+      place: Number(row.place) || 0,
+      players: Number(row.players) || 0,
+      before: Number(row.before) || 0,
+      after: Number(row.after) || 0,
+      opponents: ((row.opponents ?? []) as Record<string, unknown>[]).map((one) => ({ player: text(one.player), name: text(one.name), avatar: parseAvatar(one.avatar), place: Number(one.place) || 0 })),
+    }
+  }
+  if (row.kind === 'pool') {
+    return {
+      kind: 'pool',
+      id,
+      at,
+      player: text(row.player),
+      name: text(row.name),
+      avatar: parseAvatar(row.avatar),
+      mine: Number(row.mine) || 0,
+      theirs: Number(row.theirs) || 0,
+      before: Number(row.before) || 0,
+      after: Number(row.after) || 0,
+      words: ((row.words ?? []) as unknown[]).map(challengeWord),
+    }
+  }
+  if (row.kind === 'waiting') return { kind: 'waiting', id, at, score: Number(row.score) || 0 }
+  return null
+}
+
+/** Mes dernières parties classées, en direct et en différé ; null sans serveur. */
+export function fetchRankedHistory(limit = 30): Promise<RankedGame[] | null> {
+  return guard(async () => {
+    const { data, error } = await supabase!.rpc('duel_ranked_history', { p_limit: limit })
+    if (error) return null
+    return ((data ?? []) as unknown[]).map(parseRankedGame).filter((game): game is RankedGame => game !== null)
+  }, null)
 }
 
 export interface DuelLadderRow extends DuelRatingInfo {
