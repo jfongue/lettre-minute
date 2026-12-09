@@ -25,7 +25,7 @@ export const openChallengeNl: OpenChallengeMessages = {
   newsEyebrow: 'Nieuw',
   newsTitle: 'Daag je naasten uit en ontdek wie de beste van jullie groep is.',
   fromRunFailed: 'De uitdaging kon niet starten. Probeer het opnieuw.',
-  orLink: 'Niemand om aan te vinken? Start de uitdaging alleen: daarna kun je vrienden uitnodigen en de link delen, tot dertig spelers.',
+  orLink: 'Niemand om aan te vinken? Start de uitdaging alleen: daarna kun je vrienden uitnodigen en de link delen.',
   launchLink: 'Starten zonder vrienden',
   shareLink: 'Link van de uitdaging delen',
   shareResult: 'Mijn resultaat delen',

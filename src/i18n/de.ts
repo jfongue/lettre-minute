@@ -754,7 +754,7 @@ flawless: ['Fehlerfrei', 'Je sechs fehlerfrei eingegebene Wörter bringen sofort
   challenge: {
     title: 'Duelle',
     create: 'Freunde herausfordern',
-    createLead: (max) => `Bis zu ${max} Freunde. Alle spielen dieselben Buchstaben, jeder wann er will, innerhalb von 24 Stunden.`,
+    createLead: (max) => `Bis zu ${max} Spieler. Alle spielen dieselben Buchstaben, jeder wann er will, innerhalb von 24 Stunden.`,
     noFriends: 'Noch keine Freunde zum Herausfordern: füge sie im Tab Soziales hinzu.',
     launch: (count) => `Duell starten · ${count} ${plural(count, 'Freund', 'Freunde')}`,
     pickFirst: 'Wähle mindestens einen Freund',

@@ -3952,7 +3952,7 @@ function CreateScenario({ back }: { back(): void }) {
   return (
     <FriendPicker
       title={t.challenge.create}
-      lead={`${t.challenge.createLead(CHALLENGE_MAX_PLAYERS - 1)} ${t.openChallenge.orLink}`}
+      lead={`${t.challenge.createLead(CHALLENGE_MAX_PLAYERS)} ${t.openChallenge.orLink}`}
       exclude={[]}
       max={CHALLENGE_MAX_PLAYERS - 1}
       busy={false}

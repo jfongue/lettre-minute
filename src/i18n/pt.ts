@@ -756,7 +756,7 @@ flawless: ['Sem erros', 'A cada seis palavras válidas digitadas sem erros, ganh
   challenge: {
     title: 'Desafios',
     create: 'Desafiar amigos',
-    createLead: (max) => `Até ${max} amigos. Todos jogam as mesmas letras, cada um quando quiser, em 24 horas.`,
+    createLead: (max) => `Até ${max} jogadores. Todos jogam as mesmas letras, cada um quando quiser, em 24 horas.`,
     noFriends: 'Ainda não tens amigos para desafiar: adiciona-os no separador Social.',
     launch: (count) => `Lançar o desafio · ${count} ${plural(count, 'amigo', 'amigos')}`,
     pickFirst: 'Escolhe pelo menos um amigo',

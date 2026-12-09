@@ -25,7 +25,7 @@ export const openChallengeIt: OpenChallengeMessages = {
   newsEyebrow: 'Novità',
   newsTitle: 'Sfida i tuoi cari e scoprite chi è il migliore del gruppo.',
   fromRunFailed: 'La sfida non si è potuta aprire. Riprova.',
-  orLink: 'Nessuno da spuntare? Lancia la sfida da solo: poi potrai invitare amici e condividere il link, fino a trenta giocatori.',
+  orLink: 'Nessuno da spuntare? Lancia la sfida da solo: poi potrai invitare amici e condividere il link.',
   launchLink: 'Lancia senza amici',
   shareLink: 'Condividi il link della sfida',
   shareResult: 'Condividi il mio risultato',

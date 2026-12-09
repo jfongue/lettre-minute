@@ -31,7 +31,7 @@ export const openChallengeFr = {
   newsEyebrow: 'Nouveau',
   newsTitle: 'Défie tes proches et déterminez le meilleur de votre groupe.',
   fromRunFailed: 'Le défi n’a pas pu s’ouvrir. Réessaie.',
-  orLink: 'Personne à cocher ? Lance le défi seul : tu pourras ensuite inviter des amis et partager son lien, jusqu’à trente joueurs.',
+  orLink: 'Personne à cocher ? Lance le défi seul : tu pourras ensuite inviter des amis et partager son lien.',
   launchLink: 'Lancer sans ami',
   shareLink: 'Partager le lien du défi',
   shareResult: 'Partager mon résultat',

@@ -25,7 +25,7 @@ export const openChallengeDe: OpenChallengeMessages = {
   newsEyebrow: 'Neu',
   newsTitle: 'Fordere deine Liebsten heraus und findet heraus, wer in eurer Gruppe der Beste ist.',
   fromRunFailed: 'Die Herausforderung konnte nicht starten. Versuch es noch einmal.',
-  orLink: 'Niemand zum Ankreuzen? Starte die Herausforderung allein: Danach kannst du Freunde einladen und ihren Link teilen, bis zu dreißig Spieler.',
+  orLink: 'Niemand zum Ankreuzen? Starte die Herausforderung allein: Danach kannst du Freunde einladen und ihren Link teilen.',
   launchLink: 'Ohne Freunde starten',
   shareLink: 'Link der Herausforderung teilen',
   shareResult: 'Mein Ergebnis teilen',

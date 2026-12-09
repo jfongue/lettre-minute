@@ -755,7 +755,7 @@ flawless: ['Foutloos', 'Elke zes goed gespelde woorden leveren meteen 30 bonuspu
   challenge: {
     title: 'Uitdagingen',
     create: 'Vrienden uitdagen',
-    createLead: (max) => `Tot ${max} vrienden. Iedereen speelt dezelfde letters, ieder wanneer hij wil, binnen 24 uur.`,
+    createLead: (max) => `Tot ${max} spelers. Iedereen speelt dezelfde letters, ieder wanneer hij wil, binnen 24 uur.`,
     noFriends: 'Nog geen vrienden om uit te dagen: voeg ze toe via het tabblad Sociaal.',
     launch: (count) => `Uitdaging starten · ${count} ${plural(count, 'vriend', 'vrienden')}`,
     pickFirst: 'Kies minstens één vriend',

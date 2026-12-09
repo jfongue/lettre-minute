@@ -25,7 +25,7 @@ export const openChallengeEs: OpenChallengeMessages = {
   newsEyebrow: 'Novedad',
   newsTitle: 'Reta a los tuyos y descubrid quién es el mejor del grupo.',
   fromRunFailed: 'El reto no pudo abrirse. Inténtalo de nuevo.',
-  orLink: '¿Nadie a quien marcar? Lanza el reto solo: después podrás invitar a amigos y compartir su enlace, hasta treinta jugadores.',
+  orLink: '¿Nadie a quien marcar? Lanza el reto solo: después podrás invitar a amigos y compartir su enlace.',
   launchLink: 'Lanzar sin amigos',
   shareLink: 'Compartir el enlace del reto',
   shareResult: 'Compartir mi resultado',

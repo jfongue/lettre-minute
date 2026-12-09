@@ -756,7 +756,7 @@ flawless: ['Senza errori', 'Ogni sei parole valide digitate senza errori danno s
   challenge: {
     title: 'Sfide',
     create: 'Sfida gli amici',
-    createLead: (max) => `Fino a ${max} amici. Tutti giocano le stesse lettere, ognuno quando vuole, entro 24 ore.`,
+    createLead: (max) => `Fino a ${max} giocatori. Tutti giocano le stesse lettere, ognuno quando vuole, entro 24 ore.`,
     noFriends: 'Ancora nessun amico da sfidare: aggiungili dalla scheda Social.',
     launch: (count) => `Lancia la sfida · ${count} ${plural(count, 'amico', 'amici')}`,
     pickFirst: 'Scegli almeno un amico',

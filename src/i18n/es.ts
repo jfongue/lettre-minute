@@ -756,7 +756,7 @@ flawless: ['Impecable', 'Cada seis palabras válidas escritas sin errores te dan
   challenge: {
     title: 'Retos',
     create: 'Retar a amigos',
-    createLead: (max) => `Hasta ${max} amigos. Todos juegan las mismas letras, cada uno cuando quiera, en 24 horas.`,
+    createLead: (max) => `Hasta ${max} jugadores. Todos juegan las mismas letras, cada uno cuando quiera, en 24 horas.`,
     noFriends: 'Aún no tienes amigos a los que retar: añádelos en la pestaña Social.',
     launch: (count) => `Lanzar el reto · ${count} ${plural(count, 'amigo', 'amigos')}`,
     pickFirst: 'Elige al menos un amigo',

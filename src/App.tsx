@@ -2874,8 +2874,8 @@ setStartedAt((at) => at ?? Date.now())
             title={t.challenge.create}
             lead={
               !host.challengeLinksOff
-                ? `${t.challenge.createLead(CHALLENGE_MAX_PLAYERS - 1)} ${t.openChallenge.orLink}`
-                : t.challenge.createLead(CHALLENGE_MAX_PLAYERS - 1)
+                ? `${t.challenge.createLead(CHALLENGE_MAX_PLAYERS)} ${t.openChallenge.orLink}`
+                : t.challenge.createLead(CHALLENGE_MAX_PLAYERS)
             }
             exclude={[]}
             max={CHALLENGE_MAX_PLAYERS - 1}

@@ -760,7 +760,7 @@ flawless: ['Flawless', 'Every six valid words typed without a mistake earn 30 bo
   challenge: {
     title: 'Challenges',
     create: 'Challenge friends',
-    createLead: (max) => `Up to ${max} friends. Everyone plays the same letters, each when they like, within 24 hours.`,
+    createLead: (max) => `Up to ${max} players. Everyone plays the same letters, each when they like, within 24 hours.`,
     noFriends: 'No friends to challenge yet: add them from the Social tab.',
     launch: (count) => `Start the challenge · ${count} ${plural(count, 'friend', 'friends')}`,
     pickFirst: 'Pick at least one friend',

@@ -25,7 +25,7 @@ export const openChallengeEn: OpenChallengeMessages = {
   newsEyebrow: 'New',
   newsTitle: 'Challenge your people and find out who’s the best in your group.',
   fromRunFailed: 'The challenge could not open. Try again.',
-  orLink: 'Nobody to tick? Launch the challenge alone: you can then invite friends and share its link, up to thirty players.',
+  orLink: 'Nobody to tick? Launch the challenge alone: you can then invite friends and share its link.',
   launchLink: 'Launch without friends',
   shareLink: 'Share the challenge link',
   shareResult: 'Share my result',

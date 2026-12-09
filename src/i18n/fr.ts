@@ -803,7 +803,7 @@ latecomer: ['Retardataire', 'Valide un mot dans les 10 dernières secondes : +
     title: 'Défis entre amis',
     create: 'Défier des amis',
     createLead: (max: number) =>
-      `Jusqu’à ${max} amis. Tout le monde joue les mêmes lettres, chacun quand il veut, dans les 24 heures.`,
+      `Jusqu’à ${max} joueurs. Tout le monde joue les mêmes lettres, chacun quand il veut, dans les 24 heures.`,
     noFriends: 'Pas encore d’amis à défier : ajoute-les depuis l’onglet Social.',
     launch: (count: number) => `Lancer le défi · ${count} ${plural(count, 'ami', 'amis')}`,
     pickFirst: 'Choisis au moins un ami',
