@@ -794,8 +794,11 @@ propre téléphone.
   `duel_pool_pair_scores` et `duel_pool_deltas` (`pool.test.ts` et
   `supabase/tests/52_ranked_pools.sql` tiennent les mêmes cas). Seul
   l'arrivant compte une partie ; une place pas jouée en cinq minutes se règle
-  à 0 point et ne reste pas dans la file. L'ouvreur, et quiconque sert
-  d'adversaire à un arrivant, retrouve le bilan à l'accueil (`poolNews`) —
+  à 0 point et ne reste pas dans la file. **Chaque partie n'a qu'un duel**,
+  même quand plusieurs arrivants la tirent : le sien, ou pour l'ouvreur celui
+  du premier qui joue sa grille, qu'il retrouve à l'accueil (`poolNews`) ;
+  les suivants se règlent contre elle sans la faire bouger ni se montrer à
+  son joueur (`duel_pool_pairs.first_counts`) —
   plusieurs bilans en une seule carte, un duel par ligne repliée sur ses
   mots (`PoolDigest`) —, et toutes ses parties classées, direct et différé,
   dans le dernier onglet du classement du duel (`RankedHistory`,

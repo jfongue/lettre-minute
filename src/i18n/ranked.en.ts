@@ -97,7 +97,7 @@ export const rankedEn: RankedMessages = {
   poolWin: 'Won',
   poolDraw: 'Draw',
   poolLoss: 'Lost',
-  poolNewsTitle: (count: number) => (count > 1 ? `${count} players played your grid` : 'A player played your grid'),
+  poolNewsTitle: (count: number) => (count > 1 ? `${count} of your grids have been played` : 'A player played your grid'),
   poolNewsLead: (count: number) => (count > 1 ? 'Your delayed ranked games have their results.' : 'Your delayed ranked game has its results.'),
   poolTally: (wins: number, draws: number, losses: number) => [wins > 0 ? `${wins} ${wins > 1 ? 'wins' : 'win'}` : '', draws > 0 ? `${draws} ${draws > 1 ? 'draws' : 'draw'}` : '', losses > 0 ? `${losses} ${losses > 1 ? 'losses' : 'loss'}` : ''].filter(Boolean).join(' · '),
   historyOpen: 'My history',

@@ -233,3 +233,21 @@ select tests.ok(
 );
 select tests.login('panon');
 select tests.is(public.duel_ranked_history(30), '[]'::jsonb, 'an anonymous account has no ranked history');
+
+-- ---------------------------------------------- un seul duel par partie (0148) --
+
+select tests.logout();
+create function tests.pool_duels_per_run(p_pool uuid) returns int
+language sql stable security definer set search_path = public as $$
+  select coalesce(max(n), 0)::int from (
+    select e.id, count(p.*) as n from public.duel_pool_entries e
+      join public.duel_pool_pairs p on p.second_entry = e.id or (p.first_entry = e.id and p.first_counts)
+     where e.pool = p_pool group by e.id
+  ) d
+$$;
+create function tests.pool_silent_pairs(p_pool uuid) returns int
+language sql stable security definer set search_path = public as $$
+  select count(*)::int from public.duel_pool_pairs where pool = p_pool and not first_counts and first_before = first_after
+$$;
+select tests.is(tests.pool_duels_per_run((select id from pool_q)), 1, 'every run of a pool has a single duel, however many played it');
+select tests.ok(tests.pool_silent_pairs((select id from pool_q)) > 0, 'a later arrival settles against a run that already had its duel without moving it');

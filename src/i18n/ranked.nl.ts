@@ -97,7 +97,7 @@ export const rankedNl: RankedMessages = {
   poolWin: 'Gewonnen',
   poolDraw: 'Gelijkspel',
   poolLoss: 'Verloren',
-  poolNewsTitle: (count: number) => (count > 1 ? `${count} spelers hebben je rooster gespeeld` : 'Een speler heeft je rooster gespeeld'),
+  poolNewsTitle: (count: number) => (count > 1 ? `${count} van je roosters zijn gespeeld` : 'Een speler heeft je rooster gespeeld'),
   poolNewsLead: (count: number) => (count > 1 ? 'Je uitgestelde rankingspellen hebben een uitslag.' : 'Je uitgestelde rankingspel heeft een uitslag.'),
   poolTally: (wins: number, draws: number, losses: number) => [wins > 0 ? `${wins} ${wins > 1 ? 'zeges' : 'zege'}` : '', draws > 0 ? `${draws} gelijk` : '', losses > 0 ? `${losses} ${losses > 1 ? 'nederlagen' : 'nederlaag'}` : ''].filter(Boolean).join(' · '),
   historyOpen: 'Mijn geschiedenis',

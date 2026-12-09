@@ -4,6 +4,11 @@
 --   rejoue dès que sa dernière partie en est sortie, quatre parties plus tard ;
 -- - chaque place prise tire **un seul adversaire**, la partie gardée la plus
 --   récente d'un autre joueur, contre qui l'on court et se règle (n = 1) ;
+-- - **chaque partie n'a qu'un duel** : celui de son adversaire tiré, ou, pour
+--   l'ouvreur d'une file, celui du premier qui la joue. Les arrivants suivants
+--   qui la tirent se règlent contre elle sans la faire bouger ni la montrer à
+--   son joueur (`duel_pool_pairs.first_counts`) : chacun ne voit qu'un
+--   adversaire par grille ;
 -- - plus de quart de plus pour un mot que l'autre n'a pas : chacun compte ses
 --   points, une même clé jouée deux fois ne payant qu'une fois ;
 -- - le bilan rend les mots de l'adversaire, lettres comprises : on ne les voit
@@ -42,6 +47,9 @@ update public.duel_pool_pairs p
 alter table public.duel_pool_pairs alter column first_entry set not null, alter column second_entry set not null;
 alter table public.duel_pool_pairs add primary key (first_entry, second_entry);
 create index duel_pool_pairs_second_idx on public.duel_pool_pairs (second_entry);
+-- La paire compte-t-elle aussi pour la partie déjà là (`first_entry`) ? Oui
+-- seulement si c'est son seul duel ; l'arrivant, lui, compte toujours.
+alter table public.duel_pool_pairs add column first_counts boolean not null default true;
 
 -- La dernière partie jouée : c'est d'elle que se comptent l'inactivité qui
 -- ferme la file et l'attente qui élargit son écart de cote.
@@ -115,6 +123,7 @@ declare
   v_boost integer := public.duel_k_boost();
   v_counted boolean := false;
   v_net integer := 0;
+  v_their_counts boolean;
 begin
   select * into v_me from public.duel_pool_entries where id = p_entry;
   if not found or v_me.played_at is null then return; end if;
@@ -134,6 +143,11 @@ begin
     perform 1 from public.duel_ratings where player in (v_me.player, v_other.player) order by player for update;
     v_my_before := public.duel_effective_rating(v_mine.rating, v_mine.last_played_at);
     v_their_before := public.duel_effective_rating(v_theirs.rating, v_theirs.last_played_at);
+    -- La partie déjà là n'a qu'un duel : si elle a le sien, celui-ci ne la touche pas.
+    v_their_counts := not exists (
+      select 1 from public.duel_pool_pairs p
+       where p.second_entry = v_other.id or (p.first_entry = v_other.id and p.first_counts)
+    );
     v_scores := public.duel_pool_pair_scores(v_other.words, v_me.words);
     v_result := case when v_scores[1] > v_scores[2] then 1 when v_scores[1] < v_scores[2] then 0 else 0.5 end;
     v_deltas := public.duel_pool_deltas(
@@ -143,10 +157,12 @@ begin
     );
     -- L'autre ne joue pas de partie de plus : ni partie comptée, ni victoire,
     -- et son déclin reste où il était.
-    update public.duel_ratings
-       set rating = public.duel_settled_rating(v_their_before + v_deltas[1], games),
-           peak = greatest(peak, v_their_before + v_deltas[1]), updated_at = now()
-     where player = v_other.player;
+    if v_their_counts then
+      update public.duel_ratings
+         set rating = public.duel_settled_rating(v_their_before + v_deltas[1], games),
+             peak = greatest(peak, v_their_before + v_deltas[1]), updated_at = now()
+       where player = v_other.player;
+    end if;
     update public.duel_ratings
        set rating = public.duel_settled_rating(v_my_before + v_deltas[2], games + case when v_counted then 0 else 1 end),
            games = games + case when v_counted then 0 else 1 end,
@@ -154,11 +170,11 @@ begin
      where player = v_me.player;
     v_counted := true;
     v_net := v_net + v_deltas[2];
-    insert into public.duel_pool_pairs (pool, first, second, first_entry, second_entry, first_score, second_score, first_before, first_after, second_before, second_after)
+    insert into public.duel_pool_pairs (pool, first, second, first_entry, second_entry, first_score, second_score, first_before, first_after, second_before, second_after, first_counts)
     values (
       v_me.pool, v_other.player, v_me.player, v_other.id, v_me.id, v_scores[1], v_scores[2],
-      v_their_before, (select rating from public.duel_ratings where player = v_other.player),
-      v_my_before, (select rating from public.duel_ratings where player = v_me.player)
+      v_their_before, case when v_their_counts then (select rating from public.duel_ratings where player = v_other.player) else v_their_before end,
+      v_my_before, (select rating from public.duel_ratings where player = v_me.player), v_their_counts
     );
   end loop;
   -- Une partie, une victoire au plus : celle qui fait monter.
@@ -308,11 +324,11 @@ language sql stable security definer set search_path = public as $$
       ) order by p.settled_at)
       from public.duel_pool_pairs p
       join public.profiles o on o.id = case when p.first_entry = e.id then p.second else p.first end
-      where e.id in (p.first_entry, p.second_entry)
+      where p.second_entry = e.id or (p.first_entry = e.id and p.first_counts)
     ), '[]'::jsonb),
     'unseen', exists (
       select 1 from public.duel_pool_pairs p
-       where e.id in (p.first_entry, p.second_entry) and p.settled_at > coalesce(e.seen_at, '-infinity'::timestamptz)
+       where (p.second_entry = e.id or (p.first_entry = e.id and p.first_counts)) and p.settled_at > coalesce(e.seen_at, '-infinity'::timestamptz)
     )
   ) || public.duel_rating_json(auth.uid())
   from (
@@ -363,7 +379,7 @@ begin
        and e.joined_at > now() - interval '7 days'
        and exists (
          select 1 from public.duel_pool_pairs p
-          where e.id in (p.first_entry, p.second_entry) and p.settled_at > coalesce(e.seen_at, '-infinity'::timestamptz)
+          where (p.second_entry = e.id or (p.first_entry = e.id and p.first_counts)) and p.settled_at > coalesce(e.seen_at, '-infinity'::timestamptz)
        )
   ), '[]'::jsonb);
 end;
@@ -423,7 +439,7 @@ begin
           ) as game
             from public.duel_pool_pairs p
             join public.profiles o on o.id = case when p.first = auth.uid() then p.second else p.first end
-           where auth.uid() in (p.first, p.second)
+           where p.second = auth.uid() or (p.first = auth.uid() and p.first_counts)
            order by p.settled_at desc
            limit v_limit
         ) pools
@@ -437,7 +453,7 @@ begin
           ) as game
             from public.duel_pool_entries e
            where e.player = auth.uid() and e.played_at is not null and not e.forfeited
-             and not exists (select 1 from public.duel_pool_pairs p where e.id in (p.first_entry, p.second_entry))
+             and not exists (select 1 from public.duel_pool_pairs p where p.second_entry = e.id or (p.first_entry = e.id and p.first_counts))
            order by e.played_at desc
            limit v_limit
         ) waiting

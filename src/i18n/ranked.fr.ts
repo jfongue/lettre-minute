@@ -102,7 +102,7 @@ export const rankedFr = {
   poolWin: 'Gagné',
   poolDraw: 'Égalité',
   poolLoss: 'Perdu',
-  poolNewsTitle: (count: number) => (count > 1 ? `${count} joueurs ont joué ta grille` : 'Un joueur a joué ta grille'),
+  poolNewsTitle: (count: number) => (count > 1 ? `${count} de tes grilles ont été jouées` : 'Un joueur a joué ta grille'),
   poolNewsLead: (count: number): string => (count > 1 ? 'Tes parties classées en différé ont leur bilan.' : 'Ta partie classée en différé a son bilan.'),
   poolTally: (wins: number, draws: number, losses: number) => [wins > 0 ? plural(wins, `${wins} victoire`, `${wins} victoires`) : '', draws > 0 ? plural(draws, `${draws} égalité`, `${draws} égalités`) : '', losses > 0 ? plural(losses, `${losses} défaite`, `${losses} défaites`) : ''].filter(Boolean).join(' · '),
   historyOpen: 'Mon historique',

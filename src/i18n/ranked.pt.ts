@@ -97,7 +97,7 @@ export const rankedPt: RankedMessages = {
   poolWin: 'Vitória',
   poolDraw: 'Empate',
   poolLoss: 'Derrota',
-  poolNewsTitle: (count: number) => (count > 1 ? `${count} jogadores jogaram sua grade` : 'Um jogador jogou sua grade'),
+  poolNewsTitle: (count: number) => (count > 1 ? `${count} das suas grades foram jogadas` : 'Um jogador jogou sua grade'),
   poolNewsLead: (count: number) => (count > 1 ? 'Suas partidas ranqueadas adiadas têm resultado.' : 'Sua partida ranqueada adiada tem resultado.'),
   poolTally: (wins: number, draws: number, losses: number) => [wins > 0 ? `${wins} ${wins > 1 ? 'vitórias' : 'vitória'}` : '', draws > 0 ? `${draws} ${draws > 1 ? 'empates' : 'empate'}` : '', losses > 0 ? `${losses} ${losses > 1 ? 'derrotas' : 'derrota'}` : ''].filter(Boolean).join(' · '),
   historyOpen: 'Meu histórico',

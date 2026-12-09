@@ -70,6 +70,10 @@ Elles remplacent celles de 0130 ci-dessous partout où elles divergent.
 - **Un duel un contre un** : chaque place prise tire un seul adversaire, la
   partie gardée la plus récente d'un autre joueur ; on court contre elle et on
   se règle contre elle seule (n = 1).
+- **Chaque partie n'a qu'un duel** : celui de son adversaire tiré, ou, pour
+  l'ouvreur, celui du premier qui joue sa grille. Une partie tirée ensuite par
+  d'autres arrivants les règle sans bouger elle-même, et son joueur ne les
+  voit pas : chacun ne voit qu'un adversaire par grille.
 - **Pas de quart de plus** pour un mot que l'autre n'a pas trouvé : chacun
   compte ses points, une même clé jouée deux fois ne payant qu'une fois.
 - **Le bilan montre les mots de l'adversaire**, lettres comprises, une fois

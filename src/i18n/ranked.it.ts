@@ -97,7 +97,7 @@ export const rankedIt: RankedMessages = {
   poolWin: 'Vinta',
   poolDraw: 'Pareggio',
   poolLoss: 'Persa',
-  poolNewsTitle: (count: number) => (count > 1 ? `${count} giocatori hanno giocato la tua griglia` : 'Un giocatore ha giocato la tua griglia'),
+  poolNewsTitle: (count: number) => (count > 1 ? `${count} delle tue griglie sono state giocate` : 'Un giocatore ha giocato la tua griglia'),
   poolNewsLead: (count: number) => (count > 1 ? 'Le tue partite classificate in differita hanno un risultato.' : 'La tua partita classificata in differita ha un risultato.'),
   poolTally: (wins: number, draws: number, losses: number) => [wins > 0 ? `${wins} ${wins > 1 ? 'vittorie' : 'vittoria'}` : '', draws > 0 ? `${draws} ${draws > 1 ? 'pareggi' : 'pareggio'}` : '', losses > 0 ? `${losses} ${losses > 1 ? 'sconfitte' : 'sconfitta'}` : ''].filter(Boolean).join(' · '),
   historyOpen: 'La mia cronologia',

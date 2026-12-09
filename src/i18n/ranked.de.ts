@@ -97,7 +97,7 @@ export const rankedDe: RankedMessages = {
   poolWin: 'Gewonnen',
   poolDraw: 'Unentschieden',
   poolLoss: 'Verloren',
-  poolNewsTitle: (count: number) => (count > 1 ? `${count} Spieler haben dein Raster gespielt` : 'Ein Spieler hat dein Raster gespielt'),
+  poolNewsTitle: (count: number) => (count > 1 ? `${count} deiner Raster wurden gespielt` : 'Ein Spieler hat dein Raster gespielt'),
   poolNewsLead: (count: number) => (count > 1 ? 'Deine zeitversetzten Ranglistenspiele haben ein Ergebnis.' : 'Dein zeitversetztes Ranglistenspiel hat ein Ergebnis.'),
   poolTally: (wins: number, draws: number, losses: number) => [wins > 0 ? `${wins} ${wins > 1 ? 'Siege' : 'Sieg'}` : '', draws > 0 ? `${draws} Unentschieden` : '', losses > 0 ? `${losses} ${losses > 1 ? 'Niederlagen' : 'Niederlage'}` : ''].filter(Boolean).join(' · '),
   historyOpen: 'Mein Verlauf',
