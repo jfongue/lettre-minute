@@ -83,7 +83,7 @@ describe('shareChallengeLink', () => {
   it('sends the sharer’s score and the link with the picture of their run, their rank on it', async () => {
     expect(await shareChallengeLink(fr, detail(), true)).toBe('shared')
     const link = challengeUrl('K7X2Q9')
-    expect(mocks.shareImage).toHaveBeenCalledWith(PNG, fr.openChallenge.message(points(MINE), link), fr.openChallenge.shareResult)
+    expect(mocks.shareImage).toHaveBeenCalledWith(PNG, fr.openChallenge.message(points(MINE), link), fr.openChallenge.shareChallenge)
     expect(mocks.drawResultCard.mock.calls[0]![0]).toMatchObject({ score: MINE, line: fr.openChallenge.card.rank(2, 2), brag: null })
     expect(mocks.shareText).not.toHaveBeenCalled()
     expect(mocks.shareChallenge).not.toHaveBeenCalled()
@@ -117,10 +117,12 @@ describe('shareChallengeLink', () => {
     expect(await shareChallengeLink(fr, detail({ code: null, open: false }), false)).toBe('closed')
   })
 
-  it('shares a finished challenge’s result alone: its link leads nowhere', async () => {
+  it('shares a finished challenge as the card of its result, calling for a challenge of one’s own, without its link', async () => {
     await shareChallengeLink(fr, detail({ finished: true }), false)
     expect(mocks.shareChallenge).not.toHaveBeenCalled()
-    expect(mocks.shareText).toHaveBeenCalledWith(fr.openChallenge.messageRun(points(MINE)))
+    const text = fr.openChallenge.messageOver(fr.openChallenge.card.rank(2, 2), points(MINE))
+    expect(mocks.shareImage).toHaveBeenCalledWith(PNG, text, fr.openChallenge.shareChallenge)
+    expect(mocks.drawResultCard.mock.calls[0]![0]).toMatchObject({ brag: fr.openChallenge.card.over, call: fr.openChallenge.card.startCall })
   })
 
   it('keeps a portal’s player on its page: its own link, to the clipboard, no picture', async () => {

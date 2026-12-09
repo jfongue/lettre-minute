@@ -338,7 +338,7 @@ export function ChallengeBoard({ detail, onChanged, onOpenFinal, onPlay, sharing
                 </button>
               ) : (
                 <button type="button" className="btn btn--blue btn--block" data-track="challenge-share-link" onClick={() => setSheet('more')}>
-                  {mine ? t.openChallenge.shareResult : t.openChallenge.shareLink}
+                  {t.openChallenge.shareChallenge}
                   <ShareGlyph />
                 </button>
               ))}
@@ -706,7 +706,7 @@ function useShareNote(): [string | null, (feedback: ShareFeedback) => void] {
   ]
 }
 
-/** Once over, the result alone: the link of a finished challenge leads nowhere. */
+/** Once over, the card of the result, calling for a challenge of one's own: the link of a finished challenge leads nowhere. */
 function ShareRecap({ detail }: { detail: ChallengeDetail }) {
   const t = useT()
   const open = useFeature('openChallenge')
@@ -730,7 +730,7 @@ function ShareRecap({ detail }: { detail: ChallengeDetail }) {
           setBusy(false)
         }}
       >
-        {busy ? t.openChallenge.sharing : t.openChallenge.shareResult}
+        {busy ? t.openChallenge.sharing : t.openChallenge.shareChallenge}
         <ShareCheer cheer={cheer} />
       </button>
       {note && <p className="note">{note}</p>}

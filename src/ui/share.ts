@@ -90,32 +90,37 @@ export async function challengeMessage(t: Messages, detail: ChallengeDetail): Pr
   if (!standing) return link ? { text: t.openChallenge.messageFresh(link), link, mine: null } : 'closed'
   const points = formatNumber(t, standing.score)
   return {
-    text: link ? t.openChallenge.message(points, link) : t.openChallenge.messageRun(points),
+    // Fini, le défi ne s'invite plus : son bilan pousse à lancer le sien.
+    text: link ? t.openChallenge.message(points, link) : t.openChallenge.messageOver(t.openChallenge.card.rank(index + 1, standings.length), points),
     link,
     mine: { score: standing.score, rank: index + 1, of: standings.length, words: standing.words },
   }
 }
 
 /**
- * A challenge's link to the share sheet, with the card of the sharer's run
- * when `picture` and they have played; a finished challenge, the result alone.
+ * « Share my challenge »: while it runs, an invitation to play it — its link,
+ * with the card of the sharer's run when `picture` and they have played; once
+ * over, the card of the result alone, calling whoever sees it to start a
+ * challenge of their own.
  */
 export async function shareChallengeLink(t: Messages, detail: ChallengeDetail, picture: boolean): Promise<ShareFeedback> {
   const message = await challengeMessage(t, detail)
   if (typeof message === 'string') return message
   const { text, mine } = message
-  if (!mine) return send(text, null, t.openChallenge.shareLink)
-  const card = picture
-    ? cardOf(
-        t,
-        mine.score,
-        t.openChallenge.card.rank(mine.rank, mine.of),
-        mine.words.map((word) => ({ tier: word.tier, approximate: word.approximate })),
-        null,
-        t.openChallenge.card.challengeCall,
-      )
-    : null
-  return send(text, card, t.openChallenge.shareResult)
+  if (!mine) return send(text, null, t.openChallenge.shareChallenge)
+  const over = detail.finished
+  const card =
+    picture || over
+      ? cardOf(
+          t,
+          mine.score,
+          t.openChallenge.card.rank(mine.rank, mine.of),
+          mine.words.map((word) => ({ tier: word.tier, approximate: word.approximate })),
+          over ? t.openChallenge.card.over : null,
+          over ? t.openChallenge.card.startCall : t.openChallenge.card.challengeCall,
+        )
+      : null
+  return send(text, card, t.openChallenge.shareChallenge)
 }
 
 /** The link alone to the clipboard. */
