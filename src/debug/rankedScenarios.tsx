@@ -189,11 +189,11 @@ export function fakeRankedHistory(): RankedGame[] {
   ]
 }
 
-const historyStub = () => Promise.resolve(fakeRankedHistory())
+export const historyStub = () => Promise.resolve(fakeRankedHistory())
 
-/** Les classements en pleine page, ouverts sur le duel classé — ou sur mes parties. */
-export function LadderScenario({ onBack, load, initial = 'duel', history = false }: { onBack(): void; load: Parameters<typeof LeaderboardsScreen>[0]['load']; initial?: 'runs' | 'duel'; history?: boolean }) {
-  return <LeaderboardsScreen named duel initial={initial} load={load} loadLadder={ladderStub} loadHistory={historyStub} duelHistory={history} badges={badgesStub} onBack={onBack} />
+/** Les classements en pleine page, ouverts sur le duel classé. */
+export function LadderScenario({ onBack, load, initial = 'duel' }: { onBack(): void; load: Parameters<typeof LeaderboardsScreen>[0]['load']; initial?: 'runs' | 'duel' }) {
+  return <LeaderboardsScreen named duel initial={initial} load={load} loadLadder={ladderStub} badges={badgesStub} onBack={onBack} />
 }
 
 /** Le bilan d'un duel classé : réglé (une ligue franchie), en cours de règlement, ou annulé. */

@@ -81,7 +81,8 @@ import { FeaturesBoardView } from './FeaturesBoard'
 import { DuelScreen, Draft, Lobby, Over } from '../ui/DuelScreen'
 import { RankedNewsPop } from '../ui/RankedNewsPop'
 import { OpenChallengeNewsPop } from '../ui/OpenChallengeNewsPop'
-import { badgesStub, AwayScenario, FlowFoundScenario, FlowOverScenario, FlowPlayScenario, FlowSearchScenario, LadderScenario, MatchFoundScenario, MatchmakingScenario, poolResult, QueuePillScenario, RankedOverScenario, ResumeScenario } from './rankedScenarios'
+import { RankedHistory } from '../ui/RankedHistory'
+import { badgesStub, historyStub, AwayScenario, FlowFoundScenario, FlowOverScenario, FlowPlayScenario, FlowSearchScenario, LadderScenario, MatchFoundScenario, MatchmakingScenario, poolResult, QueuePillScenario, RankedOverScenario, ResumeScenario } from './rankedScenarios'
 import { PoolNewsPop } from '../ui/PoolResult'
 import { DuelBanner, DuelInviteCard, PlayTogether } from '../ui/PlayTogether'
 import { FEATURES, type FlagRow } from '../domain/features'
@@ -1540,10 +1541,11 @@ function FlagCardScenario({ onBack }: { onBack(): void }) {
 }
 
 /** La page des statistiques, telle qu'un compte qui a joué ailleurs la remplit. */
-function StatsScenario() {
+function StatsScenario({ ranked = false }: { ranked?: boolean }) {
   return (
     <div className="sheet">
       <StatsPage
+        ranked={ranked ? <RankedHistory load={historyStub} title="Duels classés" preview={4} /> : undefined}
         history={STATS_HISTORY}
         profile={STATS_PROFILE}
         challenges={null}
@@ -3196,9 +3198,9 @@ const SCENARIOS: readonly Scenario[] = [
     id: 'ranked-history',
     group: 'Duel classé',
     title: 'Mon historique classé',
-    how: 'Le dernier onglet du classement du duel : mes parties rangées par jour, direct (ma place, mes adversaires) et différé (nos scores, ses mots en touchant la ligne), une grille qui attend son adversaire ; le sens où le rang a bougé, jamais l’Elo',
+    how: 'Dans les statistiques, au-dessus des parties récentes : mes parties rangées par jour, direct (ma place, mes adversaires) et différé (nos scores, ses mots en touchant la ligne), une grille qui attend son adversaire ; le sens où le rang a bougé, jamais l’Elo',
     phase: 'duel',
-    render: (back) => <LadderScenario onBack={back} history load={(stat, period) => fakeLeaderboard(stat, period)} />,
+    render: () => <StatsScenario ranked />,
   },
   {
     id: 'duel-match-found',

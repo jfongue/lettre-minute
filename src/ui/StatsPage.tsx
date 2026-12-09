@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type Ref } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode, type Ref } from 'react'
 import { createPortal } from 'react-dom'
 import { listedHistory, mergeHistory, summarize, type RunRecord } from '../domain/history'
 import type { HiddenAnswer, RevealBudget } from '../domain/perks'
@@ -49,6 +49,8 @@ interface StatsPageProps {
   loadOlder?(before: number, limit: number): Promise<RunRecord[] | null>
   /** What a past run's summary needs to show the words it could have taken. */
   recap: RecapActions
+  /** The ranked games, shown above the recent runs: a named player's duels, live and delayed. */
+  ranked?: ReactNode
 }
 
 export interface RecapActions {
@@ -76,6 +78,7 @@ export function StatsPage({
   onBoards,
   loadOlder,
   recap,
+  ranked,
 }: StatsPageProps) {
   const t = useT()
   const [opened, setOpened] = useState<RunRecord | null>(openRun ?? null)
@@ -105,8 +108,9 @@ export function StatsPage({
       {history.length === 0 ? (
         <p className="note">{reading ? t.loading : t.stats.empty}</p>
       ) : (
-        <RunStats history={history} profile={profile} loadOlder={loadOlder} onOpen={setOpened} />
+        <RunStats history={history} profile={profile} loadOlder={loadOlder} onOpen={setOpened} ranked={ranked} />
       )}
+      {history.length === 0 && ranked}
       {challenges && <OldChallenges challenges={challenges} focus={focusChallenges} onOpen={onChallenge} />}
     </>
   )
@@ -224,11 +228,13 @@ function RunStats({
   profile,
   loadOlder,
   onOpen,
+  ranked,
 }: {
   history: readonly RunRecord[]
   profile: StatsPageProps['profile']
   loadOlder?: StatsPageProps['loadOlder']
   onOpen(run: RunRecord): void
+  ranked?: ReactNode
 }) {
   const t = useT()
   const summary = useMemo(() => summarize(history), [history])
@@ -288,6 +294,8 @@ function RunStats({
           <ScoreCurve scores={curve} best={best} label={t.stats.curveLabel(curve.length, formatNumber(t, Math.max(...curve)))} />
         </section>
       )}
+
+      {ranked}
 
       <section className="stack">
         <p className="section-title">{t.stats.recent}</p>

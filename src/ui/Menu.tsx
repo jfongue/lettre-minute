@@ -53,6 +53,7 @@ import { guestLoader } from './guestBoards'
 import { PageLinks } from './PageLinks'
 import { RequestsPage } from './RequestsPage'
 import { StatsPage, type RecapActions } from './StatsPage'
+import { RankedHistory } from './RankedHistory'
 import { FriendPage } from './FriendPage'
 import { useFriendHistory } from '../state/rivalry'
 import { FriendsView } from './FriendsView'
@@ -172,6 +173,8 @@ export function Menu({ onClose, page, leaving = false, ...props }: MenuProps) {
   const t = useT()
   const friends = useFeature('friends')
   const leaderboards = useFeature('leaderboards')
+  // Ranked games are a named player's: the statistics list them above the runs.
+  const rankedHistory = useFeature('duel') && Boolean(props.account && !props.account.anonymous)
   const avatars = useFeature('avatar')
   const achievements = useFeature('achievements')
   const [pane, setPane] = useState<MenuPane>(isPane(page) ? page : 'profile')
@@ -319,6 +322,7 @@ export function Menu({ onClose, page, leaving = false, ...props }: MenuProps) {
               onRefresh={props.onStatsRefresh}
               loadOlder={props.onStatsOlder}
               recap={props.statsRecap}
+              ranked={rankedHistory ? <RankedHistory title={t.ranked.historySection} preview={RANKED_PREVIEW} /> : undefined}
               onBoards={(props.account || host.guestBoards) && leaderboards ? () => open('boards', 'stats') : undefined}
             />
           )}
@@ -941,3 +945,6 @@ function EraseData({ onErase }: { onErase(): Promise<boolean> }) {
       return <p className="note">{t.options.erased}</p>
   }
 }
+
+/** Ranked games shown on the statistics page before « Voir plus ». */
+const RANKED_PREVIEW = 4

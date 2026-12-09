@@ -3,7 +3,7 @@ import type { AvatarChoice } from '../domain/avatar'
 import type { RunRecord } from '../domain/history'
 import { useT } from '../i18n'
 import { guestLoader } from './guestBoards'
-import type { fetchDuelLadderView, fetchRankedHistory } from '../lib/cloud'
+import type { fetchDuelLadderView } from '../lib/cloud'
 import type { BadgeLoader } from './useDuelBadges'
 import { BoardSwitch, type BoardFamily } from './BoardSwitch'
 import { DuelLadder } from './DuelLadder'
@@ -26,8 +26,6 @@ export function LeaderboardsScreen({
   avatar,
   load: given,
   loadLadder,
-  duelHistory = false,
-  loadHistory,
   badges,
   onBack,
 }: {
@@ -43,9 +41,6 @@ export function LeaderboardsScreen({
   avatar?: AvatarChoice
   load?: LoadLeaderboard
   loadLadder?: typeof fetchDuelLadderView
-  /** Ouvert sur l'onglet de mes parties classées plutôt que sur le top. */
-  duelHistory?: boolean
-  loadHistory?: typeof fetchRankedHistory
   badges?: BadgeLoader
   onBack(): void
 }) {
@@ -68,7 +63,7 @@ export function LeaderboardsScreen({
         </header>
         {families.length > 1 ? <BoardSwitch family={family} onFamily={setFamily} families={families} /> : null}
         {family === 'duel' ? (
-          <DuelLadder load={loadLadder} loadHistory={loadHistory} initial={duelHistory ? 'history' : 'top'} />
+          <DuelLadder load={loadLadder} />
         ) : (
           <LeaderboardsPage named={named} guest={guest} onSignIn={onSignIn} load={load} badges={badges} moderator={moderator} family={family} onFamily={setFamily} />
         )}

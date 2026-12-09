@@ -648,7 +648,7 @@ setMenuPage(null)
   useEffect(() => host.rooms?.onJoin((table) => setRoomCall({ table })), [])
   const [matching, setMatching] = useState(false)
   // Les classements, en pleine page : la famille ouverte, et la page du tiroir d'où l'on vient.
-  const [boardsOpen, setBoardsOpen] = useState<{ family: BoardFamily; from: MenuPage | null; history?: boolean } | null>(null)
+  const [boardsOpen, setBoardsOpen] = useState<{ family: BoardFamily; from: MenuPage | null } | null>(null)
   const ladderOpen = boardsOpen !== null
   const setLadderOpen = (open: boolean) => setBoardsOpen(open ? { family: 'duel', from: null } : null)
   // La table où l'on est assis, que la file classée fait quitter quand elle trouve un adversaire.
@@ -2793,7 +2793,6 @@ setStartedAt((at) => at ?? Date.now())
             moderator={moderation?.moderator ?? false}
             duel={named && on('duel')}
             initial={boardsOpen.family}
-            duelHistory={boardsOpen.history}
             onBack={() => {
               const from = boardsOpen.from
               setBoardsOpen(null)
@@ -3048,7 +3047,15 @@ setStartedAt((at) => at ?? Date.now())
             results={poolNews}
             onSeen={(pool) => void markPoolSeen(pool)}
             onClose={() => setPoolNews([])}
-            onHistory={named && on('duel') ? () => setBoardsOpen({ family: 'duel', from: null, history: true }) : undefined}
+            onHistory={
+              named && on('duel')
+                ? () => {
+                    // Mes parties classées vivent dans les statistiques, au-dessus des parties récentes.
+                    setMenuFocus(false)
+                    setMenuPage('stats')
+                  }
+                : undefined
+            }
           />
         </ScreenBoundary>
       )}
