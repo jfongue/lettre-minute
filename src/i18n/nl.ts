@@ -132,6 +132,8 @@ export const nl: Messages = {
 
 
   over: {
+    levelWord: 'Level',
+    levelReward: 'Er wacht een beloning op je.',
     adNotice: 'Even een reclamepauze…',
     timeUp: 'Tijd is om',
     points: 'punten',

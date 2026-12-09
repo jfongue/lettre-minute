@@ -159,6 +159,8 @@ export const fr = {
 
 
   over: {
+    levelWord: 'Niveau',
+    levelReward: 'Une récompense t’attend.',
     adNotice: 'Petite pause pub…',
     timeUp: 'Temps écoulé',
     points: 'points',

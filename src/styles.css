@@ -13428,3 +13428,87 @@ ligne, et se referme par une seconde tape. */
   box-shadow: 4px 4px 0 var(--ink);
   animation: toast 1000ms var(--ease-spring) both;
 }
+
+/* ------------------------------------------------------------- level up - */
+
+/* A level reached, before its reward: the number large, as on a poster. */
+.level-up-screen {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 1rem;
+  min-height: 100%;
+  text-align: center;
+  cursor: pointer;
+}
+
+.level-up-sun {
+  width: 5.5rem;
+  height: 5.5rem;
+  animation: level-up-spin 1400ms var(--ease-spring) both;
+}
+
+.level-up-number {
+  display: grid;
+  justify-items: center;
+  margin: 0;
+  line-height: 0.85;
+}
+
+.level-up-word {
+  font-size: 1.6rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.level-up-value {
+  position: relative;
+  z-index: 0;
+  font-size: clamp(6rem, 34vw, 11rem);
+  color: var(--red);
+  animation: level-up-pop 700ms var(--ease-spring) both;
+}
+
+/* Les confettis passent sous le chiffre, jamais dessus. */
+.level-up-value .burst {
+  z-index: -1;
+}
+
+.level-up-lead {
+  margin: 0;
+  font-weight: 600;
+}
+
+.level-up-next {
+  max-width: 22rem;
+  margin-top: 0.5rem;
+}
+
+@keyframes level-up-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes level-up-spin {
+  0% {
+    opacity: 0;
+    transform: rotate(-120deg) scale(0.4);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .level-up-sun,
+  .level-up-value {
+    animation: none;
+  }
+}

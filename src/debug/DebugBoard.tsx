@@ -40,6 +40,7 @@ import { ScreenBoundary } from '../ui/ScreenBoundary'
 import { UpdateNotice } from '../ui/UpdateNotice'
 import { PushOffer } from '../ui/PushOffer'
 import { FlagWordCard, OldChallengeList, StatsPage } from '../ui/StatsPage'
+import { LevelUpScreen } from '../ui/LevelUpScreen'
 import { ChallengeSetup, type ChallengeRules } from '../ui/ChallengeSetup'
 import { FriendPicker } from '../ui/FriendPicker'
 import { FriendPage } from '../ui/FriendPage'
@@ -2746,6 +2747,14 @@ const SCENARIOS: readonly Scenario[] = [
     how: 'Compte Google pas encore nommé (profil « Anonyme ») : l’onglet demande le nom au lieu de montrer des amis (sans effet ici)',
     phase: 'home',
     render: (back) => <SocialScenario back={back} />,
+  },
+  {
+    id: 'level-up',
+    group: 'Fin de partie',
+    title: 'Niveau atteint',
+    how: 'Le grand « Niveau N » plein écran, avant les offres du niveau ; une touche passe',
+    phase: 'over',
+    render: (back) => <LevelUpScreen level={7} reward onDone={back} />,
   },
   {
     id: 'bonus-offer',

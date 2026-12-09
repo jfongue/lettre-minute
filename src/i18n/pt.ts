@@ -133,6 +133,8 @@ export const pt: Messages = {
 
 
   over: {
+    levelWord: 'Nível',
+    levelReward: 'Tens uma recompensa à tua espera.',
     adNotice: 'Pequena pausa para anúncio…',
     timeUp: 'Tempo esgotado',
     points: 'pontos',
