@@ -421,6 +421,8 @@ export const it: Messages = {
     empty: 'Ancora nessuna proposta. In partita, una parola sconosciuta al dizionario si propone con un tocco.',
     added: 'Aggiunte grazie a te',
     noneAdded: 'Nessuna per ora: una parola entra quando da due a sette moderatori l’hanno approvata.',
+    /** Sous un mot entré : combien de parties l’ont joué depuis. */
+    plays: (count: number) => (count === 0 ? 'non ancora giocata' : count === 1 ? 'giocata una volta' : `giocata ${count} volte`),
     more: (count: number) => `Mostra altro (${count})`,
     less: 'Mostra meno',
     fresh: 'nuova',
