@@ -13512,3 +13512,36 @@ ligne, et se referme par une seconde tape. */
     animation: none;
   }
 }
+
+/* ---------------------------------------------------------- score curve - */
+
+.score-curve {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 6rem;
+  overflow: visible;
+}
+
+.score-curve-record {
+  stroke: var(--yellow);
+  stroke-width: 2;
+  stroke-dasharray: 6 5;
+  vector-effect: non-scaling-stroke;
+}
+
+.score-curve-line {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.score-curve-dot {
+  fill: var(--ink);
+}
+
+.score-curve-dot--peak {
+  fill: var(--red);
+}

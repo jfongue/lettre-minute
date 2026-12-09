@@ -247,6 +247,10 @@ function RunStats({
   const older = all.slice(listed.length)
   // The profile's record may predate the history, and a merged account's may come from elsewhere.
   const best = Math.max(profile.bestScore, ...history.map((run) => run.score))
+  // Oldest first, as a line reads: the last runs, and how many fell this week.
+  const curve = all.slice(0, CURVE_RUNS).map((run) => run.score).reverse()
+  const weekAgo = all[0] ? all[0].at - WEEK_MS : 0
+  const weekRuns = all.filter((run) => run.at > weekAgo).length
 
   const more = () => {
     const next = shown + PAGE
@@ -270,10 +274,20 @@ function RunStats({
       <div className="figures stats-figures">
         <Figure tint="yellow" value={formatNumber(t, Math.round(summary.recentAverage))} label={t.stats.average} />
         <Figure tint="blue" value={formatNumber(t, best)} label={t.stats.best} />
-        {trend !== null && (
-          <Figure tint={trend >= 0 ? 'green' : 'red'} value={`${trend >= 0 ? '+' : '−'}${formatNumber(t, Math.abs(trend))}`} label={t.stats.trend} />
+        {/* A rise is worth showing; a dip is not news, the week's games are. */}
+        {trend !== null && trend >= 0 ? (
+          <Figure tint="green" value={`+${formatNumber(t, trend)}`} label={t.stats.trend} />
+        ) : (
+          <Figure tint="pink" value={formatNumber(t, weekRuns)} label={t.stats.week} />
         )}
       </div>
+
+      {curve.length >= CURVE_MIN && (
+        <section className="stack">
+          <p className="section-title">{t.stats.curve(curve.length)}</p>
+          <ScoreCurve scores={curve} best={best} label={t.stats.curveLabel(curve.length, formatNumber(t, Math.max(...curve)))} />
+        </section>
+      )}
 
       <section className="stack">
         <p className="section-title">{t.stats.recent}</p>
@@ -519,5 +533,34 @@ export function FlagWordCard({
       </div>
     </div>,
     document.body,
+  )
+}
+
+const CURVE_RUNS = 20
+const CURVE_MIN = 3
+const WEEK_MS = 7 * 24 * 3600 * 1000
+
+/** The last runs' scores as a line, the best of them marked, the record as a rule above. */
+function ScoreCurve({ scores, best, label }: { scores: readonly number[]; best: number; label: string }) {
+  const width = 300
+  const height = 72
+  const top = Math.max(best, ...scores, 1)
+  const x = (index: number) => (scores.length === 1 ? width / 2 : (index / (scores.length - 1)) * (width - 12) + 6)
+  const y = (score: number) => height - 6 - (score / top) * (height - 14)
+  const peak = scores.indexOf(Math.max(...scores))
+  return (
+    <svg className="score-curve" viewBox={`0 0 ${width} ${height}`} role="img" aria-label={label}>
+      <line className="score-curve-record" x1="0" x2={width} y1={y(best)} y2={y(best)} />
+      <polyline className="score-curve-line" points={scores.map((score, index) => `${x(index)},${y(score)}`).join(' ')} />
+      {scores.map((score, index) => (
+        <circle
+          key={index}
+          className={index === peak ? 'score-curve-dot score-curve-dot--peak' : 'score-curve-dot'}
+          cx={x(index)}
+          cy={y(score)}
+          r={index === peak ? 4.5 : 2.5}
+        />
+      ))}
+    </svg>
   )
 }
