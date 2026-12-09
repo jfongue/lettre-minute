@@ -1,5 +1,6 @@
 import { useEffect, type CSSProperties } from 'react'
 import type { AvatarChoice } from '../domain/avatar'
+import { TUNING } from '../domain/tuning'
 import { useT } from '../i18n'
 import { armSound, sound } from '../lib/sound'
 import { Avatar } from './Avatar'
@@ -75,7 +76,7 @@ export function PlayTogether({
           </svg>
           <span className="together-text">
             <b>{t.duel.duelCard}</b>
-            <small>{local ? t.duel.botsCardNote : t.duel.duelCardNote}</small>
+            <small>{local ? t.duel.botsCardNote : t.duel.duelCardNote(TUNING['duel.reserve'])}</small>
             <span className="together-chip">{t.duel.duelCardPlayers}</span>
           </span>
           <span className="together-go" aria-hidden="true">

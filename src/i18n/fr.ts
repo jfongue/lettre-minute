@@ -1235,7 +1235,7 @@ latecomer: ['Retardataire', 'Valide un mot dans les 10 dernières secondes : +
     chooseTitle: 'Jouer entre amis',
     chooseLead: 'Deux façons de se mesurer : en direct, ou chacun quand il veut.',
     duelCard: 'Duel amical',
-    duelCardNote: 'Chacun son tour, 30 secondes de réserve, le dernier debout gagne.',
+    duelCardNote: (seconds: number) => `Chacun son tour, ${seconds} secondes de réserve, le dernier debout gagne.`,
     duelCardPlayers: '2 à 4 joueurs',
     matchCard: 'Duel classé',
     matchCardNote: 'Un joueur de ton niveau, tout de suite',

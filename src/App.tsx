@@ -240,7 +240,8 @@ import { PowerLoadout } from './ui/PowerLoadout'
 import type { DuelExit } from './state/duel'
 
 // Les réglages gardés du lancement précédent, avant le premier rendu (`src/domain/tuning.ts`).
-applyTuning(loadTuning())
+const storedTuning = loadTuning()
+applyTuning(storedTuning)
 
 // Everything but the home screen waits in its own chunk: the first paint only
 // parses what it shows. `preloadScreens` fetches them once the home screen has
@@ -607,7 +608,14 @@ setMenuPage(null)
     void fetchFeatureFlags().then((flags) => flags && saveFeatureFlags(flags))
     // Les réglages lus maintenant ne valent qu'au lancement suivant : une
     // partie ne change pas de règles en cours de session.
-    void fetchGameConfig().then((values) => values && saveTuning(values))
+    // Sauf au premier lancement (ou un navigateur qui a tout oublié, comme un
+    // cadre de portail) : sans cela, ses duels contre le bot se jouent sur les
+    // défauts, que le serveur a peut-être changés.
+    void fetchGameConfig().then((values) => {
+      if (!values) return
+      saveTuning(values)
+      if (storedTuning === null) applyTuning(values)
+    })
   }, [])
   useEffect(() => {
     if (moderation) saveFeatureRoles({ moderator: moderation.moderator, superModerator: moderation.super })

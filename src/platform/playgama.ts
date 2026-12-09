@@ -485,6 +485,7 @@ const OPEN_FEATURES = new Set([
   'friends',
   'rivalry',
   'duel',
+  'rankedPools',
   'realtime',
   'challenges',
   'reactions',

@@ -412,6 +412,8 @@ const KEPT_KEYS: ReadonlySet<string> = new Set([
   ...DEVICE_KEYS,
   // The duel's rules, shown once per device like the first lesson.
   'lettre-minute.duel-rules.v1',
+  // The server's game settings: a sign-in must not drop a duel back to the defaults.
+  'lettre-minute.tuning.v1',
   HANDED_OVER_KEY,
   OWNER_KEY,
   'lettre-minute.device.v1',
@@ -838,6 +840,8 @@ const OPEN_FEATURES = new Set([
   'friends',
   'rivalry',
   'duel',
+  // Ranked with nobody in front falls back to the pools played in turn (0130).
+  'rankedPools',
   'realtime',
   'proposeWord',
   'myRequests',
