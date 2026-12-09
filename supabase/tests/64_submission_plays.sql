@@ -7,6 +7,9 @@ select tests.make_moderator('sm' || i) from generate_series(1, 2) i;
 
 select tests.propose('sp1', 'animaux', 'okapi');
 select tests.propose('sp1', 'animaux', 'zorille');
+select tests.propose('sp1', 'pays', 'écosse');
+select tests.vote('sm1', 'pays', 'écosse', 'correct');
+select tests.vote('sm2', 'pays', 'écosse', 'correct');
 select tests.vote('sm1', 'animaux', 'okapi', 'correct');
 select tests.is(tests.vote('sm2', 'animaux', 'okapi', 'correct'), 'accepted', 'okapi enters the dictionary');
 
@@ -27,3 +30,18 @@ select tests.is((select plays from public.my_submissions() where display = 'Okap
                 'an accepted word counts the runs that played it in its category');
 select tests.is((select plays from public.my_submissions() where display = 'Zorille'), 0,
                 'a pending word counts nothing, even if played');
+
+-- Une partie range le mot sous sa clé, sans accent ni ponctuation (0151).
+select tests.logout();
+with r as (
+  insert into public.runs (player_id, seed, score, words, created_at)
+  select tests.uid('sp2'), 10 + g, 10, 1, now() from generate_series(1, 3) g
+  returning id
+)
+insert into public.run_words (run_id, word, category_id, points) select id, 'ecosse', 'pays', 10 from r;
+select tests.login('sp1');
+select tests.is((select plays from public.my_submissions() where display = 'Écosse'), 3,
+                'an accented word counts the runs that played its key');
+select tests.is(public.word_key('de:Groß-Britannien'), 'de:gross britannien', 'the key keeps the language and spells out ß');
+select tests.is(public.word_key('C&A'), 'c a', 'punctuation becomes a space');
+select tests.is(public.word_key('Ørsted'), 'orsted', 'barred letters are spelled out');
