@@ -2816,8 +2816,13 @@ setStartedAt((at) => at ?? Date.now())
           avatarNews={avatarNews}
           friendRequests={named && on('friends') ? friendRequests : 0}
           challenges={
-            // An anonymous player sees the challenges a link seated them in (0133), and nothing more.
-            (named || (challenges?.length ?? 0) > 0) && (on('challenges') || on('duel')) ? (on('challenges') ? challenges : (shownChallenges ?? [])) : null
+            // Offered from the first finished run to every player who can get a
+            // name: an anonymous one is sent to name themself on tapping it.
+            (named || (challenges?.length ?? 0) > 0 || (duelSignIn !== undefined && session.profile.runs > 0)) && (on('challenges') || on('duel'))
+              ? on('challenges')
+                ? (challenges ?? [])
+                : (shownChallenges ?? [])
+              : null
           }
           multiplayerNews={multiplayerNews}
           weekly={weeklyFlow.card}
@@ -2836,7 +2841,7 @@ setStartedAt((at) => at ?? Date.now())
             ) : null
           }
           onChallenge={setChallengeOpen}
-          onCreateChallenge={() => (on('duel') ? setTogether(true) : openCreate())}
+          onCreateChallenge={() => (!named && duelSignIn ? duelSignIn() : on('duel') ? setTogether(true) : openCreate())}
           onPastChallenges={() => {
             setMenuFocus(true)
             setMenuPage('stats')

@@ -53,7 +53,7 @@ interface HomeScreenProps {
   friendRequests: number
   /** Des tuiles d'avatar gagnées à essayer : une pastille sur le menu aussi. */
   avatarNews?: boolean
-  /** Null without a named account: challenges are played between friends. */
+  /** Null where no challenge is offered; an anonymous player gets an empty list and the button, which asks for a name. */
   challenges: readonly ChallengeSummary[] | null
   /** La pastille du bouton « Multijoueur », tant qu'aucune partie à plusieurs n'a été lancée. */
   multiplayerNews: boolean
