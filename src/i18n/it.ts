@@ -779,7 +779,7 @@ flawless: ['Senza errori', 'Ogni sei parole valide digitate senza errori danno s
     },
     overPop: {
       title: 'Sfida finita!',
-      lead: (name) => `Tutti hanno giocato la sfida di ${name}: i risultati ti aspettano.`,
+      lead: (name) => `La sfida di ${name} è finita: i risultati ti aspettano.`,
       later: 'Più tardi',
       open: 'Vedi i risultati',
     },
@@ -812,7 +812,7 @@ flawless: ['Senza errori', 'Ogni sei parole valide digitate senza errori danno s
     inviteSend: (count) => `Invita ${count} ${plural(count, 'amico', 'amici')}`,
     invites: {
       sent: 'Invito inviato.',
-      full: 'La sfida è al completo: otto giocatori al massimo.',
+      full: 'La sfida è al completo: trenta giocatori al massimo.',
       finished: 'La sfida è finita, troppo tardi per invitare.',
       forbidden: 'Solo chi ha lanciato la sfida può invitare.',
       unreachable: 'Il server non risponde. Riprova tra un attimo.',

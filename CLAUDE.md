@@ -665,14 +665,19 @@ propre téléphone.
   d'un absent (`driverMove`, fonction pure : n'importe quel appareil qui
   reprend la main déclare les mêmes coups). Le joueur dont la réserve tombe à
   zéro déclare lui-même son mot ou sa mort.
-- **Un défi ouvert se rejoint par un lien** (0133, fonctionnalité
-  `openChallenge`) : un code de six caractères (`challenges.code`, ni 0, O, 1
-  ni I), trente places, anonymes compris — affichés « Anonyme », avec sous leur
-  propre ligne « Connecte-toi pour afficher ton nom » —, et une clôture vingt-
-  quatre heures après la dernière partie seulement, jamais quand chacun a joué.
-  Un défi entre amis s'ouvre dès qu'un joueur en demande le lien
-  (`share_challenge`) ; « Défier mes amis » au bilan ou un défi sans invité
-  (`create_open_challenge`) l'est d'emblée. Le lien est la page d'invitation
+- **Il n'y a qu'un défi** (0150, fonctionnalité `challenges`) : chacun a
+  son code dès sa création (`challenges.code`, six caractères, ni 0, O, 1 ni
+  I — `challenges.open` reste, toujours vrai, pour les versions livrées), le
+  chef y invite ses amis et n'importe qui y entre par le lien, anonymes
+  compris — affichés « Anonyme », avec sous leur propre ligne « Connecte-toi
+  pour afficher ton nom » —, trente places, **jamais de pouvoirs**
+  (`challenges_one_kind`). Il se ferme vingt-quatre heures après sa création ;
+  son bilan sort plus tôt quand tous ses invités ont joué, deux au moins, et
+  que personne n'est entré par le lien (`challenge_players.by_link`). « Défier
+  mes amis » au bilan ou « Lancer sans ami » passent par
+  `create_open_challenge`, qui seul accepte un anonyme. Un hôte qui garde ses
+  joueurs sur sa page (Playgama, `host.challengeLinksOff`) n'a ni lien ni
+  « Lancer sans ami » : le défi s'y remplit par les amis. Le lien est la page d'invitation
   (`invite.html?d=…`, `challengeUrl`), qui reconnaît l'appareil du visiteur
   (un grand « Jouer » à son logo, les deux autres supports plus petits dessous,
   en haut et de nouveau sous le podium que lit `challenge_board`, 0135) et ne
@@ -687,10 +692,7 @@ propre téléphone.
   jamais à une feuille de partage. La carte (`ChallengeInvite`) lit
   `challenge_preview` sous le rôle `anon` : l'invité du portail joue sur cet
   aperçu sans compte, et son score attend sa connexion (`guestRun`) pour
-  rejoindre et partir. Sur CrazyGames, où `challenges` reste fermé, l'accueil,
-  les statistiques et la notice ne listent que les défis ouverts
-  (`challengesShown`), et leur bilan n'offre pas de revanche (un défi entre
-  amis). La fusion d'un anonyme garde ses places de défi
+  rejoindre et partir. La fusion d'un anonyme garde ses places de défi
   (`complete_merge`, 0133). Pushs `joined` (première arrivée, au chef) et
   `passed` (dépassé) — le chef apprend la première arrivée même sans avoir
   joué, et un joueur n'en reçoit qu'un toutes les six heures par défi et trois

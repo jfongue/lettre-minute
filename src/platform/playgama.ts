@@ -513,6 +513,8 @@ export const playgamaHost: Host = {
   // As on CrazyGames: the challenge of the moment needs no account, and the
   // powers are picked on their own screen before each run.
   openedFeatures: new Set(['weekly', 'powerLoadout']),
+  // An invitation by link leads off the portal's page: a challenge fills with friends alone.
+  challengeLinksOff: true,
   // The developer can play here under a Playgama account the server made a super moderator.
   superModeratorFeatures: new Set(SUPER_MODERATOR_FEATURES),
   title: ['Letter', 'Minute'],

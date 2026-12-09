@@ -89,6 +89,12 @@ export interface Host {
    * invitation page (`challengeUrl`), read back by Android, Play or the address.
    */
   challengeLinks?: HostChallengeLinks
+  /**
+   * The host keeps its players on its page (Playgama): a challenge has no link
+   * to share there, nor a « launch with nobody » to fill by link; it fills
+   * with friends alone.
+   */
+  challengeLinksOff?: boolean
   /** In a run (countdown, clock, first lesson) or not; only the changes matter. */
   setGameplay(on: boolean): void
   /** A run that beats a record the player already had. */
@@ -160,7 +166,6 @@ export type AdBreak = 'none' | 'spared' | 'shown' | 'unavailable'
 /** Everything that needs the game's server or a named account. */
 export const SERVER_FEATURES: readonly FeatureId[] = [
   'challenges',
-  'openChallenge',
   'duel',
   'rankedPools',
   'realtime',

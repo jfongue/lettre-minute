@@ -8,7 +8,6 @@ const CHALLENGE_NAME_MAX = 40
 
 export interface ChallengeRules {
   categoryIds: readonly string[]
-  powers: boolean
   /** Optional: an empty one leaves the challenge named after its owner. */
   name: string
 }
@@ -16,14 +15,12 @@ export interface ChallengeRules {
 interface ChallengeSetupProps {
   /** The owner's own categories that ship in the challenge's language. */
   owned: readonly string[]
-  /** Without a power of their own, the owner has nothing to allow or bar. */
-  hasPowers: boolean
   rules: ChallengeRules
   onRules(rules: ChallengeRules): void
 }
 
-/** Above the friends to invite: which of one's categories the challenge plays, and whether powers come along. */
-export function ChallengeSetup({ owned, hasPowers, rules, onRules }: ChallengeSetupProps) {
+/** Above the friends to invite: the challenge's name and which of one's categories it plays; never powers (0150). */
+export function ChallengeSetup({ owned, rules, onRules }: ChallengeSetupProps) {
   const t = useT()
   const toggle = (id: string) => {
     const on = rules.categoryIds.includes(id)
@@ -72,20 +69,6 @@ export function ChallengeSetup({ owned, hasPowers, rules, onRules }: ChallengeSe
           )
         })}
       </ul>
-      <label className={`setup-switch${hasPowers ? '' : ' setup-switch--off'}`}>
-        <input
-          type="checkbox"
-          role="switch"
-          checked={hasPowers && rules.powers}
-          disabled={!hasPowers}
-          onChange={(event) => onRules({ ...rules, powers: event.target.checked })}
-        />
-        <span className="setup-switch-track" aria-hidden="true" />
-        <span className="setup-switch-text">
-          <strong>{t.challenge.setupPowers}</strong>
-          {!hasPowers && <span className="note">{t.challenge.setupNoPowers}</span>}
-        </span>
-      </label>
     </div>
   )
 }

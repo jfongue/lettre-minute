@@ -12,17 +12,13 @@ import type { Run } from './run'
  * is taken from a shared word, and a word nobody else found pays a quarter more.
  */
 
-export const CHALLENGE_MAX_PLAYERS = 8
 /**
- * An open challenge, joined by its link (0133): a WhatsApp group fills more
- * than eight seats. It closes a day after its last run rather than once
- * everyone has played, since the link may still bring someone in.
+ * One kind of challenge (0150): friends invited and anyone with its link, up
+ * to thirty — a WhatsApp group fills more than a handful of seats. It closes a
+ * day after it opened, earlier only once every guest has played and nobody
+ * came by the link.
  */
-export const OPEN_CHALLENGE_MAX_PLAYERS = 30
-
-export function challengeCapacity(open: boolean): number {
-  return open ? OPEN_CHALLENGE_MAX_PLAYERS : CHALLENGE_MAX_PLAYERS
-}
+export const CHALLENGE_MAX_PLAYERS = 30
 /** The XP a challenge run pays on top of its points: playing with friends is worth a little more. */
 export const CHALLENGE_XP_BONUS = DEFAULT_TUNING['xp.challengeBonus']
 /** What a word no other player found is worth, against its points. */

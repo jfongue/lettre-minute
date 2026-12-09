@@ -93,8 +93,8 @@ select tests.is((select owner_name from public.claim_push_batch(500) where chall
                 'the push names who played');
 select tests.logout();
 
-update public.challenge_players set played_at = now() - interval '25 hours' where challenge_id = :'open_id' and played_at is not null;
-select tests.ok(public.challenge_finished(:'open_id'), 'a day without a run closes it');
+update public.challenges set created_at = now() - interval '25 hours' where id = :'open_id';
+select tests.ok(public.challenge_finished(:'open_id'), 'a day after it opened, it closes (0150)');
 select tests.login('o30');
 select tests.is(public.join_challenge(:'open_code') ->> 'status', 'finished', 'and no one joins it then');
 select tests.logout();

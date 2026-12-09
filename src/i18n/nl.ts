@@ -778,7 +778,7 @@ flawless: ['Foutloos', 'Elke zes goed gespelde woorden leveren meteen 30 bonuspu
     },
     overPop: {
       title: 'Uitdaging afgelopen!',
-      lead: (name) => `Iedereen heeft de uitdaging van ${name} gespeeld: de uitslag wacht.`,
+      lead: (name) => `De uitdaging van ${name} is afgelopen: de uitslag wacht.`,
       later: 'Later',
       open: 'Uitslag bekijken',
     },
@@ -811,7 +811,7 @@ flawless: ['Foutloos', 'Elke zes goed gespelde woorden leveren meteen 30 bonuspu
     inviteSend: (count) => `${count} ${plural(count, 'vriend', 'vrienden')} uitnodigen`,
     invites: {
       sent: 'Uitnodiging verzonden.',
-      full: 'De uitdaging is vol: hooguit acht spelers.',
+      full: 'De uitdaging is vol: hooguit dertig spelers.',
       finished: 'De uitdaging is voorbij, te laat om uit te nodigen.',
       forbidden: 'Alleen wie de uitdaging startte, nodigt uit.',
       unreachable: 'De server antwoordt niet. Probeer het zo opnieuw.',

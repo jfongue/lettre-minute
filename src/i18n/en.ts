@@ -783,7 +783,7 @@ flawless: ['Flawless', 'Every six valid words typed without a mistake earn 30 bo
     },
     overPop: {
       title: 'Challenge over!',
-      lead: (name) => `Everyone has played ${name}’s challenge: the results are in.`,
+      lead: (name) => `${name}’s challenge is over: the results are in.`,
       later: 'Later',
       open: 'See the results',
     },
@@ -816,7 +816,7 @@ flawless: ['Flawless', 'Every six valid words typed without a mistake earn 30 bo
     inviteSend: (count) => `Invite ${count} ${plural(count, 'friend', 'friends')}`,
     invites: {
       sent: 'Invitation sent.',
-      full: 'The challenge is full: eight players at most.',
+      full: 'The challenge is full: thirty players at most.',
       finished: 'The challenge is over, too late to invite.',
       forbidden: 'Only the challenge’s leader invites.',
       unreachable: 'The server is not answering. Try again in a moment.',

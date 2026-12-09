@@ -6,7 +6,7 @@ select tests.befriend('sa', 'sb');
 
 select tests.login('sa');
 select public.create_challenge('fr', 5, '{animaux,pays}', array[tests.uid('sb')]) as plain \gset
-select tests.is((public.challenge_detail(:'plain') ->> 'powers_allowed')::boolean, true, 'powers are allowed by default');
+select tests.is((public.challenge_detail(:'plain') ->> 'powers_allowed')::boolean, false, 'a challenge never has powers, whatever the owner asks (0150)');
 select public.create_challenge('fr', 6, '{animaux}', array[tests.uid('sb')], false) as bare \gset
 select tests.is((public.challenge_detail(:'bare') ->> 'powers_allowed')::boolean, false, 'the owner may bar them');
 select tests.is(public.challenge_detail(:'bare') -> 'category_ids', '["animaux"]'::jsonb, 'with the categories he chose');

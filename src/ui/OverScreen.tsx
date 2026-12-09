@@ -576,7 +576,7 @@ function ChallengeFriends({ onChallenge }: { onChallenge(): Promise<boolean> }) 
 /** The run's card to share; the old « coming soon » button where the open challenge is closed. */
 function RunShare({ run, record }: { run: Run; record: boolean }) {
   const t = useT()
-  const open = useFeature('openChallenge')
+  const open = useFeature('challenges') && !host.challengeLinksOff
   const share = useFeature('share')
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState<string | null>(null)

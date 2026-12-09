@@ -1,13 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import {
+  CHALLENGE_MAX_PLAYERS,
   answersTo,
   applyChallengeRun,
-  challengeCapacity,
   foldStandings,
   friendStandings,
   nextReveal,
   openChallengeNewsDue,
-  OPEN_CHALLENGE_MAX_PLAYERS,
   racedPlayers,
   tallyAnswers,
   awardTrophies,
@@ -194,9 +193,8 @@ describe('challenge progression', () => {
 })
 
 describe('open challenges', () => {
-  it('seats thirty when open, eight otherwise', () => {
-    expect(challengeCapacity(true)).toBe(OPEN_CHALLENGE_MAX_PLAYERS)
-    expect(challengeCapacity(false)).toBe(8)
+  it('seats thirty, friends and link alike', () => {
+    expect(CHALLENGE_MAX_PLAYERS).toBe(30)
   })
 
   it('shows every standing of a short list', () => {

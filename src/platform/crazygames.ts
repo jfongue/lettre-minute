@@ -833,7 +833,6 @@ const OPEN_FEATURES = new Set([
   // guest plays before signing in to post the score (0133). A signed-in
   // player has the 24-hour challenges too, as on Playgama: their friends,
   // their rematches and the reactions on a recap all stay on the page.
-  'openChallenge',
   'challenges',
   'reactions',
   'leaderboards',

@@ -2578,17 +2578,9 @@ const SCENARIOS: readonly Scenario[] = [
     id: 'challenge-create',
     group: 'Défi entre amis',
     title: 'Créer un défi',
-    how: 'Catégories à choisir parmi les siennes, pouvoirs autorisés ou non',
+    how: 'Le nom, les catégories à choisir parmi les siennes, jusqu’à 29 amis ou « Lancer sans ami » ; jamais de pouvoirs',
     phase: 'home',
-    render: (back) => <CreateScenario back={back} powers />,
-  },
-  {
-    id: 'challenge-create-bare',
-    group: 'Défi entre amis',
-    title: 'Créer un défi sans pouvoir possédé',
-    how: 'L’interrupteur des pouvoirs est grisé',
-    phase: 'home',
-    render: (back) => <CreateScenario back={back} powers={false} />,
+    render: (back) => <CreateScenario back={back} />,
   },
   {
     id: 'challenge-to-play',
@@ -3953,9 +3945,9 @@ function HeldScenario({ back }: { back(): void }) {
   )
 }
 
-function CreateScenario({ back, powers }: { back(): void; powers: boolean }) {
+function CreateScenario({ back }: { back(): void }) {
   const t = useT()
-  const [rules, setRules] = useState<ChallengeRules>({ categoryIds: ['animaux', 'pays', 'couleurs'], powers, name: '' })
+  const [rules, setRules] = useState<ChallengeRules>({ categoryIds: ['animaux', 'pays', 'couleurs'], name: '' })
   // The sheet as the app opens it (`App.tsx`), the link's way out included.
   return (
     <FriendPicker
@@ -3972,7 +3964,6 @@ function CreateScenario({ back, powers }: { back(): void; powers: boolean }) {
     >
       <ChallengeSetup
         owned={['animaux', 'pays', 'couleurs', 'metiers', 'fruits-legumes', 'sports', 'marques']}
-        hasPowers={powers}
         rules={rules}
         onRules={setRules}
       />

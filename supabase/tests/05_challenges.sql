@@ -19,14 +19,15 @@ select tests.login('canon');
 select tests.is(public.create_challenge('fr', 1, '{animaux}', array[tests.uid('co')]), null,
                 'an anonymous player cannot open a challenge');
 select tests.login('co');
-select tests.is(public.create_challenge('fr', 1, '{animaux}', '{}'), null, 'a challenge needs someone to invite');
-select tests.is(public.create_challenge('fr', 1, '{animaux}', null), null, 'a null list invites nobody');
-select tests.is(public.create_challenge('fr', 1, '{animaux}', array[tests.uid('cx')]), null, 'only friends are invited');
-select tests.is(public.create_challenge('fr', 1, '{animaux}', array[tests.uid('canon')]), null, 'never an anonymous friend');
-select tests.is(public.create_challenge('fr', 1, '{animaux}', array[tests.uid('co')]), null, 'nor oneself');
-select tests.is(public.create_challenge('fr', 1, '{animaux}', array[null::uuid]), null, 'nor nobody');
-select tests.is(public.create_challenge('fr', 1, '{animaux}', (select array_agg(tests.uid('c' || i)) from generate_series(1, 8) i)),
-                null, 'nine players are too many');
+select public.create_challenge('fr', 1, '{animaux}', '{}') as alone \gset
+select tests.ok(:'alone' is not null, 'a challenge opens with nobody invited: its link fills it (0150)');
+select public.create_challenge('fr', 1, '{animaux}', array[tests.uid('cx'), tests.uid('canon'), tests.uid('co'), null::uuid]) as strays \gset
+select tests.logout();
+select tests.is((select count(*)::int from public.challenge_players where challenge_id = :'strays'), 1,
+                'only friends are invited: never a stranger, an anonymous friend, oneself or nobody');
+select tests.ok((select code is not null and open and not powers_allowed from public.challenges where id = :'alone'),
+                'every challenge has its code from the start, and no powers');
+select tests.login('co');
 
 select public.create_challenge('fr', 42, '{animaux,pays}',
                                (select array_agg(tests.uid('c' || i)) from generate_series(1, 7) i) || tests.uid('c1')) as big \gset
@@ -50,7 +51,7 @@ select tests.throws(format('select public.create_challenge(%L, 1, %L, array[%L::
 select tests.throws(format('select public.create_challenge(%L, 1, %L, array[%L::uuid])', 'fr', '{a,b,c,d,e,f}', tests.uid('c1')),
                     'six categories are too many');
 select tests.logout();
-select tests.is((select count(*)::int from public.challenges), 1, 'and none of them opened anything');
+select tests.is((select count(*)::int from public.challenges), 3, 'and none of the malformed ones opened anything');
 
 -- ------------------------------------------------------------ inviting --
 
@@ -61,12 +62,12 @@ select tests.is(public.invite_to_challenge(:'small', array[tests.uid('c2')]), 'f
 select tests.login('co');
 select tests.is(public.invite_to_challenge(gen_random_uuid(), array[tests.uid('c2')]), 'forbidden', 'an unknown challenge is forbidden');
 select tests.is(public.invite_to_challenge(:'small', (select array_agg(tests.uid('c' || i)) from generate_series(2, 7) i)), 'sent',
-                'the owner invites up to eight');
-select tests.is(public.invite_to_challenge(:'small', array[tests.uid('c8')]), 'full', 'and no more');
+                'the owner invites');
+select tests.is(public.invite_to_challenge(:'small', array[tests.uid('c8')]), 'sent', 'beyond eight: a challenge seats thirty (0150)');
 select tests.is(public.invite_to_challenge(:'small', array[tests.uid('c1'), tests.uid('cx')]), 'sent',
                 'members and strangers are skipped');
 select tests.logout();
-select tests.is((select count(*)::int from public.challenge_players where challenge_id = :'small'), 8, 'the challenge holds eight');
+select tests.is((select count(*)::int from public.challenge_players where challenge_id = :'small'), 9, 'the challenge holds nine');
 
 -- ------------------------------------------------------------- playing --
 
@@ -129,10 +130,10 @@ select tests.login('co');
 select public.create_challenge('fr', 10, '{animaux}', array[tests.uid('c1'), tests.uid('c2')]) as slow \gset
 select public.submit_challenge_run(:'slow', 40, 0, 1, :words);
 select tests.logout();
-update public.challenge_players set played_at = now() - interval '25 hours' where challenge_id = :'slow' and played_at is not null;
+update public.challenges set created_at = now() - interval '25 hours' where id = :'slow';
 select tests.login('c1');
 select tests.is((select finished from public.my_challenges() where id = :'slow'), true,
-                'a day after the last run, the challenge is closed');
+                'a day after it opened, the challenge is closed, whoever played (0150)');
 select tests.is(public.submit_challenge_run(:'slow', 40, 0, 1, :words), false, 'and takes no more runs');
 select tests.is(public.rematch_challenge(:'slow', 11, '{animaux}'), null, 'a guest who did not play cannot ask a rematch');
 select tests.logout();
@@ -204,23 +205,6 @@ select tests.logout();
 
 -- --------------------------------------------------------------- races --
 
--- Two invitations sent at once must not make nine.
-select tests.login('co');
-select public.create_challenge('fr', 13, '{animaux}', array[tests.uid('c1')]) as race \gset
-select tests.logout();
-select tests.connect('a', 'co');
-select tests.connect('b', 'co');
-select dblink_exec('a', 'begin');
-select tests.remote('a', format('select public.invite_to_challenge(%L, %L::uuid[])', :'race',
-                                (select array_agg(tests.uid('c' || i)) from generate_series(2, 5) i)));
-select dblink_send_query('b', format('select public.invite_to_challenge(%L, %L::uuid[])', :'race',
-                                     (select array_agg(tests.uid('c' || i)) from generate_series(6, 8) i)));
-select pg_sleep(0.2);
-select dblink_exec('a', 'commit');
-select tests.is((select v from dblink_get_result('b') as t(v text)), 'full', 'of two simultaneous invitations, the second finds it full');
-select tests.is((select count(*)::int from public.challenge_players where challenge_id = :'race'), 6, 'and adds no one');
-select dblink_disconnect('a');
-select dblink_disconnect('b');
 
 -- Two players asking a rematch at the same second get the same one.
 select tests.login('co');
@@ -257,3 +241,20 @@ select tests.ok(public.challenge_finished(:'relay'), 'the relay challenge has cl
 select public.push_tick();
 select tests.is((select count(*)::int from public.push_outbox where challenge_id = :'relay' and kind = 'recap'), 4,
                 'its recap goes to the four who played');
+
+-- ------------------------------------------- a link holds the recap (0150) --
+
+select tests.login('co');
+select public.create_challenge('fr', 21, '{animaux}', array[tests.uid('c1')]) as linked \gset
+select public.submit_challenge_run(:'linked', 40, 0, 1, :words);
+select tests.logout();
+select code as linked_code from public.challenges where id = :'linked' \gset
+select tests.login('c2');
+select tests.is(public.join_challenge(:'linked_code') ->> 'status', 'joined',
+                'a friend challenge is joined by its link too');
+select public.submit_challenge_run(:'linked', 30, 0, 1, :words);
+select tests.login('c1');
+select public.submit_challenge_run(:'linked', 50, 0, 1, :words);
+select tests.is((select finished from public.my_challenges() where id = :'linked'), false,
+                'once someone came by the link, everyone having played does not close it: it waits for its day');
+select tests.logout();

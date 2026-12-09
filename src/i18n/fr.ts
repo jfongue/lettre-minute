@@ -827,7 +827,7 @@ latecomer: ['Retardataire', 'Valide un mot dans les 10 dernières secondes : +
     },
     overPop: {
       title: 'Défi terminé !',
-      lead: (name: string) => `Tout le monde a joué au défi de ${name} : le bilan t’attend.`,
+      lead: (name: string) => `Le défi de ${name} est terminé : le bilan t’attend.`,
       later: 'Plus tard',
       open: 'Voir le bilan',
     },
@@ -861,7 +861,7 @@ latecomer: ['Retardataire', 'Valide un mot dans les 10 dernières secondes : +
     inviteSend: (count: number) => `Inviter ${count} ${plural(count, 'ami', 'amis')}`,
     invites: {
       sent: 'Invitation envoyée.',
-      full: 'Le défi est complet : huit joueurs au plus.',
+      full: 'Le défi est complet : trente joueurs au plus.',
       finished: 'Le défi est terminé, trop tard pour inviter.',
       forbidden: 'Seul le chef du défi invite.',
       unreachable: 'Le serveur ne répond pas. Réessaie dans un instant.',

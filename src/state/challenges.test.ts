@@ -83,20 +83,11 @@ describe('hidden challenges', () => {
 })
 
 describe('challengesShown', () => {
-  const friends = { id: 'f', open: false }
-  const linked = { id: 'l', open: true }
+  const one = { id: 'f' }
 
-  it('shows every challenge where friends’ challenges are open', () => {
-    expect(challengesShown([friends, linked], true, true)).toEqual([friends, linked])
-    expect(challengesShown(null, true, false)).toBeNull()
-  })
-
-  it('shows the open ones alone where only links are, as on CrazyGames', () => {
-    expect(challengesShown([friends, linked], false, true)).toEqual([linked])
-    expect(challengesShown(null, false, true)).toBeNull()
-  })
-
-  it('shows none where neither is', () => {
-    expect(challengesShown([friends, linked], false, false)).toEqual([])
+  it('shows every challenge where challenges are open, none elsewhere', () => {
+    expect(challengesShown([one], true)).toEqual([one])
+    expect(challengesShown(null, true)).toBeNull()
+    expect(challengesShown([one], false)).toEqual([])
   })
 })

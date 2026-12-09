@@ -1859,7 +1859,7 @@ setStartedAt((at) => at ?? Date.now())
         busy: false,
         message: null,
         // Powers off unless the owner turns them on: everyone plays the same bare-handed game by default.
-        rules: { categoryIds: challengeLineup(seed, lang), powers: false, name: '' },
+        rules: { categoryIds: challengeLineup(seed, lang), name: '' },
         friends,
       })
     },
@@ -1873,8 +1873,8 @@ setStartedAt((at) => at ?? Date.now())
       // Nobody ticked: the challenge goes out by its link alone (0133).
       const id =
         friends.length === 0
-          ? ((await createOpenChallenge(lang, seed, rules.categoryIds, rules.powers, rules.name))?.id ?? null)
-          : await createChallenge(lang, seed, rules.categoryIds, friends, rules.powers, rules.name)
+          ? ((await createOpenChallenge(lang, seed, rules.categoryIds, false, rules.name))?.id ?? null)
+          : await createChallenge(lang, seed, rules.categoryIds, friends, false, rules.name)
       const detail = id ? await fetchChallenge(id) : null
       if (!detail) return setCreating({ busy: false, message: t.challenge.createFailed, rules, friends })
       setCreating(null)
@@ -1922,7 +1922,7 @@ setStartedAt((at) => at ?? Date.now())
 
   // A link's card waits for the home screen, past the first lesson: the
   // challenge it names is then read, under the public key if need be.
-  const inviteDue = challengeCode !== null && invite === null && session.phase === 'home' && !tutorial && !modeLesson && on('openChallenge')
+  const inviteDue = challengeCode !== null && invite === null && session.phase === 'home' && !tutorial && !modeLesson && on('challenges') && !host.challengeLinksOff
   useEffect(() => {
     if (!inviteDue || !challengeCode) return
     // A newcomer learns first: the lesson ends on the challenge itself (`endTutorial`).
@@ -2079,7 +2079,7 @@ setStartedAt((at) => at ?? Date.now())
     setTapped(null)
     if (tapped.kind === 'invite' || tapped.kind === 'recap' || tapped.kind === 'joined' || tapped.kind === 'passed') {
       const challenge = tapped.challenge
-      if (!on('challenges') && !on('openChallenge')) return
+      if (!on('challenges')) return
       setMenuPage(null)
       setHeldNotices((held) => [...held, challenge])
       // Even an invitation opens on its screen: the player may not want to play right now.
@@ -2502,8 +2502,8 @@ setStartedAt((at) => at ?? Date.now())
   // The moderator card may also open over the summary, once the recap has been
   // revealed: moderators are scarce, and a run's end is when a player is most inclined.
   const quietOver = session.phase === 'over' && overSummary && !session.weekly && !menuOpen && !moderating && !loadout
-  const shownChallenges = challengesShown(challenges, on('challenges'), on('openChallenge'))
-  const notice = quietHome && (on('challenges') || on('openChallenge')) ? challengeNotice(shownChallenges, heldNotices) : null
+  const shownChallenges = challengesShown(challenges, on('challenges'))
+  const notice = quietHome && on('challenges') ? challengeNotice(shownChallenges, heldNotices) : null
   const updateDue = update === 'due' && on('storeUpdate')
   // The moderator card never reaches someone who already moderates: `moderator`
   // alone let the super role through, and its bonus stayed in the profile.
@@ -2554,7 +2554,7 @@ setStartedAt((at) => at ?? Date.now())
         !session.challengeId &&
         !session.poolId &&
         account !== null &&
-        on('openChallenge') &&
+        on('challenges') &&
         openChallengeNewsDue(session.profileBefore.runs, openChallengeNewsSeen),
       moderator: (quietHome || quietOver) && offerDue && (!!moderation?.offer || bonusOfferDue),
       wordsNews: quietHome && wordsNewsDue,
@@ -2873,7 +2873,7 @@ setStartedAt((at) => at ?? Date.now())
           <FriendPicker
             title={t.challenge.create}
             lead={
-              on('openChallenge')
+              !host.challengeLinksOff
                 ? `${t.challenge.createLead(CHALLENGE_MAX_PLAYERS - 1)} ${t.openChallenge.orLink}`
                 : t.challenge.createLead(CHALLENGE_MAX_PLAYERS - 1)
             }
@@ -2882,14 +2882,13 @@ setStartedAt((at) => at ?? Date.now())
             busy={creating.busy}
             message={creating.message}
             confirmLabel={t.challenge.launch}
-            noneLabel={on('openChallenge') ? t.openChallenge.launchLink : undefined}
+            noneLabel={host.challengeLinksOff ? undefined : t.openChallenge.launchLink}
             initial={creating.friends}
             onConfirm={(friends) => create(friends, creating.rules)}
             onClose={() => setCreating(null)}
           >
             <ChallengeSetup
               owned={challengeCategories}
-              hasPowers={challengePowers(session.profile).length > 0}
               rules={creating.rules}
               onRules={(rules) => setCreating({ ...creating, rules })}
             />
@@ -3149,7 +3148,7 @@ setStartedAt((at) => at ?? Date.now())
             statsRecap={statsRecap}
             friendRequests={named && on('friends') ? friendRequests : 0}
             onFriends={takeFriends}
-            challenges={named && (on('challenges') || on('openChallenge')) ? shownChallenges : null}
+            challenges={named && on('challenges') ? shownChallenges : null}
             onChallenge={(id) => {
               setMenuPage(null)
               setChallengeOpen(id)
@@ -3342,7 +3341,7 @@ setMenuPage('avatar')
             }}
             ranked={countsForProgress(session.run.mode)}
           challenge={session.challengeId ? afterRun : undefined}
-          onChallengeFriends={!session.challengeId && !session.poolId && account !== null && on('openChallenge') ? challengeFromRun : undefined}
+          onChallengeFriends={!session.challengeId && !session.poolId && account !== null && on('challenges') ? challengeFromRun : undefined}
           pool={session.poolId ? (poolAfter ?? 'sending') : undefined}
             onChallengeChanged={() => {
               if (session.challengeId) fetchChallenge(session.challengeId).then((detail) => detail && setAfterRun(detail))

@@ -777,7 +777,7 @@ flawless: ['Fehlerfrei', 'Je sechs fehlerfrei eingegebene Wörter bringen sofort
     },
     overPop: {
       title: 'Duell beendet!',
-      lead: (name) => `Alle haben das Duell von ${name} gespielt: das Ergebnis wartet.`,
+      lead: (name) => `Das Duell von ${name} ist vorbei: das Ergebnis wartet.`,
       later: 'Später',
       open: 'Ergebnis ansehen',
     },
@@ -810,7 +810,7 @@ flawless: ['Fehlerfrei', 'Je sechs fehlerfrei eingegebene Wörter bringen sofort
     inviteSend: (count) => `${count} ${plural(count, 'Freund', 'Freunde')} einladen`,
     invites: {
       sent: 'Einladung gesendet.',
-      full: 'Das Duell ist voll: höchstens acht Spieler.',
+      full: 'Das Duell ist voll: höchstens dreißig Spieler.',
       finished: 'Das Duell ist vorbei, zu spät zum Einladen.',
       forbidden: 'Nur wer das Duell gestartet hat, lädt ein.',
       unreachable: 'Der Server antwortet nicht. Versuch es gleich noch einmal.',

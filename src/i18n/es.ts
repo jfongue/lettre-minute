@@ -779,7 +779,7 @@ flawless: ['Impecable', 'Cada seis palabras válidas escritas sin errores te dan
     },
     overPop: {
       title: '¡Reto terminado!',
-      lead: (name) => `Todos han jugado el reto de ${name}: los resultados te esperan.`,
+      lead: (name) => `El reto de ${name} ha terminado: los resultados te esperan.`,
       later: 'Más tarde',
       open: 'Ver los resultados',
     },
@@ -812,7 +812,7 @@ flawless: ['Impecable', 'Cada seis palabras válidas escritas sin errores te dan
     inviteSend: (count) => `Invitar a ${count} ${plural(count, 'amigo', 'amigos')}`,
     invites: {
       sent: 'Invitación enviada.',
-      full: 'El reto está completo: ocho jugadores como máximo.',
+      full: 'El reto está completo: treinta jugadores como máximo.',
       finished: 'El reto ha terminado, demasiado tarde para invitar.',
       forbidden: 'Solo el creador del reto invita.',
       unreachable: 'El servidor no responde. Inténtalo en un momento.',

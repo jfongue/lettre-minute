@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { challengeCapacity } from '../domain/challenge'
+import { CHALLENGE_MAX_PLAYERS } from '../domain/challenge'
 import { useT } from '../i18n'
 import { inviteToChallenge, type ChallengeDetail } from '../lib/cloud'
 import { installedApps, sendToApp, shareText } from '../lib/native'
@@ -34,7 +34,9 @@ export function ChallengeShare({ detail, fresh = false, onClose, onPlay, onChang
   const t = useT()
   const friendsOpen = useFeature('friends')
   const portal = host.challengeLinks !== undefined
-  const [message, setMessage] = useState<ChallengeMessage | 'loading' | 'closed' | 'failed'>(given ?? 'loading')
+  // A host that keeps its players on its page has no link to ask for: friends alone.
+  const linksOff = host.challengeLinksOff === true
+  const [message, setMessage] = useState<ChallengeMessage | 'loading' | 'closed' | 'failed' | 'none'>(given ?? (linksOff ? 'none' : 'loading'))
   const [installed, setInstalled] = useState<ReadonlySet<string> | null>(null)
   const [note, setNote] = useState<string | null>(null)
   const [qr, setQr] = useState(false)
@@ -43,7 +45,7 @@ export function ChallengeShare({ detail, fresh = false, onClose, onPlay, onChang
   useBackDismiss(onClose)
 
   useEffect(() => {
-    if (given) return
+    if (given || linksOff) return
     let live = true
     challengeMessage(t, detail).then((next) => live && setMessage(next))
     return () => {
@@ -64,7 +66,7 @@ export function ChallengeShare({ detail, fresh = false, onClose, onPlay, onChang
   const ready = typeof message === 'object' ? message : null
   const link = ready?.link ?? null
   const played = detail.players.some((player) => player.me && player.playedAt !== null)
-  const seats = challengeCapacity(detail.open) - detail.players.length
+  const seats = CHALLENGE_MAX_PLAYERS - detail.players.length
   const canInvite = friendsOpen && detail.owned && seats > 0
   const targets = portal || !ready ? [] : availableTargets(installed)
 

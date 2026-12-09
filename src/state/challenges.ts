@@ -20,21 +20,9 @@ export function challengeStatus(challenge: ChallengeSummary): ChallengeStatus {
   return challenge.mePlayed ? 'waiting' : 'to-play'
 }
 
-/**
- * The challenges a version lets a player back into: every one where friends'
- * challenges are open; where only links are (CrazyGames, `challenges` closed,
- * `openChallenge` open), the open ones alone, so that a portal player finds the
- * challenge a link seated them in without the twenty-four-hour kind coming
- * back; none where neither is.
- */
-export function challengesShown<T extends { open: boolean }>(
-  list: readonly T[] | null,
-  friends: boolean,
-  open: boolean,
-): readonly T[] | null {
-  if (friends) return list
-  if (open) return list && list.filter((challenge) => challenge.open)
-  return []
+/** The challenges a version lets a player back into: all of them where challenges are open, none elsewhere. */
+export function challengesShown<T>(list: readonly T[] | null, open: boolean): readonly T[] | null {
+  return open ? list : []
 }
 
 /** What the home screen raises on its own: a fresh invitation first, then a recap nobody has opened. */

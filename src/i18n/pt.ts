@@ -779,7 +779,7 @@ flawless: ['Sem erros', 'A cada seis palavras válidas digitadas sem erros, ganh
     },
     overPop: {
       title: 'Desafio terminado!',
-      lead: (name) => `Todos jogaram o desafio de ${name}: os resultados esperam-te.`,
+      lead: (name) => `O desafio de ${name} terminou: os resultados esperam-te.`,
       later: 'Mais tarde',
       open: 'Ver os resultados',
     },
@@ -812,7 +812,7 @@ flawless: ['Sem erros', 'A cada seis palavras válidas digitadas sem erros, ganh
     inviteSend: (count) => `Convidar ${count} ${plural(count, 'amigo', 'amigos')}`,
     invites: {
       sent: 'Convite enviado.',
-      full: 'O desafio está cheio: oito jogadores no máximo.',
+      full: 'O desafio está cheio: trinta jogadores no máximo.',
       finished: 'O desafio terminou, tarde demais para convidar.',
       forbidden: 'Só quem lançou o desafio pode convidar.',
       unreachable: 'O servidor não responde. Tenta daqui a pouco.',

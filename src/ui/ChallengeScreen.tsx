@@ -51,6 +51,7 @@ import { ShareCheer, useShareCheer } from './ShareCheer'
 import { TROPHY_TINTS, TrophyIcon } from './TrophyIcon'
 import { reducedMotion } from './useCountUp'
 import { useFeature } from './features'
+import { host } from '../platform'
 
 const playerOf = (detail: ChallengeDetail) => {
   const byId = new Map(detail.players.map((player) => [player.playerId, player]))
@@ -329,7 +330,7 @@ interface ChallengeBoardProps {
 export function ChallengeBoard({ detail, onChanged, onOpenFinal, onPlay, sharing = false }: ChallengeBoardProps) {
   const t = useT()
   const { guestPending } = useOpenChallenge()
-  const open = useFeature('openChallenge')
+  const open = useFeature('challenges') && !host.challengeLinksOff
   const [sheet, setSheet] = useState<'no' | 'fresh' | 'more'>(sharing ? 'fresh' : 'no')
   const standings = settleChallenge(detail.players)
   const mine = standings.find((standing) => playerOf(detail)(standing.playerId)?.me)
@@ -748,7 +749,7 @@ function useShareNote(): [string | null, (feedback: ShareFeedback) => void] {
 /** Once over, the result alone: the link of a finished challenge leads nowhere. */
 function ShareRecap({ detail }: { detail: ChallengeDetail }) {
   const t = useT()
-  const open = useFeature('openChallenge')
+  const open = useFeature('challenges') && !host.challengeLinksOff
   const [busy, setBusy] = useState(false)
   const [note, tell] = useShareNote()
   const [cheer, celebrate] = useShareCheer()
