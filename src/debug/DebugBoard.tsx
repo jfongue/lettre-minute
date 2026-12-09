@@ -82,7 +82,7 @@ import { DuelScreen, Draft, Lobby, Over } from '../ui/DuelScreen'
 import { RankedNewsPop } from '../ui/RankedNewsPop'
 import { OpenChallengeNewsPop } from '../ui/OpenChallengeNewsPop'
 import { RankedHistory } from '../ui/RankedHistory'
-import { badgesStub, historyStub, AwayScenario, FlowFoundScenario, FlowOverScenario, FlowPlayScenario, FlowSearchScenario, LadderScenario, MatchFoundScenario, MatchmakingScenario, poolResult, QueuePillScenario, RankedOverScenario, ResumeScenario } from './rankedScenarios'
+import { badgesStub, historyStub, AwayScenario, FlowFoundScenario, FlowOverScenario, FlowPlayScenario, FlowSearchScenario, LadderScenario, MatchFoundScenario, MatchmakingScenario, poolResult, QueuePillScenario, RankedOverScenario, ResumeScenario, PoolWatchedScenario } from './rankedScenarios'
 import { PoolNewsPop } from '../ui/PoolResult'
 import { DuelBanner, DuelInviteCard, PlayTogether } from '../ui/PlayTogether'
 import { FEATURES, type FlagRow } from '../domain/features'
@@ -3425,6 +3425,14 @@ const SCENARIOS: readonly Scenario[] = [
     how: 'L’app s’est fermée en plein duel : l’accueil propose d’y revenir tant que la réserve tient, ou d’abandonner',
     phase: 'home',
     render: (back) => <ResumeScenario onBack={back} />,
+  },
+  {
+    id: 'pool-watched',
+    group: 'Duel classé',
+    title: 'Ma grille en train d’être jouée',
+    how: 'Quelqu’un a pris la place contre ma grille en différé : l’accueil le dit sous « Jouer », toucher ouvre mes duels classés dans les statistiques',
+    phase: 'home',
+    render: (back) => <PoolWatchedScenario onBack={back} />,
   },
   {
     id: 'duel-table',

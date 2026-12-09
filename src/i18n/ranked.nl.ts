@@ -107,6 +107,8 @@ export const rankedNl: RankedMessages = {
   historyPool: 'Uitgesteld',
   historyPlace: (place: number, players: number) => `${place}e van ${players}`,
   historySection: 'Rangduels',
+  watchedTitle: 'Je rooster wordt nu gespeeld…',
+  watchedLead: (score: number) => `Je tegenstander speelt nu tegen je ${score} punten.`,
   historyWaiting: (score: number) => `Je rooster (${score} punten) wacht op een tegenstander.`,
   historyPlaying: (score: number) => `Iemand speelt nu je rooster (${score} punten)…`,
   poolNewsOk: 'Verder',

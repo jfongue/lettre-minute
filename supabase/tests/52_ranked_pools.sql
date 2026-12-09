@@ -248,6 +248,7 @@ select tests.ok(
   (select (g->>'playing')::boolean from jsonb_array_elements(public.duel_ranked_history(30)) g where g->>'kind' = 'waiting'),
   'the history says when someone is playing the grid right now'
 );
+select tests.ok(public.duel_pool_watched() is not null, 'and so does the home screen''s cheap read');
 select tests.logout();
 delete from public.duel_pool_entries where pool = (select id from pool_q1_other) and player = tests.uid('q6');
 select tests.login('panon');

@@ -204,6 +204,22 @@ export function DuelInviteCard({
 }
 
 /**
+ * Quelqu'un joue en ce moment la grille classée que le joueur attendait :
+ * l'accueil le dit, et toucher la carte ouvre ses duels classés.
+ */
+export function PoolWatchedCard({ score, onOpen }: { score: number; onOpen(): void }) {
+  const t = useT()
+  return (
+    <button type="button" className="duel-invite-card pool-watched-card" aria-live="polite" onClick={onOpen}>
+      <span className="duel-invite-card__text">
+        <b>{t.ranked.watchedTitle}</b>
+        <small>{t.ranked.watchedLead(score)}</small>
+      </span>
+    </button>
+  )
+}
+
+/**
  * Une partie de duel quittée en cours — l'app fermée, la connexion perdue — et
  * pas encore jouée jusqu'au bout : l'accueil propose d'y revenir tant que la
  * réserve du joueur peut encore tenir. L'écarter, c'est abandonner.

@@ -13546,3 +13546,36 @@ ligne, et se referme par une seconde tape. */
 .score-curve-dot--peak {
   fill: var(--red);
 }
+
+/* ------------------------------------------------------ pool watched card - */
+
+/* My delayed grid is being played: a quieter card than an invitation, one line and a dot that breathes. */
+.pool-watched-card {
+  grid-template-columns: auto minmax(0, 1fr);
+  width: 100%;
+  background: var(--paper);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pool-watched-card::before {
+  content: '';
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: var(--green);
+  animation: ranked-live 1200ms ease-in-out infinite;
+}
+
+@keyframes ranked-live {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pool-watched-card::before {
+    animation: none;
+  }
+}

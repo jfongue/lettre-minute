@@ -3195,6 +3195,14 @@ export function fetchPoolResults(): Promise<PoolResult[] | null> {
   }, null)
 }
 
+/** The score of my delayed grid someone is playing right now, or null (0152); null too offline. */
+export function fetchPoolWatched(): Promise<number | null> {
+  return guard(async () => {
+    const { data, error } = await supabase!.rpc('duel_pool_watched')
+    return error || typeof data !== 'number' ? null : data
+  }, null)
+}
+
 export function markPoolSeen(pool: string): Promise<boolean> {
   return guard(async () => {
     const { error } = await supabase!.rpc('duel_pool_seen', { p_pool: pool })

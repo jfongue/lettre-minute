@@ -3,6 +3,8 @@
 --   the duel is settled (`pool`), saying won, drawn or lost, never the rating;
 -- - the ranked history says when a waiting grid is being played right now
 --   (`playing`): someone took the seat against it less than five minutes ago.
+-- - the home screen asks `duel_pool_watched` for the same thing, in one cheap
+--   read: the score of my grid someone is playing now, or null.
 -- The Edge function `push` must be redeployed with this migration.
 
 alter table public.push_outbox add column pool_entry uuid references public.duel_pool_entries on delete cascade;
@@ -230,3 +232,19 @@ $$;
 
 revoke execute on function public.claim_push_batch(integer) from public, anon, authenticated;
 grant execute on function public.claim_push_batch(integer) to service_role;
+
+create function public.duel_pool_watched() returns integer
+language sql stable security definer set search_path = public as $$
+  select e.score from public.duel_pool_entries e
+   where e.player = auth.uid() and e.played_at is not null and not e.forfeited
+     and exists (
+       select 1 from public.duel_pool_entries x
+        where x.opponent = e.id and x.played_at is null and not x.forfeited
+          and x.joined_at > now() - interval '5 minutes'
+     )
+   order by e.played_at desc
+   limit 1
+$$;
+
+revoke execute on function public.duel_pool_watched() from public, anon;
+grant execute on function public.duel_pool_watched() to authenticated;

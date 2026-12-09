@@ -107,6 +107,8 @@ export const rankedIt: RankedMessages = {
   historyPool: 'Differita',
   historyPlace: (place: number, players: number) => `${place}º su ${players}`,
   historySection: 'Duelli classificati',
+  watchedTitle: 'Stanno giocando la tua griglia…',
+  watchedLead: (score: number) => `Il tuo avversario sta sfidando i tuoi ${score} punti proprio ora.`,
   historyWaiting: (score: number) => `La tua griglia (${score} punti) aspetta un avversario.`,
   historyPlaying: (score: number) => `Qualcuno sta giocando la tua griglia (${score} punti) proprio ora…`,
   poolNewsOk: 'Continua',

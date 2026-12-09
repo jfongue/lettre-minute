@@ -112,6 +112,8 @@ export const rankedFr = {
   historyPool: 'Différé',
   historyPlace: (place: number, players: number) => `${place === 1 ? '1ʳᵉ' : `${place}ᵉ`} sur ${players}`,
   historySection: 'Duels classés',
+  watchedTitle: 'Ta grille est en train d’être jouée…',
+  watchedLead: (score: number) => `Ton adversaire affronte tes ${score} points en ce moment.`,
   historyWaiting: (score: number) => `Ta grille (${score} points) attend son adversaire.`,
   historyPlaying: (score: number) => `Quelqu’un joue ta grille (${score} points) en ce moment…`,
   poolNewsOk: 'Continuer',

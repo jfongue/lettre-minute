@@ -48,6 +48,7 @@ import {
   joinRankedPool,
   submitPoolRun,
   fetchPoolResults,
+  fetchPoolWatched,
   markPoolSeen,
   type PoolResult,
   type PoolSeat,
@@ -197,7 +198,7 @@ import { OpenChallengeNewsPop } from './ui/OpenChallengeNewsPop'
 import { AvatarNudgePop } from './ui/AvatarNudgePop'
 import { leagueReached, rankedNewsDue } from './domain/ranked'
 import type { BoardFamily } from './ui/BoardSwitch'
-import { DuelResumeCard } from './ui/PlayTogether'
+import { DuelResumeCard, PoolWatchedCard } from './ui/PlayTogether'
 import { applyTuning, runTuning } from './domain/tuning'
 import { countsForProgress, modeEdge, secondsOf, type ArcadeMode, type GameMode } from './domain/modes'
 import { queueAlertDue } from './domain/moderation'
@@ -347,6 +348,8 @@ function dropQueued(proposal: Proposal): boolean {
 // The boards' cache on the server is five minutes old at most (0111).
 const BOARDS_REFRESH_MS = 300_000
 const BOARDS_SHARED_MS = 30_000
+// How often the home screen asks whether my delayed grid is being played.
+const POOL_WATCH_MS = 30_000
 // A table waits minutes for its players, not seconds: thousands of homes
 // asking every eight seconds weighed on the server.
 const DUEL_INVITES_MS = 15_000
@@ -634,6 +637,8 @@ setMenuPage(null)
   const [poolAfter, setPoolAfter] = useState<PoolResult | 'sending' | 'failed' | null>(null)
   // Les files que d'autres ont jouées après moi, dont le bilan attend à l'accueil.
   const [poolNews, setPoolNews] = useState<readonly PoolResult[]>([])
+  // The score of my delayed grid someone is playing now: the home screen says so.
+  const [poolWatched, setPoolWatched] = useState<number | null>(null)
   // Bumped by a `pool` push: the settled game's result is read again at once.
   const [poolTick, setPoolTick] = useState(0)
   // The host's rooms (CrazyGames): a friend's table the portal launched the
@@ -1665,6 +1670,18 @@ setStartedAt((at) => at ?? Date.now())
     })
     return () => {
       live = false
+    }
+  }, [poolsOn, session.phase, poolTick])
+  // While the home screen shows, asked again every half minute: a seat taken lasts minutes.
+  useEffect(() => {
+    if (!poolsOn || session.phase !== 'home') return setPoolWatched(null)
+    let live = true
+    const read = () => void fetchPoolWatched().then((score) => live && setPoolWatched(score))
+    read()
+    const timer = setInterval(read, POOL_WATCH_MS)
+    return () => {
+      live = false
+      clearInterval(timer)
     }
   }, [poolsOn, session.phase, poolTick])
 
@@ -2842,6 +2859,14 @@ setStartedAt((at) => at ?? Date.now())
                 players={duelInvites[0].players}
                 onJoin={() => joinDuelInvite(duelInvites[0]!.table)}
                 onDecline={() => dropDuelInvite(duelInvites[0]!.table)}
+              />
+            ) : poolWatched !== null ? (
+              <PoolWatchedCard
+                score={poolWatched}
+                onOpen={() => {
+                  setMenuFocus(false)
+                  setMenuPage('stats')
+                }}
               />
             ) : null
           }

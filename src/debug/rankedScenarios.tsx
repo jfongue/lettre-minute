@@ -19,7 +19,7 @@ import type { DuelQueue, QueueState, WaitingInfo } from '../state/duelQueue'
 import { DuelMatchmaking, Over, Play } from '../ui/DuelScreen'
 import { LeaderboardsScreen } from '../ui/LeaderboardsScreen'
 import { MatchFound } from '../ui/MatchFound'
-import { DuelResumeCard } from '../ui/PlayTogether'
+import { DuelResumeCard, PoolWatchedCard } from '../ui/PlayTogether'
 import { QueuePill } from '../ui/QueuePill'
 
 const noop = () => {}
@@ -281,6 +281,16 @@ export function ResumeScenario({ onBack }: { onBack(): void }) {
     <div className="stage stage--home">
       <div className="sheet">
         <DuelResumeCard onResume={onBack} onDrop={onBack} />
+      </div>
+    </div>
+  )
+}
+
+export function PoolWatchedScenario({ onBack }: { onBack(): void }) {
+  return (
+    <div className="stage stage--home">
+      <div className="sheet">
+        <PoolWatchedCard score={152} onOpen={onBack} />
       </div>
     </div>
   )
