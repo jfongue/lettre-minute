@@ -3144,7 +3144,7 @@ const SCENARIOS: readonly Scenario[] = [
     id: 'ranked-pool-fake-run',
     group: 'Duel classé',
     title: 'Partie en différé jouable : une fausse file',
-    how: 'Ferme la planche et lance une vraie partie de 60 s contre quatre fantômes inventés (Ondine, Aubin, Selma, Maëlle), puis le bilan réglé sur l’appareil par les règles des files — rien ne part au serveur',
+    how: 'Ferme la planche et lance une vraie partie de 60 s contre un adversaire inventé (Aubin), puis le bilan réglé sur l’appareil par les règles des files, ses mots compris — rien ne part au serveur',
     phase: 'home',
     play: 'fakePool',
     render: () => null,
@@ -3153,7 +3153,7 @@ const SCENARIOS: readonly Scenario[] = [
     id: 'ranked-pool-over',
     group: 'Duel classé',
     title: 'Fin de partie en différé : bilan de la file',
-    how: 'Trois adversaires déjà passés : une victoire, une égalité, une défaite, et le rang qui monte',
+    how: 'Un adversaire battu : le score de chacun, le rang qui monte, puis ses mots, lettres comprises',
     phase: 'over',
     render: (back) => <OverScenario after={afterRun(PROFILE, RUN)} poolState={poolResult()} onBack={back} />,
   },
@@ -3177,11 +3177,11 @@ const SCENARIOS: readonly Scenario[] = [
     id: 'ranked-pool-news',
     group: 'Duel classé',
     title: 'Accueil : ta grille a été jouée',
-    how: 'Deux files dont d’autres ont joué la grille après toi, une à la fois ; « Continuer » passe à la suivante',
+    how: 'Deux files où un joueur a joué ta grille après toi, une à la fois, avec ses mots ; « Continuer » passe à la suivante',
     phase: 'home',
     render: (back) => (
       <PoolNewsPop
-        results={[poolResult(), poolResult({ pool: 'board-pool-2', pairs: poolResult().pairs.slice(2) })]}
+        results={[poolResult(), poolResult({ pool: 'board-pool-2', pairs: [{ ...poolResult().pairs[0]!, player: 'selma', name: 'Selma', mine: 120, theirs: 151, before: 1102, after: 1088 }] })]}
         onSeen={noop}
         onClose={back}
       />

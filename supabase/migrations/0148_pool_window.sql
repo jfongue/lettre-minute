@@ -1,11 +1,17 @@
--- Les files classées en différé glissent (décision du 9 décembre 2026) : une
--- file ne garde que ses quatre dernières parties jouées, et c'est contre
--- elles que chaque partie qui arrive se règle et court. Un joueur la rejoue
--- dès que sa dernière partie en est sortie, quatre parties plus tard. La cote
--- de la file est la moyenne de ces quatre — la cote de chacun quand il a pris
--- sa place — et suit donc peu à peu le niveau de ceux qui la jouent. Plus de
--- plafond de joueurs ni de durée de vie : une file se ferme après vingt-quatre
--- heures sans partie.
+-- Les files classées en différé deviennent des duels un contre un qui
+-- glissent (décisions du 9 décembre 2026) :
+-- - une file ne garde que ses quatre dernières parties jouées ; un joueur la
+--   rejoue dès que sa dernière partie en est sortie, quatre parties plus tard ;
+-- - chaque place prise tire **un seul adversaire**, la partie gardée la plus
+--   récente d'un autre joueur, contre qui l'on court et se règle (n = 1) ;
+-- - plus de quart de plus pour un mot que l'autre n'a pas : chacun compte ses
+--   points, une même clé jouée deux fois ne payant qu'une fois ;
+-- - le bilan rend les mots de l'adversaire, lettres comprises : on ne les voit
+--   qu'une fois sa propre partie jouée ;
+-- - la cote de la file est la moyenne des quatre parties gardées (la cote de
+--   chacun à sa place prise) et glisse avec ceux qui la jouent ; plus de
+--   plafond de joueurs ni de durée de vie, une file se ferme après
+--   vingt-quatre heures sans partie. Elle reste d'une seule langue.
 --
 -- Un joueur pouvant jouer plusieurs fois une même file, places et paires se
 -- désignent désormais par la partie (`duel_pool_entries.id`). Les fonctions
@@ -19,6 +25,9 @@ alter table public.duel_pool_entries add column id uuid not null default gen_ran
 alter table public.duel_pool_entries add primary key (id);
 -- La cote du joueur à la place prise : ce qu'il apporte à la moyenne de la file.
 alter table public.duel_pool_entries add column rating integer;
+-- La partie contre qui cette place court et se règle ; nulle pour l'ouvreur,
+-- que réglera la partie suivante.
+alter table public.duel_pool_entries add column opponent uuid references public.duel_pool_entries on delete set null;
 create index duel_pool_entries_pool_idx on public.duel_pool_entries (pool, played_at desc);
 -- Une seule place pas encore jouée par joueur et par file.
 create unique index duel_pool_entries_open_idx on public.duel_pool_entries (pool, player) where played_at is null;
@@ -46,8 +55,22 @@ create index duel_pools_open_idx on public.duel_pools (lang, active_at) where cl
 
 -- -------------------------------------------------------------- réglages --
 
+-- Le score de chacun dans une paire : ses points, une même clé jouée deux
+-- fois ne payant qu'une fois. Plus de quart de plus pour un mot seul.
+create or replace function public.duel_pool_pair_scores(p_mine jsonb, p_theirs jsonb) returns integer[]
+language sql immutable as $$
+  with mine as (
+    select distinct on (w->>'categoryId', w->>'key') coalesce((w->>'points')::int, 0) as points
+      from jsonb_array_elements(coalesce(p_mine, '[]'::jsonb)) w
+  ), theirs as (
+    select distinct on (w->>'categoryId', w->>'key') coalesce((w->>'points')::int, 0) as points
+      from jsonb_array_elements(coalesce(p_theirs, '[]'::jsonb)) w
+  )
+  select array[coalesce((select sum(points) from mine), 0)::int, coalesce((select sum(points) from theirs), 0)::int]
+$$;
+
 drop function public.duel_pool_size();
--- Les parties qu'une file garde : celles contre qui l'on court et se règle.
+-- Les parties qu'une file garde : sa cote, ses adversaires, et qui ne peut pas la rejouer encore.
 create function public.duel_pool_kept_size() returns integer language sql immutable as $$ select 4 $$;
 -- `duel_pool_hours` : vingt-quatre heures sans partie ferment une file.
 
@@ -73,8 +96,8 @@ $$;
 
 drop function public.duel_pool_settle(uuid, uuid);
 
--- Règle une partie qui arrive contre les parties gardées de la file, celles
--- du même joueur exceptées, qui ne l'ont pas encore été contre elle.
+-- Règle une partie qui arrive contre son adversaire, s'il en a un et que la
+-- paire n'est pas déjà réglée.
 create function public.duel_pool_settle(p_entry uuid) returns void
 language plpgsql security definer set search_path = public as $$
 declare
@@ -96,18 +119,12 @@ begin
   select * into v_me from public.duel_pool_entries where id = p_entry;
   if not found or v_me.played_at is null then return; end if;
   v_ids := array(
-    select k.id from public.duel_pool_entries k
-     where k.pool = v_me.pool and k.played_at is not null and not k.forfeited
-       and k.id <> v_me.id and k.player <> v_me.player
-     order by k.played_at desc, k.id
-     limit public.duel_pool_kept_size()
-  );
-  v_ids := array(
-    select o from unnest(v_ids) o
-     where not exists (
-       select 1 from public.duel_pool_pairs p
-        where (p.first_entry = o and p.second_entry = v_me.id) or (p.first_entry = v_me.id and p.second_entry = o)
-     )
+    select o.id from public.duel_pool_entries o
+     where o.id = v_me.opponent and o.played_at is not null and o.player <> v_me.player
+       and not exists (
+         select 1 from public.duel_pool_pairs p
+          where (p.first_entry = o.id and p.second_entry = v_me.id) or (p.first_entry = v_me.id and p.second_entry = o.id)
+       )
   );
   v_n := cardinality(v_ids);
   if v_n = 0 then return; end if;
@@ -178,7 +195,7 @@ $$;
 
 -- -------------------------------------------------------------- l'écran --
 
--- Les fantômes : les parties gardées des autres. D'un mot, seulement ses
+-- Le fantôme : l'adversaire de ma place en cours. D'un mot, seulement ses
 -- points et son heure (ses lettres donneraient les réponses de la grille).
 create or replace function public.duel_pool_json(p_pool uuid) returns jsonb
 language sql stable security definer set search_path = public as $$
@@ -190,15 +207,13 @@ language sql stable security definer set search_path = public as $$
     'categories', to_jsonb(p.categories),
     'ghosts', coalesce((
       select jsonb_agg(jsonb_build_object(
-        'player', k.player, 'name', pr.display_name, 'avatar', pr.avatar, 'score', k.score,
-        'words', coalesce((select jsonb_agg(jsonb_build_object('points', w->'points', 'at', w->'at')) from jsonb_array_elements(k.words) w), '[]'::jsonb)
-      ) order by k.played_at)
-      from (
-        select e.* from public.duel_pool_entries e
-         where e.pool = p.id and e.played_at is not null and not e.forfeited and e.player <> auth.uid()
-         order by e.played_at desc, e.id
-         limit public.duel_pool_kept_size()
-      ) k join public.profiles pr on pr.id = k.player
+        'player', o.player, 'name', pr.display_name, 'avatar', pr.avatar, 'score', o.score,
+        'words', coalesce((select jsonb_agg(jsonb_build_object('points', w->'points', 'at', w->'at')) from jsonb_array_elements(o.words) w), '[]'::jsonb)
+      ))
+      from public.duel_pool_entries mine
+      join public.duel_pool_entries o on o.id = mine.opponent
+      join public.profiles pr on pr.id = o.player
+      where mine.pool = p.id and mine.player = auth.uid() and mine.played_at is null
     ), '[]'::jsonb)
   )
   from public.duel_pools p where p.id = p_pool
@@ -263,13 +278,17 @@ begin
   end if;
   -- Ce que j'ai lu de mes parties passées dans cette file ne m'attend plus.
   update public.duel_pool_entries set seen_at = now() where pool = v_pool and player = auth.uid();
-  insert into public.duel_pool_entries (pool, player, rating) values (v_pool, auth.uid(), v_rating);
+  -- Mon adversaire : la partie gardée la plus récente d'un autre joueur.
+  insert into public.duel_pool_entries (pool, player, rating, opponent)
+  values (v_pool, auth.uid(), v_rating, (
+    select k.id from public.duel_pool_kept(v_pool) k where k.player <> auth.uid() order by k.played_at desc, k.id limit 1
+  ));
   return public.duel_pool_json(v_pool);
 end;
 $$;
 
 -- Le bilan de ma dernière partie dans une file : chaque paire réglée, avec le
--- nom de l'autre, nos scores réglés et mon Elo avant et après.
+-- nom de l'autre, ses mots, nos scores et mon Elo avant et après.
 create or replace function public.duel_pool_result(p_pool uuid) returns jsonb
 language sql stable security definer set search_path = public as $$
   select jsonb_build_object(
@@ -283,7 +302,9 @@ language sql stable security definer set search_path = public as $$
         'theirs', case when p.first_entry = e.id then p.second_score else p.first_score end,
         'before', case when p.first_entry = e.id then p.first_before else p.second_before end,
         'after', case when p.first_entry = e.id then p.first_after else p.second_after end,
-        'at', extract(epoch from p.settled_at)
+        'at', extract(epoch from p.settled_at),
+        -- Ses mots, lettres comprises : ma partie est jouée.
+        'words', (select o_e.words from public.duel_pool_entries o_e where o_e.id = case when p.first_entry = e.id then p.second_entry else p.first_entry end)
       ) order by p.settled_at)
       from public.duel_pool_pairs p
       join public.profiles o on o.id = case when p.first_entry = e.id then p.second else p.first end

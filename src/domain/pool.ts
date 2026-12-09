@@ -1,10 +1,11 @@
-import { UNIQUE_WORD_BONUS, type ChallengeWord } from './challenge'
+import type { ChallengeWord } from './challenge'
 import { expectedScore } from './ranked'
 
 /**
- * Les files classées en différé (0130) : une graine que des joueurs de niveau
- * proche jouent tour à tour, chacun contre les parties déjà jouées des autres.
- * Chaque paire se règle une fois, sur ses deux parties seules. Ce module est
+ * Les files classées en différé (0130, 0148) : une graine que des joueurs de
+ * niveau proche jouent tour à tour, chacun contre une partie déjà jouée d'un
+ * autre — un duel un contre un. Chaque paire se règle une fois, sur ses deux
+ * parties seules. Ce module est
  * le double exact de `duel_pool_pair_scores` et `duel_pool_deltas` : le
  * serveur règle, l'écran rejoue — changer l'un sans l'autre fait mentir le bilan.
  */
@@ -27,19 +28,11 @@ function distinct<T extends PairWord>(words: readonly T[]): T[] {
 /** Postgres arrondit les numériques loin de zéro ; Math.round, lui, vers le haut. */
 const roundAway = (value: number) => Math.sign(value) * Math.round(Math.abs(value))
 
-/** Ce que vaut un mot face à l'autre partie : ×1,25 si elle ne l'a pas trouvé. */
-function settledPoints(word: PairWord, other: ReadonlySet<string>): number {
-  return other.has(wordId(word)) ? word.points : roundAway(word.points * UNIQUE_WORD_BONUS)
-}
+const points = (words: readonly PairWord[]) => distinct(words).reduce((sum, word) => sum + word.points, 0)
 
-/** Les scores réglés d'une paire, `[le mien, le sien]`. */
+/** Les scores d'une paire, `[le mien, le sien]` : chacun ses points, sans bonus pour un mot seul. */
 export function pairScores(mine: readonly PairWord[], theirs: readonly PairWord[]): [number, number] {
-  const a = distinct(mine)
-  const b = distinct(theirs)
-  const ids = (words: readonly PairWord[]) => new Set(words.map(wordId))
-  const aIds = ids(a)
-  const bIds = ids(b)
-  return [a.reduce((sum, word) => sum + settledPoints(word, bIds), 0), b.reduce((sum, word) => sum + settledPoints(word, aIds), 0)]
+  return [points(mine), points(theirs)]
 }
 
 export type PairOutcome = 'win' | 'draw' | 'loss'

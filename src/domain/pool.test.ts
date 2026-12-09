@@ -5,20 +5,17 @@ const word = (categoryId: string, key: string, points: number, at = 0) => ({ cat
 
 // Les mêmes cas que supabase/tests/52_ranked_pools.sql.
 describe('pairScores', () => {
-  it('pays a quarter more for a word the other did not find, rounded word by word', () => {
-    expect(pairScores([word('a', 'x', 10), word('a', 'y', 4)], [word('a', 'x', 10), word('b', 'z', 8)])).toEqual([15, 20])
+  it('counts each run its own points, with no bonus for a word the other did not find', () => {
+    expect(pairScores([word('a', 'x', 10), word('a', 'y', 4)], [word('a', 'x', 10), word('b', 'z', 8)])).toEqual([14, 18])
   })
-  it('counts every word as unique against an empty run', () => {
-    expect(pairScores([word('a', 'x', 3)], [])).toEqual([4, 0])
-  })
-  it('tells the same key in another category apart', () => {
-    expect(pairScores([word('a', 'x', 10)], [word('b', 'x', 10)])).toEqual([13, 13])
+  it('scores an empty run nothing', () => {
+    expect(pairScores([word('a', 'x', 3)], [])).toEqual([3, 0])
   })
   it('pays a key played twice once', () => {
-    expect(pairScores([word('a', 'x', 10), word('a', 'x', 10)], [])).toEqual([13, 0])
+    expect(pairScores([word('a', 'x', 10), word('a', 'x', 10)], [])).toEqual([10, 0])
   })
   it('settles the flow of the SQL test', () => {
-    expect(pairScores([word('animaux', 'chat', 10), word('animaux', 'lion', 20)], [word('animaux', 'chat', 10), word('pays', 'perou', 10)])).toEqual([35, 23])
+    expect(pairScores([word('animaux', 'chat', 10), word('animaux', 'lion', 20)], [word('animaux', 'chat', 10), word('pays', 'perou', 10)])).toEqual([30, 20])
   })
 })
 

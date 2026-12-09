@@ -3113,7 +3113,8 @@ export type PoolJoinAnswer = { status: 'joined'; seat: PoolSeat } | { status: 'r
 export interface PoolResult {
   pool: string
   score: number
-  pairs: (PoolPair & { avatar: AvatarChoice })[]
+  /** Chaque adversaire rencontré, avec ses mots, lettres comprises : ma partie est jouée. */
+  pairs: (PoolPair & { avatar: AvatarChoice; words: ChallengeWord[] })[]
   /** Un règlement que je n'ai pas encore lu. */
   unseen: boolean
   rating: DuelRatingInfo
@@ -3132,6 +3133,7 @@ function parsePoolResult(value: unknown): PoolResult {
       theirs: Number(pair.theirs) || 0,
       before: Number(pair.before) || 0,
       after: Number(pair.after) || 0,
+      words: ((pair.words ?? []) as unknown[]).map(challengeWord),
     })),
     unseen: row.unseen === true,
     rating: parseRatingInfo(row),

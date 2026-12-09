@@ -787,6 +787,22 @@
   text-align: left;
 }
 
+/* Les mots de l'adversaire, sous le duel : la liste du récap. */
+.pool-words {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.pool-words .section-title {
+  margin: 0;
+}
+
+/* Dans la pop-up, la liste défile plutôt que de pousser « Continuer » hors de l'écran. */
+.pool-news .pool-words .reveal-words {
+  max-height: 6.5rem;
+  overflow-y: auto;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .pool-pair {
     animation-duration: 0.01ms !important;

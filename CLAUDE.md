@@ -776,23 +776,27 @@ propre téléphone.
 - **Les files classées en différé remplacent le bot de niveau** (0130, 0148,
   `src/domain/pool.ts`, fonctionnalité `rankedPools`, ouverte à tous) : à
   l'heure où le bot partait, la recherche propose un bouton — rien ne part
-  tout seul. Une file est une graine du catalogue partagé, jouée en partie
-  solo de 60 s sans pouvoir. **Elle ne garde que ses quatre dernières parties
-  jouées** (`duel_pool_kept`) : chaque arrivant court contre elles (`rivals`,
-  comme un défi) et s'y règle **par paires, une fois pour toutes** — un mot
-  que l'autre n'a pas vaut ×1,25, et l'Elo du duel bouge de
-  `K × (résultat − attendu) / n` pour l'arrivant comme pour chacun des quatre,
-  `n` les adversaires rencontrés. Un joueur la rejoue dès que sa partie en
-  est sortie, quatre parties plus tard : places et paires se désignent donc
-  par la partie (`duel_pool_entries.id`), jamais par le joueur. Sa cote est
-  la moyenne des quatre (la cote de chacun à sa place prise) et glisse avec
-  ceux qui la jouent ; l'écart accepté s'élargit avec le temps depuis sa
-  dernière partie, et vingt-quatre heures sans partie la ferment.
-  `pool.ts` est le double de `duel_pool_pair_scores` et `duel_pool_deltas`
-  (`pool.test.ts` et `supabase/tests/52_ranked_pools.sql` tiennent les mêmes
-  cas). Seul l'arrivant compte une partie ; une place pas jouée en cinq
-  minutes se règle à 0 point et ne reste pas dans la file. Un joueur retrouve
-  à l'accueil le bilan de sa dernière partie de chaque file (`poolNews`).
+  tout seul. Une file est une graine du catalogue partagé, d'une seule langue,
+  jouée en partie solo de 60 s sans pouvoir. **C'est un duel un contre un** :
+  chaque place prise tire un adversaire (`duel_pool_entries.opponent`), la
+  partie gardée la plus récente d'un autre joueur, contre qui l'on court
+  (`rivals`) et se règle une fois pour toutes — chacun ses points, sans bonus
+  pour un mot seul, l'Elo du duel bougeant de `K × (résultat − attendu)` pour
+  les deux. Le bilan rend ses mots, lettres comprises, une fois ma partie
+  jouée ; avant, le fantôme n'a que des points et des heures. **Une file ne
+  garde que ses quatre dernières parties jouées** (`duel_pool_kept`) : sa cote
+  est leur moyenne (la cote de chacun à sa place prise) et glisse avec ceux
+  qui la jouent, et un joueur la rejoue dès que sa partie en est sortie,
+  quatre parties plus tard — places et paires se désignent donc par la
+  partie (`duel_pool_entries.id`), jamais par le joueur. L'écart de cote
+  accepté s'élargit avec le temps depuis sa dernière partie, et vingt-quatre
+  heures sans partie la ferment. `pool.ts` est le double de
+  `duel_pool_pair_scores` et `duel_pool_deltas` (`pool.test.ts` et
+  `supabase/tests/52_ranked_pools.sql` tiennent les mêmes cas). Seul
+  l'arrivant compte une partie ; une place pas jouée en cinq minutes se règle
+  à 0 point et ne reste pas dans la file. L'ouvreur, et quiconque sert
+  d'adversaire à un arrivant, retrouve le bilan à l'accueil (`poolNews`). La
+  planche debug en joue une fausse de bout en bout (`src/debug/fakePool.ts`).
   Sans réponse du serveur, la recherche reprend.
 - **Un mot trouvé pendant le tour d'un autre rend du temps** (`echo`,
   `echoWord`) : +1 s au premier de la table, +0,5 s ensuite, trois par joueur

@@ -1,16 +1,19 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import { pairOutcome, poolTally, type PairOutcome } from '../domain/pool'
-import { formatNumber, useT } from '../i18n'
+import { capitalized } from '../domain/text'
+import { categoryText, formatNumber, useT } from '../i18n'
 import type { PoolResult } from '../lib/cloud'
 import { sound } from '../lib/sound'
 import { Avatar } from './Avatar'
+import { LetterMark } from './bauhaus'
+import { categoryMotif } from './motifs'
 import { RankShift } from './RankShift'
 import { useBackDismiss } from './useBackDismiss'
 
 /**
- * Le bilan d'une partie classée en différé : le rang que les paires ont fait
- * bouger, puis chaque adversaire de la file, son score réglé contre le mien et
- * l'issue. Jamais l'Elo : `RankShift` le traduit en rang.
+ * Le bilan d'une partie classée en différé : le rang que le duel a fait
+ * bouger, puis l'adversaire, son score contre le mien, l'issue et ses mots.
+ * Jamais l'Elo : `RankShift` le traduit en rang.
  */
 export function PoolBoard({ result, show = true }: { result: PoolResult; show?: boolean }) {
   const t = useT()
@@ -45,6 +48,28 @@ export function PoolBoard({ result, show = true }: { result: PoolResult; show?: 
           )
         })}
       </ol>
+      {result.pairs.map((pair) =>
+        pair.words.length === 0 ? null : (
+          <div key={pair.player} className="pool-words">
+            <p className="section-title">{t.ranked.poolTheirWords(pair.name)}</p>
+            <ol className="reveal-words">
+              {pair.words.map((word) => (
+                <li key={`${word.categoryId}:${word.key}`}>
+                  <span className="reveal-word">
+                    <LetterMark letter={word.letter} motif={categoryMotif(word.categoryId)} size="sm" />
+                    <span className="reveal-word-text">
+                      {word.approximate && <span className="note">≈ </span>}
+                      {capitalized(word.display)}
+                      <span className="reveal-word-category">{categoryText(t, word.categoryId).label}</span>
+                    </span>
+                    <span className="reveal-word-points">+{word.points}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        ),
+      )}
     </div>
   )
 }

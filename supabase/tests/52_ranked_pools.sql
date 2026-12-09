@@ -39,18 +39,18 @@ select tests.is(
     '[{"categoryId":"a","key":"x","points":10},{"categoryId":"a","key":"y","points":4}]',
     '[{"categoryId":"a","key":"x","points":10},{"categoryId":"b","key":"z","points":8}]'
   ),
-  array[15, 20],
-  'a word the other did not find pays a quarter more, rounded word by word'
+  array[14, 18],
+  'each run counts its own points, with no bonus for a word the other did not find'
 );
 select tests.is(
   public.duel_pool_pair_scores('[{"categoryId":"a","key":"x","points":3}]', '[]'),
-  array[4, 0],
-  'against an empty run every word is unique'
+  array[3, 0],
+  'an empty run scores nothing'
 );
 select tests.is(
-  public.duel_pool_pair_scores('[{"categoryId":"a","key":"x","points":10}]', '[{"categoryId":"b","key":"x","points":10}]'),
-  array[13, 13],
-  'the same key in another category is another word'
+  public.duel_pool_pair_scores('[{"categoryId":"a","key":"x","points":10},{"categoryId":"a","key":"x","points":10}]', '[]'),
+  array[10, 0],
+  'a key played twice pays once'
 );
 select tests.is(public.duel_pool_deltas(1000, 1000, 60, 60, 1, 1), array[30, -30], 'equal players, one opponent: half of K');
 select tests.is(public.duel_pool_deltas(1000, 1000, 60, 60, 1, 2), array[15, -15], 'split by the opponents the arriving run meets');
@@ -97,9 +97,9 @@ create temp table result_b as select public.duel_pool_submit(
   (select (j->>'pool')::uuid from pool_b), 30,
   '[{"categoryId":"animaux","key":"chat","points":10,"at":3},{"categoryId":"animaux","key":"lion","points":20,"at":9}]'
 ) as r;
--- pa : 10 + 13 = 23 ; pb : 10 + 25 = 35.
-select tests.is((select (r->'pairs'->0->>'mine')::int from result_b), 35, 'the settled score of the arriving run');
-select tests.is((select (r->'pairs'->0->>'theirs')::int from result_b), 23, 'against the settled score of the ghost');
+select tests.is((select (r->'pairs'->0->>'mine')::int from result_b), 30, 'the score of the arriving run');
+select tests.is((select (r->'pairs'->0->>'theirs')::int from result_b), 20, 'against the score of the ghost');
+select tests.is((select r->'pairs'->0->'words'->1->>'key' from result_b), 'perou', 'and, the run played, the ghost''s words with their letters');
 select tests.ok(tests.pool_elo('pb') > 1000 and tests.pool_elo('pa') < 1000, 'the winner climbs, the ghost drops');
 select tests.is(tests.pool_elo('pb') - 1000, 1000 - tests.pool_elo('pa'), 'by the same amount between equals');
 select tests.is(tests.pool_games('pb'), 21, 'the arriving player counts a game');
@@ -129,12 +129,13 @@ select tests.ok(
 select tests.login('pe');
 create temp table pool_e as select public.duel_pool_join('fr', 8, array['animaux']) as j;
 select tests.is((select j->>'pool' from pool_e), (select j->>'pool' from pool_a), 'a third player joins the first pool');
-select tests.is((select jsonb_array_length(j->'ghosts') from pool_e), 2, 'and races both runs');
+select tests.is((select jsonb_array_length(j->'ghosts') from pool_e), 1, 'but races one run only');
+select tests.is((select (j->'ghosts'->0->>'player')::uuid from pool_e), tests.uid('pb'), 'the latest one');
 select tests.pool_age_join('pe', 6);
 
 select tests.login('pf');
 select public.duel_pool_join('fr', 9, array['animaux']);
-select tests.is(tests.pool_pairs((select (j->>'pool')::uuid from pool_a)), 3, 'a place left unplayed is settled as a run of nothing');
+select tests.is(tests.pool_pairs((select (j->>'pool')::uuid from pool_a)), 2, 'a place left unplayed is settled as a run of nothing');
 select tests.ok(tests.pool_elo('pe') < 1000, 'and costs its player');
 
 -- ------------------------------------- la fenêtre des quatre parties (0148) --
@@ -195,27 +196,24 @@ select tests.pool_age_played('q1');
 select tests.pool_set_rating((select id from pool_q1_other), 3000);
 
 select tests.login('q5');
-select tests.is(jsonb_array_length(public.duel_pool_join('de', 1, array['animaux'])->'ghosts'), 4, 'the fifth player races the four kept runs');
+select tests.is(jsonb_array_length(public.duel_pool_join('de', 1, array['animaux'])->'ghosts'), 1, 'the fifth player races one run');
 select public.duel_pool_submit((select id from pool_q), 12, '[{"categoryId":"animaux","key":"hund","points":12,"at":4}]');
-select tests.is(tests.pool_entry_pairs((select id from pool_q), 'q5'), 4, 'and is settled against the four');
+select tests.is(tests.pool_entry_pairs((select id from pool_q), 'q5'), 1, 'and is settled against it alone');
 
 select tests.login('q6');
 create temp table join_q6 as select public.duel_pool_join('de', 1, array['animaux']) as j;
-select tests.is((select jsonb_array_length(j->'ghosts') from join_q6), 4, 'the pool keeps only its four latest runs');
-select tests.ok(
-  not exists (select 1 from join_q6, jsonb_array_elements(j->'ghosts') g where (g->>'player')::uuid = tests.uid('q1')),
-  'the oldest run has left the pool'
-);
+select tests.is((select (j->'ghosts'->0->>'player')::uuid from join_q6), tests.uid('q5'), 'each new place races the latest run of someone else');
 select public.duel_pool_submit((select id from pool_q), 9, '[{"categoryId":"animaux","key":"maus","points":9,"at":4}]');
-select tests.is(tests.pool_entry_pairs((select id from pool_q), 'q6'), 4, 'the sixth player meets four runs, not five');
+select tests.is(tests.pool_entry_pairs((select id from pool_q), 'q6'), 1, 'one opponent, one pair');
 select tests.ok(tests.pool_rating_is_mean((select id from pool_q)), 'the pool''s rating is the mean of its kept runs');
 
 select tests.login('q1');
 select tests.is((public.duel_pool_join('de', 79, array['animaux'])->>'pool')::uuid, (select id from pool_q), 'four runs later the first player plays the pool again');
 create temp table result_q1 as select public.duel_pool_submit((select id from pool_q), 15, '[{"categoryId":"animaux","key":"hund","points":15,"at":4}]') as r;
-select tests.is(tests.pool_entry_pairs((select id from pool_q), 'q1'), 4, 'against the four kept runs of the others');
+select tests.is(tests.pool_entry_pairs((select id from pool_q), 'q1'), 1, 'against one run of another player');
 select tests.is((select (r->>'score')::int from result_q1), 15, 'and their result is the latest run');
-select tests.is((select jsonb_array_length(r->'pairs') from result_q1), 4, 'with only its own pairs');
+select tests.is((select jsonb_array_length(r->'pairs') from result_q1), 1, 'with only its own pair');
+select tests.is((select r->'pairs'->0->'words'->0->>'key' from result_q1), 'maus', 'showing the words of the run it faced');
 
 select tests.pool_go_quiet((select id from pool_q));
 select tests.login('q2');

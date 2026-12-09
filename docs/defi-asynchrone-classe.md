@@ -65,15 +65,25 @@ D (Elo proche de la file 1)    → entre dans la file 1, joue contre A et B
 
 ## Les règles depuis 0148 (9 décembre 2026)
 
+Elles remplacent celles de 0130 ci-dessous partout où elles divergent.
+
+- **Un duel un contre un** : chaque place prise tire un seul adversaire, la
+  partie gardée la plus récente d'un autre joueur ; on court contre elle et on
+  se règle contre elle seule (n = 1).
+- **Pas de quart de plus** pour un mot que l'autre n'a pas trouvé : chacun
+  compte ses points, une même clé jouée deux fois ne payant qu'une fois.
+- **Le bilan montre les mots de l'adversaire**, lettres comprises, une fois
+  sa propre partie jouée ; avant, le fantôme n'a que des points et des heures.
 - Une file **ne garde que ses quatre dernières parties jouées** (pas les
-  abandons). L'arrivant court contre elles et s'y règle ; chacune des quatre
-  bouge aussi, de sa part `/ n`.
+  abandons) : ce sont elles qui fournissent les adversaires et la cote.
 - **Rejouer** : un joueur reprend une file dès que sa dernière partie en est
   sortie, quatre parties plus tard. Places et paires se désignent par la
   partie, plus par le joueur.
 - **La cote de la file** est la moyenne des cotes des quatre parties gardées,
   prises à leur place ; elle glisse donc avec ceux qui la jouent. L'écart
   accepté s'élargit avec le temps depuis sa dernière partie.
+- **Une seule langue par file**, comme avant : on ne rencontre que des
+  joueurs de sa langue.
 - **Plus de plafond** de joueurs ni de durée de vie : vingt-quatre heures
   sans partie ferment une file.
 - **Plus de bot** : sans réponse du serveur, la recherche reprend.

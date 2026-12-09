@@ -9,6 +9,7 @@ import type { AvatarChoice } from '../domain/avatar'
 import { createDuel, inspectFor, openDuel, pickCategory, type Duel } from '../domain/duel'
 import type { DuelFact } from '../domain/duelLog'
 import { NO_USAGE } from '../domain/rarity'
+import { FAKE_GHOST_WORDS } from './fakePool'
 import type { Judge } from '../domain/run'
 import { buildWordPack, commonWord, findWord, lettersWithEnough, type WordPack } from '../domain/words'
 import type { DuelLadderRow, DuelLadderView, DuelOpponent, DuelRatingInfo, PoolResult } from '../lib/cloud'
@@ -75,18 +76,13 @@ export function MatchmakingScenario({ kind, onBack }: { kind: MatchmakingCase; o
 }
 
 const AUBIN: AvatarChoice = { design: 12, ground: 'vert', shape: 'rouge', accent: 'creme' }
-const SELMA: AvatarChoice = { design: 30, ground: 'jaune', shape: 'bleu', accent: 'noir' }
 
-/** Le bilan d'une file classée en différé : trois adversaires, une promotion d'Argent II à Argent I. */
+/** Le bilan d'une partie classée en différé : un adversaire battu et ses mots, une promotion d'Argent II à Argent I. */
 export function poolResult(over: Partial<PoolResult> = {}): PoolResult {
   return {
     pool: 'board-pool',
     score: 142,
-    pairs: [
-      { player: 'ondine', name: 'Ondine', avatar: ONDINE, mine: 158, theirs: 131, before: 1084, after: 1096 },
-      { player: 'aubin', name: 'Aubin', avatar: AUBIN, mine: 150, theirs: 150, before: 1096, after: 1097 },
-      { player: 'selma', name: 'Selma', avatar: SELMA, mine: 147, theirs: 176, before: 1097, after: 1091 },
-    ],
+    pairs: [{ player: 'aubin', name: 'Aubin', avatar: AUBIN, mine: 142, theirs: 90, before: 1084, after: 1102, words: [...FAKE_GHOST_WORDS] }],
     unseen: true,
     rating: { ...ME_RATING, rating: 1091, games: 24 },
     ...over,
