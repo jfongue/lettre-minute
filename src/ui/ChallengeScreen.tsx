@@ -377,7 +377,9 @@ function LeadLine({ detail, standings }: { detail: ChallengeDetail; standings: r
   const who = leader && playerOf(detail)(leader.playerId)
   const title = !leader
     ? t.openChallenge.lobby.nobody
-    : who?.me
+    : standings[1]?.score === leader.score
+      ? t.openChallenge.lobby.tied(formatNumber(t, leader.score))
+      : who?.me
       ? t.openChallenge.lobby.youLead(formatNumber(t, leader.score))
       : t.openChallenge.lobby.leads(who?.anonymous ? t.openChallenge.anonymous : (who?.name ?? ''), formatNumber(t, leader.score))
   return (

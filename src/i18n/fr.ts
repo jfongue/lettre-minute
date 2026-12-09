@@ -46,7 +46,7 @@ export const fr = {
     tagline: (seconds: number) => `Une lettre · un thème · ${seconds} secondes`,
     play: 'Jouer',
     /** Le second appel à l’action de l’accueil : les défis et le duel. */
-    multiplayer: 'Multijoueur',
+    multiplayer: 'Jouer entre amis',
     multiplayerNews: 'Lance ton premier duel ou défi',
     menu: 'Menu : profil, amis, options',
     friendRequests: (count: number) => (count === 1 ? 'une demande d’ami' : `${count} demandes d’ami`),
@@ -825,7 +825,7 @@ latecomer: ['Retardataire', 'Valide un mot dans les 10 dernières secondes : +
         `${players} joueurs, les mêmes lettres pour tous. Encore ${hours} h pour jouer.`,
       later: 'Plus tard',
       play: 'Jouer',
-      laterHint: 'Tu pourras aussi le lancer plus tard depuis « Défis entre amis », sous « Jouer ».',
+      laterHint: 'Tu pourras aussi le lancer plus tard depuis « Jouer entre amis », sur l’accueil.',
     },
     overPop: {
       title: 'Défi terminé !',
@@ -939,7 +939,7 @@ latecomer: ['Retardataire', 'Valide un mot dans les 10 dernières secondes : +
 
   pushOffer: {
     title: 'Veux-tu activer les notifications ?',
-    lead: 'On ne t’enverra pas de notification, promis : c’est seulement pour les propositions de défi de tes amis !',
+    lead: 'Seulement pour tes défis : un ami qui te défie, quelqu’un qui rejoint ou dépasse ton score, un duel trouvé. Rien d’autre, promis.',
     no: 'Non merci',
     yes: 'Oui, activer',
   },
@@ -948,7 +948,7 @@ latecomer: ['Retardataire', 'Valide un mot dans les 10 dernières secondes : +
     title: 'Ton nom de joueur',
     lead: 'Ton compte est prêt grâce à Play Games. Garde ce nom ou choisis-en un autre : c’est lui que le classement affiche et que tes amis cherchent.',
     later: 'Plus tard',
-    required: (level: number) => `Tu es niveau ${level} : choisis ton nom de joueur pour apparaître au classement. Sans lui, tu y figures en « Anonyme ».`,
+    required: (level: number) => `Tu es niveau ${level} : choisis ton nom de joueur pour continuer. C’est lui qu’affichent les classements et que tes amis cherchent.`,
   },
 
 
@@ -1247,7 +1247,7 @@ latecomer: ['Retardataire', 'Valide un mot dans les 10 dernières secondes : +
     matchCancel: 'Annuler',
     matchOffline: 'Le serveur ne répond pas pour l’instant.',
     challengeCard: 'Défi 24h',
-    challengeCardNote: 'La même partie pour tous, à jouer dans la journée.',
+    challengeCardNote: 'La même partie pour tous, 24 h pour la jouer.',
     challengeCardPlayers: '2 à 30 joueurs',
     offlineTitle: 'La table en ligne ne s’ouvre pas',
     offlineLead: 'Il faut un compte nommé et le serveur pour jouer avec tes amis. Tu peux jouer tout de suite contre les joueurs ordinateur.',

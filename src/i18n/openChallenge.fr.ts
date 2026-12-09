@@ -73,6 +73,7 @@ export const openChallengeFr = {
   lobby: {
     leads: (name: string, points: string) => `${name} mène avec ${points}`,
     youLead: (points: string) => `Tu mènes avec ${points}`,
+    tied: (points: string) => `Égalité en tête à ${points}`,
     nobody: 'Personne n’a encore joué',
     playing: 'en partie',
     yourTurn: 'à toi de jouer',

@@ -132,7 +132,7 @@ import { commonWord, withExtraWords } from './domain/words'
 import { categoryText, loadMessages, MessagesContext, messagesFor, type Locale } from './i18n'
 import { standingMove } from './domain/standing'
 import { challengeNotice, challengesShown, settledPushTags } from './state/challenges'
-import { markPushOffered, pushOfferDue } from './state/pushOffer'
+import { challengePushOfferDue, markChallengePushOffered, markPushOffered, pushOfferDue } from './state/pushOffer'
 import { clearInviteRef, keepInviteRef, loadInviteRef, refIn, takeAddressRef } from './state/inviteRef'
 import { challengeCodeIn, clearChallengeCode, guestPlayed, keepChallengeCode, loadChallengeCode, rememberGuestPlayed, takeAddressCode } from './state/challengeLink'
 import { guestDetail } from './state/openChallenge'
@@ -1464,7 +1464,8 @@ setStartedAt((at) => at ?? Date.now())
   // Friends: the menu's dot for the requests waiting, and the notifications
   // offer once a new friendship lets challenges come in — never before.
   const [friendRequests, setFriendRequests] = useState(0)
-  const [pushOffer, setPushOffer] = useState<number | null>(null)
+  // A friend count to remember once answered, or a challenge made or joined.
+  const [pushOffer, setPushOffer] = useState<number | 'challenge' | null>(null)
   const takeFriends = useCallback((list: readonly Friend[]) => {
     setFriendRequests(list.filter((friend) => friend.relation === 'incoming').length)
     const friends = list.filter((friend) => friend.relation === 'friend').length
@@ -1473,6 +1474,13 @@ setStartedAt((at) => at ?? Date.now())
       // Already allowed, refused, or no push in this build: nothing to offer.
       if (state === 'ask') setPushOffer(friends)
       else markPushOffered(friends)
+    })
+  }, [])
+  const offerPushForChallenge = useCallback(() => {
+    if (!challengePushOfferDue() || !featuresNow.current.has('pushOffer')) return
+    pushState().then((state) => {
+      if (state === 'ask') setPushOffer((current) => current ?? 'challenge')
+      else markChallengePushOffered()
     })
   }, [])
   const refreshFriends = useCallback(() => {
@@ -1878,15 +1886,17 @@ setStartedAt((at) => at ?? Date.now())
       if (!detail) return setCreating({ busy: false, message: t.challenge.createFailed, rules, friends })
       setCreating(null)
       refreshChallenges()
-      // Nobody invited: the link has to go out first, and the run waits on its sheet.
-      if (friends.length === 0) {
+      offerPushForChallenge()
+      // The link is half of a challenge: it shows on its sheet whoever was ticked,
+      // and the run waits there. A host without links starts the run at once.
+      if (!host.challengeLinksOff) {
         setChallengeSharing(detail.id)
         setChallengeOpen(detail.id)
         return
       }
       startChallenge(detail)
     },
-    [lang, refreshChallenges, startChallenge, t],
+    [lang, offerPushForChallenge, refreshChallenges, startChallenge, t],
   )
 
   // Only one rematch per challenge: whoever comes second is sent to the first one.
@@ -1914,10 +1924,11 @@ setStartedAt((at) => at ?? Date.now())
     if (!opened) return false
     dispatch({ type: 'home' })
     refreshChallenges()
+    offerPushForChallenge()
     setChallengeSharing(opened.id)
     setChallengeOpen(opened.id)
     return true
-  }, [challengeLineup, lang, refreshChallenges])
+  }, [challengeLineup, lang, offerPushForChallenge, refreshChallenges])
 
   // A link's card waits for the home screen, past the first lesson: the
   // challenge it names is then read, under the public key if need be.
@@ -1997,8 +2008,9 @@ setStartedAt((at) => at ?? Date.now())
     }
     closeInvite()
     refreshChallenges()
+    offerPushForChallenge()
     startChallenge(detail)
-  }, [account, avatar, closeInvite, refreshChallenges, startChallenge, t])
+  }, [account, avatar, closeInvite, offerPushForChallenge, refreshChallenges, startChallenge, t])
   // A link that came too late still starts something: the same categories, a
   // challenge of one's own, played at once and shared from its board.
   const ownChallenge = useCallback(async (preview: ChallengePreview) => {
@@ -2940,11 +2952,13 @@ setStartedAt((at) => at ?? Date.now())
       {pop === 'push' && pushOffer !== null && (
         <PushOffer
           onNo={() => {
-            markPushOffered(pushOffer)
+            if (pushOffer === 'challenge') markChallengePushOffered()
+            else markPushOffered(pushOffer)
             setPushOffer(null)
           }}
           onYes={() => {
-            markPushOffered(pushOffer)
+            if (pushOffer === 'challenge') markChallengePushOffered()
+            else markPushOffered(pushOffer)
             setPushOffer(null)
             askPush()
           }}

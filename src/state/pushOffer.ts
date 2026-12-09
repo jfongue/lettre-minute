@@ -1,4 +1,5 @@
 const KEY = 'lettre-minute.push-offer.v1'
+const CHALLENGE_KEY = 'lettre-minute.push-offer-challenge.v1'
 
 /** Friends counted when the game last offered notifications, on this device. */
 function offeredAt(): number {
@@ -17,6 +18,26 @@ function offeredAt(): number {
  */
 export function pushOfferDue(friends: number): boolean {
   return friends > offeredAt()
+}
+
+/**
+ * A challenge made or joined brings its own news — someone joining, a score
+ * beaten, the results — even without a friend: the question comes once for it.
+ */
+export function challengePushOfferDue(): boolean {
+  try {
+    return localStorage.getItem(CHALLENGE_KEY) === null
+  } catch {
+    return false
+  }
+}
+
+export function markChallengePushOffered(): void {
+  try {
+    localStorage.setItem(CHALLENGE_KEY, '1')
+  } catch {
+    /* asked again at the next challenge */
+  }
 }
 
 export function markPushOffered(friends: number): void {

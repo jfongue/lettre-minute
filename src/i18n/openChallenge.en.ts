@@ -66,6 +66,7 @@ export const openChallengeEn: OpenChallengeMessages = {
   lobby: {
     leads: (name: string, points: string) => `${name} leads with ${points}`,
     youLead: (points: string) => `You lead with ${points}`,
+    tied: (points: string) => `A tie at the top with ${points}`,
     nobody: 'Nobody has played yet',
     playing: 'playing',
     yourTurn: 'your turn',

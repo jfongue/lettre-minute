@@ -20,7 +20,7 @@ export const it: Messages = {
   home: {
     tagline: (seconds) => `Una lettera · un tema · ${seconds} secondi`,
     play: 'Gioca',
-    multiplayer: 'Multigiocatore',
+    multiplayer: 'Gioca con gli amici',
     multiplayerNews: 'Lancia il tuo primo duello o sfida',
     menu: 'Menu: profilo, amici, opzioni',
     friendRequests: (count) => (count === 1 ? 'una richiesta di amicizia' : `${count} richieste di amicizia`),
@@ -777,7 +777,7 @@ flawless: ['Senza errori', 'Ogni sei parole valide digitate senza errori danno s
       lead: (players, hours) => `${players} giocatori, le stesse lettere per tutti. Ancora ${hours} h per giocare.`,
       later: 'Più tardi',
       play: 'Gioca',
-      laterHint: 'Puoi anche avviarla più tardi da «Sfide», con «Gioca».',
+      laterHint: 'Puoi anche avviarla più tardi da «Gioca con gli amici», nella schermata iniziale.',
     },
     overPop: {
       title: 'Sfida finita!',
@@ -890,7 +890,7 @@ flawless: ['Senza errori', 'Ogni sei parole valide digitate senza errori danno s
 
   pushOffer: {
     title: 'Attivare le notifiche?',
-    lead: 'Non ti manderemo notifiche, promesso: solo gli inviti alle sfide dei tuoi amici!',
+    lead: 'Solo per le tue sfide: un amico che ti sfida, qualcuno che si unisce o supera il tuo punteggio, un duello trovato. Nient’altro, promesso.',
     no: 'No, grazie',
     yes: 'Sì, attiva',
   },
@@ -899,7 +899,7 @@ flawless: ['Senza errori', 'Ogni sei parole valide digitate senza errori danno s
     title: 'Il tuo nome da giocatore',
     lead: 'Il tuo account è pronto grazie a Play Games. Tieni questo nome o scegline un altro: è quello che mostrano le classifiche e che cercano i tuoi amici.',
     later: 'Più tardi',
-    required: (level: number) => `Sei al livello ${level}: scegli il tuo nome da giocatore per comparire nelle classifiche. Senza, ci compari come «Anonyme».`,
+    required: (level: number) => `Sei al livello ${level}: scegli il tuo nome di giocatore per continuare. È quello che mostrano le classifiche e che cercano i tuoi amici.`,
   },
 
 
@@ -1242,7 +1242,7 @@ cheerAria: (label: string) => `Suggerisci ${label}`,
     matchCancel: 'Annulla',
     matchOffline: 'Il server non risponde per ora.',
     challengeCard: 'Sfida 24 ore',
-    challengeCardNote: 'La stessa partita per tutti, da giocare in giornata.',
+    challengeCardNote: 'La stessa partita per tutti, 24 ore per giocarla.',
     challengeCardPlayers: 'Da 2 a 30 giocatori',
     offlineTitle: 'Il tavolo online non si apre',
     offlineLead: 'Per giocare con gli amici servono un account con nome e il server. Puoi giocare subito contro i giocatori della casa.',

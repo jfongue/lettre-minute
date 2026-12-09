@@ -20,7 +20,7 @@ export const nl: Messages = {
   home: {
     tagline: (seconds) => `Eén letter · één thema · ${seconds} seconden`,
     play: 'Spelen',
-    multiplayer: 'Multiplayer',
+    multiplayer: 'Spelen met vrienden',
     multiplayerNews: 'Start je eerste duel of uitdaging',
     menu: 'Menu: profiel, vrienden, opties',
     friendRequests: (count) => (count === 1 ? 'één vriendschapsverzoek' : `${count} vriendschapsverzoeken`),
@@ -776,7 +776,7 @@ flawless: ['Foutloos', 'Elke zes goed gespelde woorden leveren meteen 30 bonuspu
       lead: (players, hours) => `${players} spelers, dezelfde letters voor iedereen. Nog ${hours} u om te spelen.`,
       later: 'Later',
       play: 'Spelen',
-      laterHint: 'Je kunt hem ook later starten bij ‘Uitdagingen’, met ‘Spelen’.',
+      laterHint: 'Je kunt hem ook later starten via ‘Spelen met vrienden’ op het startscherm.',
     },
     overPop: {
       title: 'Uitdaging afgelopen!',
@@ -889,7 +889,7 @@ flawless: ['Foutloos', 'Elke zes goed gespelde woorden leveren meteen 30 bonuspu
 
   pushOffer: {
     title: 'Meldingen aanzetten?',
-    lead: 'We sturen je geen meldingen, beloofd: alleen de uitdagingen van je vrienden!',
+    lead: 'Alleen voor je uitdagingen: een vriend die je uitdaagt, iemand die meedoet of je score verslaat, een gevonden duel. Verder niets, beloofd.',
     no: 'Nee, bedankt',
     yes: 'Ja, aanzetten',
   },
@@ -898,7 +898,7 @@ flawless: ['Foutloos', 'Elke zes goed gespelde woorden leveren meteen 30 bonuspu
     title: 'Je spelersnaam',
     lead: 'Je account staat klaar dankzij Play Games. Houd deze naam of kies een andere: die tonen de ranglijsten en daarop zoeken je vrienden je.',
     later: 'Later',
-    required: (level: number) => `Je bent level ${level}: kies je spelersnaam om in de ranglijsten te verschijnen. Zonder naam sta je er als ‘Anonyme’.`,
+    required: (level: number) => `Je bent level ${level}: kies je spelersnaam om verder te spelen. Die tonen de ranglijsten en daarop zoeken je vrienden.`,
   },
 
 
@@ -1241,7 +1241,7 @@ cheerAria: (label: string) => `${label} aanraden`,
     matchCancel: 'Annuleren',
     matchOffline: 'De server antwoordt nu even niet.',
     challengeCard: '24-uursuitdaging',
-    challengeCardNote: 'Hetzelfde spel voor iedereen, binnen een dag te spelen.',
+    challengeCardNote: 'Hetzelfde spel voor iedereen, 24 uur om het te spelen.',
     challengeCardPlayers: '2 tot 30 spelers',
     offlineTitle: 'De online tafel gaat niet open',
     offlineLead: 'Spelen met vrienden vraagt een account met naam en de server. Je kunt meteen tegen de huisspelers spelen.',

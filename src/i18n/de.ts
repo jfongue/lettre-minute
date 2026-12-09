@@ -20,7 +20,7 @@ export const de: Messages = {
   home: {
     tagline: (seconds) => `Ein Buchstabe · ein Thema · ${seconds} Sekunden`,
     play: 'Spielen',
-    multiplayer: 'Mehrspieler',
+    multiplayer: 'Mit Freunden spielen',
     multiplayerNews: 'Starte dein erstes Duell oder deine erste Herausforderung',
     menu: 'Menü: Profil, Freunde, Optionen',
     friendRequests: (count) => (count === 1 ? 'eine Freundschaftsanfrage' : `${count} Freundschaftsanfragen`),
@@ -775,7 +775,7 @@ flawless: ['Fehlerfrei', 'Je sechs fehlerfrei eingegebene Wörter bringen sofort
       lead: (players, hours) => `${players} Spieler, dieselben Buchstaben für alle. Noch ${hours} Std. zum Spielen.`,
       later: 'Später',
       play: 'Spielen',
-      laterHint: 'Du kannst es auch später unter „Duelle“ starten, bei „Spielen“.',
+      laterHint: 'Du kannst es auch später über „Mit Freunden spielen“ auf dem Startbildschirm starten.',
     },
     overPop: {
       title: 'Duell beendet!',
@@ -888,7 +888,7 @@ flawless: ['Fehlerfrei', 'Je sechs fehlerfrei eingegebene Wörter bringen sofort
 
   pushOffer: {
     title: 'Benachrichtigungen einschalten?',
-    lead: 'Wir schicken dir keine Benachrichtigungen, versprochen: nur die Duell-Einladungen deiner Freunde!',
+    lead: 'Nur für deine Duelle: ein Freund, der dich herausfordert, jemand, der beitritt oder deine Punkte schlägt, ein gefundenes Duell. Sonst nichts, versprochen.',
     no: 'Nein danke',
     yes: 'Ja, einschalten',
   },
@@ -897,7 +897,7 @@ flawless: ['Fehlerfrei', 'Je sechs fehlerfrei eingegebene Wörter bringen sofort
     title: 'Dein Spielername',
     lead: 'Dein Konto ist dank Play Games bereit. Behalte diesen Namen oder wähle einen anderen: Unter ihm zeigen dich die Bestenlisten, und deine Freunde finden dich.',
     later: 'Später',
-    required: (level: number) => `Du bist jetzt Level ${level}: Wähle deinen Spielernamen, damit du in den Bestenlisten erscheinst. Ohne ihn stehst du dort als „Anonyme“.`,
+    required: (level: number) => `Du bist auf Level ${level}: Wähle deinen Spielernamen, um weiterzuspielen. Ihn zeigen die Bestenlisten, und nach ihm suchen deine Freunde.`,
   },
 
 
@@ -1240,7 +1240,7 @@ cheerAria: (label: string) => `${label} vorschlagen`,
     matchCancel: 'Abbrechen',
     matchOffline: 'Der Server antwortet gerade nicht.',
     challengeCard: '24-Stunden-Duell',
-    challengeCardNote: 'Dieselbe Partie für alle, innerhalb eines Tages zu spielen.',
+    challengeCardNote: 'Dieselbe Partie für alle, 24 Stunden zum Spielen.',
     challengeCardPlayers: '2 bis 30 Spieler',
     offlineTitle: 'Der Online-Tisch öffnet sich nicht',
     offlineLead: 'Mit Freunden zu spielen braucht ein benanntes Konto und den Server. Du kannst sofort gegen die Hausspieler spielen.',
