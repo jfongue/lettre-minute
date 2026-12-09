@@ -13452,6 +13452,7 @@ ligne, et se referme par une seconde tape. */
   display: grid;
   justify-items: center;
   margin: 0;
+  gap: 0.4rem;
   line-height: 0.85;
 }
 
