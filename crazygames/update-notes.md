@@ -17,6 +17,12 @@ Prepared on 9 December 2026. 1.10.3 is 1.10.2 with the following.
   as one card, one line per duel, each opening on the opponent's words.
 - **Ranked history.** The duel ladder gains a History tab listing the
   player's ranked games by day, live and delayed.
+- **One kind of challenge.** A challenge between friends and a challenge
+  shared by the portal's invitation link are now the same: up to thirty
+  players, friends invited and anyone with the link, no powers, closing a day
+  after it opened. Its page lays out in two columns on a wide frame, never
+  folds its standings, and the « Play together » button is offered to a
+  guest after their first run, asking them to sign in to the portal.
 
 The portal leaderboard is unchanged, built with the same key.
 
