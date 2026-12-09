@@ -1,5 +1,25 @@
 # Update notes for CrazyGames review
 
+## 1.10.3
+
+Prepared on 9 December 2026. 1.10.3 is 1.10.2 with the following.
+
+- **Ranked duels always use the right reserve.** A first launch, or a portal
+  frame that lost its storage, used to play ranked duels on 30-second defaults;
+  it now plays them on the game's current settings, and the duel card states
+  the reserve in force.
+- **No more bot in ranked.** When nobody of the player's level is searching,
+  the search now offers a delayed ranked game instead of a game against a
+  bot: a 60-second solo run on a shared grid, raced against the run of one
+  player of the same level and language, settled one on one. The recap shows
+  both scores and the opponent's words.
+- **Results while away.** Several delayed results arrive on the home screen
+  as one card, one line per duel, each opening on the opponent's words.
+- **Ranked history.** The duel ladder gains a History tab listing the
+  player's ranked games by day, live and delayed.
+
+The portal leaderboard is unchanged, built with the same key.
+
 ## 1.10.2
 
 Prepared on 8 December 2026. 1.10.2 is 1.10.1 with the following.
