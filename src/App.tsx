@@ -236,6 +236,7 @@ import { DuelBanner, DuelInviteCard, PlayTogether } from './ui/PlayTogether'
 import { GameModes } from './ui/GameModes'
 import { ModeTutorial } from './ui/ModeTutorial'
 import { WeeklyDone, WeeklyRecap, WeeklyResults, WeeklyScreen, useWeeklyFlow } from './ui/WeeklyFlow'
+import { FAKE_POOL_ID, fakePoolResult, fakePoolSeat } from './debug/fakePool'
 import { PowerLoadout } from './ui/PowerLoadout'
 import type { DuelExit } from './state/duel'
 
@@ -1776,12 +1777,13 @@ setStartedAt((at) => at ?? Date.now())
    * une file neuve sur une graine et un tirage du catalogue partagé, comme le
    * défi du moment. Sans réponse du serveur, la recherche reprend.
    */
-  const launchPool = useCallback(async () => {
+  const launchPool = useCallback(async (fake = false) => {
     cancelQueue()
     setMatching(false)
     const seed = Date.now() >>> 0
     const lineup = [...dealLineup(seed, [...sharedCategoryIds(availableCategoryIds(lang))].sort()).dealt].slice(0, MAX_CATEGORIES_PER_RUN)
-    const answer = await joinRankedPool(lang, seed, lineup)
+    // La fausse file de la planche debug : rien ne part au serveur.
+    const answer = fake ? { status: 'joined' as const, seat: fakePoolSeat(lang, seed, lineup) } : await joinRankedPool(lang, seed, lineup)
     if (answer?.status !== 'joined') {
       startQueue()
       setMatching(true)
@@ -2375,12 +2377,13 @@ setStartedAt((at) => at ?? Date.now())
     const poolId = session.poolId
     if (poolId) {
       setPoolAfter('sending')
-      const sent = submitPoolRun(poolId, session.run)
+      const fake = poolId === FAKE_POOL_ID
+      const sent = fake ? Promise.resolve(fakePoolResult(session.run)) : submitPoolRun(poolId, session.run)
       pushing.current = Promise.all([sent, flushed])
       sent.then((result) => {
         setPoolAfter(result ?? 'failed')
         // Une promotion gagnée en différé ouvre sa tuile d'avatar comme une gagnée en duel.
-        if (result) notePeakLeague(result.rating)
+        if (result && !fake) notePeakLeague(result.rating)
       })
       return
     }
@@ -2592,6 +2595,10 @@ setStartedAt((at) => at ?? Date.now())
           <ScreenBoundary>
             <DebugBoard
               onPhase={setDebugPhase}
+              onFakePool={() => {
+                setDebugPhase(null)
+                void launchPool(true)
+              }}
               onClose={() => {
                 if (window.location.hash === '#debug') window.history.replaceState(null, '', window.location.pathname + window.location.search)
                 setDebugPhase(null)

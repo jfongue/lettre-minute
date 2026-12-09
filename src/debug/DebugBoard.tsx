@@ -1618,6 +1618,8 @@ interface Scenario {
   how: string
   phase: string
   render(back: () => void): ReactNode
+  /** Une planche qui ne se montre pas mais se joue : la planche se ferme et l'app lance le parcours. */
+  play?: 'fakePool'
 }
 
 const levelUp = (from: number, to: number): [Profile, Profile] => {
@@ -3139,6 +3141,15 @@ const SCENARIOS: readonly Scenario[] = [
     render: (back) => <MatchmakingScenario kind="pool" onBack={back} />,
   },
   {
+    id: 'ranked-pool-fake-run',
+    group: 'Duel classé',
+    title: 'Partie en différé jouable : une fausse file',
+    how: 'Ferme la planche et lance une vraie partie de 60 s contre quatre fantômes inventés (Ondine, Aubin, Selma, Maëlle), puis le bilan réglé sur l’appareil par les règles des files — rien ne part au serveur',
+    phase: 'home',
+    play: 'fakePool',
+    render: () => null,
+  },
+  {
     id: 'ranked-pool-over',
     group: 'Duel classé',
     title: 'Fin de partie en différé : bilan de la file',
@@ -4010,6 +4021,8 @@ function DebugHome({
 
 interface DebugBoardProps {
   onClose(): void
+  /** Joue une partie classée en différé contre une file inventée, sans serveur. */
+  onFakePool?(): void
   /** The phase class the stage should wear, so each screen gets its own layout. */
   onPhase(phase: string): void
 }
@@ -4019,7 +4032,7 @@ const RECENT = new Set(RECENT_SCENARIOS)
 /** Les planches que la dernière version livrée n'avait pas : en bleu, avant le rouge. */
 const NEW = new Set(NEW_SCENARIOS)
 
-export function DebugBoard({ onClose, onPhase }: DebugBoardProps) {
+export function DebugBoard({ onClose, onPhase, onFakePool }: DebugBoardProps) {
   const [open, setOpen] = useState<Scenario | null>(null)
   // Replaying remounts the screen, its animations and picks with it.
   const [take, setTake] = useState(0)
@@ -4106,6 +4119,10 @@ export function DebugBoard({ onClose, onPhase }: DebugBoardProps) {
                     className={`debug-item${fresh ? ' debug-item--new' : recent ? ' debug-item--recent' : ''}`}
                     data-scenario={scenario.id}
                     onClick={() => {
+                      if (scenario.play === 'fakePool' && onFakePool) {
+                        onFakePool()
+                        return
+                      }
                       listScroll.current = window.scrollY
                       setTake(0)
                       setOpen(scenario)
