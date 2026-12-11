@@ -5,6 +5,7 @@ import {
   clippedCode,
   guestPlayed,
   rememberGuestPlayed,
+  keepBareCode,
   keepChallengeCode,
   loadChallengeCode,
   rememberSeenPlayers,
@@ -70,6 +71,21 @@ describe('kept codes', () => {
     expect(loadChallengeCode()).toBeNull()
     expect(keepChallengeCode('defi=K7X2Q9')).toBe('K7X2Q9')
     expect(loadChallengeCode()).toBe('K7X2Q9')
+  })
+
+  it('keeps the code each way in hands over', () => {
+    expect(keepChallengeCode('lettreminute://defi/k7x2q9')).toBe('K7X2Q9')
+    expect(keepChallengeCode('?defi=M4R8T2&czy_invite=true')).toBe('M4R8T2')
+    expect(keepChallengeCode('LM-D-H3W5Z6')).toBe('H3W5Z6')
+    // The portal's parameter arrives already taken out of its link.
+    expect(keepBareCode(' 8gfw5u ')).toBe('8GFW5U')
+    expect(loadChallengeCode()).toBe('8GFW5U')
+  })
+
+  it('takes no bare word from the clipboard for a code', () => {
+    expect(keepChallengeCode('bureau')).toBeNull()
+    expect(keepBareCode('BUREAU!')).toBeNull()
+    expect(loadChallengeCode()).toBeNull()
   })
 
   it('remembers a guest’s challenges, so that none is rehearsed', () => {

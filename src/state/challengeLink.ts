@@ -74,9 +74,22 @@ export function loadChallengeCode(): string | null {
   }
 }
 
-/** Keeps a code arrived by any way; resolves to it when well formed. */
+/**
+ * Keeps a code arrived inside a text that carries one (a link, a referrer, the
+ * clipboard's `LM-D-…`); resolves to it when well formed. A bare code is not
+ * read here: a six-letter word copied by chance (« bureau ») would pass for one.
+ */
 export function keepChallengeCode(text: string | null | undefined): string | null {
-  const code = challengeCodeIn(text)
+  return keepCode(challengeCodeIn(text))
+}
+
+/** Keeps a code already taken out of its link: the portal's invitation parameter. */
+export function keepBareCode(code: string | null | undefined): string | null {
+  const clean = (code ?? '').trim().toUpperCase()
+  return keepCode(CODE.test(clean) ? clean : null)
+}
+
+function keepCode(code: string | null): string | null {
   if (!code) return null
   try {
     localStorage.setItem(KEY, code)
@@ -97,7 +110,7 @@ export function clearChallengeCode(): void {
 /** The web version's `?defi=` or `?d=`, taken off the address once kept. */
 export function takeAddressCode(): string | null {
   const query = new URLSearchParams(window.location.search)
-  const code = keepChallengeCode(query.get('defi') ?? query.get('d'))
+  const code = keepChallengeCode(window.location.search)
   if (!code) return null
   query.delete('defi')
   query.delete('d')

@@ -132,7 +132,7 @@ import { standingMove } from './domain/standing'
 import { challengeNotice, challengesShown, settledPushTags } from './state/challenges'
 import { challengePushOfferDue, markChallengePushOffered, markPushOffered, pushOfferDue } from './state/pushOffer'
 import { clearInviteRef, keepInviteRef, loadInviteRef, refIn, takeAddressRef } from './state/inviteRef'
-import { challengeCodeIn, clearChallengeCode, guestPlayed, keepChallengeCode, loadChallengeCode, rememberGuestPlayed, takeAddressCode } from './state/challengeLink'
+import { clearChallengeCode, guestPlayed, keepBareCode, keepChallengeCode, loadChallengeCode, rememberGuestPlayed, takeAddressCode } from './state/challengeLink'
 import { guestDetail } from './state/openChallenge'
 import { createJudge } from './state/judge'
 import { todayKey } from './lib/today'
@@ -531,7 +531,7 @@ setMenuPage(null)
   const [afterRun, setAfterRun] = useState<ChallengeDetail | 'sending' | 'waiting' | 'failed'>('sending')
   // An open challenge's link (0133), from wherever it came, until its card is answered.
   const [challengeCode, setChallengeCode] = useState<string | null>(() =>
-    keepChallengeCode(host.challengeLinks?.launched()) ?? takeAddressCode() ?? loadChallengeCode(),
+    keepBareCode(host.challengeLinks?.launched()) ?? takeAddressCode() ?? loadChallengeCode(),
   )
   const [invite, setInvite] = useState<{ preview: ChallengePreview; busy: boolean; message: string | null } | null>(null)
   // A newcomer who came by a link plays the first lesson, then the challenge at once, without its card.
@@ -1511,7 +1511,7 @@ setStartedAt((at) => at ?? Date.now())
   useEffect(
     () =>
       onAppLink((url) => {
-        const code = keepChallengeCode(challengeCodeIn(url))
+        const code = keepChallengeCode(url)
         if (code) setChallengeCode(code)
       }),
     [],
