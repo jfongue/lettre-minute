@@ -1,4 +1,4 @@
-import { equippedPowers, ownedPowers, slotsOf, type PowerId } from './powers'
+import type { PowerId } from './powers'
 import { applyRun, type Profile, type RunOutcome } from './progression'
 import { DEFAULT_TUNING, TUNING } from './tuning'
 import type { RarityTier } from './rarity'
@@ -28,23 +28,6 @@ export const UNIQUE_WORD_BONUS = 1.25
  * would no longer be the one everyone else plays.
  */
 export const BARRED_POWERS: readonly PowerId[] = ['permutation']
-
-/** The powers a player may take into a challenge. */
-export function challengePowers(profile: Profile): PowerId[] {
-  return ownedPowers(profile).filter((id) => !BARRED_POWERS.includes(id))
-}
-
-/** More allowed powers than slots: the player picks before the run. */
-export function needsPowerPick(profile: Profile): boolean {
-  return challengePowers(profile).length > slotsOf(profile)
-}
-
-/** What the run carries unless the player picks: the worn powers that are allowed, topped up with the others. */
-export function defaultChallengePowers(profile: Profile): PowerId[] {
-  const allowed = challengePowers(profile)
-  const worn = equippedPowers(profile).filter((id) => allowed.includes(id))
-  return [...worn, ...allowed.filter((id) => !worn.includes(id))].slice(0, slotsOf(profile))
-}
 
 /** A word as a challenge keeps it: enough to settle, rank and replay a run, nothing of the player's history. */
 export interface ChallengeWord {

@@ -24,9 +24,10 @@ export const en: Messages = {
   loadFailed: 'The dictionary could not be loaded. Try again.',
 
   home: {
+    haveAccount: 'Already have an account? Sign in',
     tagline: (seconds) => `One letter · one theme · ${seconds} seconds`,
     play: 'Play',
-    multiplayer: 'Multiplayer',
+    multiplayer: 'Play with friends',
     multiplayerNews: 'Play your first duel or challenge',
     menu: 'Menu: profile, friends, options',
     friendRequests: (count) => (count === 1 ? 'one friend request' : `${count} friend requests`),
@@ -137,6 +138,9 @@ export const en: Messages = {
 
 
   over: {
+    levelWord: 'Level',
+    levelReward: 'A reward is waiting for you.',
+    adNotice: 'Quick ad break…',
     timeUp: 'Time’s up',
     points: 'points',
     survived: 'seconds survived',
@@ -392,6 +396,9 @@ export const en: Messages = {
     average: 'average of the last 10',
     best: 'best score',
     trend: 'vs the 10 before',
+    week: 'games in 7 days',
+    curve: (count) => `Your last ${count} games`,
+    curveLabel: (count, top) => `Your last ${count} games as a curve, ${top} points at best`,
     recent: 'Recent games',
     hideHistory: 'Fold the history',
     more: 'See more',
@@ -781,7 +788,7 @@ flawless: ['Flawless', 'Every six valid words typed without a mistake earn 30 bo
       lead: (players, hours) => `${players} players, the same letters for all. ${hours} h left to play.`,
       later: 'Later',
       play: 'Play',
-      laterHint: 'You can also start it later from “Challenges”, under “Play”.',
+      laterHint: 'You can also start it later from “Play with friends” on the home screen.',
     },
     overPop: {
       title: 'Challenge over!',
@@ -894,7 +901,7 @@ flawless: ['Flawless', 'Every six valid words typed without a mistake earn 30 bo
 
   pushOffer: {
     title: 'Turn on notifications?',
-    lead: 'We won’t send you notifications, promise: only your friends’ challenge invitations!',
+    lead: 'Only for your challenges: a friend challenging you, someone joining or beating your score, a duel found. Nothing else, promise.',
     no: 'No thanks',
     yes: 'Yes, turn on',
   },
@@ -903,7 +910,7 @@ flawless: ['Flawless', 'Every six valid words typed without a mistake earn 30 bo
     title: 'Your player name',
     lead: 'Your account is ready, thanks to Play Games. Keep this name or pick another: it is the one the leaderboards show and your friends search for.',
     later: 'Later',
-    required: (level: number) => `You’ve reached level ${level}: choose your player name so you show up on the leaderboards. Without one, you appear there as “Anonyme”.`,
+    required: (level: number) => `You’re level ${level}: choose your player name to keep playing. It’s the name the leaderboards show and your friends look for.`,
   },
 
 
@@ -1245,7 +1252,7 @@ cheerAria: (label: string) => `Suggest ${label}`,
     matchCancel: 'Cancel',
     matchOffline: 'The server is not answering right now.',
     challengeCard: '24h challenge',
-    challengeCardNote: 'The same game for everyone, to play within the day.',
+    challengeCardNote: 'The same game for everyone, 24 hours to play it.',
     challengeCardPlayers: '2 to 30 players',
     offlineTitle: 'The online table won’t open',
     offlineLead: 'Playing with friends needs a named account and the server. You can play the house players right now.',

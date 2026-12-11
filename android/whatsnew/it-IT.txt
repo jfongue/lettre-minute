@@ -1,6 +1,7 @@
-• Moderatori: ogni voto confermato dal verdetto fa guadagnare XP, da riscuotere con un pulsante mentre scorrono le parole giudicate, e le sessioni si susseguono
-• Moderatori: correggi l’ortografia di una parola proposta o aggiungine le varianti
-• Nella schermata iniziale, un solo annuncio alla volta
-• Duello: durante il turno di un altro, il campo risalta per ricordarti che una parola trovata ora fa guadagnare tempo
-• Tema scuro e impaginazione rifiniti
+• Sfide: fino a 30 giocatori, un link da condividere fin dall’inizio e un’immagine del risultato alla fine
+• Duello classificato: se nessuno è online, sfida in differita la griglia di un giocatore del tuo livello e scopri quando viene giocata la tua
+• Un vero momento «Livello N» a ogni livello raggiunto
+• Il telefono vibra più forte per le parole rare
+• Statistiche: la curva delle tue ultime partite e i tuoi duelli classificati
+• Sfida del momento: la modalità Focus
 • Correzioni di bug

@@ -34,8 +34,8 @@ export const openChallengeNl: OpenChallengeMessages = {
   shareFailed: 'Delen kon niet openen.',
   message: (points: string, link: string) => `Ik haalde ${points} ptn in Letter Minuut. Doe jij beter in 60 seconden? ${link}`,
   messageFresh: (link: string) => `Ik daag je uit in Letter Minuut: één letter, één categorie, 60 seconden. ${link}`,
-  messageRun: (points: string) => `${points} ptn in Letter Minuut. Eén letter, één categorie, 60 seconden: doe jij beter?`,
-  messageOver: (place: string, points: string) => `Uitdaging voorbij: ${place} met ${points} ptn in Letter Minuut. Start je eigen: één letter, één categorie, 60 seconden.`,
+  messageRun: (points: string, link: string | null) => `${points} ptn in Letter Minuut. Eén letter, één categorie, 60 seconden: doe jij beter?${link ? ` ${link}` : ''}`,
+  messageOver: (place: string, points: string, link: string | null) => `Uitdaging voorbij: ${place} met ${points} ptn in Letter Minuut. Start je eigen: één letter, één categorie, 60 seconden.${link ? ` ${link}` : ''}`,
   arrivals: (count: number, ago: string) => `${count} ${plural(count, 'speler', 'spelers')} · laatste ${ago}`,
   ago: (minutes: number) => (minutes < 1 ? 'zonet' : minutes < 60 ? `${minutes} min geleden` : `${Math.floor(minutes / 60)} u geleden`),
   fresh: 'nieuw',
@@ -66,6 +66,7 @@ export const openChallengeNl: OpenChallengeMessages = {
   lobby: {
     leads: (name: string, points: string) => `${name} staat voor met ${points}`,
     youLead: (points: string) => `Je staat voor met ${points}`,
+    tied: (points: string) => `Gelijkspel bovenaan met ${points}`,
     nobody: 'Nog niemand heeft gespeeld',
     playing: 'speelt nu',
     yourTurn: 'jouw beurt',

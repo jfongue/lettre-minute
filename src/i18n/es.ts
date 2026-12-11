@@ -18,9 +18,10 @@ export const es: Messages = {
   loadFailed: 'No se pudo cargar el diccionario. Vuelve a intentarlo.',
 
   home: {
+    haveAccount: '¿Ya tienes cuenta? Inicia sesión',
     tagline: (seconds) => `Una letra · un tema · ${seconds} segundos`,
     play: 'Jugar',
-    multiplayer: 'Multijugador',
+    multiplayer: 'Jugar con amigos',
     multiplayerNews: 'Lanza tu primer duelo o reto',
     menu: 'Menú: perfil, amigos, opciones',
     friendRequests: (count) => (count === 1 ? 'una solicitud de amistad' : `${count} solicitudes de amistad`),
@@ -132,6 +133,9 @@ export const es: Messages = {
 
 
   over: {
+    levelWord: 'Nivel',
+    levelReward: 'Te espera una recompensa.',
+    adNotice: 'Pequeña pausa publicitaria…',
     timeUp: 'Se acabó el tiempo',
     points: 'puntos',
     survived: 'segundos de supervivencia',
@@ -387,6 +391,9 @@ export const es: Messages = {
     average: 'media de las últimas 10',
     best: 'récord',
     trend: 'vs las 10 anteriores',
+    week: 'partidas en 7 días',
+    curve: (count) => `Tus últimas ${count} partidas`,
+    curveLabel: (count, top) => `Curva de tus últimas ${count} partidas, ${top} puntos como máximo`,
     recent: 'Partidas recientes',
     hideHistory: 'Plegar el historial',
     more: 'Ver más',
@@ -777,7 +784,7 @@ flawless: ['Impecable', 'Cada seis palabras válidas escritas sin errores te dan
       lead: (players, hours) => `${players} jugadores, las mismas letras para todos. Quedan ${hours} h para jugar.`,
       later: 'Más tarde',
       play: 'Jugar',
-      laterHint: 'También puedes empezarlo más tarde desde «Retos», en «Jugar».',
+      laterHint: 'También puedes empezarlo más tarde desde «Jugar con amigos», en la pantalla de inicio.',
     },
     overPop: {
       title: '¡Reto terminado!',
@@ -890,7 +897,7 @@ flawless: ['Impecable', 'Cada seis palabras válidas escritas sin errores te dan
 
   pushOffer: {
     title: '¿Activar las notificaciones?',
-    lead: 'No te enviaremos notificaciones, prometido: ¡solo las invitaciones a retos de tus amigos!',
+    lead: 'Solo para tus retos: un amigo que te reta, alguien que se une o supera tu puntuación, un duelo encontrado. Nada más, prometido.',
     no: 'No, gracias',
     yes: 'Sí, activar',
   },
@@ -899,7 +906,7 @@ flawless: ['Impecable', 'Cada seis palabras válidas escritas sin errores te dan
     title: 'Tu nombre de jugador',
     lead: 'Tu cuenta está lista gracias a Play Games. Quédate con este nombre o elige otro: es el que muestran las clasificaciones y el que buscan tus amigos.',
     later: 'Más tarde',
-    required: (level: number) => `Ya eres nivel ${level}: elige tu nombre de jugador para aparecer en las clasificaciones. Sin él, apareces como «Anonyme».`,
+    required: (level: number) => `Estás en el nivel ${level}: elige tu nombre de jugador para seguir jugando. Es el que muestran las clasificaciones y el que buscan tus amigos.`,
   },
 
 
@@ -1242,7 +1249,7 @@ cheerAria: (label: string) => `Sugerir ${label}`,
     matchCancel: 'Cancelar',
     matchOffline: 'El servidor no responde por ahora.',
     challengeCard: 'Reto 24 h',
-    challengeCardNote: 'La misma partida para todos, para jugar en el día.',
+    challengeCardNote: 'La misma partida para todos, 24 horas para jugarla.',
     challengeCardPlayers: '2 a 30 jugadores',
     offlineTitle: 'La mesa en línea no se abre',
     offlineLead: 'Jugar con amigos requiere una cuenta con nombre y el servidor. Puedes jugar ya contra los jugadores de la casa.',

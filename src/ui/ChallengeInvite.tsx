@@ -83,7 +83,9 @@ export function ChallengeInvite({ preview, locale, busy, message, onAccept, onLa
               title={
                 // Once the standings are read, the line names who leads them, as the board does:
                 // the owner's score alone would sit under a higher one.
-                board?.[0]
+                board?.[0] && board[1]?.score === board[0].score
+                  ? t.openChallenge.lobby.tied(formatNumber(t, board[0].score))
+                  : board?.[0]
                   ? t.openChallenge.lobby.leads(board[0].name ?? t.openChallenge.anonymous, formatNumber(t, board[0].score))
                   : target !== null
                     ? t.openChallenge.toBeat(formatNumber(t, shown))

@@ -48,6 +48,7 @@ import {
   joinRankedPool,
   submitPoolRun,
   fetchPoolResults,
+  fetchPoolWatched,
   markPoolSeen,
   type PoolResult,
   type PoolSeat,
@@ -109,15 +110,12 @@ import { DEFAULT_AVATAR, isDefaultAvatar, sameAvatar, type AvatarChoice } from '
 import { appendRecord, mergeHistory, recordOf, type RunRecord } from './domain/history'
 import { boardsStillValid, completeBoards, HOUSE_PLAYER, projectBoards, type Boards } from './domain/boards'
 import {
-  challengePowers,
   CHALLENGE_MAX_PLAYERS,
-  defaultChallengePowers,
-  needsPowerPick,
   openChallengeNewsDue,
   scoreAt,
 } from './domain/challenge'
 import { barredBonuses } from './domain/bonus'
-import { complicationDue, ownedPowers, slotsOf, type PowerId } from './domain/powers'
+import { complicationDue, ownedPowers, type PowerId } from './domain/powers'
 import { completeLeaderboard } from './domain/leaderboards'
 import { withGuest } from './ui/guestBoards'
 import { localBoards } from './ui/localBoards'
@@ -132,7 +130,7 @@ import { commonWord, withExtraWords } from './domain/words'
 import { categoryText, loadMessages, MessagesContext, messagesFor, type Locale } from './i18n'
 import { standingMove } from './domain/standing'
 import { challengeNotice, challengesShown, settledPushTags } from './state/challenges'
-import { markPushOffered, pushOfferDue } from './state/pushOffer'
+import { challengePushOfferDue, markChallengePushOffered, markPushOffered, pushOfferDue } from './state/pushOffer'
 import { clearInviteRef, keepInviteRef, loadInviteRef, refIn, takeAddressRef } from './state/inviteRef'
 import { challengeCodeIn, clearChallengeCode, guestPlayed, keepChallengeCode, loadChallengeCode, rememberGuestPlayed, takeAddressCode } from './state/challengeLink'
 import { guestDetail } from './state/openChallenge'
@@ -200,7 +198,7 @@ import { OpenChallengeNewsPop } from './ui/OpenChallengeNewsPop'
 import { AvatarNudgePop } from './ui/AvatarNudgePop'
 import { leagueReached, rankedNewsDue } from './domain/ranked'
 import type { BoardFamily } from './ui/BoardSwitch'
-import { DuelResumeCard } from './ui/PlayTogether'
+import { DuelResumeCard, PoolWatchedCard } from './ui/PlayTogether'
 import { applyTuning, runTuning } from './domain/tuning'
 import { countsForProgress, modeEdge, secondsOf, type ArcadeMode, type GameMode } from './domain/modes'
 import { queueAlertDue } from './domain/moderation'
@@ -248,7 +246,6 @@ applyTuning(storedTuning)
 // parses what it shows. `preloadScreens` fetches them once the home screen has
 // settled, and a run awaits its own before it starts.
 const DebugBoard = lazyScreen(() => import('./debug/DebugBoard').then((module) => module.DebugBoard))
-const ChallengePowers = lazyScreen(() => import('./ui/ChallengePowers').then((module) => module.ChallengePowers))
 const ChallengeSetup = lazyScreen(() => import('./ui/ChallengeSetup').then((module) => module.ChallengeSetup))
 const ChallengeScreen = lazyScreen(() => import('./ui/ChallengeScreen').then((module) => module.ChallengeScreen))
 const ClaimPop = lazyScreen(() => import('./ui/ClaimPop').then((module) => module.ClaimPop))
@@ -279,7 +276,7 @@ const WEEKLY_SCREENS = [WeeklyScreen, WeeklyResults, WeeklyDone, WeeklyRecap]
 
 /** One screen at a time, in the order a player is likely to need them. */
 async function preloadScreens(): Promise<void> {
-  for (const screen of [Menu, CountdownScreen, RunScreen, OverScreen, ChallengeScreen, FriendPicker, ChallengeSetup, ChallengePowers, ModerationScreen, ClaimPop, ProfileReviewScreen, ...WEEKLY_SCREENS]) {
+  for (const screen of [Menu, CountdownScreen, RunScreen, OverScreen, ChallengeScreen, FriendPicker, ChallengeSetup, ModerationScreen, ClaimPop, ProfileReviewScreen, ...WEEKLY_SCREENS]) {
     await screen.preload().catch(() => undefined)
   }
 }
@@ -351,6 +348,8 @@ function dropQueued(proposal: Proposal): boolean {
 // The boards' cache on the server is five minutes old at most (0111).
 const BOARDS_REFRESH_MS = 300_000
 const BOARDS_SHARED_MS = 30_000
+// How often the home screen asks whether my delayed grid is being played.
+const POOL_WATCH_MS = 30_000
 // A table waits minutes for its players, not seconds: thousands of homes
 // asking every eight seconds weighed on the server.
 const DUEL_INVITES_MS = 15_000
@@ -527,7 +526,6 @@ setMenuPage(null)
     /** Ticked on opening: the friend whose name was tapped. */
     friends: readonly string[]
   } | null>(null)
-  const [picking, setPicking] = useState<ChallengeDetail | null>(null)
   // The challenge being played, for the race; then what became of the run sent to it.
   const [played, setPlayed] = useState<ChallengeDetail | null>(null)
   const [afterRun, setAfterRun] = useState<ChallengeDetail | 'sending' | 'waiting' | 'failed'>('sending')
@@ -639,6 +637,10 @@ setMenuPage(null)
   const [poolAfter, setPoolAfter] = useState<PoolResult | 'sending' | 'failed' | null>(null)
   // Les files que d'autres ont jouées après moi, dont le bilan attend à l'accueil.
   const [poolNews, setPoolNews] = useState<readonly PoolResult[]>([])
+  // The score of my delayed grid someone is playing now: the home screen says so.
+  const [poolWatched, setPoolWatched] = useState<number | null>(null)
+  // Bumped by a `pool` push: the settled game's result is read again at once.
+  const [poolTick, setPoolTick] = useState(0)
   // The host's rooms (CrazyGames): a friend's table the portal launched the
   // game for or brings the player to while it runs, or the portal's « play
   // with friends » that wants a joinable table at once. A guest is first
@@ -651,7 +653,7 @@ setMenuPage(null)
   useEffect(() => host.rooms?.onJoin((table) => setRoomCall({ table })), [])
   const [matching, setMatching] = useState(false)
   // Les classements, en pleine page : la famille ouverte, et la page du tiroir d'où l'on vient.
-  const [boardsOpen, setBoardsOpen] = useState<{ family: BoardFamily; from: MenuPage | null; history?: boolean } | null>(null)
+  const [boardsOpen, setBoardsOpen] = useState<{ family: BoardFamily; from: MenuPage | null } | null>(null)
   const ladderOpen = boardsOpen !== null
   const setLadderOpen = (open: boolean) => setBoardsOpen(open ? { family: 'duel', from: null } : null)
   // La table où l'on est assis, que la file classée fait quitter quand elle trouve un adversaire.
@@ -1095,7 +1097,10 @@ setMenuPage(null)
 
   useEffect(() => {
     if (!session.cheer) return
-    tapFeedback()
+    // The rarer the word, the harder the phone knocks: a very rare one knocks twice.
+    const tier = session.cheer.approximate ? 'courant' : session.cheer.tier
+    tapFeedback(tier === 'très rare' || tier === 'rare' ? 'heavy' : tier === 'peu commun' ? 'medium' : 'light')
+    if (tier === 'très rare') setTimeout(() => tapFeedback('heavy'), 140)
     // The combo counts this prompt's finds, this one included: the note climbs with it.
     sound.found(tierSound(session.cheer.tier, session.cheer.approximate), Math.max(0, (session.run?.combo ?? 1) - 1))
     if (session.cheer.boost > 1) sound.power('complication', 0.7)
@@ -1464,7 +1469,8 @@ setStartedAt((at) => at ?? Date.now())
   // Friends: the menu's dot for the requests waiting, and the notifications
   // offer once a new friendship lets challenges come in — never before.
   const [friendRequests, setFriendRequests] = useState(0)
-  const [pushOffer, setPushOffer] = useState<number | null>(null)
+  // A friend count to remember once answered, or a challenge made or joined.
+  const [pushOffer, setPushOffer] = useState<number | 'challenge' | null>(null)
   const takeFriends = useCallback((list: readonly Friend[]) => {
     setFriendRequests(list.filter((friend) => friend.relation === 'incoming').length)
     const friends = list.filter((friend) => friend.relation === 'friend').length
@@ -1473,6 +1479,13 @@ setStartedAt((at) => at ?? Date.now())
       // Already allowed, refused, or no push in this build: nothing to offer.
       if (state === 'ask') setPushOffer(friends)
       else markPushOffered(friends)
+    })
+  }, [])
+  const offerPushForChallenge = useCallback(() => {
+    if (!challengePushOfferDue() || !featuresNow.current.has('pushOffer')) return
+    pushState().then((state) => {
+      if (state === 'ask') setPushOffer((current) => current ?? 'challenge')
+      else markChallengePushOffered()
     })
   }, [])
   const refreshFriends = useCallback(() => {
@@ -1658,7 +1671,19 @@ setStartedAt((at) => at ?? Date.now())
     return () => {
       live = false
     }
-  }, [poolsOn, session.phase])
+  }, [poolsOn, session.phase, poolTick])
+  // While the home screen shows, asked again every half minute: a seat taken lasts minutes.
+  useEffect(() => {
+    if (!poolsOn || session.phase !== 'home') return setPoolWatched(null)
+    let live = true
+    const read = () => void fetchPoolWatched().then((score) => live && setPoolWatched(score))
+    read()
+    const timer = setInterval(read, POOL_WATCH_MS)
+    return () => {
+      live = false
+      clearInterval(timer)
+    }
+  }, [poolsOn, session.phase, poolTick])
 
   // La carte de l'adversaire trouvé se charge dès qu'on entre dans la file.
   const queueActive = queueState.kind === 'searching' || queueState.kind === 'found'
@@ -1744,7 +1769,6 @@ setStartedAt((at) => at ?? Date.now())
     async (detail: ChallengeDetail, powers: readonly PowerId[]) => {
       await host.midgame(isPlus(session.profile) || !featuresNow.current.has('adBreaks'))
       rememberMultiplayer()
-      setPicking(null)
       setChallengeOpen(null)
       setChallengeSharing(null)
       setMenuPage(null)
@@ -1808,22 +1832,15 @@ setStartedAt((at) => at ?? Date.now())
     }
   }, [cancelQueue, judgeFor, lang, rememberMultiplayer, session.profile, startQueue, t])
 
-  /** Straight into the run, unless the player has more allowed powers than slots to fill. */
+  /** Straight into the run: a challenge never has powers (0150). */
   const startChallenge = useCallback(
     (detail: ChallengeDetail) => {
       const me = detail.players.find((player) => player.me)
       if (detail.finished || !me || me.playedAt !== null) return setChallengeOpen(detail.id)
       markChallengeSeen(detail.id, 'invite')
-      if (!detail.powersAllowed) {
-        launchChallenge(detail, [])
-      } else if (needsPowerPick(session.profile)) {
-        setChallengeOpen(null)
-        setPicking(detail)
-      } else {
-        launchChallenge(detail, defaultChallengePowers(session.profile))
-      }
+      launchChallenge(detail, [])
     },
-    [session.profile, launchChallenge],
+    [launchChallenge],
   )
 
   const startChallengeById = useCallback(
@@ -1878,15 +1895,17 @@ setStartedAt((at) => at ?? Date.now())
       if (!detail) return setCreating({ busy: false, message: t.challenge.createFailed, rules, friends })
       setCreating(null)
       refreshChallenges()
-      // Nobody invited: the link has to go out first, and the run waits on its sheet.
-      if (friends.length === 0) {
+      offerPushForChallenge()
+      // The link is half of a challenge: it shows on its sheet whoever was ticked,
+      // and the run waits there. A host without links starts the run at once.
+      if (!host.challengeLinksOff) {
         setChallengeSharing(detail.id)
         setChallengeOpen(detail.id)
         return
       }
       startChallenge(detail)
     },
-    [lang, refreshChallenges, startChallenge, t],
+    [lang, offerPushForChallenge, refreshChallenges, startChallenge, t],
   )
 
   // Only one rematch per challenge: whoever comes second is sent to the first one.
@@ -1914,10 +1933,11 @@ setStartedAt((at) => at ?? Date.now())
     if (!opened) return false
     dispatch({ type: 'home' })
     refreshChallenges()
+    offerPushForChallenge()
     setChallengeSharing(opened.id)
     setChallengeOpen(opened.id)
     return true
-  }, [challengeLineup, lang, refreshChallenges])
+  }, [challengeLineup, lang, offerPushForChallenge, refreshChallenges])
 
   // A link's card waits for the home screen, past the first lesson: the
   // challenge it names is then read, under the public key if need be.
@@ -1997,8 +2017,9 @@ setStartedAt((at) => at ?? Date.now())
     }
     closeInvite()
     refreshChallenges()
+    offerPushForChallenge()
     startChallenge(detail)
-  }, [account, avatar, closeInvite, refreshChallenges, startChallenge, t])
+  }, [account, avatar, closeInvite, offerPushForChallenge, refreshChallenges, startChallenge, t])
   // A link that came too late still starts something: the same categories, a
   // challenge of one's own, played at once and shared from its board.
   const ownChallenge = useCallback(async (preview: ChallengePreview) => {
@@ -2067,6 +2088,7 @@ setStartedAt((at) => at ?? Date.now())
         if (data.kind === 'duel_cancel') return clearPushes([duelPushTag(data.table)])
         // Un adversaire trouvé, l'app ouverte : la carte s'affiche déjà, la notification s'efface.
         if (data.kind === 'match') return clearPushes([duelPushTag(data.table)])
+        if (data.kind === 'pool') return setPoolTick((tick) => tick + 1)
         refreshNow.current()
       }),
     [],
@@ -2098,6 +2120,8 @@ setStartedAt((at) => at ?? Date.now())
     }
     // Le retrait d'une invitation : la notification n'a plus rien à dire.
     if (tapped.kind === 'duel_cancel') clearPushes([duelPushTag(tapped.table)])
+    // Its result waits at home, read again in case the app was already there.
+    if (tapped.kind === 'pool') setPoolTick((tick) => tick + 1)
     // L'adversaire trouvé l'app fermée : on revient sur la recherche, qui relit
     // aussitôt sa place et rouvre la carte à accepter.
     if (tapped.kind === 'match') {
@@ -2460,7 +2484,6 @@ setStartedAt((at) => at ?? Date.now())
       // Revenir ne quitte pas la file : la pastille de l'accueil la garde.
       setMatching(false)
     } else if (together) setTogether(false)
-    else if (picking) setPicking(null)
     else if (creating) setCreating(null)
     else if (challengeOpen) setChallengeOpen(null)
     else return false
@@ -2497,7 +2520,7 @@ setStartedAt((at) => at ?? Date.now())
   )
 
   const quietHome =
-    session.phase === 'home' && !tutorial && !modeLesson && !menuOpen && !moderating && !challengeOpen && !invite && !creating && !picking && !together && !matching && !modesOpen && !loadout && !duelOpen && !weeklyFlow.covering
+    session.phase === 'home' && !tutorial && !modeLesson && !menuOpen && !moderating && !challengeOpen && !invite && !creating && !together && !matching && !modesOpen && !loadout && !duelOpen && !weeklyFlow.covering
   // The moderator card may also open over the summary, once the recap has been
   // revealed: moderators are scarce, and a run's end is when a player is most inclined.
   const quietOver = session.phase === 'over' && overSummary && !session.weekly && !menuOpen && !moderating && !loadout
@@ -2787,7 +2810,6 @@ setStartedAt((at) => at ?? Date.now())
             moderator={moderation?.moderator ?? false}
             duel={named && on('duel')}
             initial={boardsOpen.family}
-            duelHistory={boardsOpen.history}
             onBack={() => {
               const from = boardsOpen.from
               setBoardsOpen(null)
@@ -2837,6 +2859,14 @@ setStartedAt((at) => at ?? Date.now())
                 players={duelInvites[0].players}
                 onJoin={() => joinDuelInvite(duelInvites[0]!.table)}
                 onDecline={() => dropDuelInvite(duelInvites[0]!.table)}
+              />
+            ) : poolWatched !== null ? (
+              <PoolWatchedCard
+                score={poolWatched}
+                onOpen={() => {
+                  setMenuFocus(false)
+                  setMenuPage('stats')
+                }}
               />
             ) : null
           }
@@ -2900,17 +2930,6 @@ setStartedAt((at) => at ?? Date.now())
         </ScreenBoundary>
       )}
 
-      {picking && session.phase === 'home' && (
-        <ScreenBoundary>
-          <ChallengePowers
-            allowed={challengePowers(session.profile)}
-            initial={defaultChallengePowers(session.profile)}
-            slots={slotsOf(session.profile)}
-            onStart={(powers) => launchChallenge(picking, powers)}
-            onClose={() => setPicking(null)}
-          />
-        </ScreenBoundary>
-      )}
 
       {nameGate && (
         <NamePrompt
@@ -2940,11 +2959,13 @@ setStartedAt((at) => at ?? Date.now())
       {pop === 'push' && pushOffer !== null && (
         <PushOffer
           onNo={() => {
-            markPushOffered(pushOffer)
+            if (pushOffer === 'challenge') markChallengePushOffered()
+            else markPushOffered(pushOffer)
             setPushOffer(null)
           }}
           onYes={() => {
-            markPushOffered(pushOffer)
+            if (pushOffer === 'challenge') markChallengePushOffered()
+            else markPushOffered(pushOffer)
             setPushOffer(null)
             askPush()
           }}
@@ -3051,7 +3072,15 @@ setStartedAt((at) => at ?? Date.now())
             results={poolNews}
             onSeen={(pool) => void markPoolSeen(pool)}
             onClose={() => setPoolNews([])}
-            onHistory={named && on('duel') ? () => setBoardsOpen({ family: 'duel', from: null, history: true }) : undefined}
+            onHistory={
+              named && on('duel')
+                ? () => {
+                    // Mes parties classées vivent dans les statistiques, au-dessus des parties récentes.
+                    setMenuFocus(false)
+                    setMenuPage('stats')
+                  }
+                : undefined
+            }
           />
         </ScreenBoundary>
       )}

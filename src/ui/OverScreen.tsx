@@ -37,6 +37,7 @@ import { PoolSummary } from './PoolResult'
 import type { PoolResult } from '../lib/cloud'
 import { useFeature } from './features'
 import { host } from '../platform'
+import { LevelUpScreen } from './LevelUpScreen'
 
 /** A word proposed during the run, and what the server holds of it — nothing while it still waits on the device. */
 export interface RunProposal {
@@ -122,6 +123,9 @@ export function OverScreen({ run, revealed, onRevealed, onSummary, lang, ...summ
   const [round, setRound] = useState(0)
   // A reveal's ad in the recap stands for the break that follows it.
   const sawAd = useRef(false)
+  const [adNotice, setAdNotice] = useState(false)
+  // A level reached is shown once, before the offers it brings.
+  const [levelSeen, setLevelSeen] = useState(false)
   const powers = useFeature('powers')
   const adBreaks = useFeature('adBreaks')
   const t = useT()
@@ -130,6 +134,7 @@ export function OverScreen({ run, revealed, onRevealed, onSummary, lang, ...summ
   const previousBest = ranked && profileBefore.runs > 0 && !summary.challenge && !summary.pool ? profileBefore.bestScore : null
   if (!revealed) {
     return (
+      <>
       <Reveal
         run={run}
         previousBest={previousBest}
@@ -153,15 +158,32 @@ export function OverScreen({ run, revealed, onRevealed, onSummary, lang, ...summ
           )
         }
         onNext={() =>
-          void host.breakAfterRecap(isPlus(profile) || !adBreaks, sawAd.current).then((done) => {
-            if (done === 'spared') summary.onAdSpared?.()
-            onRevealed()
-          })
+          void host
+            .breakAfterRecap(isPlus(profile) || !adBreaks, sawAd.current, () => {
+              setAdNotice(true)
+              return new Promise((resolve) => setTimeout(resolve, AD_NOTICE_MS))
+            })
+            .then((done) => {
+              setAdNotice(false)
+              if (done === 'spared') summary.onAdSpared?.()
+              onRevealed()
+            })
         }
       />
+      {adNotice && (
+        <p className="ad-notice" role="status">
+          {t.over.adNotice}
+        </p>
+      )}
+      </>
     )
   }
   const levelled = levelFor(profile.xp) > levelFor(profileBefore.xp)
+  if (levelled && !levelSeen && celebrating === null) {
+    const reward =
+      profile.offer.length > 0 || (powers && profile.powerOffer.length > 0) || (host.levelBonuses && profile.bonusOffer.length > 0)
+    return <LevelUpScreen level={levelFor(profile.xp)} reward={reward} onDone={() => setLevelSeen(true)} />
+  }
   // Categories first, then powers: the sixth category and the first power come on the same level.
   if ((profile.offer.length > 0 && celebrating !== 'power' && celebrating !== 'bonus') || celebrating === 'category') {
     return (
@@ -506,6 +528,8 @@ function ChallengeSummary({
 }
 
 /** The bar fills from where the run started, rolling over each level it crosses. */
+// Long enough to read « Petite pause pub », short enough not to wait for it.
+const AD_NOTICE_MS = 1000
 const XP_MS = 1600
 const XP_DELAY_MS = 450
 
@@ -518,9 +542,6 @@ function XpGain({ from, to }: { from: number; to: number }) {
   useEffect(() => {
     if (to > from && !reducedMotion()) sound.xp(XP_MS / 1000, XP_DELAY_MS / 1000)
   }, [from, to])
-  useEffect(() => {
-    if (levelledUp) sound.levelUp()
-  }, [levelledUp, progress.level])
 
   return (
     <section className="stack xp-gain">

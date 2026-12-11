@@ -195,17 +195,12 @@ const alone =
           )}
 
           {newcomer ? (
+            // Before a first run, nothing competes with « Jouer »: the account waits for
+            // the first summary, and only someone back on a new phone has a reason to sign in.
             onAccount && (
-              <section className="stack">
-                <div className="home-account">
-                  <button type="button" className="btn btn--blue" onClick={() => onAccount('register')}>
-                    {t.account.register}
-                  </button>
-                  <button type="button" className="btn btn--red" onClick={() => onAccount('login')}>
-                    {t.account.logIn}
-                  </button>
-                </div>
-              </section>
+              <button type="button" className="btn btn--quiet btn--block" onClick={() => onAccount('login')}>
+                {t.home.haveAccount}
+              </button>
             )
           ) : (
             <>

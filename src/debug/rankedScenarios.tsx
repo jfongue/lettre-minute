@@ -19,7 +19,7 @@ import type { DuelQueue, QueueState, WaitingInfo } from '../state/duelQueue'
 import { DuelMatchmaking, Over, Play } from '../ui/DuelScreen'
 import { LeaderboardsScreen } from '../ui/LeaderboardsScreen'
 import { MatchFound } from '../ui/MatchFound'
-import { DuelResumeCard } from '../ui/PlayTogether'
+import { DuelResumeCard, PoolWatchedCard } from '../ui/PlayTogether'
 import { QueuePill } from '../ui/QueuePill'
 
 const noop = () => {}
@@ -179,7 +179,8 @@ export function fakeRankedHistory(): RankedGame[] {
   const duel = (pair: PoolResult['pairs'][number], at: number): RankedGame => ({ kind: 'pool', ...pair, id: `${pair.player}:${at}`, at })
   const base = poolResult().pairs[0]!
   return [
-    { kind: 'waiting', id: 'w1', at: now - 600, score: 136 },
+    { kind: 'waiting', id: 'w0', at: now - 120, score: 152, playing: true },
+    { kind: 'waiting', id: 'w1', at: now - 600, score: 136, playing: false },
     duel({ ...base, mine: 142, theirs: 90, before: 1084, after: 1102 }, now - 3600),
     duel({ ...base, player: 'selma', name: 'Selma', avatar: SELMA, mine: 120, theirs: 151, before: 1102, after: 1088 }, now - 5400),
     { kind: 'live', id: 'l1', at: now - 86400, place: 1, players: 2, before: 1070, after: 1084, opponents: [{ player: 'ondine', name: 'Ondine', avatar: ONDINE, place: 2 }] },
@@ -188,11 +189,11 @@ export function fakeRankedHistory(): RankedGame[] {
   ]
 }
 
-const historyStub = () => Promise.resolve(fakeRankedHistory())
+export const historyStub = () => Promise.resolve(fakeRankedHistory())
 
-/** Les classements en pleine page, ouverts sur le duel classé — ou sur mes parties. */
-export function LadderScenario({ onBack, load, initial = 'duel', history = false }: { onBack(): void; load: Parameters<typeof LeaderboardsScreen>[0]['load']; initial?: 'runs' | 'duel'; history?: boolean }) {
-  return <LeaderboardsScreen named duel initial={initial} load={load} loadLadder={ladderStub} loadHistory={historyStub} duelHistory={history} badges={badgesStub} onBack={onBack} />
+/** Les classements en pleine page, ouverts sur le duel classé. */
+export function LadderScenario({ onBack, load, initial = 'duel' }: { onBack(): void; load: Parameters<typeof LeaderboardsScreen>[0]['load']; initial?: 'runs' | 'duel' }) {
+  return <LeaderboardsScreen named duel initial={initial} load={load} loadLadder={ladderStub} badges={badgesStub} onBack={onBack} />
 }
 
 /** Le bilan d'un duel classé : réglé (une ligue franchie), en cours de règlement, ou annulé. */
@@ -280,6 +281,16 @@ export function ResumeScenario({ onBack }: { onBack(): void }) {
     <div className="stage stage--home">
       <div className="sheet">
         <DuelResumeCard onResume={onBack} onDrop={onBack} />
+      </div>
+    </div>
+  )
+}
+
+export function PoolWatchedScenario({ onBack }: { onBack(): void }) {
+  return (
+    <div className="stage stage--home">
+      <div className="sheet">
+        <PoolWatchedCard score={152} onOpen={onBack} />
       </div>
     </div>
   )

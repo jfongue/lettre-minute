@@ -14,7 +14,6 @@ import type { ModeratorOfferReason } from '../domain/moderation'
 import type { AccountActions } from '../ui/AccountPanel'
 import { AchievementsPanel } from '../ui/AchievementsPanel'
 import { ChallengeNotice } from '../ui/ChallengeHome'
-import { ChallengePowers } from '../ui/ChallengePowers'
 import { ChallengeView } from '../ui/ChallengeScreen'
 import { ChallengeQr } from '../ui/ChallengeShare'
 import { ChallengeInvite } from '../ui/ChallengeInvite'
@@ -41,6 +40,7 @@ import { ScreenBoundary } from '../ui/ScreenBoundary'
 import { UpdateNotice } from '../ui/UpdateNotice'
 import { PushOffer } from '../ui/PushOffer'
 import { FlagWordCard, OldChallengeList, StatsPage } from '../ui/StatsPage'
+import { LevelUpScreen } from '../ui/LevelUpScreen'
 import { ChallengeSetup, type ChallengeRules } from '../ui/ChallengeSetup'
 import { FriendPicker } from '../ui/FriendPicker'
 import { FriendPage } from '../ui/FriendPage'
@@ -81,7 +81,8 @@ import { FeaturesBoardView } from './FeaturesBoard'
 import { DuelScreen, Draft, Lobby, Over } from '../ui/DuelScreen'
 import { RankedNewsPop } from '../ui/RankedNewsPop'
 import { OpenChallengeNewsPop } from '../ui/OpenChallengeNewsPop'
-import { badgesStub, AwayScenario, FlowFoundScenario, FlowOverScenario, FlowPlayScenario, FlowSearchScenario, LadderScenario, MatchFoundScenario, MatchmakingScenario, poolResult, QueuePillScenario, RankedOverScenario, ResumeScenario } from './rankedScenarios'
+import { RankedHistory } from '../ui/RankedHistory'
+import { badgesStub, historyStub, AwayScenario, FlowFoundScenario, FlowOverScenario, FlowPlayScenario, FlowSearchScenario, LadderScenario, MatchFoundScenario, MatchmakingScenario, poolResult, QueuePillScenario, RankedOverScenario, ResumeScenario, PoolWatchedScenario } from './rankedScenarios'
 import { PoolNewsPop } from '../ui/PoolResult'
 import { DuelBanner, DuelInviteCard, PlayTogether } from '../ui/PlayTogether'
 import { FEATURES, type FlagRow } from '../domain/features'
@@ -1540,10 +1541,11 @@ function FlagCardScenario({ onBack }: { onBack(): void }) {
 }
 
 /** La page des statistiques, telle qu'un compte qui a joué ailleurs la remplit. */
-function StatsScenario() {
+function StatsScenario({ ranked = false }: { ranked?: boolean }) {
   return (
     <div className="sheet">
       <StatsPage
+        ranked={ranked ? <RankedHistory load={historyStub} title="Duels classés" preview={4} /> : undefined}
         history={STATS_HISTORY}
         profile={STATS_PROFILE}
         challenges={null}
@@ -2749,6 +2751,14 @@ const SCENARIOS: readonly Scenario[] = [
     render: (back) => <SocialScenario back={back} />,
   },
   {
+    id: 'level-up',
+    group: 'Fin de partie',
+    title: 'Niveau atteint',
+    how: 'Le grand « Niveau N » plein écran, avant les offres du niveau ; une touche passe',
+    phase: 'over',
+    render: (back) => <LevelUpScreen level={7} reward onDone={back} />,
+  },
+  {
     id: 'bonus-offer',
     group: 'Fin de partie',
     title: 'Bonus de niveau',
@@ -2854,16 +2864,7 @@ const SCENARIOS: readonly Scenario[] = [
       </div>
     ),
   },
-  {
-    id: 'challenge-powers',
-    group: 'Défi entre amis',
-    title: 'Choix des pouvoirs avant un défi',
-    how: 'Plus de deux pouvoirs admis',
-    phase: 'home',
-    render: (back) => (
-      <ChallengePowers allowed={['joker', 'dodge', 'hush', 'divination', 'chatter']} initial={['joker', 'dodge']} slots={2} onStart={back} onClose={back} />
-    ),
-  },
+
   // Les identifiants restent littéraux : `npm run debug:recent` les relit dans
   // le fichier pour nommer les planches touchées depuis la dernière version.
   {
@@ -3197,9 +3198,9 @@ const SCENARIOS: readonly Scenario[] = [
     id: 'ranked-history',
     group: 'Duel classé',
     title: 'Mon historique classé',
-    how: 'Le dernier onglet du classement du duel : mes parties rangées par jour, direct (ma place, mes adversaires) et différé (nos scores, ses mots en touchant la ligne), une grille qui attend son adversaire ; le sens où le rang a bougé, jamais l’Elo',
+    how: 'Dans les statistiques, au-dessus des parties récentes : mes parties rangées par jour, direct (ma place, mes adversaires) et différé (nos scores, ses mots en touchant la ligne), une grille qui attend son adversaire ; le sens où le rang a bougé, jamais l’Elo',
     phase: 'duel',
-    render: (back) => <LadderScenario onBack={back} history load={(stat, period) => fakeLeaderboard(stat, period)} />,
+    render: () => <StatsScenario ranked />,
   },
   {
     id: 'duel-match-found',
@@ -3424,6 +3425,14 @@ const SCENARIOS: readonly Scenario[] = [
     how: 'L’app s’est fermée en plein duel : l’accueil propose d’y revenir tant que la réserve tient, ou d’abandonner',
     phase: 'home',
     render: (back) => <ResumeScenario onBack={back} />,
+  },
+  {
+    id: 'pool-watched',
+    group: 'Duel classé',
+    title: 'Ma grille en train d’être jouée',
+    how: 'Quelqu’un a pris la place contre ma grille en différé : l’accueil le dit sous « Jouer », toucher ouvre mes duels classés dans les statistiques',
+    phase: 'home',
+    render: (back) => <PoolWatchedScenario onBack={back} />,
   },
   {
     id: 'duel-table',

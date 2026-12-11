@@ -40,7 +40,7 @@ export const rankedFr = {
   ladder: 'Classement du duel',
   meUnranked: 'Joue une partie classée pour entrer au classement.',
   myPlace: (place: string) => `Ma place : ${place}`,
-  views: { top: 'Top', master: 'Maîtres', me: 'Ma place', history: 'Historique' },
+  views: { top: 'Top', master: 'Maîtres', me: 'Ma place' },
   viewEmpty: 'Personne dans ce rang pour l’instant.',
   promoEyebrow: 'Nouveau',
   promoTitle: 'Le duel classé est là',
@@ -111,7 +111,11 @@ export const rankedFr = {
   historyLive: 'Direct',
   historyPool: 'Différé',
   historyPlace: (place: number, players: number) => `${place === 1 ? '1ʳᵉ' : `${place}ᵉ`} sur ${players}`,
+  historySection: 'Duels classés',
+  watchedTitle: 'Ta grille est en train d’être jouée…',
+  watchedLead: (score: number) => `Ton adversaire affronte tes ${score} points en ce moment.`,
   historyWaiting: (score: number) => `Ta grille (${score} points) attend son adversaire.`,
+  historyPlaying: (score: number) => `Quelqu’un joue ta grille (${score} points) en ce moment…`,
   poolNewsOk: 'Continuer',
 }
 

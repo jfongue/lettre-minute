@@ -956,3 +956,28 @@
   flex-wrap: wrap;
   row-gap: 0.3rem;
 }
+
+/* Someone is on the grid right now: a dot that breathes beside the line. */
+.ranked-history__waiting--live .note::before {
+  content: '';
+  display: inline-block;
+  width: 0.55em;
+  height: 0.55em;
+  margin-right: 0.45em;
+  border-radius: 50%;
+  background: var(--green);
+  vertical-align: 0.1em;
+  animation: ranked-live 1200ms ease-in-out infinite;
+}
+
+@keyframes ranked-live {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ranked-history__waiting--live .note::before {
+    animation: none;
+  }
+}

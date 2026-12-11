@@ -34,8 +34,8 @@ export const openChallengeEs: OpenChallengeMessages = {
   shareFailed: 'No se pudo abrir el menú de compartir.',
   message: (points: string, link: string) => `He hecho ${points} pts en Letra Minuto. ¿Lo superas en 60 segundos? ${link}`,
   messageFresh: (link: string) => `Te reto a Letra Minuto: una letra, una categoría, 60 segundos. ${link}`,
-  messageRun: (points: string) => `${points} pts en Letra Minuto. Una letra, una categoría, 60 segundos: ¿lo superas?`,
-  messageOver: (place: string, points: string) => `Reto terminado: ${place} con ${points} pts en Letra Minuto. Lanza el tuyo: una letra, una categoría, 60 segundos.`,
+  messageRun: (points: string, link: string | null) => `${points} pts en Letra Minuto. Una letra, una categoría, 60 segundos: ¿lo superas?${link ? ` ${link}` : ''}`,
+  messageOver: (place: string, points: string, link: string | null) => `Reto terminado: ${place} con ${points} pts en Letra Minuto. Lanza el tuyo: una letra, una categoría, 60 segundos.${link ? ` ${link}` : ''}`,
   arrivals: (count: number, ago: string) => `${count} ${plural(count, 'jugador', 'jugadores')} · el último ${ago}`,
   ago: (minutes: number) => (minutes < 1 ? 'ahora mismo' : minutes < 60 ? `hace ${minutes} min` : `hace ${Math.floor(minutes / 60)} h`),
   fresh: 'nuevo',
@@ -66,6 +66,7 @@ export const openChallengeEs: OpenChallengeMessages = {
   lobby: {
     leads: (name: string, points: string) => `${name} va primero con ${points}`,
     youLead: (points: string) => `Vas primero con ${points}`,
+    tied: (points: string) => `Empate en cabeza con ${points}`,
     nobody: 'Nadie ha jugado todavía',
     playing: 'jugando',
     yourTurn: 'te toca',

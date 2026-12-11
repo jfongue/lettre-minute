@@ -152,3 +152,12 @@ export function rememberGuestPlayed(id: string): void {
     // Unremembered, the guest may try again: no worse than before.
   }
 }
+
+/**
+ * The game's own page, for a result shared outside any challenge: the
+ * invitation page, which leads each device to the game. Null on a portal,
+ * whose players stay on its page.
+ */
+export function gameUrl(portal: boolean): string | null {
+  return portal ? null : `${WEB_URL}invite.html`
+}

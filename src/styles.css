@@ -13409,3 +13409,173 @@ ligne, et se referme par une seconde tape. */
   color: var(--red);
   font-variant-numeric: tabular-nums;
 }
+
+/* ------------------------------------------------------------ ad notice - */
+
+/* A second's warning before the phone's interstitial, over the recap's foot. */
+.ad-notice {
+  position: fixed;
+  z-index: 60;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom) + 6rem);
+  translate: -50% 0;
+  margin: 0;
+  padding: 0.5rem 1rem;
+  border: var(--line) solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 700;
+  box-shadow: 4px 4px 0 var(--ink);
+  animation: toast 1000ms var(--ease-spring) both;
+}
+
+/* ------------------------------------------------------------- level up - */
+
+/* A level reached, before its reward: the number large, as on a poster. */
+.level-up-screen {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 1rem;
+  min-height: 100%;
+  text-align: center;
+  cursor: pointer;
+}
+
+.level-up-sun {
+  width: 5.5rem;
+  height: 5.5rem;
+  animation: level-up-spin 1400ms var(--ease-spring) both;
+}
+
+.level-up-number {
+  display: grid;
+  justify-items: center;
+  margin: 0;
+  gap: 0.4rem;
+  line-height: 0.85;
+}
+
+.level-up-word {
+  font-size: 1.6rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.level-up-value {
+  position: relative;
+  z-index: 0;
+  font-size: clamp(6rem, 34vw, 11rem);
+  color: var(--red);
+  animation: level-up-pop 700ms var(--ease-spring) both;
+}
+
+/* Les confettis passent sous le chiffre, jamais dessus. */
+.level-up-value .burst {
+  z-index: -1;
+}
+
+.level-up-lead {
+  margin: 0;
+  font-weight: 600;
+}
+
+.level-up-next {
+  max-width: 22rem;
+  margin-top: 0.5rem;
+}
+
+@keyframes level-up-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes level-up-spin {
+  0% {
+    opacity: 0;
+    transform: rotate(-120deg) scale(0.4);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .level-up-sun,
+  .level-up-value {
+    animation: none;
+  }
+}
+
+/* ---------------------------------------------------------- score curve - */
+
+.score-curve {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 6rem;
+  overflow: visible;
+}
+
+.score-curve-record {
+  stroke: var(--yellow);
+  stroke-width: 2;
+  stroke-dasharray: 6 5;
+  vector-effect: non-scaling-stroke;
+}
+
+.score-curve-line {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.score-curve-dot {
+  fill: var(--ink);
+}
+
+.score-curve-dot--peak {
+  fill: var(--red);
+}
+
+/* ------------------------------------------------------ pool watched card - */
+
+/* My delayed grid is being played: a quieter card than an invitation, one line and a dot that breathes. */
+.pool-watched-card {
+  grid-template-columns: auto minmax(0, 1fr);
+  width: 100%;
+  background: var(--paper);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pool-watched-card::before {
+  content: '';
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: var(--green);
+  animation: ranked-live 1200ms ease-in-out infinite;
+}
+
+@keyframes ranked-live {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pool-watched-card::before {
+    animation: none;
+  }
+}

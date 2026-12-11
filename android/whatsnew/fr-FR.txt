@@ -1,6 +1,7 @@
-• Modérateurs : chaque vote confirmé par le verdict rapporte de l’XP, à récupérer d’un bouton en revoyant les mots jugés, et les sessions s’enchaînent
-• Modérateurs : corrige l’orthographe d’un mot proposé, ou ajoute-lui des variantes
-• À l’accueil, une seule annonce à la fois
-• Duel : pendant le tour d’un autre, le champ ressort pour rappeler qu’un mot trouvé rapporte du temps
-• Thème sombre et mise en page soignés
+• Défis : jusqu’à 30 joueurs, un lien à partager dès la création, et l’image du bilan à envoyer à la fin
+• Duel classé : sans adversaire en ligne, affronte en différé la grille d’un joueur de ton niveau, et sois prévenu quand la tienne est jouée
+• Un vrai moment « Niveau N » à chaque niveau gagné
+• Le téléphone vibre plus fort pour les mots rares
+• Statistiques : la courbe de tes dernières parties et tes duels classés
+• Défi du moment : le mode Focus
 • Corrections de bugs

@@ -20,8 +20,19 @@ function Trend({ before, after }: { before: number; after: number }) {
  * scores et s'ouvre sur les mots de l'autre, une grille pas encore jouée par
  * un autre attend. Le sens où chaque partie a poussé le rang, jamais l'Elo.
  */
-export function RankedHistory({ load = fetchRankedHistory }: { load?: typeof fetchRankedHistory }) {
+export function RankedHistory({
+  load = fetchRankedHistory,
+  title,
+  preview,
+}: {
+  load?: typeof fetchRankedHistory
+  /** Shown above the games; with it, nothing at all while loading, failed or empty. */
+  title?: string
+  /** How many games show before « Voir plus »: the statistics page keeps it short. */
+  preview?: number
+}) {
   const t = useT()
+  const [shown, setShown] = useState(preview ?? Infinity)
   const [games, setGames] = useState<RankedGame[] | null | 'loading'>('loading')
   const [take, setTake] = useState(0)
   const [open, setOpen] = useState<string | null>(null)
@@ -37,6 +48,8 @@ export function RankedHistory({ load = fetchRankedHistory }: { load?: typeof fet
   const day = useMemo(() => new Intl.DateTimeFormat(t.tag, { weekday: 'long', day: 'numeric', month: 'long' }), [t.tag])
   const hour = useMemo(() => new Intl.DateTimeFormat(t.tag, { hour: '2-digit', minute: '2-digit' }), [t.tag])
 
+  // On the statistics page the section exists only once it has something to show.
+  if (title && (games === 'loading' || !games || games.length === 0)) return null
   if (games === 'loading') return <p className="note">{t.ranked.historyLoading}</p>
   if (!games)
     return (
@@ -50,7 +63,7 @@ export function RankedHistory({ load = fetchRankedHistory }: { load?: typeof fet
   if (games.length === 0) return <p className="note">{t.ranked.historyEmpty}</p>
 
   const days: { label: string; games: RankedGame[] }[] = []
-  for (const game of games) {
+  for (const game of games.slice(0, shown)) {
     const label = day.format(new Date(game.at * 1000))
     const last = days.at(-1)
     if (last?.label === label) last.games.push(game)
@@ -58,7 +71,8 @@ export function RankedHistory({ load = fetchRankedHistory }: { load?: typeof fet
   }
 
   return (
-    <div className="ranked-history">
+    <section className="stack ranked-history">
+      {title && <p className="section-title">{title}</p>}
       {days.map((group) => (
         <section key={group.label} className="ranked-history__day">
           <p className="section-title">{group.label}</p>
@@ -82,8 +96,8 @@ export function RankedHistory({ load = fetchRankedHistory }: { load?: typeof fet
               }
               if (game.kind === 'waiting') {
                 return (
-                  <li key={game.id} className="ranked-history__waiting">
-                    <span className="note">{t.ranked.historyWaiting(game.score)}</span>
+                  <li key={game.id} className={game.playing ? 'ranked-history__waiting ranked-history__waiting--live' : 'ranked-history__waiting'}>
+                    <span className="note">{game.playing ? t.ranked.historyPlaying(game.score) : t.ranked.historyWaiting(game.score)}</span>
                     <span className="ranked-history__meta">{time}</span>
                   </li>
                 )
@@ -112,6 +126,11 @@ export function RankedHistory({ load = fetchRankedHistory }: { load?: typeof fet
           </ol>
         </section>
       ))}
-    </div>
+      {games.length > shown && (
+        <button type="button" className="btn btn--quiet menu-start" onClick={() => setShown(Infinity)}>
+          {t.stats.more}
+        </button>
+      )}
+    </section>
   )
 }

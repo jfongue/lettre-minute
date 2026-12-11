@@ -9,9 +9,7 @@ import {
   tallyAnswers,
   awardTrophies,
   challengeXp,
-  defaultChallengePowers,
   mostSharedWords,
-  needsPowerPick,
   scoreAt,
   settledScoreAt,
   settleChallenge,
@@ -182,12 +180,6 @@ describe('challenge progression', () => {
     expect(after.lastPrompts).toEqual(['animaux:C'])
   })
 
-  it('bars Permutation, and asks for a pick only past two allowed powers', () => {
-    const three = { ...NEW_PROFILE, bonuses: ['slot'], powers: ['permutation', 'joker', 'dodge'], equipped: ['permutation', 'dodge'] }
-    expect(needsPowerPick(three)).toBe(false)
-    expect(defaultChallengePowers(three)).toEqual(['dodge', 'joker'])
-    expect(needsPowerPick({ ...three, powers: [...three.powers, 'magic'] })).toBe(true)
-  })
 })
 
 describe('open challenges', () => {
