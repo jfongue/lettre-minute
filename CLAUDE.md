@@ -811,7 +811,12 @@ propre téléphone.
   dans le dernier onglet du classement du duel (`RankedHistory`,
   `duel_ranked_history`). La
   planche debug en joue une fausse de bout en bout (`src/debug/fakePool.ts`).
-  Sans réponse du serveur, la recherche reprend.
+  Sans réponse du serveur, la recherche reprend. **La première partie d'un
+  joueur sur une file compte aussi comme une partie seule** (0154,
+  `PoolSeat.fresh`, `Session.poolCounts`) : le client l'envoie en plus par
+  `pushRun`, donc aux cinq classements solo, aux découvertes et à
+  l'historique, et elle bat le record (`applyPoolRun`). Une grille rejouée,
+  dont le bilan a montré les lettres, ne compte que pour son duel.
 - **Un mot trouvé pendant le tour d'un autre rend du temps** (`echo`,
   `echoWord`) : +1 s au premier de la table, +0,5 s ensuite, trois par joueur
   et par tour ; le mot reste caché à celui qui a la main. C'est une règle du

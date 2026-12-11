@@ -115,6 +115,19 @@ describe('ranked pool runs', () => {
     expect(over.profile.bestScore).toBe(999)
     expect(over.profile.xp).toBeGreaterThan(over.run!.score)
   })
+
+  it('counts for the record on a grid played for the first time (0154)', () => {
+    const fresh = { ...NEW_PROFILE, lastPrompts: ['animaux:A'] }
+    const countdown = sessionReducer(initialSession(fresh), { type: 'ready', judge, seed: 7, categoryIds: ['animaux'], reserve: [], pool: { id: 'p1', counts: true } })
+    const started = sessionReducer(countdown, { type: 'start' })
+    const typed = sessionReducer(started, { type: 'type', draft: `${started.run!.prompt.letter}nimal0` })
+    const over = sessionReducer(typed, { type: 'time-up', at: 60 })
+
+    expect(countdown.poolCounts).toBe(true)
+    expect(over.run!.score).toBeGreaterThan(0)
+    expect(over.profile.bestScore).toBe(over.run!.score)
+    expect(over.profile.lastPrompts).toEqual(['animaux:A'])
+  })
 })
 
 describe('permutation', () => {

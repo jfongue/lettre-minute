@@ -299,6 +299,19 @@ export function applyChallengeRun(profile: Profile, outcome: RunOutcome): Profil
   }
 }
 
+/**
+ * A run in a ranked pool pays like a challenge's. The first time the player
+ * plays its grid, it also counts for the record, like a solo run without
+ * powers: the boards count it too (0154). A grid played again, whose letters
+ * the last summary showed, counts for its duel alone.
+ */
+export function applyPoolRun(counts: boolean): (profile: Profile, outcome: RunOutcome) => Profile {
+  return (profile, outcome) => {
+    const after = applyChallengeRun(profile, outcome)
+    return counts ? { ...after, bestScore: Math.max(profile.bestScore, outcome.score) } : after
+  }
+}
+
 /** Past this many players, the score race names only some of them. */
 export const FOLD_ABOVE = 8
 /** A seat whose run is not in yet, as the lobby reads it. */

@@ -1826,7 +1826,7 @@ setStartedAt((at) => at ?? Date.now())
     setBoardsAfter(null)
     try {
       const [judge] = await Promise.all([judgeFor(seat.categories, seat.lang, true), preloadRunScreens()])
-      dispatch({ type: 'ready', judge, seed: seat.seed, categoryIds: seat.categories, reserve: [], pool: { id: seat.pool }, noPowers: true })
+      dispatch({ type: 'ready', judge, seed: seat.seed, categoryIds: seat.categories, reserve: [], pool: { id: seat.pool, counts: seat.fresh }, noPowers: true })
     } catch {
       dispatch({ type: 'load-failed', message: t.loadFailed })
     }
@@ -2383,7 +2383,10 @@ setStartedAt((at) => at ?? Date.now())
       return
     }
     const record = recordOf(session.run, Date.now(), playedLang)
-    setHistory((previous) => {
+    // Une file rejouée, dont le dernier bilan a montré les lettres, ne compte
+    // que pour son duel : ni historique, ni classements, ni record (0154).
+    const counted = !session.poolId || session.poolCounts
+    if (counted) setHistory((previous) => {
       const next = appendRecord(previous, record)
       saveHistorySoon(next)
       return next
@@ -2396,13 +2399,55 @@ setStartedAt((at) => at ?? Date.now())
       reportRun(session.run)
       reportAchievements(session.profile)
     }
-    // Une partie de file part à sa file, jamais aux classements ni aux records.
+    // Une partie qui compte pour les classements solo : au serveur, puis ce
+    // qu'elle change à l'accueil. `climb` : son bilan montre la montée.
+    const pushSolo = (run: Run, record: RunRecord, climb: boolean) => {
+      const pushed = pushRun(run, record, session.profile)
+      // Read after the run is in, or the boards would not count it yet.
+      // A word proposed during the run may be waiting for a verdict already.
+      pushed.then(refreshModeration)
+      // Les découvertes ne se comptent que sur le serveur, la partie une fois arrivée.
+      pushed.then(fetchMyDiscoveries).then((count) => {
+        if (count === null) return
+        // La page des succès montre la barre des découvertes, que le serveur compte seul.
+        setDiscoveries(count)
+        if (featuresNow.current.has('playGames')) reportAchievements(session.profile, count)
+      })
+      // Premier du jour : le serveur seul connaît la place, et on ne la relit
+      // qu'une fois la partie arrivée. Le joueur ordinateur compte : passer premier
+      // sans l'avoir battu ne serait pas être premier.
+      pushed
+        .then(() => fetchLeaderboard('best', 'day'))
+        .then((board) => {
+          if (!board || !featuresNow.current.has('achievements')) return
+          if (completeLeaderboard('best', 'day', board).me?.place !== 1) return
+          dispatch({ type: 'profile-loaded', profile: markDailyFirst(profile.current) })
+        })
+      // The climb at the end of the run is drawn from the boards the run started
+      // on, with its score placed where it ranks: it shows at once, and the
+      // same, whether the server answers in time or not. What the server says
+      // afterwards only refreshes the home.
+      const runner = account && !account.anonymous ? { name: account.name, avatar } : null
+      const projected = climb && runner && boardsBefore ? projectBoards(boardsBefore, runner, run.score) : null
+      if (projected) setBoardsAfter(projected)
+      pushed
+        .then(() => loadBoards(true))
+        .then((next) => {
+          if (next) setBoards(next)
+          if (climb && !projected) setBoardsAfter(next)
+        })
+      return pushed
+    }
+    // Une partie de file part à sa file. Sa première sur une grille part aussi
+    // aux classements solo, comme une partie seule sans pouvoir (0154) : son
+    // bilan est celui du duel, sans montée au classement.
     const poolId = session.poolId
     if (poolId) {
       setPoolAfter('sending')
       const fake = poolId === FAKE_POOL_ID
       const sent = fake ? Promise.resolve(fakePoolResult(session.run)) : submitPoolRun(poolId, session.run)
-      pushing.current = Promise.all([sent, flushed])
+      const solo = counted && !fake ? pushSolo(session.run, record, false) : Promise.resolve()
+      pushing.current = Promise.all([sent, solo, flushed])
       sent.then((result) => {
         setPoolAfter(result ?? 'failed')
         // Une promotion gagnée en différé ouvre sa tuile d'avatar comme une gagnée en duel.
@@ -2428,41 +2473,7 @@ setStartedAt((at) => at ?? Date.now())
         .then(([outcome, detail]) => setAfterRun(detail ?? (outcome === 'waiting' ? 'waiting' : 'failed')))
       return
     }
-    const pushed = pushRun(session.run, record, session.profile)
-    pushing.current = Promise.all([pushed, flushed])
-    // Read after the run is in, or the boards would not count it yet.
-    // A word proposed during the run may be waiting for a verdict already.
-    pushed.then(refreshModeration)
-    // Les découvertes ne se comptent que sur le serveur, la partie une fois arrivée.
-    pushed.then(fetchMyDiscoveries).then((count) => {
-      if (count === null) return
-      // La page des succès montre la barre des découvertes, que le serveur compte seul.
-      setDiscoveries(count)
-      if (featuresNow.current.has('playGames')) reportAchievements(session.profile, count)
-    })
-    // Premier du jour : le serveur seul connaît la place, et on ne la relit
-    // qu'une fois la partie arrivée. Le joueur ordinateur compte : passer premier
-    // sans l'avoir battu ne serait pas être premier.
-    pushed
-      .then(() => fetchLeaderboard('best', 'day'))
-      .then((board) => {
-        if (!board || !featuresNow.current.has('achievements')) return
-        if (completeLeaderboard('best', 'day', board).me?.place !== 1) return
-        dispatch({ type: 'profile-loaded', profile: markDailyFirst(profile.current) })
-      })
-    // The climb at the end of the run is drawn from the boards the run started
-    // on, with its score placed where it ranks: it shows at once, and the
-    // same, whether the server answers in time or not. What the server says
-    // afterwards only refreshes the home.
-    const runner = account && !account.anonymous ? { name: account.name, avatar } : null
-    const projected = runner && boardsBefore ? projectBoards(boardsBefore, runner, session.run.score) : null
-    if (projected) setBoardsAfter(projected)
-    pushed
-      .then(() => loadBoards(true))
-      .then((next) => {
-        if (next) setBoards(next)
-        if (!projected) setBoardsAfter(next)
-      })
+    pushing.current = Promise.all([pushSolo(session.run, record, true), flushed])
     // The run is pushed once, when the clock stops: the profile that follows it
     // in the same render is the one the score was just added to.
     // eslint-disable-next-line react-hooks/exhaustive-deps

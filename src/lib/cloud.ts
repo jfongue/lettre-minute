@@ -3108,6 +3108,8 @@ export interface PoolSeat {
   lang: string
   categories: string[]
   ghosts: PoolGhost[]
+  /** Je n'ai jamais joué cette grille : la partie compte aussi aux classements solo (0154). Faux sur un serveur d'avant. */
+  fresh: boolean
 }
 
 /** `refused` : pas de place à prendre (pause, trop tôt, fermé) — l'écran retombe sur le bot sans enjeu. */
@@ -3173,6 +3175,7 @@ export function joinRankedPool(lang: string, seed: number, categories: readonly 
           score: Number(ghost.score) || 0,
           words: ((ghost.words ?? []) as Record<string, unknown>[]).map((word) => ({ points: Number(word.points) || 0, at: Number(word.at) || 0 })),
         })),
+        fresh: row.fresh === true,
       },
     }
   }, null)

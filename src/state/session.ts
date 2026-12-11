@@ -1,4 +1,4 @@
-import { applyChallengeRun } from '../domain/challenge'
+import { applyChallengeRun, applyPoolRun } from '../domain/challenge'
 import { applyRun, levelFor, type Profile } from '../domain/progression'
 import { bonusWeight, type RarityTier } from '../domain/rarity'
 import { capitalized, normalizeWord } from '../domain/text'
@@ -41,6 +41,12 @@ export interface Session {
   challengeId: string | null
   /** La file classée en différé où cette partie a pris sa place (0130), ou null. */
   poolId: string | null
+  /**
+   * Cette partie de file compte aussi comme une partie seule — classements,
+   * record — parce que le joueur n'a jamais joué sa grille (0154) : une file
+   * rejouée, dont le bilan a montré les lettres, ne compte que pour son duel.
+   */
+  poolCounts: boolean
   /** The run is an attempt at the challenge of the moment: shared, never pushed, never counted for progress. */
   weekly: boolean
   /** What is in the field right now, judged on every keystroke. */
@@ -102,7 +108,7 @@ export type SessionAction =
        */
       challenge?: { id: string; powers: readonly PowerId[]; tuning?: RunTuning }
       /** Une place dans une file classée : la graine de tous, sans pouvoir, aux réglages par défaut. */
-      pool?: { id: string }
+      pool?: { id: string; counts?: boolean }
       /** Les pouvoirs sont fermés à ce joueur : la partie se joue sans, même portés. */
       noPowers?: boolean
       /**
@@ -171,6 +177,7 @@ export function initialSession(profile: Profile): Session {
     swapsLeft: 0,
     challengeId: null,
     poolId: null,
+    poolCounts: false,
     weekly: false,
     draft: '',
     live: null,
@@ -213,6 +220,7 @@ export function sessionReducer(session: Session, action: SessionAction): Session
         swapsLeft: !challenge && powers.includes('permutation') ? (POWER_CHARGES.permutation ?? 0) : 0,
         challengeId: challenge?.id ?? null,
         poolId: pool?.id ?? null,
+        poolCounts: pool?.counts === true,
         weekly: action.weekly === true,
         levelBefore: levelFor(session.profile.xp),
         profileBefore: session.profile,
@@ -407,7 +415,7 @@ case 'rating-asked': {
         // historique — son score ne vit qu'à l'écran.
         profile: professorLearned(session, run, !countsForProgress(run.mode) || session.weekly
           ? session.profile
-          : (session.challengeId || session.poolId ? applyChallengeRun : applyRun)(plusRunCounted(session, run), {
+          : (session.challengeId ? applyChallengeRun : session.poolId ? applyPoolRun(session.poolCounts) : applyRun)(plusRunCounted(session, run), {
               score: run.score,
               words: run.found.map((found) => found.word),
               bestCombo: run.bestCombo,

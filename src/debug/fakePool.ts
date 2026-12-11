@@ -64,6 +64,8 @@ export function fakePoolSeat(lang: string, seed: number, categories: readonly st
         words: FAKE_GHOST_WORDS.map(({ points, at }) => ({ points, at })),
       },
     ],
+    // Elle n'écrit rien : ni aux classements, ni aux records.
+    fresh: false,
   }
 }
 
