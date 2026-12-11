@@ -14,6 +14,7 @@ import type { PromptRecord } from '../domain/prompts'
 import type { RarityTier } from '../domain/rarity'
 import { promptKey, promptOutcomes, type Run } from '../domain/run'
 import type { PoolPair } from '../domain/pool'
+import { isPowerId, type PowerId } from '../domain/powers'
 import { acceptable } from '../domain/wordShape'
 import { parseMetric, weeklyValue, type WeeklyMeasures, type WeeklyMetric } from '../domain/weekly'
 import { withBotRuns } from '../state/botRuns'
@@ -3100,6 +3101,8 @@ export interface PoolGhost {
   score: number
   /** Ses mots sans leurs lettres : la course n'en montre que les points, à leur heure. */
   words: Pick<ChallengeWord, 'points' | 'at'>[]
+  /** Les pouvoirs que sa partie a joués (0155) ; aucun d'un serveur ou d'une version d'avant. */
+  powers: PowerId[]
 }
 
 export interface PoolSeat {
@@ -3119,6 +3122,8 @@ export type PoolJoinAnswer = { status: 'joined'; seat: PoolSeat } | { status: 'r
 export interface PoolDuel extends PoolPair {
   avatar: AvatarChoice
   words: ChallengeWord[]
+  /** Les pouvoirs que sa partie a joués (0155). */
+  powers: PowerId[]
   /** Secondes depuis l'époque. */
   at: number
 }
@@ -3131,6 +3136,11 @@ export interface PoolResult {
   /** Un règlement que je n'ai pas encore lu. */
   unseen: boolean
   rating: DuelRatingInfo
+}
+
+/** Les pouvoirs d'une partie que le serveur rend : ceux que cette version connaît. */
+function powersOf(value: unknown): PowerId[] {
+  return Array.isArray(value) ? [...new Set(value.filter(isPowerId))] : []
 }
 
 function parsePoolResult(value: unknown): PoolResult {
@@ -3147,6 +3157,7 @@ function parsePoolResult(value: unknown): PoolResult {
       before: Number(pair.before) || 0,
       after: Number(pair.after) || 0,
       words: ((pair.words ?? []) as unknown[]).map(challengeWord),
+      powers: powersOf(pair.powers),
       at: Number(pair.at) || 0,
     })),
     unseen: row.unseen === true,
@@ -3174,6 +3185,7 @@ export function joinRankedPool(lang: string, seed: number, categories: readonly 
           avatar: parseAvatar(ghost.avatar),
           score: Number(ghost.score) || 0,
           words: ((ghost.words ?? []) as Record<string, unknown>[]).map((word) => ({ points: Number(word.points) || 0, at: Number(word.at) || 0 })),
+          powers: powersOf(ghost.powers),
         })),
         fresh: row.fresh === true,
       },
@@ -3184,7 +3196,10 @@ export function joinRankedPool(lang: string, seed: number, categories: readonly 
 /** La partie jouée dans sa file : le serveur la règle contre chaque partie déjà là et rend mon bilan. */
 export function submitPoolRun(pool: string, run: Run): Promise<PoolResult | null> {
   return guard(async () => {
-    const { data, error } = await supabase!.rpc('duel_pool_submit', { p_pool: pool, p_score: run.score, p_words: challengeWordsOf(run) })
+    const args = { p_pool: pool, p_score: run.score, p_words: challengeWordsOf(run) }
+    let { data, error } = await supabase!.rpc('duel_pool_submit', { ...args, p_powers: [...run.powers] })
+    // Un serveur d'avant 0155 ne garde pas les pouvoirs : la partie part sans.
+    if (error && missingFunction(error)) ({ data, error } = await supabase!.rpc('duel_pool_submit', args))
     const row = data as Record<string, unknown> | null
     return error || !row || row.status !== 'settled' ? null : parsePoolResult(row)
   }, null)
@@ -3253,6 +3268,7 @@ function parseRankedGame(value: unknown): RankedGame | null {
       before: Number(row.before) || 0,
       after: Number(row.after) || 0,
       words: ((row.words ?? []) as unknown[]).map(challengeWord),
+      powers: powersOf(row.powers),
     }
   }
   if (row.kind === 'waiting') return { kind: 'waiting', id, at, score: Number(row.score) || 0, playing: row.playing === true }

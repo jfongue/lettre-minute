@@ -8383,6 +8383,18 @@ rien d’autre — aucun point, aucune rareté ne bouge. */
   white-space: nowrap;
 }
 
+.rival-powers {
+  display: inline-flex;
+  flex: none;
+  gap: 0.15rem;
+}
+
+.rival-powers .rival-powers__badge {
+  width: 1.15rem;
+  height: 1.15rem;
+  padding: 0.15rem;
+}
+
 .race-score {
   font-weight: 800;
   font-variant-numeric: tabular-nums;

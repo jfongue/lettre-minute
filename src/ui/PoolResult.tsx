@@ -9,6 +9,7 @@ import { Avatar } from './Avatar'
 import { LetterMark } from './bauhaus'
 import { categoryMotif } from './motifs'
 import { RankShift } from './RankShift'
+import { RivalPowers } from './RivalPowers'
 import { useBackDismiss } from './useBackDismiss'
 
 /**
@@ -40,7 +41,12 @@ export function PoolBoard({ result, show = true }: { result: PoolResult; show?: 
           return (
             <li key={pair.player} className={`pool-pair pool-pair--${outcome}`} style={{ '--i': index } as CSSProperties}>
               <Avatar choice={pair.avatar} size="sm" />
-              <b className="pool-pair__name">{pair.name}</b>
+              <span className="pool-pair__name">
+                <span className="pool-pair__who">
+                  <b>{pair.name}</b>
+                  <RivalPowers name={pair.name} powers={pair.powers} />
+                </span>
+              </span>
               <span className="pool-pair__score">
                 {formatNumber(t, pair.mine)} – {formatNumber(t, pair.theirs)}
               </span>
@@ -97,7 +103,10 @@ export function PoolDuelRow({ pair, index = 0, open, onToggle, extra }: { pair: 
       <button type="button" className={`pool-pair pool-pair--${outcome} pool-pair--fold`} aria-expanded={fold ? open : undefined} disabled={!fold} onClick={onToggle}>
         <Avatar choice={pair.avatar} size="sm" />
         <span className="pool-pair__name">
-          <b>{pair.name}</b>
+          <span className="pool-pair__who">
+            <b>{pair.name}</b>
+            <RivalPowers name={pair.name} powers={pair.powers} />
+          </span>
           {extra}
         </span>
         <span className="pool-pair__score">

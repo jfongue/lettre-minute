@@ -784,7 +784,14 @@ propre téléphone.
   `src/domain/pool.ts`, fonctionnalité `rankedPools`, ouverte à tous) : à
   l'heure où le bot partait, la recherche propose un bouton — rien ne part
   tout seul. Une file est une graine du catalogue partagé, d'une seule langue,
-  jouée en partie solo de 60 s sans pouvoir. **C'est un duel un contre un** :
+  jouée en partie solo de 60 s avec les pouvoirs portés, sauf Permutation
+  (`BARRED_POWERS`), qui changerait la liste des couples : Divination et Magie
+  gardent un tirage fonction de la graine seule (0155). La place range ses
+  pouvoirs (`duel_pool_entries.powers`), que l'adversaire voit dès la course
+  (le fantôme), au bilan et dans l'historique (`RivalPowers`) ; une version
+  d'avant envoie sa partie sans, par l'ancienne signature de
+  `duel_pool_submit`. Les pouvoirs se débloquant avec le niveau, l'Elo en
+  dépend un peu. **C'est un duel un contre un** :
   chaque place prise tire un adversaire (`duel_pool_entries.opponent`), la
   partie gardée la plus récente d'un autre joueur, contre qui l'on court
   (`rivals`) et se règle une fois pour toutes — chacun ses points, sans bonus

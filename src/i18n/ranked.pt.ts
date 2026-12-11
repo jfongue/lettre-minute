@@ -94,6 +94,7 @@ export const rankedPt: RankedMessages = {
   poolFailed: 'Não foi possível enviar sua partida.',
   poolAlone: 'Você abre esta grade: seu resultado chega quando um jogador do seu nível a jogar.',
   poolTheirWords: (name: string) => `As palavras de ${name}`,
+  poolTheirPowers: (name: string, powers: string) => `Poderes de ${name}: ${powers}`,
   poolWin: 'Vitória',
   poolDraw: 'Empate',
   poolLoss: 'Derrota',

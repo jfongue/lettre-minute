@@ -99,6 +99,7 @@ export const rankedFr = {
   poolFailed: 'Ta partie n’a pas pu être envoyée.',
   poolAlone: 'Tu ouvres cette grille : ton bilan arrivera quand un joueur de ton niveau l’aura jouée.',
   poolTheirWords: (name: string) => `Les mots joués par ${name}`,
+  poolTheirPowers: (name: string, powers: string) => `Les pouvoirs joués par ${name} : ${powers}`,
   poolWin: 'Gagné',
   poolDraw: 'Égalité',
   poolLoss: 'Perdu',

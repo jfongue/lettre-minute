@@ -94,6 +94,7 @@ export const rankedIt: RankedMessages = {
   poolFailed: 'Non è stato possibile inviare la tua partita.',
   poolAlone: 'Apri questa griglia: il risultato arriverà quando un giocatore del tuo livello l’avrà giocata.',
   poolTheirWords: (name: string) => `Le parole di ${name}`,
+  poolTheirPowers: (name: string, powers: string) => `Poteri di ${name}: ${powers}`,
   poolWin: 'Vinta',
   poolDraw: 'Pareggio',
   poolLoss: 'Persa',

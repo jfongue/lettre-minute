@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
-import { CHATTER_WORDS, POWER_CHARGES } from '../domain/powers'
+import { CHATTER_WORDS, POWER_CHARGES, type PowerId } from '../domain/powers'
 import { answerPrompt, celerityDue, chargesLeft, hasPower, latecomerOpen, runScore, skipPenalty, type Prompt, type Run, type Verdict } from '../domain/run'
 import { enduranceBonus, modeEdge, raceWordsOf, secondsOf } from '../domain/modes'
 import type { RunTuning } from '../domain/tuning'
@@ -14,6 +14,7 @@ import { Avatar } from './Avatar'
 import { Burst, LetterMark, MineMark, TierTag } from './bauhaus'
 import { motifAt } from './motifs'
 import { PowerBadge } from './PowerIcon'
+import { RivalPowers } from './RivalPowers'
 import { useFlip } from './useFlip'
 import { useFeature } from './features'
 import '../weekly.css'
@@ -56,6 +57,8 @@ export interface Racer {
   name: string
   avatar: AvatarChoice
   score: number
+  /** Ceux d'un adversaire de file classée, montrés dès la course (0155). */
+  powers?: readonly PowerId[]
 }
 
 interface RunScreenProps {
@@ -670,6 +673,7 @@ function Race({ rivals, avatar, score }: { rivals: readonly Racer[]; avatar: Ava
         <li key={racer.id} data-flip={racer.id} className={`race-entry${racer.id === '' ? ' race-entry--me' : ''}${index === 0 ? ' race-entry--lead' : ''}`}>
           <Avatar choice={racer.avatar} size="sm" />
           <span className="race-name">{racer.name}</span>
+          {racer.powers && <RivalPowers name={racer.name} powers={racer.powers} />}
           <span className="race-score" key={racer.score}>
             {formatNumber(t, racer.score)}
           </span>

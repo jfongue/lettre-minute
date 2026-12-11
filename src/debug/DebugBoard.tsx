@@ -3138,7 +3138,7 @@ const SCENARIOS: readonly Scenario[] = [
     id: 'ranked-pool-fake-run',
     group: 'Duel classé',
     title: 'Partie en différé jouable : une fausse file',
-    how: 'Ferme la planche et lance une vraie partie de 60 s contre un adversaire inventé (Aubin), puis le bilan réglé sur l’appareil par les règles des files, ses mots compris — rien ne part au serveur',
+    how: 'Ferme la planche et lance une vraie partie de 60 s, avec tes pouvoirs portés sauf Échange, contre un adversaire inventé (Aubin, Divination et Complication à côté de son nom dans la course), puis le bilan réglé sur l’appareil par les règles des files, ses mots compris — rien ne part au serveur',
     phase: 'home',
     play: 'fakePool',
     render: () => null,
@@ -3147,7 +3147,7 @@ const SCENARIOS: readonly Scenario[] = [
     id: 'ranked-pool-over',
     group: 'Duel classé',
     title: 'Fin de partie en différé : bilan de la file',
-    how: 'Un adversaire battu : le score de chacun, le rang qui monte, puis ses mots, lettres comprises',
+    how: 'Un adversaire battu : le score de chacun, ses pouvoirs sous son nom, le rang qui monte, puis ses mots, lettres comprises',
     phase: 'over',
     render: (back) => <OverScenario after={afterRun(PROFILE, RUN)} poolState={poolResult()} onBack={back} />,
   },
@@ -3179,14 +3179,14 @@ const SCENARIOS: readonly Scenario[] = [
     id: 'ranked-pool-news-digest',
     group: 'Duel classé',
     title: 'Accueil : plusieurs grilles jouées',
-    how: 'Trois duels en différé réglés pendant ton absence : une seule carte, le rang de bout en bout, le compte des victoires, une ligne par duel qui s’ouvre sur ses mots',
+    how: 'Trois duels en différé réglés pendant ton absence : une seule carte, le rang de bout en bout, le compte des victoires, une ligne par duel, les pouvoirs de l’adversaire sous son nom (aucun pour Maëlle, d’une version d’avant), qui s’ouvre sur ses mots',
     phase: 'home',
     render: (back) => (
       <PoolNewsPop
         results={[
           poolResult({ pairs: [{ ...poolResult().pairs[0]!, at: 1_000 }] }),
-          poolResult({ pool: 'board-pool-2', pairs: [{ ...poolResult().pairs[0]!, player: 'selma', name: 'Selma', mine: 120, theirs: 151, before: 1102, after: 1088, at: 2_000 }] }),
-          poolResult({ pool: 'board-pool-3', pairs: [{ ...poolResult().pairs[0]!, player: 'maelle', name: 'Maëlle', mine: 131, theirs: 131, before: 1088, after: 1089, at: 3_000 }] }),
+          poolResult({ pool: 'board-pool-2', pairs: [{ ...poolResult().pairs[0]!, player: 'selma', name: 'Selma', mine: 120, theirs: 151, before: 1102, after: 1088, powers: ['magic', 'hush'], at: 2_000 }] }),
+          poolResult({ pool: 'board-pool-3', pairs: [{ ...poolResult().pairs[0]!, player: 'maelle', name: 'Maëlle', mine: 131, theirs: 131, before: 1088, after: 1089, powers: [], at: 3_000 }] }),
         ]}
         onSeen={noop}
         onClose={back}
@@ -3198,7 +3198,7 @@ const SCENARIOS: readonly Scenario[] = [
     id: 'ranked-history',
     group: 'Duel classé',
     title: 'Mon historique classé',
-    how: 'Dans les statistiques, au-dessus des parties récentes : mes parties rangées par jour, direct (ma place, mes adversaires) et différé (nos scores, ses mots en touchant la ligne), une grille qui attend son adversaire ; le sens où le rang a bougé, jamais l’Elo',
+    how: 'Dans les statistiques, au-dessus des parties récentes : mes parties rangées par jour, direct (ma place, mes adversaires) et différé (nos scores, ses pouvoirs, ses mots en touchant la ligne), une grille qui attend son adversaire ; le sens où le rang a bougé, jamais l’Elo',
     phase: 'duel',
     render: () => <StatsScenario ranked />,
   },

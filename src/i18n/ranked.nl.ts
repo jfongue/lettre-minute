@@ -94,6 +94,7 @@ export const rankedNl: RankedMessages = {
   poolFailed: 'Je potje kon niet worden verzonden.',
   poolAlone: 'Je opent dit rooster: je uitslag komt zodra een speler van jouw niveau het gespeeld heeft.',
   poolTheirWords: (name: string) => `De woorden van ${name}`,
+  poolTheirPowers: (name: string, powers: string) => `Krachten van ${name}: ${powers}`,
   poolWin: 'Gewonnen',
   poolDraw: 'Gelijkspel',
   poolLoss: 'Verloren',

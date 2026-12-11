@@ -55,7 +55,7 @@ describe('time-up', () => {
 })
 
 describe('challenge runs', () => {
-  const veteran = { ...NEW_PROFILE, bestScore: 999, lastPrompts: ['animaux:A'], powers: ['permutation'], equipped: ['permutation'] }
+  const veteran = { ...NEW_PROFILE, bestScore: 999, lastPrompts: ['animaux:A'], powers: ['permutation', 'magic'], equipped: ['permutation', 'magic'], bonuses: ['slot'] }
   const ready = (profile = veteran) =>
     sessionReducer(initialSession(profile), {
       type: 'ready',
@@ -90,11 +90,11 @@ describe('challenge runs', () => {
 })
 
 describe('ranked pool runs', () => {
-  const veteran = { ...NEW_PROFILE, bestScore: 999, lastPrompts: ['animaux:A'], powers: ['permutation'], equipped: ['permutation'] }
+  const veteran = { ...NEW_PROFILE, bestScore: 999, lastPrompts: ['animaux:A'], powers: ['permutation', 'magic'], equipped: ['permutation', 'magic'], bonuses: ['slot'] }
   const ready = () =>
     sessionReducer(initialSession(veteran), { type: 'ready', judge, seed: 7, categoryIds: ['animaux'], reserve: ['pays'], pool: { id: 'p1' } })
 
-  it('plays the pool’s seed alone, without the powers the player wears', () => {
+  it('plays the pool’s seed alone, with the powers the player wears but Permutation (0155)', () => {
     const session = ready()
     const solo = sessionReducer(initialSession(NEW_PROFILE), { type: 'ready', judge, seed: 7, categoryIds: ['animaux'], reserve: [] })
 
@@ -102,9 +102,15 @@ describe('ranked pool runs', () => {
     expect(session.challengeId).toBeNull()
     expect(session.run!.avoid).toEqual([])
     expect(session.run!.prompt).toEqual(solo.run!.prompt)
-    expect(session.run!.powers).toEqual([])
+    expect(session.run!.powers).toEqual(['magic'])
     expect(session.swapsLeft).toBe(0)
     expect(session.reserve).toEqual([])
+  })
+
+  it('plays bare-handed when powers are closed to the player', () => {
+    const session = sessionReducer(initialSession(veteran), { type: 'ready', judge, seed: 7, categoryIds: ['animaux'], reserve: [], pool: { id: 'p1' }, noPowers: true })
+
+    expect(session.run!.powers).toEqual([])
   })
 
   it('pays like a challenge and leaves the record alone', () => {

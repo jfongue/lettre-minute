@@ -3,14 +3,15 @@ import { challengeWordsOf, type ChallengeWord } from '../domain/challenge'
 import { pairScores, poolDeltas } from '../domain/pool'
 import { kFactor } from '../domain/ranked'
 import type { RarityTier } from '../domain/rarity'
+import type { PowerId } from '../domain/powers'
 import type { Run } from '../domain/run'
 import type { PoolResult, PoolSeat } from '../lib/cloud'
 
 /**
  * Une file inventée, pour jouer le parcours en différé de bout en bout depuis
- * la planche debug sans rien écrire sur le serveur : un adversaire qui court,
- * puis un bilan réglé sur l'appareil par les règles de `pool.ts`, ses mots
- * compris.
+ * la planche debug sans rien écrire sur le serveur : un adversaire qui court
+ * avec ses pouvoirs, puis un bilan réglé sur l'appareil par les règles de
+ * `pool.ts`, ses mots compris.
  */
 export const FAKE_POOL_ID = 'fake-pool'
 
@@ -46,6 +47,7 @@ const GHOST = {
   avatar: { design: 12, ground: 'vert', shape: 'rouge', accent: 'creme' } as AvatarChoice,
   rating: 1090,
   games: 41,
+  powers: ['divination', 'complication'] as PowerId[],
 }
 
 /** La place prise dans la fausse file, sur la graine et le tirage que le joueur offrait. */
@@ -62,6 +64,7 @@ export function fakePoolSeat(lang: string, seed: number, categories: readonly st
         avatar: GHOST.avatar,
         score: FAKE_GHOST_WORDS.reduce((sum, one) => sum + one.points, 0),
         words: FAKE_GHOST_WORDS.map(({ points, at }) => ({ points, at })),
+        powers: GHOST.powers,
       },
     ],
     // Elle n'écrit rien : ni aux classements, ni aux records.
@@ -78,7 +81,7 @@ export function fakePoolResult(run: Run): PoolResult {
   return {
     pool: FAKE_POOL_ID,
     score: run.score,
-    pairs: [{ player: GHOST.player, name: GHOST.name, avatar: GHOST.avatar, mine, theirs, before: MY_RATING, after, words: [...FAKE_GHOST_WORDS], at: Date.now() / 1000 }],
+    pairs: [{ player: GHOST.player, name: GHOST.name, avatar: GHOST.avatar, mine, theirs, before: MY_RATING, after, words: [...FAKE_GHOST_WORDS], powers: GHOST.powers, at: Date.now() / 1000 }],
     unseen: false,
     rating: { rating: after, games: MY_GAMES + 1, wins: 13 + (result === 1 ? 1 : 0), peak: Math.max(after, 1160), rank: null, masterRank: null },
   }

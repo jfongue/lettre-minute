@@ -837,10 +837,18 @@
   min-width: 0;
 }
 
-.pool-pair__name > b {
+.pool-pair__name b {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* Le nom, puis les pouvoirs que l'adversaire a joués, sur la même ligne. */
+.pool-pair__who {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
 }
 
 .pool-tally {

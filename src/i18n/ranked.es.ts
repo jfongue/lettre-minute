@@ -94,6 +94,7 @@ export const rankedEs: RankedMessages = {
   poolFailed: 'No se pudo enviar tu partida.',
   poolAlone: 'Abres esta cuadrícula: tu resultado llegará cuando un jugador de tu nivel la haya jugado.',
   poolTheirWords: (name: string) => `Las palabras de ${name}`,
+  poolTheirPowers: (name: string, powers: string) => `Poderes de ${name}: ${powers}`,
   poolWin: 'Ganada',
   poolDraw: 'Empate',
   poolLoss: 'Perdida',

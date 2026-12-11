@@ -362,6 +362,22 @@ describe('odds of a pair', () => {
     expect(prompts.every(([a, b]) => a === b)).toBe(true)
   })
 
+  it('deals a shared run the same pairs whatever powers it wears, and Divination shows them', () => {
+    const stocked = judgeKnowing({ A: 50, B: 50, C: 2, D: 50, E: 1 })
+    const worn: PowerId[] = ['divination', 'magic', 'dodge', 'double-skip', 'chatter', 'latecomer', 'flawless', 'complication']
+    for (let seed = 1; seed <= 30; seed++) {
+      let bare = createRun({ seed, categoryIds: ['animaux'], shared: true }, stocked)
+      let armed = freeLetter(createRun({ seed, categoryIds: ['animaux'], powers: worn, shared: true }, stocked))
+      for (let i = 0; i < 6; i++) {
+        const shown = nextPrompt(armed, stocked)
+        bare = skip(bare, stocked)
+        armed = skip(armed, stocked)
+        expect(armed.prompt).toEqual(shown)
+        expect(armed.prompt).toEqual(bare.prompt)
+      }
+    }
+  })
+
   it('never deals a passed pair again in a run played alone', () => {
     const stocked = judgeKnowing({ A: 50, B: 50, C: 50, D: 50, E: 50, F: 50 })
     for (let seed = 1; seed <= 50; seed++) {

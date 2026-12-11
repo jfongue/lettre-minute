@@ -94,6 +94,7 @@ export const rankedEn: RankedMessages = {
   poolFailed: 'Your game could not be sent.',
   poolAlone: 'You open this grid: your result comes in once a player of your level has played it.',
   poolTheirWords: (name: string) => `${name}’s words`,
+  poolTheirPowers: (name: string, powers: string) => `${name}’s powers: ${powers}`,
   poolWin: 'Won',
   poolDraw: 'Draw',
   poolLoss: 'Lost',

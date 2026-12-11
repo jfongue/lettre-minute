@@ -83,7 +83,7 @@ export function poolResult(over: Partial<PoolResult> = {}): PoolResult {
   return {
     pool: 'board-pool',
     score: 142,
-    pairs: [{ player: 'aubin', name: 'Aubin', avatar: AUBIN, mine: 142, theirs: 90, before: 1084, after: 1102, words: [...FAKE_GHOST_WORDS], at: Date.now() / 1000 - 3600 }],
+    pairs: [{ player: 'aubin', name: 'Aubin', avatar: AUBIN, mine: 142, theirs: 90, before: 1084, after: 1102, words: [...FAKE_GHOST_WORDS], powers: ['divination', 'complication'], at: Date.now() / 1000 - 3600 }],
     unseen: true,
     rating: { ...ME_RATING, rating: 1091, games: 24 },
     ...over,
@@ -182,10 +182,10 @@ export function fakeRankedHistory(): RankedGame[] {
     { kind: 'waiting', id: 'w0', at: now - 120, score: 152, playing: true },
     { kind: 'waiting', id: 'w1', at: now - 600, score: 136, playing: false },
     duel({ ...base, mine: 142, theirs: 90, before: 1084, after: 1102 }, now - 3600),
-    duel({ ...base, player: 'selma', name: 'Selma', avatar: SELMA, mine: 120, theirs: 151, before: 1102, after: 1088 }, now - 5400),
+    duel({ ...base, player: 'selma', name: 'Selma', avatar: SELMA, mine: 120, theirs: 151, before: 1102, after: 1088, powers: ['magic', 'hush'] }, now - 5400),
     { kind: 'live', id: 'l1', at: now - 86400, place: 1, players: 2, before: 1070, after: 1084, opponents: [{ player: 'ondine', name: 'Ondine', avatar: ONDINE, place: 2 }] },
     { kind: 'live', id: 'l2', at: now - 90000, place: 3, players: 3, before: 1081, after: 1070, opponents: [{ player: 'ondine', name: 'Ondine', avatar: ONDINE, place: 1 }, { player: 'aubin', name: 'Aubin', avatar: AUBIN, place: 2 }] },
-    duel({ ...base, player: 'maelle', name: 'Maëlle', mine: 98, theirs: 98, before: 1080, after: 1081 }, now - 2 * 86400),
+    duel({ ...base, player: 'maelle', name: 'Maëlle', mine: 98, theirs: 98, before: 1080, after: 1081, powers: [] }, now - 2 * 86400),
   ]
 }
 

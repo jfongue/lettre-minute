@@ -1217,7 +1217,7 @@ setStartedAt((at) => at ?? Date.now())
   const rivals = useMemo<Racer[] | undefined>(() => {
     if (session.phase !== 'playing') return undefined
     if (poolSeat && session.poolId === poolSeat.pool) {
-      return poolSeat.ghosts.map((ghost) => ({ id: ghost.player, name: ghost.name, avatar: ghost.avatar, score: scoreAt(ghost.words, elapsed) }))
+      return poolSeat.ghosts.map((ghost) => ({ id: ghost.player, name: ghost.name, avatar: ghost.avatar, score: scoreAt(ghost.words, elapsed), powers: ghost.powers }))
     }
     if (!played) return undefined
     return played.players
@@ -1826,7 +1826,7 @@ setStartedAt((at) => at ?? Date.now())
     setBoardsAfter(null)
     try {
       const [judge] = await Promise.all([judgeFor(seat.categories, seat.lang, true), preloadRunScreens()])
-      dispatch({ type: 'ready', judge, seed: seat.seed, categoryIds: seat.categories, reserve: [], pool: { id: seat.pool, counts: seat.fresh }, noPowers: true })
+      dispatch({ type: 'ready', judge, seed: seat.seed, categoryIds: seat.categories, reserve: [], pool: { id: seat.pool, counts: seat.fresh }, noPowers: !featuresNow.current.has('powers') })
     } catch {
       dispatch({ type: 'load-failed', message: t.loadFailed })
     }
@@ -2439,7 +2439,7 @@ setStartedAt((at) => at ?? Date.now())
       return pushed
     }
     // Une partie de file part à sa file. Sa première sur une grille part aussi
-    // aux classements solo, comme une partie seule sans pouvoir (0154) : son
+    // aux classements solo, comme une partie seule (0154) : son
     // bilan est celui du duel, sans montée au classement.
     const poolId = session.poolId
     if (poolId) {

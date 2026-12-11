@@ -94,6 +94,7 @@ export const rankedDe: RankedMessages = {
   poolFailed: 'Deine Partie konnte nicht gesendet werden.',
   poolAlone: 'Du eröffnest dieses Raster: Dein Ergebnis kommt, sobald ein Spieler deines Niveaus es gespielt hat.',
   poolTheirWords: (name: string) => `Die Wörter von ${name}`,
+  poolTheirPowers: (name: string, powers: string) => `Kräfte von ${name}: ${powers}`,
   poolWin: 'Gewonnen',
   poolDraw: 'Unentschieden',
   poolLoss: 'Verloren',

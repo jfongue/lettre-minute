@@ -1,4 +1,4 @@
-import { applyChallengeRun, applyPoolRun } from '../domain/challenge'
+import { applyChallengeRun, applyPoolRun, BARRED_POWERS } from '../domain/challenge'
 import { applyRun, levelFor, type Profile } from '../domain/progression'
 import { bonusWeight, type RarityTier } from '../domain/rarity'
 import { capitalized, normalizeWord } from '../domain/text'
@@ -107,7 +107,7 @@ export type SessionAction =
        * settings the server froze for it (`challenges.tuning`, 0125).
        */
       challenge?: { id: string; powers: readonly PowerId[]; tuning?: RunTuning }
-      /** Une place dans une file classée : la graine de tous, sans pouvoir, aux réglages par défaut. */
+      /** Une place dans une file classée : la graine de tous, aux réglages par défaut, avec les pouvoirs portés sauf Permutation (0155). */
       pool?: { id: string; counts?: boolean }
       /** Les pouvoirs sont fermés à ce joueur : la partie se joue sans, même portés. */
       noPowers?: boolean
@@ -202,7 +202,10 @@ export function sessionReducer(session: Session, action: SessionAction): Session
       const mode = action.mode ?? 'solo'
       // Un mode de la réserve ne se joue pas avec un pouvoir.
       const pool = action.pool ?? null
-      const powers = action.noPowers || pool || !countsForProgress(mode) ? [] : challenge ? challenge.powers : equippedPowers(session.profile)
+      // Une file joue les pouvoirs portés, sauf ceux qui changeraient la liste
+      // des couples que tous tirent de sa graine (0155).
+      const worn = equippedPowers(session.profile)
+      const powers = action.noPowers || !countsForProgress(mode) ? [] : challenge ? challenge.powers : pool ? worn.filter((id) => !BARRED_POWERS.includes(id)) : worn
       // A challenge avoids nothing: every player's draw must follow the seed alone.
       const shared = Boolean(challenge) || Boolean(pool) || action.weekly === true
       const avoid = shared ? [] : session.profile.lastPrompts
