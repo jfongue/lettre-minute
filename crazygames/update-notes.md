@@ -23,6 +23,12 @@ Prepared on 9 December 2026. 1.10.3 is 1.10.2 with the following.
   after it opened. Its page lays out in two columns on a wide frame, never
   folds its standings, and the « Play together » button is offered to a
   guest after their first run, asking them to sign in to the portal.
+- **Challenge links land on their challenge.** A challenge's invitation link
+  opened the game on its home screen; it now opens the challenge's card (or,
+  for a newcomer, the first lesson and then the challenge).
+- **Powers in delayed ranked games.** A delayed ranked game is played with the
+  powers the player wears, and each player sees the opponent's beside their
+  name; a first game on a ranked grid also counts on the solo leaderboards.
 
 The portal leaderboard is unchanged, built with the same key.
 
