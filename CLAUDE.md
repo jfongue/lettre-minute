@@ -434,7 +434,12 @@ propre téléphone.
   dans `word_popularity_cache`, refait toutes les heures, et lue par langue,
   page par page — l'API ne rend jamais plus de 1 000 lignes. Une lecture
   nouvelle qui agrégerait `runs` ou `run_words` à l'appel passe par un cache du
-  même genre.
+  même genre. Depuis 0153, `run_words.played_at` recopie la date de la partie
+  (posée par un déclencheur, jamais par le client) : une question « ce mot
+  a-t-il été joué tel jour » se règle dans l'index `(category_id, word,
+  played_at)` sans relire `runs` ; les usages de `word_popularity_cache`
+  suivent chaque insertion et suppression de `run_words`, et l'heure ne
+  recompte plus que le total des parties (`word_popularity_total`).
 - **Les joueurs ordinateur sont hors classements** (0024, `bots`) : Maxitoon et
   Terretciel jouent toujours — la liste d'amis et les défis les lisent —, mais
   `leaderboard_board`, `leaderboard_stat` et la vue `leaderboard` les écartent
