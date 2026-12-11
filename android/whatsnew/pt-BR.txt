@@ -1,6 +1,7 @@
-• Moderadores: cada voto confirmado pelo veredito rende XP, que você pega com um botão enquanto as palavras julgadas passam, e as sessões se encadeiam
-• Moderadores: corrija a grafia de uma palavra sugerida ou adicione variantes
-• Na tela inicial, um anúncio por vez
-• Duelo: durante a vez de outro jogador, o campo se destaca para lembrar que uma palavra encontrada agora rende tempo
-• Tema escuro e layout refinados
+• Desafios: até 30 jogadores, um link para compartilhar desde o início e uma imagem do resultado para enviar no fim
+• Duelo ranqueado: sem ninguém online, enfrente em diferido a grade de um jogador do seu nível e seja avisado quando a sua for jogada
+• Um verdadeiro momento «Nível N» a cada nível alcançado
+• O celular vibra mais forte com palavras raras
+• Estatísticas: a curva das suas últimas partidas e seus duelos ranqueados
+• Desafio do momento: o modo Foco
 • Correções de bugs

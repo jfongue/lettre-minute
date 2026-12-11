@@ -1,6 +1,7 @@
-• Moderators: every vote the verdict confirms earns XP, collected with one button while the judged words roll by, and sessions follow one another
-• Moderators: fix a suggested word's spelling, or add its variants
-• One announcement at a time on the home screen
-• Duel: during another player's turn, the answer field stands out to remind you a word found now earns time
-• Polished dark theme and layout
+• Challenges: up to 30 players, a link to share from the start, and a picture of the results to send at the end
+• Ranked duel: with nobody online, take on the grid of a player at your level in turn, and get told when yours is played
+• A real « Level N » moment for every level you reach
+• Your phone knocks harder for rare words
+• Statistics: a curve of your latest games and your ranked duels
+• Challenge of the moment: Focus mode
 • Bug fixes
