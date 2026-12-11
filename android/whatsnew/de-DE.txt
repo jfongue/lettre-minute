@@ -1,7 +1,4 @@
-• Herausforderungen: bis zu 30 Spieler, ein Link zum Teilen von Anfang an und am Ende ein Bild der Ergebnisse
-• Ranglisten-Duell: Ist niemand online, spiel zeitversetzt gegen das Raster eines Spielers deines Niveaus – und erfahre, wenn deins gespielt wird
-• Ein echter „Level N“-Moment bei jedem neuen Level
-• Seltene Wörter lassen das Handy stärker vibrieren
-• Statistik: die Kurve deiner letzten Partien und deine Ranglisten-Duelle
-• Herausforderung der Woche: der Fokus-Modus
+• Ein Herausforderungslink öffnet die App direkt bei der Herausforderung
+• Rangliste-Duell im Wechsel: spiele mit deinen Kräften und sieh die deines Gegners
+• Dein erstes Spiel auf einem Ranglisten-Raster zählt auch für die Solo-Bestenlisten
 • Fehlerbehebungen

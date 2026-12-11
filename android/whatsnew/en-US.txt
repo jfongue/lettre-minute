@@ -1,7 +1,4 @@
-• Challenges: up to 30 players, a link to share from the start, and a picture of the results to send at the end
-• Ranked duel: with nobody online, take on the grid of a player at your level in turn, and get told when yours is played
-• A real « Level N » moment for every level you reach
-• Your phone knocks harder for rare words
-• Statistics: a curve of your latest games and your ranked duels
-• Challenge of the moment: Focus mode
+• A challenge link opens the app right on the challenge
+• Turn-based ranked duels: play with your powers and see your opponent’s
+• Your first game on a ranked grid also counts on the solo leaderboards
 • Bug fixes

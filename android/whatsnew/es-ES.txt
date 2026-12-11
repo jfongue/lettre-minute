@@ -1,7 +1,4 @@
-• Retos: hasta 30 jugadores, un enlace para compartir desde el principio y la imagen del resultado al final
-• Duelo clasificatorio: si no hay nadie en línea, enfréntate en diferido al tablero de un jugador de tu nivel y entérate cuando jueguen el tuyo
-• Un verdadero momento «Nivel N» en cada nivel alcanzado
-• El móvil vibra más fuerte con las palabras raras
-• Estadísticas: la curva de tus últimas partidas y tus duelos clasificatorios
-• Reto del momento: el modo Foco
-• Correcciones
+• Un enlace de desafío abre la app directamente en el desafío
+• Duelo clasificado por turnos: juega con tus poderes y ve los de tu rival
+• Tu primera partida en una cuadrícula clasificada también cuenta en las clasificaciones en solitario
+• Corrección de errores

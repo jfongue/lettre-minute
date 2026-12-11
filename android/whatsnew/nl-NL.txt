@@ -1,7 +1,4 @@
-• Uitdagingen: tot 30 spelers, een link om te delen vanaf het begin en aan het eind een afbeelding van de uitslag
-• Rangduel: is er niemand online, speel dan later tegen het rooster van een speler van jouw niveau, en hoor het wanneer het jouwe gespeeld wordt
-• Een echt ‘Level N’-moment bij elk nieuw level
-• Je telefoon trilt harder bij zeldzame woorden
-• Statistieken: de curve van je laatste potjes en je rangduels
-• Uitdaging van het moment: de Focus-modus
+• Een uitdagingslink opent de app meteen bij de uitdaging
+• Gerangschikt duel om beurten: speel met je krachten en zie die van je tegenstander
+• Je eerste spel op een gerangschikt rooster telt ook mee voor de solo-ranglijsten
 • Bugfixes

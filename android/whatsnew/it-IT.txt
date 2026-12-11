@@ -1,7 +1,4 @@
-• Sfide: fino a 30 giocatori, un link da condividere fin dall’inizio e un’immagine del risultato alla fine
-• Duello classificato: se nessuno è online, sfida in differita la griglia di un giocatore del tuo livello e scopri quando viene giocata la tua
-• Un vero momento «Livello N» a ogni livello raggiunto
-• Il telefono vibra più forte per le parole rare
-• Statistiche: la curva delle tue ultime partite e i tuoi duelli classificati
-• Sfida del momento: la modalità Focus
+• Un link di sfida apre l’app direttamente sulla sfida
+• Duello classificato a turni: gioca con i tuoi poteri e vedi quelli dell’avversario
+• La tua prima partita su una griglia classificata conta anche nelle classifiche in solitaria
 • Correzioni di bug

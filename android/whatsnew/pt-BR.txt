@@ -1,7 +1,4 @@
-• Desafios: até 30 jogadores, um link para compartilhar desde o início e uma imagem do resultado para enviar no fim
-• Duelo ranqueado: sem ninguém online, enfrente em diferido a grade de um jogador do seu nível e seja avisado quando a sua for jogada
-• Um verdadeiro momento «Nível N» a cada nível alcançado
-• O celular vibra mais forte com palavras raras
-• Estatísticas: a curva das suas últimas partidas e seus duelos ranqueados
-• Desafio do momento: o modo Foco
+• Um link de desafio abre o app direto no desafio
+• Duelo ranqueado por turnos: jogue com seus poderes e veja os do adversário
+• Sua primeira partida em uma grade ranqueada também conta nos rankings solo
 • Correções de bugs

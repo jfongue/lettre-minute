@@ -1,9 +1,9 @@
 /*
  * Écrit par `npm run debug:recent` : les planches touchées depuis la dernière
- * version livrée (1.10.2). Le fichier est commité — la planche et le
+ * version livrée (1.10.3). Le fichier est commité — la planche et le
  * build n'ont pas besoin de git — et se régénère avant de livrer.
- * NEW_SCENARIOS : les planches que la 1.10.2 n'avait pas.
+ * NEW_SCENARIOS : les planches que la 1.10.3 n'avait pas.
  */
-export const RECENT_SCENARIOS: readonly string[] = ['over-classic', 'over-achievements', 'over-proposals', 'over-proposals-failed', 'over-category', 'over-power', 'over-category-few', 'over-power-single', 'over-both', 'over-hidden', 'over-hidden-spent', 'reveal-spent-ads', 'over-hidden-premium', 'over-anonymous', 'over-empty', 'challenge-over', 'challenge-sending', 'challenge-failed', 'challenge-recap', 'challenge-recap-reveal', 'challenge-closed-live', 'open-challenge-board', 'open-challenge-recap', 'open-challenge-invite', 'open-challenge-invite-lang', 'open-challenge-invite-full', 'open-challenge-guest', 'open-challenge-from-run', 'challenge-create', 'challenge-to-play', 'challenge-share', 'challenge-qr', 'challenge-waiting', 'words-news', 'words-news-reveal', 'words-news-long', 'challenge-past', 'social-unnamed', 'bonus-offer', 'bonus-offer-first', 'bonus-offer-single', 'bonus-offer-moderator', 'moderator-level', 'moderator-over-debrief', 'home-error', 'home-waiting', 'home-news', 'home-newcomer', 'long-boards', 'home-climb', 'home-multiplayer', 'play-together', 'play-together-guest', 'duel-table-guest', 'duel-invite', 'duel-kicked', 'ranked-pool-over', 'ranked-pool-alone', 'ranked-pool-sending', 'ranked-pool-news', 'duel-queue-pill', 'duel-flow-found-a', 'duel-table', 'duel-public-lobby', 'duel-over-xp', 'duel-cheer', 'home-avatar-news', 'menu-avatar-news', 'home-categories-news', 'flag-word-recap', 'flag-word-card', 'requests-moderator-score', 'requests-moderator-rewards', 'requests-moderator-empty', 'requests-player', 'requests-banned', 'stats', 'ideas-admin', 'invite-art']
-export const NEW_SINCE = '1.10.2'
-export const NEW_SCENARIOS: readonly string[] = ['level-up', 'ranked-pool-fake-run', 'ranked-pool-news-digest', 'ranked-history', 'pool-watched']
+export const RECENT_SCENARIOS: readonly string[] = ['ranked-pool-fake-run', 'ranked-pool-over', 'ranked-pool-news', 'ranked-pool-news-digest', 'ranked-history']
+export const NEW_SINCE = '1.10.3'
+export const NEW_SCENARIOS: readonly string[] = []
