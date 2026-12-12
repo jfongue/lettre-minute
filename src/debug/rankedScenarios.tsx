@@ -25,7 +25,7 @@ import { QueuePill } from '../ui/QueuePill'
 const noop = () => {}
 
 const ONDINE: AvatarChoice = { design: 21, ground: 'bleu', shape: 'jaune', accent: 'rouge' }
-const ME_RATING: DuelRatingInfo = { rating: 1142, games: 23, wins: 13, peak: 1160, rank: 38, masterRank: null }
+export const ME_RATING: DuelRatingInfo = { rating: 1142, games: 23, wins: 13, peak: 1160, rank: 38, masterRank: null }
 const OPPONENT: DuelOpponent = { player: 'ondine', name: 'Ondine', avatar: ONDINE, accepted: false, rating: 1188, games: 41, wins: 24, peak: 1230, rank: 27, masterRank: null }
 
 /** Une file de planche : l'état qu'on lui donne, une horloge, et des gestes sans effet ou locaux. */

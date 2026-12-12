@@ -82,9 +82,10 @@ import { DuelScreen, Draft, Lobby, Over } from '../ui/DuelScreen'
 import { RankedNewsPop } from '../ui/RankedNewsPop'
 import { OpenChallengeNewsPop } from '../ui/OpenChallengeNewsPop'
 import { RankedHistory } from '../ui/RankedHistory'
-import { badgesStub, historyStub, AwayScenario, FlowFoundScenario, FlowOverScenario, FlowPlayScenario, FlowSearchScenario, LadderScenario, MatchFoundScenario, MatchmakingScenario, poolResult, QueuePillScenario, RankedOverScenario, ResumeScenario, PoolWatchedScenario } from './rankedScenarios'
+import { badgesStub, historyStub, ME_RATING, AwayScenario, FlowFoundScenario, FlowOverScenario, FlowPlayScenario, FlowSearchScenario, LadderScenario, MatchFoundScenario, MatchmakingScenario, poolResult, QueuePillScenario, RankedOverScenario, ResumeScenario, PoolWatchedScenario } from './rankedScenarios'
 import { PoolNewsPop } from '../ui/PoolResult'
 import { DuelBanner, DuelInviteCard, PlayTogether } from '../ui/PlayTogether'
+import { RankedHub } from '../ui/RankedHub'
 import { FEATURES, type FlagRow } from '../domain/features'
 import type { AdminIdea } from '../lib/cloud'
 import { DuelTutorial } from '../ui/DuelTutorial'
@@ -3055,6 +3056,22 @@ const SCENARIOS: readonly Scenario[] = [
     how: 'Le bouton « Créer un défi » quand le duel est ouvert au joueur',
     phase: 'home',
     render: (back) => <PlayTogether challenge onClose={back} onDuel={back} onMatch={back} onChallenge={back} />,
+  },
+  {
+    id: 'ranked-hub',
+    group: 'Duel',
+    title: 'Hub classé',
+    how: 'La carte « Duel classé » du choix : le rang, le classement, l’historique, et « Jouer » qui ouvre le choix des pouvoirs puis une partie en différé',
+    phase: 'home',
+    render: (back) => <RankedHub rating={ME_RATING} load={historyStub} onPlay={back} onLadder={back} onClose={back} />,
+  },
+  {
+    id: 'ranked-hub-refused',
+    group: 'Duel',
+    title: 'Hub classé : aucune place',
+    how: 'Le serveur n’a donné aucune place (pause, partie jouée il y a moins d’une minute) : le hub le dit sous « Jouer »',
+    phase: 'home',
+    render: (back) => <RankedHub rating={null} load={historyStub} refused onPlay={() => undefined} onLadder={back} onClose={back} />,
   },
   {
     id: 'play-together-guest',

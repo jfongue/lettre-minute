@@ -113,4 +113,6 @@ export const rankedDe: RankedMessages = {
   historyWaiting: (score: number) => `Dein Raster (${score} Punkte) wartet auf einen Gegner.`,
   historyPlaying: (score: number) => `Gerade spielt jemand dein Raster (${score} Punkte)…`,
   poolNewsOk: 'Weiter',
+  hubLead: 'Ein 60-Sekunden-Raster gegen die Runde eines Spielers deines Niveaus: Gewinne, um aufzusteigen.',
+  hubRefused: 'Gerade ist keine gewertete Runde möglich: Versuch es in einer Minute noch einmal.',
 }

@@ -113,4 +113,6 @@ export const rankedNl: RankedMessages = {
   historyWaiting: (score: number) => `Je rooster (${score} punten) wacht op een tegenstander.`,
   historyPlaying: (score: number) => `Iemand speelt nu je rooster (${score} punten)…`,
   poolNewsOk: 'Verder',
+  hubLead: 'Een rooster van 60 seconden tegen het potje van een speler van jouw niveau: win om te stijgen.',
+  hubRefused: 'Nu geen ranked potje mogelijk: probeer het over een minuut opnieuw.',
 }

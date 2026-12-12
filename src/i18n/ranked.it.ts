@@ -113,4 +113,6 @@ export const rankedIt: RankedMessages = {
   historyWaiting: (score: number) => `La tua griglia (${score} punti) aspetta un avversario.`,
   historyPlaying: (score: number) => `Qualcuno sta giocando la tua griglia (${score} punti) proprio ora…`,
   poolNewsOk: 'Continua',
+  hubLead: 'Una griglia di 60 secondi contro la partita di un giocatore del tuo livello: vinci per salire di grado.',
+  hubRefused: 'Nessuna partita classificata disponibile al momento: riprova tra un minuto.',
 }

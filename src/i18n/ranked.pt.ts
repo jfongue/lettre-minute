@@ -113,4 +113,6 @@ export const rankedPt: RankedMessages = {
   historyWaiting: (score: number) => `Sua grade (${score} pontos) espera um adversário.`,
   historyPlaying: (score: number) => `Alguém está jogando sua grade (${score} pontos) agora…`,
   poolNewsOk: 'Continuar',
+  hubLead: 'Uma grade de 60 segundos contra a partida de um jogador do seu nível: vença para subir de ranque.',
+  hubRefused: 'Nenhuma partida ranqueada disponível agora: tente de novo em um minuto.',
 }

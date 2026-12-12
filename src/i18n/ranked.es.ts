@@ -113,4 +113,6 @@ export const rankedEs: RankedMessages = {
   historyWaiting: (score: number) => `Tu cuadrícula (${score} puntos) espera a su rival.`,
   historyPlaying: (score: number) => `Alguien está jugando tu cuadrícula (${score} puntos) ahora mismo…`,
   poolNewsOk: 'Continuar',
+  hubLead: 'Una cuadrícula de 60 segundos contra la partida de un jugador de tu nivel: gana para subir de rango.',
+  hubRefused: 'Ninguna partida clasificatoria disponible por ahora: inténtalo de nuevo en un minuto.',
 }

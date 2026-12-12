@@ -236,6 +236,7 @@ import { ModeTutorial } from './ui/ModeTutorial'
 import { WeeklyDone, WeeklyRecap, WeeklyResults, WeeklyScreen, useWeeklyFlow } from './ui/WeeklyFlow'
 import { FAKE_POOL_ID, fakePoolResult, fakePoolSeat } from './debug/fakePool'
 import { PowerLoadout } from './ui/PowerLoadout'
+import { RankedHub } from './ui/RankedHub'
 import type { DuelExit } from './state/duel'
 
 // Les réglages gardés du lancement précédent, avant le premier rendu (`src/domain/tuning.ts`).
@@ -631,6 +632,11 @@ setMenuPage(null)
   // Le duel en direct : l'écran de choix, la table ouverte (neuve ou rejointe),
   // les invitations qui attendent, et ce que la table a dit en renvoyant le joueur.
   const [together, setTogether] = useState(false)
+  // L'entrée du classé : rang, parties passées, et « Jouer » vers une file en différé.
+  const [rankedHub, setRankedHub] = useState(false)
+  // Le choix des pouvoirs d'une partie classée en différé, ouvert depuis le hub.
+  const [poolLoadout, setPoolLoadout] = useState(false)
+  const [poolLaunch, setPoolLaunch] = useState<'idle' | 'busy' | 'refused'>('idle')
   const [duelOpen, setDuelOpen] = useState<{ join: string | null; quick?: boolean; local?: boolean; room?: boolean; resume?: boolean } | null>(null)
   // La place prise dans une file classée en différé (0130) : ses fantômes courent pendant la partie.
   const [poolSeat, setPoolSeat] = useState<PoolSeat | null>(null)
@@ -1703,13 +1709,13 @@ setStartedAt((at) => at ?? Date.now())
     if (reached > profile.current.peakLeague) dispatch({ type: 'profile-loaded', profile: { ...profile.current, peakLeague: reached } })
   }, [])
   useEffect(() => {
-    if (!together || !named) return
+    if (!(together || rankedHub) || !named) return
     void fetchDuelRating().then((rating) => {
       if (!rating) return
       setDuelRating(rating)
       notePeakLeague(rating)
     })
-  }, [named, together, notePeakLeague])
+  }, [named, together, rankedHub, notePeakLeague])
   // Relu au lancement et au retour d'un duel, pour qu'une promotion ouvre sa tuile sans passer par l'écran de choix.
   const duelShown = duelOpen !== null
   const duelOn = on('duel')
@@ -1801,19 +1807,17 @@ setStartedAt((at) => at ?? Date.now())
    * une file neuve sur une graine et un tirage du catalogue partagé, comme le
    * défi du moment. Sans réponse du serveur, la recherche reprend.
    */
-  const launchPool = useCallback(async (fake = false) => {
+  const launchPool = useCallback(async (fake = false): Promise<boolean> => {
     cancelQueue()
     setMatching(false)
     const seed = Date.now() >>> 0
     const lineup = [...dealLineup(seed, [...sharedCategoryIds(availableCategoryIds(lang))].sort()).dealt].slice(0, MAX_CATEGORIES_PER_RUN)
     // La fausse file de la planche debug : rien ne part au serveur.
     const answer = fake ? { status: 'joined' as const, seat: fakePoolSeat(lang, seed, lineup) } : await joinRankedPool(lang, seed, lineup)
-    if (answer?.status !== 'joined') {
-      startQueue()
-      setMatching(true)
-      return
-    }
+    if (answer?.status !== 'joined') return false
     const seat = answer.seat
+    setRankedHub(false)
+    setPoolLoadout(false)
     await host.midgame(isPlus(session.profile) || !featuresNow.current.has('adBreaks'))
     rememberMultiplayer()
     setMenuPage(null)
@@ -1830,7 +1834,19 @@ setStartedAt((at) => at ?? Date.now())
     } catch {
       dispatch({ type: 'load-failed', message: t.loadFailed })
     }
-  }, [cancelQueue, judgeFor, lang, rememberMultiplayer, session.profile, startQueue, t])
+    return true
+  }, [cancelQueue, judgeFor, lang, rememberMultiplayer, session.profile, t])
+  /** Depuis le hub : une place tout de suite, ou un mot qui dit que le serveur n'en a pas donné. */
+  const playPool = useCallback(() => {
+    setPoolLoadout(false)
+    setPoolLaunch('busy')
+    void launchPool().then((ok) => setPoolLaunch(ok ? 'idle' : 'refused'))
+  }, [launchPool])
+  // « Jouer » au hub : d'abord le choix des pouvoirs, comme une partie seule.
+  const startPool = useCallback(() => {
+    if (on('powerLoadout') && on('powers') && ownedPowers(session.profile).length > 0) setPoolLoadout(true)
+    else playPool()
+  }, [on, session.profile, playPool])
 
   /** Straight into the run: a challenge never has powers (0150). */
   const startChallenge = useCallback(
@@ -2743,6 +2759,11 @@ setStartedAt((at) => at ?? Date.now())
               ? () => {
                   rememberMultiplayer()
                   setTogether(false)
+                  if (poolsOn) {
+                    setPoolLaunch('idle')
+                    setRankedHub(true)
+                    return
+                  }
                   duelQueue.start()
                   setMatching(true)
                 }
@@ -2752,6 +2773,26 @@ setStartedAt((at) => at ?? Date.now())
             setTogether(false)
             openCreate()
           }}
+        />
+      )}
+
+      {rankedHub && session.phase === 'home' && !poolLoadout && !duelOpen && !ladderOpen && (
+        <RankedHub
+          rating={duelRating}
+          busy={poolLaunch === 'busy'}
+          refused={poolLaunch === 'refused'}
+          onPlay={startPool}
+          onLadder={() => setLadderOpen(true)}
+          onClose={() => setRankedHub(false)}
+        />
+      )}
+
+      {poolLoadout && session.phase === 'home' && (
+        <PowerLoadout
+          profile={session.profile}
+          onWear={(powerId) => dispatch({ type: 'wear', powerId })}
+          onPlay={playPool}
+          onBack={() => setPoolLoadout(false)}
         />
       )}
 
@@ -2774,7 +2815,16 @@ setStartedAt((at) => at ?? Date.now())
               setMatching(false)
               setDuelOpen({ join: null })
             }}
-            onPool={poolsOn ? () => void launchPool() : undefined}
+            onPool={
+              poolsOn
+                ? () =>
+                    void launchPool().then((ok) => {
+                      if (ok) return
+                      startQueue()
+                      setMatching(true)
+                    })
+                : undefined
+            }
             onPublic={(table) => {
               cancelQueue()
               setMatching(false)
@@ -3118,6 +3168,11 @@ setStartedAt((at) => at ?? Date.now())
               return
             }
             rememberMultiplayer()
+            if (poolsOn) {
+              setPoolLaunch('idle')
+              setRankedHub(true)
+              return
+            }
             startQueue()
             setMatching(true)
           }}

@@ -1734,6 +1734,31 @@ ligne d'ordre, le tour et la tuile elle-même — plutôt que de faire défiler.
   }
 }
 
+/* Le hub classé dans le cadre paysage : rang et « Jouer » à gauche, l'historique
+   à droite, qui défile seul dans sa colonne. */
+@media (orientation: landscape) {
+  .ranked-hub {
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .ranked-hub .together-sheet {
+    height: 100%;
+    grid-template-rows: minmax(0, 1fr);
+    align-items: stretch;
+  }
+
+  .ranked-hub .together-head {
+    align-content: center;
+  }
+
+  .ranked-hub__history {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-right: 6px;
+  }
+}
+
 /* Un cadre bas : la phrase de chaque carte se lit dans son salon. */
 @media (orientation: landscape) and (max-height: 480px) {
   .together-card .together-text small {

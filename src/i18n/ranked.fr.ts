@@ -118,6 +118,8 @@ export const rankedFr = {
   historyWaiting: (score: number) => `Ta grille (${score} points) attend son adversaire.`,
   historyPlaying: (score: number) => `Quelqu’un joue ta grille (${score} points) en ce moment…`,
   poolNewsOk: 'Continuer',
+  hubLead: 'Une grille de 60 secondes contre la partie d’un joueur de ton niveau : gagne pour monter de rang.',
+  hubRefused: 'Aucune partie classée possible pour l’instant : réessaie dans une minute.',
 }
 
 export type RankedMessages = typeof rankedFr

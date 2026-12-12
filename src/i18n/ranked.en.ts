@@ -113,4 +113,6 @@ export const rankedEn: RankedMessages = {
   historyWaiting: (score: number) => `Your grid (${score} points) is waiting for an opponent.`,
   historyPlaying: (score: number) => `Someone is playing your grid (${score} points) right now…`,
   poolNewsOk: 'Continue',
+  hubLead: 'A 60-second grid against the run of a player at your level: win to climb the ranks.',
+  hubRefused: 'No ranked game available right now: try again in a minute.',
 }

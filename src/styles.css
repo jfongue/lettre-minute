@@ -13611,3 +13611,23 @@ ligne, et se referme par une seconde tape. */
     animation: none;
   }
 }
+
+/* ---------------------------------------------------------- hub classé - */
+
+.ranked-hub__rank {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.ranked-hub__refused {
+  color: var(--red);
+}
+
+.ranked-hub__history {
+  display: grid;
+  gap: 0.6rem;
+  align-content: start;
+}
