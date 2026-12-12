@@ -3295,6 +3295,26 @@ animation: clock-bonus 500ms var(--ease-out);
   color: var(--green);
 }
 
+.request-side {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.request-plays {
+  font-size: 0.8rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.request-plays--none {
+  color: var(--ink-faint);
+  font-weight: 450;
+}
+
 .requests--rejected .request-word {
   color: var(--ink-faint);
   text-decoration: line-through;

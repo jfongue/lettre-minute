@@ -279,7 +279,7 @@ export function RequestsPage({
                     key={entry.key}
                     entry={entry}
                     fresh={fresh.has(entry.key)}
-                    note={entry.source === 'server' ? t.requests.plays(entry.submission.plays) : undefined}
+                    plays={entry.source === 'server' ? entry.submission.plays : undefined}
                   />
                 ))}
               </ul>
@@ -340,13 +340,15 @@ interface RequestRowProps {
   exists?: boolean
   /** A word of its own where the queue and the moderation would write one. */
   note?: string
+  /** An accepted word's runs since it entered, shown at the row's right. */
+  plays?: number
   /** Only a request still waiting can be taken back or respelled. */
   onWithdraw?(): void
   onCorrect?(display: string): Promise<boolean>
 }
 
 /** A request as « Mes demandes » and the last screen of a run both list it. */
-export function RequestRow({ entry, fresh, exists, note, onWithdraw, onCorrect }: RequestRowProps) {
+export function RequestRow({ entry, fresh, exists, note, plays, onWithdraw, onCorrect }: RequestRowProps) {
   const t = useT()
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(entry.display)
@@ -399,8 +401,13 @@ export function RequestRow({ entry, fresh, exists, note, onWithdraw, onCorrect }
               {note && ` · ${note}`}
             </span>
           </span>
-          {fresh && <span className="request-fresh">{t.requests.fresh}</span>}
-          {exists && <span className="request-exists">{t.requests.exists}</span>}
+          {(fresh || exists || plays !== undefined) && (
+            <span className="request-side">
+              {fresh && <span className="request-fresh">{t.requests.fresh}</span>}
+              {exists && <span className="request-exists">{t.requests.exists}</span>}
+              {plays !== undefined && <span className={`request-plays${plays === 0 ? ' request-plays--none' : ''}`}>{t.requests.plays(plays)}</span>}
+            </span>
+          )}
           {(onWithdraw || onCorrect) && !exists && (
             <span className="friend-actions">
               {onCorrect && !locked && (
