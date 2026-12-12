@@ -52,16 +52,14 @@ export function RankedHub({
             ← {t.duel.errorBack}
           </button>
           <h1 className="together-title">{t.ranked.eyebrow}</h1>
-          <div className="ranked-hub__rank">
+          <button type="button" className="ranked-hub__ladder" onClick={onLadder}>
             {rating && rating.games > 0 ? (
               <LeagueChip rating={rating.rating} games={rating.games} rank={rating.masterRank} />
             ) : (
-              <p className="note">{t.ranked.meUnranked}</p>
+              <span className="note">{t.ranked.meUnranked}</span>
             )}
-            <button type="button" className="btn btn--quiet" onClick={onLadder}>
-              {t.ranked.ladder}
-            </button>
-          </div>
+            <span className="ranked-hub__ladder-link">{t.ranked.ladder} →</span>
+          </button>
           <p className="note together-lead">{t.ranked.hubLead}</p>
           <button type="button" className="btn btn--play btn--block" onClick={play} disabled={busy}>
             <span>{busy ? t.loading : t.ranked.promoPlay}</span>

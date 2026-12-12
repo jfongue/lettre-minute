@@ -13614,12 +13614,33 @@ ligne, et se referme par une seconde tape. */
 
 /* ---------------------------------------------------------- hub classé - */
 
-.ranked-hub__rank {
+.ranked-hub__ladder {
+  appearance: none;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.6rem;
+  padding: 0.6rem 0.8rem;
+  border: 3px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ranked-hub__ladder:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.ranked-hub__ladder-link {
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--red);
+  text-underline-offset: 0.25em;
 }
 
 .ranked-hub__refused {
