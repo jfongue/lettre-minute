@@ -1,4 +1,3 @@
-• Un link di sfida apre l’app direttamente sulla sfida
-• Duello classificato a turni: gioca con i tuoi poteri e vedi quelli dell’avversario
-• La tua prima partita su una griglia classificata conta anche nelle classifiche in solitaria
+• Duello classificato: una schermata con il tuo grado e le tue partite, e «Gioca» avvia subito una partita classificata, poteri scelti
+• Le parole che hai aggiunto al gioco mostrano quante volte sono state giocate
 • Correzioni di bug

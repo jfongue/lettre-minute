@@ -1,4 +1,3 @@
-• Um link de desafio abre o app direto no desafio
-• Duelo ranqueado por turnos: jogue com seus poderes e veja os do adversário
-• Sua primeira partida em uma grade ranqueada também conta nos rankings solo
+• Duelo ranqueado: uma tela com seu ranque e suas partidas, e «Jogar» começa na hora uma partida ranqueada, poderes escolhidos
+• Suas palavras adicionadas ao jogo mostram quantas vezes foram jogadas
 • Correções de bugs

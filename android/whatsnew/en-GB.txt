@@ -1,4 +1,3 @@
-• A challenge link opens the app right on the challenge
-• Turn-based ranked duels: play with your powers and see your opponent’s
-• Your first game on a ranked grid also counts on the solo leaderboards
+• Ranked duel: a screen with your rank and past games, and « Play » starts a ranked game right away, powers chosen
+• Words you added to the game show how many times they were played
 • Bug fixes

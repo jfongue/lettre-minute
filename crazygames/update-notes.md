@@ -1,5 +1,18 @@
 # Update notes for CrazyGames review
 
+## 1.10.4
+
+Prepared on 12 December 2026. 1.10.3 was saved on the portal but never sent to review: 1.10.4 carries all of 1.10.3 below, plus the following.
+
+- **A ranked hub.** « Ranked duel » opens a screen with the player's rank,
+  the duel ladder and their past ranked games. Its « Play » lets the player
+  pick their powers, as before a solo run, then starts a delayed ranked game
+  at once: a free grid of the player's level, or a new one when none is free.
+- **Played counts.** In « My requests », each word that entered the game
+  thanks to the player shows at its right how many times it has been played.
+- **Home poster.** On a large landscape frame the home poster spans its
+  column again instead of half of it.
+
 ## 1.10.3
 
 Prepared on 9 December 2026. 1.10.3 is 1.10.2 with the following.

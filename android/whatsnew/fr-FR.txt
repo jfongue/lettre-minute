@@ -1,4 +1,3 @@
-• Un lien de défi ouvre directement l’app sur le défi
-• Duel classé en différé : joue avec tes pouvoirs et vois ceux de ton adversaire
-• Ta première partie sur une grille classée compte aussi dans tes classements solo
+• Duel classé : un écran avec ton rang et tes parties, et « Jouer » lance tout de suite une partie classée, pouvoirs choisis
+• Tes mots ajoutés au jeu montrent combien de fois ils ont été joués
 • Corrections de bugs

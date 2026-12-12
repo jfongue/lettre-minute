@@ -1,4 +1,3 @@
-• Ein Herausforderungslink öffnet die App direkt bei der Herausforderung
-• Rangliste-Duell im Wechsel: spiele mit deinen Kräften und sieh die deines Gegners
-• Dein erstes Spiel auf einem Ranglisten-Raster zählt auch für die Solo-Bestenlisten
+• Gewertetes Duell: ein Bildschirm mit deinem Rang und deinen Runden, und „Spielen“ startet sofort eine gewertete Runde, Kräfte gewählt
+• Deine ins Spiel aufgenommenen Wörter zeigen, wie oft sie gespielt wurden
 • Fehlerbehebungen

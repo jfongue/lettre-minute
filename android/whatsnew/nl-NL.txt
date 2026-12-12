@@ -1,4 +1,3 @@
-• Een uitdagingslink opent de app meteen bij de uitdaging
-• Gerangschikt duel om beurten: speel met je krachten en zie die van je tegenstander
-• Je eerste spel op een gerangschikt rooster telt ook mee voor de solo-ranglijsten
+• Ranked duel: een scherm met je rang en je potjes, en „Spelen” start meteen een ranked potje, krachten gekozen
+• Woorden die jij aan het spel toevoegde tonen hoe vaak ze gespeeld zijn
 • Bugfixes

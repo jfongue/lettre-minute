@@ -1,4 +1,3 @@
-• Un enlace de desafío abre la app directamente en el desafío
-• Duelo clasificado por turnos: juega con tus poderes y ve los de tu rival
-• Tu primera partida en una cuadrícula clasificada también cuenta en las clasificaciones en solitario
+• Duelo clasificatorio: una pantalla con tu rango y tus partidas, y «Jugar» lanza al momento una partida clasificatoria, con tus poderes
+• Tus palabras añadidas al juego muestran cuántas veces se han jugado
 • Corrección de errores
