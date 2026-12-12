@@ -89,12 +89,21 @@ export async function initPlaygama(): Promise<void> {
     if ((await within(candidate.initialize().then(() => 'ready' as const), INIT_PATIENCE_MS)) !== 'ready') return
     bridge = candidate
     platformSilent = !candidate.platform.isAudioEnabled || candidate.platform.isPaused
+    platformPaused = candidate.platform.isPaused
     const follow = () => {
       platformSilent = !candidate.platform.isAudioEnabled || candidate.platform.isPaused
       announceMute()
     }
     candidate.platform.on('audio_state_changed', follow)
-    candidate.platform.on('pause_state_changed', follow)
+    candidate.platform.on('pause_state_changed', (paused) => {
+      follow()
+      followCover(() => (platformPaused = paused === true))
+    })
+    try {
+      document.addEventListener('visibilitychange', () => followCover(() => undefined))
+    } catch {
+      /* no document: the portal's pause alone decides */
+    }
     candidate.advertisement.on('interstitial_state_changed', (state) => adStateChanged('interstitial', state))
     candidate.advertisement.on('rewarded_state_changed', (state) => adStateChanged('rewarded', state))
     candidate.advertisement.on('advanced_banners_state_changed', reserveBanner)
@@ -209,21 +218,45 @@ function adPlaying(): boolean {
   return adsOnScreen.size > 0
 }
 
-function adStateChanged(kind: 'interstitial' | 'rewarded', state: AdState): void {
-  const before = adPlaying()
-  if (state === 'opened') adsOnScreen.add(kind)
-  else if (state === 'closed' || state === 'failed') adsOnScreen.delete(kind)
-  if (adPlaying() !== before) {
-    announceMute()
-    for (const listener of adBreakListeners) listener(adPlaying())
+// The portal pauses the game under its own cards too — the ones it lays over
+// the frame mid-run, which no ad state reports (audit of 12 December 2026:
+// ten seconds lost under one). The Bridge's pause also follows the tab's
+// visibility, which must not hold the clock (`useElapsed`): only a pause
+// while the page shows does.
+let platformPaused = false
+
+function pageVisible(): boolean {
+  try {
+    return document.visibilityState !== 'hidden'
+  } catch {
+    return true
   }
+}
+
+function covered(): boolean {
+  return adPlaying() || (platformPaused && pageVisible())
+}
+
+function followCover(change: () => void): void {
+  const before = covered()
+  change()
+  if (covered() !== before) for (const listener of adBreakListeners) listener(covered())
+}
+
+function adStateChanged(kind: 'interstitial' | 'rewarded', state: AdState): void {
+  const playing = adPlaying()
+  followCover(() => {
+    if (state === 'opened') adsOnScreen.add(kind)
+    else if (state === 'closed' || state === 'failed') adsOnScreen.delete(kind)
+  })
+  if (adPlaying() !== playing) announceMute()
   adListener?.(kind, state)
 }
 
-/** True while a Bridge ad covers the game: the run's clock holds. */
+/** True while a Bridge ad or the portal's own pause covers the game: the run's clock holds. */
 function onAdBreak(listener: (covered: boolean) => void): void {
   adBreakListeners.add(listener)
-  listener(adPlaying())
+  listener(covered())
 }
 
 function announceMute(): void {

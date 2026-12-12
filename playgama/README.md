@@ -47,7 +47,10 @@ Ce que l'hôte fait :
 - Les succès nommés (Play Games et exploits) sont déclarés dans
   `playgama-bridge-config.json` en snake_case et envoyés une fois chacun ;
   natifs seulement sur Y8 et Lagged, suivis localement par le Bridge ailleurs.
-- Une pub plein écran fige le chrono de la partie, même ouverte en retard.
+- Une pub plein écran fige le chrono de la partie, même ouverte en retard ;
+  une carte que le portail pose lui-même par-dessus la partie aussi, par sa
+  pause (`pause_state_changed`), tant que l’onglet reste visible — un onglet
+  caché ne fige jamais le chrono.
 
 Mise en ligne de la connexion : `supabase db push --linked --yes` (0114), puis
 `supabase functions deploy playgama-auth --no-verify-jwt --use-api`.

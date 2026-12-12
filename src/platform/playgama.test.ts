@@ -13,6 +13,7 @@ afterEach(() => {
 async function withBridge(unlocked: string[] = []) {
   vi.resetModules()
   const listeners = new Map<string, (state: string) => void>()
+  const platformListeners = new Map<string, (on: boolean) => void>()
   const advertisement = {
     isAdvancedBannersSupported: true,
     showAdvancedBanners: vi.fn(),
@@ -27,7 +28,7 @@ async function withBridge(unlocked: string[] = []) {
   }
   const bridge = {
     initialize: () => Promise.resolve(),
-    platform: { id: 'playgama', language: 'en', isAudioEnabled: true, isPaused: false, sendMessage: () => Promise.resolve(), on() {} },
+    platform: { id: 'playgama', language: 'en', isAudioEnabled: true, isPaused: false, sendMessage: () => Promise.resolve(), on: (event: string, listener: (on: boolean) => void) => void platformListeners.set(event, listener) },
     advertisement,
     storage: { get: () => Promise.resolve([]), set: () => Promise.resolve(), delete: () => Promise.resolve() },
     achievements: {
@@ -37,7 +38,8 @@ async function withBridge(unlocked: string[] = []) {
   }
   const root = { dataset: {} as Record<string, string> }
   vi.stubGlobal('window', { bridge })
-  vi.stubGlobal('document', { documentElement: root })
+  const page = { visibilityState: 'visible', documentElement: root, addEventListener: () => undefined }
+  vi.stubGlobal('document', page)
   const portal = await import('./playgama')
   await portal.initPlaygama()
   const interstitial = (state: AdState) => {
@@ -45,7 +47,8 @@ async function withBridge(unlocked: string[] = []) {
     listeners.get('interstitial_state_changed')?.(state)
   }
   const banner = (state: string) => listeners.get('advanced_banners_state_changed')?.(state)
-  return { host: portal.playgamaHost, advertisement, interstitial, banner, root, bridge }
+  const pause = (on: boolean) => platformListeners.get('pause_state_changed')?.(on)
+  return { host: portal.playgamaHost, advertisement, interstitial, banner, root, bridge, pause, page }
 }
 
 describe('les pubs du Bridge', () => {
@@ -88,6 +91,24 @@ describe('les pubs du Bridge', () => {
     interstitial('opened')
     interstitial('closed')
     expect(covered).toEqual([false, true, false])
+  })
+
+  it('fige la partie sous une carte du portail, qui ne passe que par sa pause', async () => {
+    const { host, pause } = await withBridge()
+    const covered: boolean[] = []
+    host.onAdBreak((on) => covered.push(on))
+    pause(true)
+    pause(false)
+    expect(covered).toEqual([false, true, false])
+  })
+
+  it('ne fige pas la partie quand la pause vient d’un onglet caché', async () => {
+    const { host, pause, page } = await withBridge()
+    const covered: boolean[] = []
+    host.onAdBreak((on) => covered.push(on))
+    page.visibilityState = 'hidden'
+    pause(true)
+    expect(covered).toEqual([false])
   })
 })
 
