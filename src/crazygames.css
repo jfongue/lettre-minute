@@ -201,16 +201,14 @@ textarea {
 
   /* L'affiche ouvre la colonne de gauche sur toute sa largeur, comme en haut
      de l'accueil du téléphone. */
-  /* A short frame squeezes the poster's row (overflow hidden gives the poster
-     no minimum height), and the poster used to keep its full height and spill
-     over the title: it takes the row's height instead and narrows with it. */
+  /* The column's width on a tall enough frame; a short one caps it by the
+     frame's height, so that the poster never spills over the title. Taking
+     the row's height instead left it at half the column on a large screen. */
   .sheet--home > .poster {
     grid-column: 1;
     grid-row: 1;
-    width: auto;
-    max-width: 100%;
-    height: 100%;
-    min-height: 0;
+    width: min(100%, 75dvh);
+    height: auto;
     justify-self: start;
   }
 
