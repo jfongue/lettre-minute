@@ -1,5 +1,21 @@
 # Update notes for CrazyGames review
 
+## 1.10.5
+
+Prepared on 16 December 2026. 1.10.4 was saved on the portal but never sent to review: 1.10.5 carries all of 1.10.4 and 1.10.3 below, plus the following, from an outside test of 1.10.2.
+
+- **Becoming a moderator works for everyone it is offered to.** Some players
+  who accepted read « The server did not answer »; they are now let in.
+- **A friend's duel, signed out.** A guest who opens a friend's invitation and
+  does not sign in is told that the friend waits at another table, and gets
+  there by signing in.
+- **Invitations keep their sender.** Following a friend's invitation page to
+  the game makes the two players friends once the newcomer signs in.
+- **The word recap adds up.** Bonus points from the « Flawless » power have
+  their own line under the words.
+- **Home on a short landscape frame.** The poster spans its whole column and
+  the title holds on one line.
+
 ## 1.10.4
 
 Prepared on 12 December 2026. 1.10.3 was saved on the portal but never sent to review: 1.10.4 carries all of 1.10.3 below, plus the following.

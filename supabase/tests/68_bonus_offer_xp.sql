@@ -1,4 +1,4 @@
--- La carte « modérateur » d'un bonus de niveau (0156) : l'XP du profil compte.
+-- La carte « modérateur » d'un bonus de niveau (0157) : l'XP du profil compte.
 
 select tests.new_user(n) from unnest(array['ba', 'bb']) n;
 select tests.run_at('ba', now(), 900, array['ba-un']);
