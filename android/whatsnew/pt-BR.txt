@@ -1,3 +1,3 @@
-• O resumo do fim da partida mostra os pontos extras do poder «Sem erros»
-• Virar moderador funciona para todos a quem o jogo oferece
+• Uma palavra revelada no resumo continua revelada nas suas estatísticas, sem contar de novo
+• A tela de novo nível cabe inteira em telas pequenas
 • Correções de bugs

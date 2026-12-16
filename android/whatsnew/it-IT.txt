@@ -1,3 +1,3 @@
-• Il riepilogo di fine partita mostra i punti bonus del potere «Senza errori»
-• Diventare moderatore funziona per tutti quelli a cui il gioco lo propone
+• Una parola rivelata nel riepilogo resta rivelata nelle statistiche, senza contare di nuovo
+• La schermata del nuovo livello sta intera sugli schermi piccoli
 • Correzioni di bug

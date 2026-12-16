@@ -1,5 +1,17 @@
 # Update notes for CrazyGames review
 
+## 1.10.6
+
+Prepared on 16 December 2026, from a QA report on the portal's preview. 1.10.6 is 1.10.5 with the following.
+
+- **A revealed word stays revealed.** A word uncovered in the recap shows
+  uncovered when the same run is opened from the statistics, and never costs
+  a second reveal.
+- **Level-up screen.** « Continue » shows whole above the banner in a short
+  landscape frame.
+- **« Play » on the powers screen.** It answers the first tap at once, and a
+  second tap while an ad is being asked for no longer starts a second run.
+
 ## 1.10.5
 
 Prepared on 16 December 2026. 1.10.4 was saved on the portal but never sent to review: 1.10.5 carries all of 1.10.4 and 1.10.3 below, plus the following, from an outside test of 1.10.2.

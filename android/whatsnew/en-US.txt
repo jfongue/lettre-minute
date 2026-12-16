@@ -1,3 +1,3 @@
-• The end-of-game recap shows the bonus points from the « Flawless » power
-• Becoming a moderator works for everyone the game offers it to
+• A word revealed in the recap stays revealed in your statistics, at no extra cost
+• The level-up screen fits whole on small screens
 • Bug fixes

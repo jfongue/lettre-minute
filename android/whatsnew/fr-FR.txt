@@ -1,3 +1,3 @@
-• Le récap de fin de partie montre les points bonus du pouvoir « Sans faute »
-• Devenir modérateur marche pour tous ceux à qui le jeu le propose
+• Un mot révélé au récap reste révélé dans tes statistiques, sans recompter
+• L’écran de niveau supérieur tient en entier sur les petits écrans
 • Corrections de bugs
