@@ -659,6 +659,12 @@ function cast(run: Run, spell: Spell, judge: Judge, at: number): Run {
   return markPowerUsed({ ...run, joker: { key: match.entry.key, display }, charges: spend(run, 'joker') }, 'joker')
 }
 
+/** What the score holds beyond its words: the points « Sans faute » paid. */
+export function flawlessTotal(run: Run): number {
+  if (!hasPower(run, 'flawless')) return 0
+  return Math.max(0, run.score - run.found.reduce((sum, found) => sum + found.points, 0))
+}
+
 export function skipPenalty(run: Run): number {
   if (run.chatter > 0 || run.freeSkipReady) return 0
   return hasPower(run, 'dodge') ? run.tuning['run.dodgePenalty'] : run.tuning['run.skipPenalty']

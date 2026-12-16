@@ -5362,6 +5362,10 @@ referment d'un coup : `--way` donne le sens de chacune. */
   color: inherit;
 }
 
+.reveal-word--bonus .reveal-word-points {
+  grid-column: 4;
+}
+
 .reveal-empty {
   padding: 1rem 0;
   text-align: center;

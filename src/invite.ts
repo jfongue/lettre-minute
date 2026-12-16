@@ -298,9 +298,9 @@ type Device = 'android' | 'iphone' | 'computer'
 const device: Device = android ? 'android' : iphone ? 'iphone' : 'computer'
 const PORTAL_URL = 'https://www.crazygames.com/game/letter-minute'
 
-/** The portal's game; with a code, in the form of its own invitation link (`czy_invite_params`). */
-function portalHref(code: string | null): string {
-  return code ? `${PORTAL_URL}?czy_invite=true&czy_invite_params=${encodeURIComponent(`defi=${code}`)}` : PORTAL_URL
+/** The portal's game; with a challenge or an inviter to carry, in the form of its own invitation link (`czy_invite_params`). */
+function portalHref(params: string | null): string {
+  return params ? `${PORTAL_URL}?czy_invite=true&czy_invite_params=${encodeURIComponent(params)}` : PORTAL_URL
 }
 
 const storeUrl = ref ? `${STORE_URL}&referrer=${encodeURIComponent(`ref=${ref}`)}` : STORE_URL
@@ -375,7 +375,7 @@ const DEVICE_MARKS: Record<Device, string> = {
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-7v2h3v2H7v-2h3v-2H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Zm1 2v9h16V6Z"/></svg>',
 }
 
-const deviceHref = (code: string, on: Device) => (on === 'android' ? androidHref(code) : portalHref(code))
+const deviceHref = (code: string, on: Device) => (on === 'android' ? androidHref(code) : portalHref(`defi=${code}`))
 
 /**
  * The way into a challenge: one big « Jouer » on the device the visitor holds,
@@ -607,7 +607,7 @@ if (challengeCode) {
     </header>
     <div class="way">
       <div id="steps">${androidSteps()}</div>
-      <p class="other">${escapeHtml(t.iphone[0])}<a href="${portalHref(null)}">${escapeHtml(t.iphone[1])}</a></p>
+      <p class="other">${escapeHtml(t.iphone[0])}<a href="${portalHref(ref && `ref=${ref}`)}">${escapeHtml(t.iphone[1])}</a></p>
     </div>
     ${demoHtml()}
   `

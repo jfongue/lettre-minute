@@ -96,6 +96,7 @@ export function Lobby({
   watching,
   onResume,
   onSignIn,
+  friendWaits = false,
 }: {
   table: DuelTable
   onRules(): void
@@ -103,6 +104,8 @@ export function Lobby({
   onResume?(): void
   /** Un joueur sans compte nommé, à la table des joueurs ordinateur : la connexion lui ouvre les vrais joueurs. */
   onSignIn?(): void
+  /** Il venait rejoindre la table d'un ami : le salon dit que ce n'est pas celle-ci, et comment y aller. */
+  friendWaits?: boolean
 }) {
   const t = useT()
   const counting = table.phase === 'announcing'
@@ -222,7 +225,7 @@ export function Lobby({
           {table.canPublish && !locked ? <PublicSwitch table={table} /> : null}
           {onSignIn && !locked ? (
             <section className="duel-signin">
-              <p className="note">{t.duel.signInLead}</p>
+              <p className={friendWaits ? 'note note--warn' : 'note'}>{friendWaits ? t.duel.signInFriend : t.duel.signInLead}</p>
               <button type="button" className="btn btn--blue btn--block" onClick={onSignIn}>
                 {t.duel.signIn}
               </button>
@@ -1568,9 +1571,11 @@ export interface DuelScreenProps {
   onProfile?(profile: Profile): void
   /** Sans compte nommé, à la table des joueurs ordinateur : la connexion qui ouvre les vrais joueurs. */
   onSignIn?(): void
+  /** La table d'un ami l'attend, qu'il n'a pas rejointe faute de compte. */
+  friendWaits?: boolean
 }
 
-export function DuelScreen({ lang, mode = 'local', join = null, quick = false, room = false, resume = false, onExit, onProfile, onSignIn, onTable }: DuelScreenProps) {
+export function DuelScreen({ lang, mode = 'local', join = null, quick = false, room = false, resume = false, onExit, onProfile, onSignIn, onTable, friendWaits = false }: DuelScreenProps) {
   // Hors ligne, la table en ligne cède la place à une table locale, sur le même écran.
   const [local, setLocal] = useState(false)
   return (
@@ -1586,6 +1591,7 @@ export function DuelScreen({ lang, mode = 'local', join = null, quick = false, r
       onExit={onExit}
       onProfile={onProfile}
       onSignIn={onSignIn}
+      friendWaits={friendWaits}
       onBots={() => setLocal(true)}
     />
   )
@@ -1603,7 +1609,8 @@ function DuelTableScreen({
   onSignIn,
   onTable,
   onBots,
-}: Required<Pick<DuelScreenProps, 'lang' | 'mode' | 'join' | 'quick' | 'room' | 'resume'>> & Pick<DuelScreenProps, 'onExit' | 'onProfile' | 'onSignIn' | 'onTable'> & { onBots(): void }) {
+  friendWaits,
+}: Required<Pick<DuelScreenProps, 'lang' | 'mode' | 'join' | 'quick' | 'room' | 'resume' | 'friendWaits'>> & Pick<DuelScreenProps, 'onExit' | 'onProfile' | 'onSignIn' | 'onTable'> & { onBots(): void }) {
   const t = useT()
   const realtime = useFeature('realtime')
   const table = useDuelTable({ lang, mode, join, quick, room, resume, onExit, onProfile, onTable, realtime })
@@ -1647,7 +1654,7 @@ function DuelTableScreen({
   // Le bot de niveau part aussitôt, comme un adversaire de la file : pas de salon à montrer, sauf pour une revanche.
   if (quick && phase === 'lobby')
     return <Notice text={t.duel.connecting} onBack={() => (onExit ? onExit(null) : table.leave())} />
-  if (phase === 'lobby' || phase === 'announcing') return <Lobby table={table} onRules={() => setRules(true)} onSignIn={mode === 'local' ? onSignIn : undefined} />
+  if (phase === 'lobby' || phase === 'announcing') return <Lobby table={table} onRules={() => setRules(true)} onSignIn={mode === 'local' ? onSignIn : undefined} friendWaits={friendWaits} />
   if (phase === 'draft' && table.duel)
     return table.draftLobby ? <Lobby table={table} watching onRules={() => setRules(true)} onResume={table.hideLobby} /> : <Draft table={table} />
   if (phase === 'opening' && table.duel) return <Opening table={table} />

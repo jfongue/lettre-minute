@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { enduranceBonus } from '../domain/modes'
 import type { HiddenAnswer } from '../domain/perks'
-import { raceSeconds, runScore, type FoundWord, type Run } from '../domain/run'
+import { flawlessTotal, raceSeconds, runScore, type FoundWord, type Run } from '../domain/run'
 import { raceTime } from '../domain/weekly'
 import { capitalized, compactWord } from '../domain/text'
 import { categoryText, formatNumber, useT } from '../i18n'
@@ -12,6 +12,7 @@ import { Burst, LetterMark, MineMark, Shape, TierTag } from './bauhaus'
 import { HiddenAnswers } from './HiddenAnswers'
 import type { RevealBudget } from '../domain/perks'
 import { categoryMotif } from './motifs'
+import { PowerBadge } from './PowerIcon'
 import type { FlagWord } from './StatsPage'
 import { reducedMotion, useCountUp } from './useCountUp'
 import { useLongPress } from './useLongPress'
@@ -69,6 +70,8 @@ export function Reveal({
   const [shown, setShown] = useState(() => (reducedMotion() ? total : -2))
   const done = shown >= total
   const step = Math.min(WORD_MAX_MS, Math.max(WORD_MIN_MS, WORDS_SPAN_MS / Math.max(1, total)))
+  // Counted in points alone: an endurance or a race shows none.
+  const bonus = run.mode === 'endurance' || run.mode === 'race' ? 0 : flawlessTotal(run)
   const bestPoints = Math.max(0, ...run.found.map((found) => found.points))
   const latest = useRef<HTMLLIElement>(null)
   const [flagged, setFlagged] = useState<FlagWord | null>(null)
@@ -149,6 +152,13 @@ export function Reveal({
               </li>
             )
           })}
+          {done && bonus > 0 && (
+            <li className="reveal-word reveal-word--bonus">
+              <PowerBadge id="flawless" />
+              <span className="reveal-word-text">{t.powers.names.flawless[0]}</span>
+              <span className="reveal-word-points">+{bonus}</span>
+            </li>
+          )}
           {total === 0 && <li className="note reveal-empty">{t.over.empty}</li>}
         </ol>
       )}

@@ -39,8 +39,7 @@ import {
 skipPenalty,
   submit,
   type Judge,
-  type Run,
-} from './run'
+  type Run, flawlessTotal } from './run'
 import { buildWordPack, commonWord, editDistance, findWord, lettersWithEnough, type WordRow } from './words'
 
 const LETTERS = 'ABCDEFGHIJLMNOPRSTV'.split('')
@@ -228,6 +227,8 @@ run = submit({ ...run, prompt: { ...run.prompt, letter: 'A' }, promptAt: index, 
 }
 expect(run.flawlessStreak).toBe(FLAWLESS_STREAK)
 expect(run.score).toBe(run.found.reduce((sum, found) => sum + found.points, 0) + FLAWLESS_POINTS)
+expect(flawlessTotal(run)).toBe(FLAWLESS_POINTS)
+expect(flawlessTotal(runWith('dodge'))).toBe(0)
 })
 
 it('resets the streak on an approximate or joker word', () => {

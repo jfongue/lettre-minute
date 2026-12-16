@@ -732,12 +732,15 @@ function launchTable(): string | null {
 // An open challenge's code (0133), the portal's other invitation parameter.
 const CHALLENGE_PARAM = 'defi'
 
-/** The code a portal link launched the game with, wherever the portal left it. */
-function launchChallengeCode(): string | null {
+// Whoever invited this player to the game (`my_invite_code`, 0034): the invitation page's link.
+const REF_PARAM = 'ref'
+
+/** Every value a portal link gave a parameter at launch, wherever the portal left it. */
+function launchValues(param: string): string[] {
   const game = sdk?.game
-  const found = [game?.inviteParams?.[CHALLENGE_PARAM]]
+  const found = [game?.inviteParams?.[param]]
   try {
-    found.push(game?.getInviteParam?.(CHALLENGE_PARAM) ?? undefined)
+    found.push(game?.getInviteParam?.(param) ?? undefined)
   } catch {
     /* the address is still there */
   }
@@ -749,10 +752,18 @@ function launchChallengeCode(): string | null {
   }
   for (const search of addresses) {
     const raw = new URLSearchParams(search).get('czy_invite_params')
-    if (raw) found.push(new URLSearchParams(raw).get(CHALLENGE_PARAM) ?? undefined)
-    found.push(new URLSearchParams(search).get(CHALLENGE_PARAM) ?? undefined)
+    if (raw) found.push(new URLSearchParams(raw).get(param) ?? undefined)
+    found.push(new URLSearchParams(search).get(param) ?? undefined)
   }
-  return found.map((code) => (code ?? '').trim().toUpperCase()).find((code) => /^[A-HJ-NP-Z2-9]{6}$/.test(code)) ?? null
+  return found.map((value) => (value ?? '').trim())
+}
+
+function launchChallengeCode(): string | null {
+  return launchValues(CHALLENGE_PARAM).map((code) => code.toUpperCase()).find((code) => /^[A-HJ-NP-Z2-9]{6}$/.test(code)) ?? null
+}
+
+function launchInviteRef(): string | null {
+  return launchValues(REF_PARAM).find((ref) => /^[0-9a-f]{12}$/.test(ref)) ?? null
 }
 
 const portalChallengeLinks: HostChallengeLinks = {
@@ -901,6 +912,7 @@ export const crazyGamesHost: Host = {
   promptAccount: promptPortalAccount,
   rooms: portalRooms,
   challengeLinks: portalChallengeLinks,
+  invitedBy: launchInviteRef,
   setGameplay,
   celebrate: happytime,
   submitScore,

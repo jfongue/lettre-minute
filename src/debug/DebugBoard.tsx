@@ -2264,6 +2264,17 @@ const SCENARIOS: readonly Scenario[] = [
     ),
   },
   {
+    id: 'over-flawless',
+    group: 'Fin de partie',
+    title: 'Récap avec les bonus de « Sans faute »',
+    how: 'Une partie jouée avec le pouvoir « Sans faute » : ses points bonus ont leur ligne sous les mots, et la somme retombe sur le score',
+    phase: 'over',
+    render: (back) => {
+      const run: Run = { ...RUN, score: RUN.score + 60, powers: ['flawless'] }
+      return <OverScenario run={run} after={afterRun(PROFILE, run)} onBack={back} />
+    },
+  },
+  {
     id: 'over-achievements',
     group: 'Fin de partie',
     title: 'Nouveaux succès au bilan',
@@ -3088,6 +3099,14 @@ const SCENARIOS: readonly Scenario[] = [
     how: 'Le duel d’un joueur sans compte nommé : la table locale, et au salon la porte vers la connexion',
     phase: 'home',
     render: (back) => <DuelScreen lang="fr" mode="local" onSignIn={back} />,
+  },
+  {
+    id: 'duel-table-friend-waits',
+    group: 'Duel',
+    title: 'Table des joueurs ordinateur, un ami attend ailleurs',
+    how: 'L’invité du portail CrazyGames venu par « Invite friends » qui a refusé de se connecter : le salon dit que la table de son ami est une autre',
+    phase: 'home',
+    render: (back) => <DuelScreen lang="fr" mode="local" room friendWaits onSignIn={back} />,
   },
   {
     id: 'duel-invite',

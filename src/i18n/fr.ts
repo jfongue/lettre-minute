@@ -1263,6 +1263,7 @@ latecomer: ['Retardataire', 'Valide un mot dans les 10 dernières secondes : +
     playBots: 'Jouer contre les joueurs ordinateur',
     botsCardNote: 'Contre les joueurs ordinateur, tout de suite.',
     signInLead: 'Connecte-toi pour affronter de vrais joueurs : tes amis, un adversaire au hasard, les tables publiques.',
+    signInFriend: 'Ton ami t’attend à sa table, pas à celle-ci : connecte-toi pour le rejoindre.',
     signIn: 'Se connecter',
     publicTitle: 'Table publique',
     publicNote: 'Les joueurs qui cherchent un adversaire dans ta langue peuvent s’y asseoir.',

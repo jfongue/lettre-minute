@@ -70,6 +70,7 @@ async function start(browser: Save, module: Save | null, username: string | null
   return {
     localStorage,
     reload,
+    host: portal.crazyGamesHost,
     /** The portal signs the player in while the game runs: the SDK swaps its module, the page stays. */
     signIn(name: string, account: Save | null) {
       if (account) SDK.data = handler(account)
@@ -81,6 +82,24 @@ async function start(browser: Save, module: Save | null, username: string | null
 afterEach(() => {
   vi.unstubAllGlobals()
   vi.useRealTimers()
+})
+
+describe('le lien d’invitation du portail', () => {
+  it('rend le code de parrainage que la page d’invitation lui a confié', async () => {
+    const { host } = await start(new Map(), null)
+    expect(host.invitedBy?.()).toBeNull()
+    vi.stubGlobal('location', { hostname: 'localhost', search: `?czy_invite=true&czy_invite_params=${encodeURIComponent('ref=0123456789ab')}` })
+    expect(host.invitedBy?.()).toBe('0123456789ab')
+    expect(host.challengeLinks?.launched()).toBeNull()
+    vi.stubGlobal('location', { hostname: 'localhost', search: `?czy_invite_params=${encodeURIComponent('ref=../etc')}` })
+    expect(host.invitedBy?.()).toBeNull()
+  })
+
+  it('rend encore le code d’un défi', async () => {
+    const { host } = await start(new Map(), null)
+    vi.stubGlobal('location', { hostname: 'localhost', search: `?czy_invite_params=${encodeURIComponent('defi=8gfw5u')}` })
+    expect(host.challengeLinks?.launched()).toBe('8GFW5U')
+  })
 })
 
 describe('la sauvegarde du portail', () => {

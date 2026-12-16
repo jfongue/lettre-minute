@@ -657,6 +657,9 @@ setMenuPage(null)
     return table ? { table } : host.rooms?.instant() ? { table: null } : null
   })
   useEffect(() => host.rooms?.onJoin((table) => setRoomCall({ table })), [])
+  // The friend's table a guest did not sign in for: the house players' lobby
+  // says so, and signing in there leads to it.
+  const [missedRoom, setMissedRoom] = useState<string | null>(null)
   const [matching, setMatching] = useState(false)
   // Les classements, en pleine page : la famille ouverte, et la page du tiroir d'où l'on vient.
   const [boardsOpen, setBoardsOpen] = useState<{ family: BoardFamily; from: MenuPage | null } | null>(null)
@@ -1503,6 +1506,7 @@ setStartedAt((at) => at ?? Date.now())
   // a name: at once if it already has one, else the moment it is chosen.
   const [inviteRef, setInviteRef] = useState(() => {
     takeAddressRef()
+    keepInviteRef(host.invitedBy?.())
     return loadInviteRef()
   })
   useEffect(
@@ -1607,6 +1611,7 @@ setStartedAt((at) => at ?? Date.now())
         // A guest who stays out still lands at a table, not at the lesson: the
         // house players' one, with no rules in front.
         if (!signedIn) {
+          setMissedRoom(roomCall.table)
           setRoomCall(null)
           setDuelOpen({ join: null, local: true, room: true })
         }
@@ -1622,6 +1627,12 @@ setStartedAt((at) => at ?? Date.now())
     setMenuPage(null)
     setDuelOpen(roomCall.table ? { join: roomCall.table, room: true } : { join: null })
   }, [roomCall, hostAccountSettled, answered.profile, answered.account, locale, session.phase, tutorial, modeLesson, on, named, rememberMultiplayer, cancelQueue])
+
+  useEffect(() => {
+    if (!named || !missedRoom) return
+    setMissedRoom(null)
+    setRoomCall({ table: missedRoom })
+  }, [named, missedRoom])
 
   const joinDuelInvite = (table: string) => {
     rememberMultiplayer()
@@ -1639,6 +1650,7 @@ setStartedAt((at) => at ?? Date.now())
   const leaveDuel = useCallback(
     (reason: DuelExit) => {
       setDuelOpen(null)
+      setMissedRoom(null)
       if (reason) setDuelBanner(reason)
       refreshDuelInvites()
       const kept = loadActiveDuel()
@@ -2733,6 +2745,7 @@ setStartedAt((at) => at ?? Date.now())
             onExit={leaveDuel}
             onProfile={duelProfile}
             onSignIn={duelOpen.local ? duelSignIn : undefined}
+            friendWaits={missedRoom !== null}
           />
         </ScreenBoundary>
       )}

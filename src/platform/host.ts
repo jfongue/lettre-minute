@@ -89,6 +89,8 @@ export interface Host {
    * invitation page (`challengeUrl`), read back by Android, Play or the address.
    */
   challengeLinks?: HostChallengeLinks
+  /** The code of whoever invited this player to the game, off the host's launch link; null when none did. */
+  invitedBy?(): string | null
   /**
    * The host keeps its players on its page (Playgama): a challenge has no link
    * to share there, nor a « launch with nobody » to fill by link; it fills
