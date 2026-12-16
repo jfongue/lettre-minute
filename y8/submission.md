@@ -9,6 +9,7 @@ The build and its choices are explained in `y8/README.md`.
 | Build | Version | Uploaded | Notes |
 |---|---|---|---|
 | 001 | 1.0.0 | 2026-11-24 | First build. Game scaling: adapts to any size or aspect ratio. Sent for review on 2026-11-25 (« In review »), tag `y8-v1.0.0`. |
+| 002 | 1.1.0 | 2026-12-16 | Same scaling. Sent for review on 2026-12-16 with the new screenshots and video, tag `y8-v1.1.0`. |
 
 The drop zone is a cross-origin frame: the zip is dragged in by hand, then
 « Add draft build ».
@@ -67,3 +68,4 @@ Y8's answer, 2026-12-16 (« Needs fixes »): nothing against the game, only the
 media. Screenshots must show active gameplay (the home, the announcement and
 the summary were returned), and the video must not include the countdown. The
 promos and the run screenshot were approved.
+Build 002 went back for review the same day; Y8 says up to ten days.
