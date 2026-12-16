@@ -18,11 +18,14 @@ import { host } from '../platform'
  */
 export function PowerLoadout({
   profile,
+  busy = false,
   onWear,
   onPlay,
   onBack,
 }: {
   profile: Profile
+  /** The run is on its way — a portal's ad, the dictionaries: « Play » answers the tap and takes no other. */
+  busy?: boolean
   onWear(powerId: PowerId): void
   onPlay(): void
   onBack(): void
@@ -127,8 +130,8 @@ export function PowerLoadout({
         </div>
 
         <div className="loadout-actions">
-          <button type="button" className="btn btn--play btn--block" onClick={onPlay}>
-            <span>{worn.length > 0 ? text.play : text.playBare}</span>
+          <button type="button" className="btn btn--play btn--block" onClick={onPlay} disabled={busy}>
+            <span>{busy ? t.loading : worn.length > 0 ? text.play : text.playBare}</span>
             <span className="play-glyph" aria-hidden="true">
               <Shape kind="circle" tint="yellow" />
               <span className="motion play-triangle">

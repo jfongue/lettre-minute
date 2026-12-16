@@ -1051,7 +1051,7 @@ latecomer: ['Retardataire', 'Valide un mot dans les 10 dernières secondes : +
     title: 'Ce que tu aurais pu écrire',
     reveal: (category: string, letter: string) => `Révéler un mot en ${letter} : ${category}`,
     rule: (count: number) => `${count} révélations par jour, de nouveau demain`,
-    chip: (left: number, allowed: number) => `${left} révélations restantes sur ${allowed}`,
+    chip: (left: number, allowed: number) => `${left} ${left > 1 ? 'révélations restantes' : 'révélation restante'} sur ${allowed}`,
     unlimited: 'Révélations illimitées',
     spent: 'Tu as utilisé tes révélations du jour.',
     ad: (count: number) => `Regarder une pub (+${count})`,

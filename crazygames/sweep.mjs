@@ -6,11 +6,12 @@
 // nothing written to the server.
 //
 //   npm run crazygames:build && npm run crazygames:harness   (another shell)
-//   node crazygames/sweep.mjs [http://localhost:5747] [--size=926x476] [--only=home-news,stats] [--lang=de] [--dark] [--shots]
+//   node crazygames/sweep.mjs [http://localhost:5747] [--size=926x476] [--only=home-news,stats] [--lang=de] [--dark] [--banner[=56]] [--shots]
 //
 // Without --size every frame is walked, one Chrome each, side by side. --shots
 // keeps a capture of every scene and contact sheets under
-// .cache/crazygames-sweep/. Exits 1 when a scene fails.
+// .cache/crazygames-sweep/. --banner lays the portal's banner under every scene, and
+// wants each main button in view above it without scrolling. Exits 1 when a scene fails.
 import { spawn } from 'node:child_process'
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
@@ -24,6 +25,7 @@ const option = (name) => args.find((arg) => arg.startsWith(`--${name}=`))?.slice
 const base = args.find((arg) => arg.startsWith('http')) ?? 'http://localhost:5747'
 const shots = args.includes('--shots')
 const dark = args.includes('--dark')
+const banner = args.includes('--banner') ? 56 : Number(option('banner') ?? 0)
 // The portal's frames: its laptop and small windows, a maximised desktop, the
 // smallest it lists, a Chromebook's, a tall laptop's, a full-screen monitor, the near-square frame of a narrow
 // window (the review's own captures) and a phone held upright.
@@ -153,6 +155,14 @@ const MEASURE = `
     if (!verdict && landscape && (box.bottom > H + 2 || box.top < -2)) verdict = 'off the frame'
     if (verdict && verdict !== 'reach') (cut[verdict] ??= []).push((el.textContent || el.getAttribute('aria-label') || name(el)).trim().slice(0, 24))
   }
+  // Under a banner the frame is short: the button that moves on stays in view.
+  if (${banner} && landscape) {
+    for (const el of d.querySelectorAll('.btn--play')) {
+      if (el.closest('.debug-bar')) continue
+      const box = el.getBoundingClientRect()
+      if (box.height > 2 && box.bottom > H - ${banner} + 2) fails.push('main button under the banner: « ' + el.textContent.trim().slice(0, 24) + ' » by ' + Math.round(box.bottom - H + ${banner}) + ' px')
+    }
+  }
   // A word broken in the middle of a line (« STATISTI / CS ») is a box too
   // narrow for its text: words wrap between themselves, never inside.
   const broken = new Set()
@@ -203,6 +213,7 @@ async function openBoard() {
   }
   // The entrances are for players: a scene is measured where it comes to rest.
   await inGame(`const style = d.createElement('style'); style.textContent = '*, *::before, *::after { animation-duration: 0s !important; animation-delay: 0s !important; transition: none !important } .debug-bar { opacity: 0 }'; d.head.append(style)`)
+  if (banner) await inGame(`d.documentElement.dataset.portalBanner = ''; d.documentElement.style.setProperty('--portal-banner', '${banner}px')`)
   await evaluate(`document.querySelector('nav').remove()`)
   return found
 }

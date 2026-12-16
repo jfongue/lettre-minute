@@ -1,5 +1,6 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import type { HiddenAnswer, RevealBudget } from '../domain/perks'
+import { promptKey } from '../domain/run'
 import { TUNING } from '../domain/tuning'
 import { capitalized, normalizeWord } from '../domain/text'
 import { categoryText, useT } from '../i18n'
@@ -32,6 +33,7 @@ const SHARDS = Array.from({ length: 10 }, (_, i) => ({ angle: (i / 10) * 360 + (
 export function HiddenAnswers({
   hidden,
   budget,
+  uncovered,
   onPeek,
   onAd,
   onAdShown,
@@ -40,7 +42,9 @@ export function HiddenAnswers({
   hidden: readonly HiddenAnswer[]
   /** The day's reveals: what is left, what the day allows, the ads still to watch. */
   budget: RevealBudget
-  onPeek?(): void
+  /** The words already paid for in this run, by `promptKey`: shown, never charged again. */
+  uncovered?: ReadonlyMap<string, string>
+  onPeek?(answer: HiddenAnswer): void
   /** A rewarded ad was watched to the end: one more reveal today. */
   onAd?(): void
   /** An ad played, watched to the end or not: the break after the recap skips its own. */
@@ -135,8 +139,11 @@ export function HiddenAnswers({
       {unfolded && !budget.unlimited && <p className="note reveal-budget">{canReveal ? t.peek.rule(TUNING['reveals.base']) : t.peek.spent}</p>}
       {unfolded && (
         <ol className="reveal-words">
-          {hidden.map((answer, index) => {
-            const shown = open.has(index)
+          {hidden.map((suggested, index) => {
+            const paid = uncovered?.get(promptKey(suggested.prompt))
+            const answer = paid === undefined ? suggested : { ...suggested, display: paid }
+            const torn = open.has(index)
+            const shown = torn || paid !== undefined
             const category = categoryText(t, answer.prompt.categoryId).label
             return (
               <li
@@ -156,16 +163,16 @@ export function HiddenAnswers({
                 <LetterMark letter={answer.prompt.letter} motif={categoryMotif(answer.prompt.categoryId)} size="sm" />
                 <span className="reveal-word-text">
                   {shown ? (
-                    <span className="peek-word peek-word--torn">
+                    <span className={`peek-word${torn ? ' peek-word--torn' : ''}`}>
                       {capitalized(answer.display)}
-                      <span className="peek-shards" aria-hidden="true">
+                      {torn && <span className="peek-shards" aria-hidden="true">
                         {SHARDS.map((shard, i) => (
                           <span
                             key={i}
                             style={{ '--angle': `${shard.angle}deg`, '--reach': `${shard.reach}rem`, '--i': i } as CSSProperties}
                           />
                         ))}
-                      </span>
+                      </span>}
                     </span>
                   ) : (
                     <button
@@ -179,7 +186,7 @@ export function HiddenAnswers({
                           ask()
                           return
                         }
-                        onPeek?.()
+                        onPeek?.(answer)
                         tear(index)
                       }}
                     >

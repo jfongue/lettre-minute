@@ -20,7 +20,10 @@ import {
   isPlus,
   revealAdsLeft,
   revealsLeft,
+  rememberUncovered,
   spendReveal,
+  UNCOVERED_MEMORY,
+  uncoveredIn,
   hiddenAnswers,
   learnFromProfessor,
   joinPlus,
@@ -386,5 +389,25 @@ describe('reveals a version gives away', () => {
     const budget = revealBudget(NEW_PROFILE, '2026-10-13', true)
     expect(budget.unlimited).toBe(true)
     expect(revealBudget(NEW_PROFILE, '2026-10-13').unlimited).toBe(false)
+  })
+})
+
+describe('a reveal already paid for', () => {
+  const kaki = { prompt: { categoryId: 'couleurs', letter: 'K' }, display: 'kaki' }
+
+  it('stays uncovered in its own run, and only there', () => {
+    const kept = rememberUncovered([], 1000, kaki)
+    expect(uncoveredIn(kept, 1000).get('couleurs:K')).toBe('kaki')
+    expect(uncoveredIn(kept, 1000).has('sports:U')).toBe(false)
+    expect(uncoveredIn(kept, 2000).size).toBe(0)
+    expect(uncoveredIn(kept, null).size).toBe(0)
+  })
+
+  it('keeps one word per pair of a run, and drops the oldest past its memory', () => {
+    expect(rememberUncovered(rememberUncovered([], 1000, kaki), 1000, kaki)).toHaveLength(1)
+    let kept = rememberUncovered([], 0, kaki)
+    for (let at = 1; at <= UNCOVERED_MEMORY; at++) kept = rememberUncovered(kept, at, kaki)
+    expect(kept).toHaveLength(UNCOVERED_MEMORY)
+    expect(uncoveredIn(kept, 0).size).toBe(0)
   })
 })

@@ -348,6 +348,8 @@ const STATS_RECAP = {
       500,
     ),
   budget: { left: 2, allowed: 2, adsLeft: Infinity, unlimited: false },
+  // Le second, déjà payé au bilan, se relit sans révélation.
+  uncoveredFor: () => new Map([['animaux:X', 'xérus']]),
   onPeek: noop,
   onAd: noop,
   // Un signalement de mot ne s'écrit pas depuis la planche : la carte répond seule.

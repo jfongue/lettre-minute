@@ -7,6 +7,7 @@
 export const SAVED_KEYS = [
   'lettre-minute.profile.v1',
   'lettre-minute.history.v1',
+  'lettre-minute.uncovered.v1',
   'lettre-minute.avatar.v1',
   'lettre-minute.tutorial.v1',
   'lettre-minute.revealed-recaps.v1',

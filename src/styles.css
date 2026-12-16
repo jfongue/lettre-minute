@@ -10395,10 +10395,10 @@ body[data-words='board'] .offer-pop-layer {
 .peek-word {
   position: relative;
   justify-self: start;
+  color: var(--red);
 }
 
 .peek-word--torn {
-  color: var(--red);
   animation: peek-pop 620ms var(--ease-spring) both;
 }
 
@@ -13474,17 +13474,19 @@ ligne, et se referme par une seconde tape. */
 /* A level reached, before its reward: the number large, as on a poster. */
 .level-up-screen {
   display: grid;
-  align-content: center;
+  align-content: safe center;
   justify-items: center;
-  gap: 1rem;
+  gap: min(1rem, 2vh);
   min-height: 100%;
   text-align: center;
   cursor: pointer;
 }
 
+/* Tout suit aussi la hauteur : dans le cadre bas d'un portail, sa bannière
+   posée dessous, « Continuer » passait à moitié sous le bord. */
 .level-up-sun {
-  width: 5.5rem;
-  height: 5.5rem;
+  width: min(5.5rem, 11vh);
+  height: min(5.5rem, 11vh);
   animation: level-up-spin 1400ms var(--ease-spring) both;
 }
 
@@ -13505,7 +13507,7 @@ ligne, et se referme par une seconde tape. */
 .level-up-value {
   position: relative;
   z-index: 0;
-  font-size: clamp(6rem, 34vw, 11rem);
+  font-size: min(clamp(6rem, 34vw, 11rem), 25vh);
   color: var(--red);
   animation: level-up-pop 700ms var(--ease-spring) both;
 }
@@ -13523,6 +13525,17 @@ ligne, et se referme par une seconde tape. */
 .level-up-next {
   max-width: 22rem;
   margin-top: 0.5rem;
+}
+
+@media (max-height: 520px) {
+  .level-up-word {
+    font-size: 1.2rem;
+  }
+
+  .level-up-next {
+    min-height: 3.2rem;
+    margin-top: 0;
+  }
 }
 
 @keyframes level-up-pop {

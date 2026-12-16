@@ -1,6 +1,7 @@
 import { parseAvatar, type AvatarChoice } from '../domain/avatar'
 import type { BoardRow, Boards } from '../domain/boards'
 import { parseRecord, type RunRecord } from '../domain/history'
+import type { UncoveredAnswer } from '../domain/perks'
 import type { FlagRow, FlagValue, Roles } from '../domain/features'
 import type { Leaderboard, PlacedRow } from '../domain/leaderboards'
 import { catchUpPerks } from '../domain/bonus'
@@ -11,6 +12,7 @@ const PROFILE_KEY = 'lettre-minute.profile.v1'
 const SUBMISSIONS_KEY = 'lettre-minute.submissions.v1'
 const AVATAR_KEY = 'lettre-minute.avatar.v1'
 const HISTORY_KEY = 'lettre-minute.history.v1'
+const UNCOVERED_KEY = 'lettre-minute.uncovered.v1'
 const ACCOUNT_KEY = 'lettre-minute.account.v1'
 // Kept by clearLocalData: whoever signs out has already learnt to play.
 const TUTORIAL_KEY = 'lettre-minute.tutorial.v1'
@@ -346,6 +348,21 @@ export function saveHistory(history: readonly RunRecord[]): void {
   )
 }
 
+/** The hidden answers already paid for, run by run: one is never charged twice. */
+export function loadUncovered(): UncoveredAnswer[] {
+  const stored = parsed(UNCOVERED_KEY)
+  if (!Array.isArray(stored)) return []
+  return stored.flatMap((entry: unknown) => {
+    if (!Array.isArray(entry)) return []
+    const [at, prompt, display] = entry as unknown[]
+    return isCount(at) && isText(prompt) && isText(display) ? [{ at, prompt, display }] : []
+  })
+}
+
+export function saveUncovered(kept: readonly UncoveredAnswer[]): void {
+  write(UNCOVERED_KEY, kept.map((entry) => [entry.at, entry.prompt, entry.display]))
+}
+
 // Up to two thousand runs and their words make a long JSON string: written
 // as a run ends, it cost the end screen its first frames on an old phone.
 const HISTORY_SAVE_DELAY = 1500
@@ -511,6 +528,7 @@ export function clearLocalData(): void {
   try {
     localStorage.removeItem(PROFILE_KEY)
     localStorage.removeItem(HISTORY_KEY)
+    localStorage.removeItem(UNCOVERED_KEY)
     localStorage.removeItem(UNSENT_RUNS_KEY)
     localStorage.removeItem(UNSENT_CHALLENGE_RUNS_KEY)
     localStorage.removeItem(BOARDS_KEY)

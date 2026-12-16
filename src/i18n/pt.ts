@@ -1002,7 +1002,7 @@ flawless: ['Sem erros', 'A cada seis palavras válidas digitadas sem erros, ganh
     title: 'O que podias ter escrito',
     reveal: (category: string, letter: string) => `Revelar uma palavra com ${letter}: ${category}`,
     rule: (count) => `${count} revelações por dia, de novo amanhã`,
-    chip: (left, allowed) => `Faltam ${left} de ${allowed} revelações`,
+    chip: (left, allowed) => `${left === 1 ? 'Resta' : 'Restam'} ${left} de ${allowed} revelações`,
     unlimited: 'Revelações ilimitadas',
     spent: 'Já usaste as revelações de hoje.',
     ad: (count: number) => `Ver um anúncio (+${count})`,

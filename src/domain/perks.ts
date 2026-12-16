@@ -314,6 +314,32 @@ export function hiddenAnswersOf(
   return answers
 }
 
+/** A hidden answer already paid for, in the run played at `at` (`RunRecord.at`). */
+export interface UncoveredAnswer {
+  at: number
+  /** `promptKey` of the pair it answered. */
+  prompt: string
+  display: string
+}
+
+/** What a device remembers of them: the oldest go first. */
+export const UNCOVERED_MEMORY = 300
+
+/**
+ * A reveal is paid once: the history reads a past run with today's dictionaries
+ * and crowd, which may even suggest another word, so the word itself is kept.
+ */
+export function rememberUncovered(kept: readonly UncoveredAnswer[], at: number, answer: HiddenAnswer): UncoveredAnswer[] {
+  const prompt = promptKey(answer.prompt)
+  const others = kept.filter((entry) => entry.at !== at || entry.prompt !== prompt)
+  return [...others, { at, prompt, display: answer.display }].slice(-UNCOVERED_MEMORY)
+}
+
+/** The words already uncovered in one run, by `promptKey`. */
+export function uncoveredIn(kept: readonly UncoveredAnswer[], at: number | null): ReadonlyMap<string, string> {
+  return new Map(kept.flatMap((entry) => (entry.at === at ? [[entry.prompt, entry.display] as const] : [])))
+}
+
 /** Les mots du Professeur qu'un profil garde en tête d'une partie à l'autre. */
 export const PROFESSOR_MEMORY = 40
 

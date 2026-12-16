@@ -40,6 +40,7 @@ export function Reveal({
   mine,
   hidden,
   budget,
+  uncovered,
   onPeek,
   onAd,
   onAdShown,
@@ -52,7 +53,8 @@ export function Reveal({
   mine?: ReadonlySet<string>
   hidden: readonly HiddenAnswer[]
   budget: RevealBudget
-  onPeek?(): void
+  uncovered?: ReadonlyMap<string, string>
+  onPeek?(answer: HiddenAnswer): void
   onAd?(): void
   onAdShown?(): void
   onFlag?(word: FlagWord, reason: string): Promise<BanOutcome>
@@ -168,6 +170,7 @@ export function Reveal({
         <HiddenAnswers
           hidden={hidden}
           budget={budget}
+          uncovered={uncovered}
           onPeek={onPeek}
           onAd={onAd}
           onAdShown={onAdShown}

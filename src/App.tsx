@@ -136,7 +136,7 @@ import { clearChallengeCode, guestPlayed, keepBareCode, keepChallengeCode, loadC
 import { guestDetail } from './state/openChallenge'
 import { createJudge } from './state/judge'
 import { todayKey } from './lib/today'
-import { adoptOfferedPlus, banNews, feedbackDue, grantPlus, hiddenAnswers, hiddenAnswersOf, isPlus, playableCategoryIds, plusThanksDue, premiereNews, revealBudget } from './domain/perks'
+import { adoptOfferedPlus, banNews, feedbackDue, grantPlus, hiddenAnswers, hiddenAnswersOf, isPlus, playableCategoryIds, plusThanksDue, premiereNews, rememberUncovered, revealBudget, uncoveredIn, type HiddenAnswer, type UncoveredAnswer } from './domain/perks'
 import { enabledFeatures, type FeatureId, type Roles } from './domain/features'
 import { ratingDue } from './domain/rating'
 import { weeklyUnlocked } from './domain/weekly'
@@ -166,12 +166,14 @@ import {
   loadQueueSeenOn,
   loadSeenDesignsOrNull,
   loadSubmissions,
+  loadUncovered,
   loadTutorialDone,
   saveAccount,
   saveAvatar,
   saveBoardsMemory,
   saveHistory,
   saveHistorySoon,
+  saveUncovered,
   saveMultiplayerPlayed,
   savePremiereNewsSeen,
   saveProfile,
@@ -440,6 +442,9 @@ setAvatarFocus(null)
 setMenuPage(null)
 }, [])
   const [history, setHistory] = useState<RunRecord[]>([])
+  const [uncovered, setUncovered] = useState<readonly UncoveredAnswer[]>([])
+  // La partie du bilan à l'écran telle que l'historique la date ; nulle quand il ne la garde pas.
+  const [overAt, setOverAt] = useState<number | null>(null)
   const [theme, setTheme] = useState<Theme>(loadTheme)
   const [soundPrefs, setSoundPrefs] = useState<SoundPrefs>(loadSoundPrefs)
   const tune = useCallback((next: SoundPrefs) => {
@@ -693,6 +698,7 @@ setMenuPage(null)
     reportAchievements(stored)
     setAvatar(loadAvatar())
     setHistory(loadHistory())
+    setUncovered(loadUncovered())
     setAccount(loadAccount())
     accountRead.current = true
     answer('profile')
@@ -1055,6 +1061,7 @@ setMenuPage(null)
     dispatch({ type: 'profile-loaded', profile: NEW_PROFILE })
     setAvatar(DEFAULT_AVATAR)
     setHistory([])
+    setUncovered([])
     setAccount(null)
     fetchAccount().then((found) => found && found !== 'unreachable' && setAccount(found))
     loadBoards(true).then(setBoards)
@@ -1349,8 +1356,23 @@ setStartedAt((at) => at ?? Date.now())
 
   // The host's midgame ad, asked by the button that leads to gameplay: what
   // follows waits for it to end, fail or be skipped.
+  // One launch at a time: the portal can take seconds to answer, and a second
+  // tap joined the same ad only to launch a second run behind the first.
+  const launching = useRef(false)
+  const [launchBusy, setLaunchBusy] = useState(false)
   const afterMidgame = useCallback(
-    (go: () => void) => void host.midgame(isPlus(session.profile) || !on('adBreaks')).then(go),
+    (go: () => Promise<void>) => {
+      if (launching.current) return
+      launching.current = true
+      setLaunchBusy(true)
+      void host
+        .midgame(isPlus(session.profile) || !on('adBreaks'))
+        .then(go)
+        .finally(() => {
+          launching.current = false
+          setLaunchBusy(false)
+        })
+    },
     [session.profile, on],
   )
 
@@ -2253,8 +2275,14 @@ setStartedAt((at) => at ?? Date.now())
     online: cloudConfigured() || signedIn,
     signedIn,
   })
-  const peek = useCallback(() => {
+  const peek = useCallback((at: number | null, answer: HiddenAnswer) => {
     dispatch({ type: 'peek', day: todayKey() })
+    if (at === null) return
+    setUncovered((previous) => {
+      const next = rememberUncovered(previous, at, answer)
+      saveUncovered(next)
+      return next
+    })
   }, [])
   const revealAd = useCallback(() => {
     dispatch({ type: 'reveal-ad', day: todayKey() })
@@ -2280,19 +2308,20 @@ setStartedAt((at) => at ?? Date.now())
       hiddenFor: async (run) =>
         hiddenAnswersOf(run.prompts ?? [], run.words.map((word) => word.word), await judgeFor(run.categoryIds, run.lang)),
       budget: revealBudget(session.profile, todayKey(), host.unlimitedReveals),
-      onPeek: peek,
+      uncoveredFor: (run) => uncoveredIn(uncovered, run.at),
+      onPeek: (run, answer) => peek(run.at, answer),
       onAd: revealAd,
       // Only a moderator flags a word: without the role, the recap says nothing of it.
       ...(moderation?.moderator && on('wordFlag') && {
         onFlag: (run, word, reason) => proposeBan(run.lang, word.categoryId, word.word, word.display, reason),
       }),
     }),
-    [judgeFor, session.profile, peek, revealAd, moderation, on],
+    [judgeFor, session.profile, uncovered, peek, revealAd, moderation, on],
   )
   // Un autre joueur se lit tout entier : ses mots cachés ne coûtent aucune
   // révélation à qui l'espionne.
   const spyRecap = useMemo<RecapActions>(
-    () => ({ ...statsRecap, budget: { ...statsRecap.budget, unlimited: true }, onPeek: () => {}, onAd: () => {} }),
+    () => ({ ...statsRecap, budget: { ...statsRecap.budget, unlimited: true }, uncoveredFor: undefined, onPeek: () => {}, onAd: () => {} }),
     [statsRecap],
   )
   const playerActions = useMemo<PlayerActions>(
@@ -2407,6 +2436,7 @@ setStartedAt((at) => at ?? Date.now())
     // Un mode de la réserve ne laisse rien derrière lui : ni historique, ni
     // serveur, ni succès. Ses mots proposés partent quand même.
     if (!countsForProgress(session.run.mode) || session.weekly) {
+      setOverAt(null)
       void flushSubmissions().then(refreshMine)
       return
     }
@@ -2414,6 +2444,7 @@ setStartedAt((at) => at ?? Date.now())
     // Une file rejouée, dont le dernier bilan a montré les lettres, ne compte
     // que pour son duel : ni historique, ni classements, ni record (0154).
     const counted = !session.poolId || session.poolCounts
+    setOverAt(counted ? record.at : null)
     if (counted) setHistory((previous) => {
       const next = appendRecord(previous, record)
       saveHistorySoon(next)
@@ -2812,9 +2843,10 @@ setStartedAt((at) => at ?? Date.now())
       {loadout && (session.phase === 'home' || session.phase === 'loading' || session.phase === 'over') && !tutorial && (
         <PowerLoadout
           profile={session.profile}
+          busy={launchBusy || session.phase === 'loading'}
           onWear={(powerId) => dispatch({ type: 'wear', powerId })}
           onPlay={() => {
-            if (session.phase !== 'loading') afterMidgame(() => void play())
+            if (session.phase !== 'loading') afterMidgame(play)
           }}
           onBack={() => setLoadout(false)}
         />
@@ -2899,7 +2931,7 @@ setStartedAt((at) => at ?? Date.now())
         <HomeScreen
           profile={session.profile}
           error={session.error}
-          loading={session.phase === 'loading'}
+          loading={launchBusy || session.phase === 'loading'}
           settled={homeSettled}
           boards={on('leaderboards') ? homeBoards : null}
           me={account && !account.anonymous ? account.name : null}
@@ -3428,7 +3460,8 @@ setMenuPage('avatar')
             onCorrectProposal={correctProposal}
             onWithdrawProposal={withdrawProposal}
             hidden={hidden}
-            onPeek={peek}
+            uncovered={uncoveredIn(uncovered, overAt)}
+            onPeek={(answer) => peek(overAt, answer)}
             onAd={revealAd}
             onAdSpared={() => dispatch({ type: 'plus-ad-skipped' })}
             onFlag={overFlag}

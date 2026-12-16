@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { NEW_PROFILE } from '../domain/progression'
 import type { RunRecord } from '../domain/history'
-import { clearLocalData, loadAvatar, loadHistory, loadMultiplayerNews, loadProfile, loadSubmissions, loadUnsentChallengeRuns, saveHistory, saveHistorySoon, saveMultiplayerPlayed, saveProfile, saveUnsentChallengeRuns } from './storage'
+import { clearLocalData, loadAvatar, loadHistory, loadMultiplayerNews, loadProfile, loadSubmissions, loadUncovered, loadUnsentChallengeRuns, saveHistory, saveHistorySoon, saveMultiplayerPlayed, saveProfile, saveUncovered, saveUnsentChallengeRuns } from './storage'
 
 const store = new Map<string, string>()
 const memory = {
@@ -49,6 +49,16 @@ describe('local storage', () => {
     } finally {
       vi.useRealTimers()
     }
+  })
+
+  it('keeps the uncovered answers until the player leaves, dropping a malformed one', () => {
+    const kaki = { at: RUN.at, prompt: 'couleurs:K', display: 'kaki' }
+    saveUncovered([kaki])
+    expect(loadUncovered()).toEqual([kaki])
+    put('uncovered', JSON.stringify([[RUN.at, 'couleurs:K', 'kaki'], null, ['soon', 'x', 'y']]))
+    expect(loadUncovered()).toEqual([kaki])
+    clearLocalData()
+    expect(loadUncovered()).toEqual([])
   })
 
   it('reads back what it wrote', () => {

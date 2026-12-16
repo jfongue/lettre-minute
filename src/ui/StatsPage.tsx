@@ -57,7 +57,9 @@ export interface RecapActions {
   /** The words the run's skipped prompts still had, read from its dictionaries. */
   hiddenFor(run: RunRecord): Promise<readonly HiddenAnswer[]>
   budget: RevealBudget
-  onPeek(): void
+  /** The words already uncovered in that run, by `promptKey`. */
+  uncoveredFor?(run: RunRecord): ReadonlyMap<string, string>
+  onPeek(run: RunRecord, answer: HiddenAnswer): void
   onAd(): void
   /**
    * Signals one of the run's words — said, or still hidden — to the other
@@ -456,7 +458,8 @@ function RunRecap({ run, actions, onBack }: { run: RunRecord; actions: RecapActi
           <HiddenAnswers
             hidden={hidden}
             budget={actions.budget}
-            onPeek={actions.onPeek}
+            uncovered={actions.uncoveredFor?.(run)}
+            onPeek={(answer) => actions.onPeek(run, answer)}
             onAd={actions.onAd}
             onFlag={onFlag && ((answer) => setFlagged(answer))}
           />

@@ -95,8 +95,10 @@ onAvatar(design?: number): void
   pool?: PoolResult | 'sending' | 'failed'
   /** The prompts the run skipped, each hiding a word it could have taken. */
   hidden?: readonly HiddenAnswer[]
+  /** Those already uncovered in this run, by `promptKey`. */
+  uncovered?: ReadonlyMap<string, string>
   /** One hidden word uncovered: spends one of the day's reveals. */
-  onPeek?(): void
+  onPeek?(answer: HiddenAnswer): void
   /** A rewarded ad watched through: one more reveal today. */
   onAd?(): void
   /** The break after the recap owed an ad that Premium spared. */
@@ -141,6 +143,7 @@ export function OverScreen({ run, revealed, onRevealed, onSummary, lang, ...summ
         mine={summary.mine}
         hidden={summary.hidden ?? []}
         budget={revealBudget(profile, todayKey(), host.unlimitedReveals)}
+        uncovered={summary.uncovered}
         onPeek={summary.onPeek}
         onAd={summary.onAd}
         onAdShown={() => {
