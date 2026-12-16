@@ -4,8 +4,7 @@
 # from the CrazyGames captures (crazygames/assets/, npm run crazygames:shots),
 # and the gameplay video: Y8 wants one continuous clip, no trailer, so a real
 # run filmed at 16:9 (crazygames/video/capture.mjs --landscape, against
-# crazygames:harness), cut to start at the countdown — before it, the home's
-# leaderboard names real players and the harness stands in for an ad.
+# crazygames:harness), cut to the run itself.
 #
 #   sh scripts/y8-media.sh
 #
@@ -30,18 +29,26 @@ promo landscape 1920 1080 promo-landscape-1920x1080.png
 promo tall 1080 1920 promo-portrait-1080x1920.png
 promo card 760 570 promo-card-760x570.png
 
-n=1
-for shot in shot-1-home shot-2-announce shot-3-run shot-4-summary; do
-  ffmpeg -loglevel error -y -i "$SRC/$shot.png" -vf "scale=1280:720:flags=lanczos" "$OUT/widescreen-$n-1280x720.png"
-  # The home, the announcement and the run sit in the middle 1440 px of the
-  # 1920: a 4:3 cut keeps them whole. The summary is wider, and stays 16:9 only.
-  if [ "$shot" != shot-4-summary ]; then
-    ffmpeg -loglevel error -y -i "$SRC/$shot.png" -vf "crop=1440:1080:240:0,scale=760:570:flags=lanczos" "$OUT/screenshot-$n-760x570.png"
-  fi
+# Y8 takes active gameplay only (its answer of 16 December 2026 returned the
+# home, the announcement, the summary and a video that opened on the
+# countdown): everything below comes from inside the run. Screenshot 1 is the
+# portal capture Y8 approved; the others are stills of the filmed run, at
+# seconds read off the cut clip — a new capture means reading them again.
+shots() { # source n
+  ffmpeg -loglevel error -y -i "$1" -vf "scale=1280:720:flags=lanczos" "$OUT/widescreen-$2-1280x720.png"
+  ffmpeg -loglevel error -y -i "$1" -vf "crop=1440:1080:240:0,scale=760:570:flags=lanczos" "$OUT/screenshot-$2-760x570.png"
+}
+shots "$SRC/shot-3-run.png" 1
+
+# The clip to film first: node crazygames/video/capture.mjs <harness> --landscape --words=9
+CLIP=crazygames/video/capture-landscape/gameplay.mp4
+START="${START:-14.2}" # the clock is running, the countdown gone
+END="${END:-48.6}"     # before the recap
+ffmpeg -loglevel error -y -ss "$START" -to "$END" -i "$CLIP" -c:v libx264 -crf 18 -pix_fmt yuv420p -an -movflags +faststart "$OUT/gameplay-1920x1080.mp4"
+n=2
+for at in ${STILLS:-9.4 22.3 33.0}; do
+  ffmpeg -loglevel error -y -ss "$at" -i "$OUT/gameplay-1920x1080.mp4" -frames:v 1 "$PROFILE/still.png"
+  shots "$PROFILE/still.png" "$n"
   n=$((n + 1))
 done
-
-CLIP=crazygames/video/capture-landscape/gameplay.mp4
-RUN=$(node -e "process.stdout.write(String(Math.max(0, require('./crazygames/video/capture-landscape/marks.json').run - 1.5)))")
-ffmpeg -loglevel error -y -ss "$RUN" -i "$CLIP" -c:v libx264 -crf 18 -pix_fmt yuv420p -an -movflags +faststart "$OUT/gameplay-1920x1080.mp4"
 for file in "$OUT"/*.png; do printf '%s %s\n' "$(sips -g pixelWidth -g pixelHeight "$file" | awk '/pixel/ {printf "%s ", $2}')" "$file"; done

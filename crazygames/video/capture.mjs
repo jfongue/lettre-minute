@@ -14,6 +14,8 @@
 // capture-landscape/gameplay.mp4: Y8's gameplay video, one continuous clip
 // with no cut (y8/README.md).
 //
+// `--words=9` answers more of the run than the portal's 20 s clip has room for.
+//
 // `--lang=fr` plays it in another language, answered from ANSWERS under that
 // language's category names; `--app` names the clip after the app's build
 // (« Lettre Minute ») served in place of the portal's — `npm run film` builds
@@ -56,7 +58,7 @@ const PROFILE = {
  * first four answers make the clip, the third one with a typo put right.
  */
 const SEED = Number(process.argv.find((arg) => arg.startsWith('--seed='))?.slice(7) ?? 1002733)
-const WORDS = 4
+const WORDS = Number(process.argv.find((arg) => arg.startsWith('--words='))?.slice(8) ?? 4)
 const ANSWERS = {
   en: {
     Countries: { A: 'Argentina', B: 'Brazil', C: 'Canada', D: 'Denmark', E: 'Egypt', F: 'France', G: 'Germany', H: 'Hungary', I: 'Italy', J: 'Japan', K: 'Kenya', L: 'Lebanon', M: 'Mexico', N: 'Norway', O: 'Oman', P: 'Peru', R: 'Russia', S: 'Spain', T: 'Turkey', U: 'Uganda', V: 'Vietnam', Z: 'Zambia' },

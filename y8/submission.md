@@ -45,12 +45,15 @@ Rendered by `sh scripts/y8-media.sh` into `y8/assets/`, uploaded on 2026-11-24:
 
 | Slot | Files |
 |---|---|
-| Standard screenshot 760×570 | `screenshot-1…3-760x570.png`: home, announcement, run (4:3 cut of the CrazyGames captures; the summary is too wide for it) |
-| Widescreen 1280×720 | `widescreen-1…4-1280x720.png`: home, announcement, run, summary |
+| Standard screenshot 760×570 | `screenshot-1…4-760x570.png`: four moments of a run |
+| Widescreen 1280×720 | `widescreen-1…4-1280x720.png`: the same four |
 | Landscape promo 1920×1080 | `promo-landscape-1920x1080.png` |
 | Portrait promo 1080×1920 | `promo-portrait-1080x1920.png` |
 | Game card promo 760×570 | `promo-card-760x570.png` |
-| Gameplay video | `gameplay-1920x1080.mp4`: 31 s, one continuous real run from the countdown to the summary. Y8 refuses trailers, so not the CrazyGames preview video: `node crazygames/video/capture.mjs <harness> --landscape` films it |
+| Gameplay video | `gameplay-1920x1080.mp4`: 34 s, one continuous real run, neither countdown nor summary. Y8 refuses trailers, so not the CrazyGames preview video: `node crazygames/video/capture.mjs <harness> --landscape --words=9` films it |
+
+Screenshots and video were replaced on 2026-12-16 (see Review); the promos
+date from 2026-11-24.
 
 ## Review
 
@@ -59,3 +62,8 @@ answer comes in the game's Feedback tab and by e-mail; the page stays locked
 until then, and « Withdraw Submission » takes it back.
 
 - Y8's QA tab was not working yet (placeholder data, buttons that lead nowhere).
+
+Y8's answer, 2026-12-16 (« Needs fixes »): nothing against the game, only the
+media. Screenshots must show active gameplay (the home, the announcement and
+the summary were returned), and the video must not include the countdown. The
+promos and the run screenshot were approved.
