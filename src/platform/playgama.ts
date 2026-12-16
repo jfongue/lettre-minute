@@ -336,25 +336,32 @@ function showRewarded(): Promise<RewardedResult> {
  * keeps a player's progress in its own storage (its cloud for a signed-in
  * player) and refuses a game that saves anywhere else. A key the Bridge lacks
  * but the browser holds — a save from before this module — is handed to it.
- * From then on every write to one of these keys is mirrored to the Bridge,
- * which batches them; the same value is never sent twice, so the Bridge's own
- * local fallback, which may write to this very localStorage, cannot loop.
+ *
+ * From then on the game and the Bridge no longer share localStorage for these
+ * keys. The Bridge uses it as a waiting room: it writes a key there, then
+ * removes it once the portal has it, some five seconds later. Read as the
+ * game's own removal, that erased the portal's copy of every save. So the
+ * Bridge keeps the real one, and the game gets a stand-in whose saved keys
+ * live in memory and go to the Bridge at each change.
  */
 export async function restoreSavedProgress(): Promise<void> {
   const storage = bridge?.storage
   if (!storage) return
   const store = window.localStorage
-  const { setItem, removeItem } = Storage.prototype
-  const sent = new Map<string, string | null>()
-  const local = (key: string) => {
+  // Read before the Bridge is asked: its answer empties the waiting room.
+  const progress = new Map<string, string>()
+  for (const key of SAVED_KEYS) {
     try {
-      return store.getItem(key)
+      const found = store.getItem(key)
+      if (found !== null) progress.set(key, found)
     } catch {
-      return null
+      /* no storage here: the Bridge's copy alone */
     }
   }
-  const othersSize = () => SAVED_KEYS.reduce((size, key) => size + (key === HISTORY_KEY ? 0 : (local(key)?.length ?? 0)), 0)
-  const mirror = (key: string, value: string | null) => {
+  const sent = new Map<string, string | null>()
+  const othersSize = () => SAVED_KEYS.reduce((size, key) => size + (key === HISTORY_KEY ? 0 : (progress.get(key)?.length ?? 0)), 0)
+  const send = (key: string) => {
+    const value = progress.get(key) ?? null
     const next = value !== null && key === HISTORY_KEY ? fitHistory(value, othersSize()) : value
     if (sent.get(key) === next) return
     sent.set(key, next)
@@ -373,29 +380,32 @@ export async function restoreSavedProgress(): Promise<void> {
   if (!Array.isArray(values)) return
   SAVED_KEYS.forEach((key, index) => {
     const saved: unknown = values[index]
-    try {
-      if (typeof saved === 'string') {
-        sent.set(key, saved)
-        setItem.call(store, key, saved)
-      } else {
-        const found = local(key)
-        if (found !== null) mirror(key, found)
-      }
-    } catch {
-      /* a storage that refuses keeps what it had */
-    }
+    if (typeof saved === 'string') {
+      sent.set(key, saved)
+      progress.set(key, saved)
+    } else if (progress.has(key)) send(key)
   })
-  // Patched on the prototype, not the instance: a property set on
-  // localStorage itself would be stored as an item named « setItem ».
+
   const saved = new Set(SAVED_KEYS)
-  Storage.prototype.setItem = function (this: Storage, key: string, value: string) {
-    setItem.call(this, key, value)
-    if (this === store && saved.has(key)) mirror(key, String(value))
+  const standIn: Storage = {
+    get length() {
+      return store.length
+    },
+    key: (index) => store.key(index),
+    clear: () => store.clear(),
+    getItem: (key) => (saved.has(key) ? (progress.get(key) ?? null) : store.getItem(key)),
+    setItem: (key, value) => {
+      if (!saved.has(key)) return store.setItem(key, value)
+      progress.set(key, String(value))
+      send(key)
+    },
+    removeItem: (key) => {
+      if (!saved.has(key)) return store.removeItem(key)
+      progress.delete(key)
+      send(key)
+    },
   }
-  Storage.prototype.removeItem = function (this: Storage, key: string) {
-    removeItem.call(this, key)
-    if (this === store && saved.has(key)) mirror(key, null)
-  }
+  Object.defineProperty(window, 'localStorage', { configurable: true, value: standIn })
 }
 
 /**

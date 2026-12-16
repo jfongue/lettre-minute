@@ -132,3 +132,70 @@ describe('les succès du Bridge', () => {
     expect(config.achievements.map((achievement) => achievement.id).sort()).toEqual([...named].sort())
   })
 })
+
+describe('la sauvegarde du Bridge', () => {
+  const PROFILE = 'lettre-minute.profile.v1'
+
+  /** The Bridge's storage as it behaves: localStorage is its waiting room, emptied once the portal has the key. */
+  async function withStorage(portalHas: Record<string, string>, browserHas: Record<string, string> = {}) {
+    const { bridge } = await withBridge()
+    const portalCopy = new Map(Object.entries(portalHas))
+    const raw = new Map(Object.entries(browserHas))
+    const store = {
+      get length() {
+        return raw.size
+      },
+      key: (index: number) => [...raw.keys()][index] ?? null,
+      clear: () => raw.clear(),
+      getItem: (key: string) => raw.get(key) ?? null,
+      setItem: (key: string, value: string) => void raw.set(key, value),
+      removeItem: (key: string) => void raw.delete(key),
+    }
+    Object.assign(window, { localStorage: store })
+    const confirmed = (keys: string[]) => keys.forEach((key) => store.removeItem(key))
+    Object.assign(bridge.storage, {
+      get: async (keys: string[]) => {
+        confirmed(keys)
+        return keys.map((key) => portalCopy.get(key) ?? null)
+      },
+      set: async (keys: string[], values: string[]) => {
+        keys.forEach((key, index) => {
+          store.setItem(key, values[index])
+          portalCopy.set(key, values[index])
+        })
+        confirmed(keys)
+      },
+      delete: async (keys: string[]) => keys.forEach((key) => portalCopy.delete(key)),
+    })
+    const portal = await import('./playgama')
+    await portal.restoreSavedProgress()
+    return { portalCopy, raw, game: () => window.localStorage }
+  }
+  const settled = () => new Promise((resolve) => setTimeout(resolve, 0))
+
+  it('garde la sauvegarde quand le Bridge vide sa copie locale', async () => {
+    const { portalCopy, game } = await withStorage({})
+    game().setItem(PROFILE, '{"runs":1}')
+    await settled()
+    expect(portalCopy.get(PROFILE)).toBe('{"runs":1}')
+    expect(game().getItem(PROFILE)).toBe('{"runs":1}')
+  })
+
+  it('rend la copie du portail au lancement, et lui confie celle du navigateur', async () => {
+    const back = await withStorage({ [PROFILE]: '{"runs":7}' }, { [PROFILE]: '{"runs":2}' })
+    expect(back.game().getItem(PROFILE)).toBe('{"runs":7}')
+    const older = await withStorage({}, { [PROFILE]: '{"runs":2}' })
+    await settled()
+    expect(older.game().getItem(PROFILE)).toBe('{"runs":2}')
+    expect(older.portalCopy.get(PROFILE)).toBe('{"runs":2}')
+  })
+
+  it('efface au portail ce que le jeu efface, et laisse les autres clés au navigateur', async () => {
+    const { portalCopy, raw, game } = await withStorage({ [PROFILE]: '{"runs":7}' })
+    game().removeItem(PROFILE)
+    game().setItem('autre', '1')
+    await settled()
+    expect(portalCopy.has(PROFILE)).toBe(false)
+    expect(raw.get('autre')).toBe('1')
+  })
+})

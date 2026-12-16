@@ -20,7 +20,12 @@ Ce que l'hôte fait :
   `rewarded`.
 - Son coupé pendant une pub, quand le portail coupe le son ou met en pause.
 - Sauvegarde : les clés de `src/platform/saves.ts` relues du stockage du Bridge
-  avant le premier rendu, puis recopiées à chaque écriture.
+  avant le premier rendu, puis envoyées à chaque écriture. Le Bridge se sert du
+  `localStorage` comme salle d'attente et y retire une clé une fois le portail
+  servi : le jeu lit donc ces clés dans un `localStorage` de remplacement
+  (`restoreSavedProgress`), jamais dans celui du Bridge. Partagés, ce retrait
+  effaçait la sauvegarde du portail cinq secondes après chaque écriture
+  (jusqu'à l'archive 1.4.2).
 - Langue du portail (`bridge.platform.language`) avant celle du navigateur.
 - Connexion du portail, comme sur CrazyGames : `bridge.player.authorize()`
   depuis « Se connecter » (menu, onglet des amis), puis `bridge.player.extra`
