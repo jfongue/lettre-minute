@@ -1,3 +1,3 @@
-• Duelo clasificatorio: una pantalla con tu rango y tus partidas, y «Jugar» lanza al momento una partida clasificatoria, con tus poderes
-• Tus palabras añadidas al juego muestran cuántas veces se han jugado
+• El resumen final muestra los puntos extra del poder «Impecable»
+• Ser moderador funciona para todos a quienes el juego se lo propone
 • Corrección de errores

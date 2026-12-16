@@ -1,3 +1,3 @@
-• Ranked duel: a screen with your rank and past games, and « Play » starts a ranked game right away, powers chosen
-• Words you added to the game show how many times they were played
+• The end-of-game recap shows the bonus points from the « Flawless » power
+• Becoming a moderator works for everyone the game offers it to
 • Bug fixes
