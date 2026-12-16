@@ -259,6 +259,13 @@ export const POSTER: readonly Cell[] = [
   ['quarter', 'blue', 'pink', 'turn'],
 ]
 
+// A sixth column, one tile a row, for a frame too short for five squares across
+// its column (crazygames.css): hidden everywhere else.
+const WIDE_TILES: readonly Cell[] = [
+  ['half', 'yellow', 'red', 'turn'],
+  ['circle', 'red', 'yellow', 'pulse'],
+]
+
 const DEBUG_TILE = 4
 
 /** The top-left tile doubles as the menu button: three bars where the quarter used to turn. */
@@ -304,6 +311,18 @@ function Poster({ requests, avatarNews, onMenu, onDebug }: { requests: number; a
           </span>
         ),
       )}
+      {WIDE_TILES.map(([kind, tint, ground, motion], row) => (
+        <span
+          key={`wide-${row}`}
+          className="poster-cell poster-cell--wide"
+          style={{ background: `var(--${ground})`, '--i': POSTER.length + row } as CSSProperties}
+          aria-hidden="true"
+        >
+          <span className={`motion motion-${motion}`}>
+            <Shape kind={kind} tint={tint} />
+          </span>
+        </span>
+      ))}
     </div>
   )
 }

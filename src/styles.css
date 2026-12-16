@@ -637,6 +637,10 @@ button.challenge-past::after {
   animation-delay: calc(var(--i, 0) * 35ms);
 }
 
+.poster-cell--wide {
+  display: none;
+}
+
 /* Chaque tuile tourne d'un quart de tour, marque une pause, puis repart :
    l'affiche se recompose sans jamais s'agiter. */
 .motion-turn {

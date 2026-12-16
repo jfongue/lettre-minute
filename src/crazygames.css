@@ -549,8 +549,41 @@ textarea {
   }
 }
 
-/* A short frame (a Chromebook's 854 × 410): the title shrinks with its
-   height — the poster keeps the column's width —, so « Play » and
+/* Five square tiles as wide as the column would be too tall for a short frame,
+   and capped by its height they left a hole on their right: a sixth column
+   lets the poster run the whole width, lower. The title then holds on one
+   line of that same width, its two words no longer apart. */
+@media (orientation: landscape) and (max-height: 620px) {
+  .sheet--home:not(.sheet--home-alone) > .poster {
+    width: 100%;
+    grid-template: repeat(2, minmax(0, 1fr)) / repeat(6, minmax(0, 1fr));
+    aspect-ratio: 6 / 2;
+  }
+
+  .sheet--home:not(.sheet--home-alone) > .poster > .poster-cell--wide {
+    display: block;
+    grid-area: 1 / 6;
+  }
+
+  .sheet--home:not(.sheet--home-alone) > .poster > .poster-cell--wide:last-child {
+    grid-row: 2;
+  }
+
+  .sheet--home:not(.sheet--home-alone) > .masthead {
+    container-type: inline-size;
+    margin-block: 0.15rem 0.3rem;
+  }
+
+  .sheet--home:not(.sheet--home-alone) .title {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13.2cqi;
+    white-space: nowrap;
+  }
+}
+
+/* A short frame (a Chromebook's 854 × 410): the buttons
+   and the gaps shrink with its height, so « Play » and
    « Multiplayer » under them never push the title up over the poster, and
    the right column gives the leaderboard its rows back. */
 @media (orientation: landscape) and (max-height: 520px) {
@@ -606,10 +639,6 @@ textarea {
 
   .sheet--home:not(.sheet--home-alone) {
     row-gap: min(0.6rem, 1.6vh);
-  }
-
-  .sheet--home:not(.sheet--home-alone) .title {
-    font-size: min(5.6rem, 10vh, 6.5vw);
   }
 
   /* Les pages sous « Multijoueur » prennent sa ligne au slogan : sans quoi la
