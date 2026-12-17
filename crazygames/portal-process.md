@@ -85,6 +85,16 @@ explicite.
   domaines ne se vérifient pas depuis un poste : réponse du développeur, ou
   « Show QR » pour tester sur téléphone.
 
+- Réponses données pour la 1.10.8 (17/12/2026), à reprendre telles quelles
+  tant que le jeu ne change pas sur ces points : Oui partout, sauf « Terms &
+  Conditions / Privacy Policy », « retains friends in a lobby », « chat » et
+  « disableChat » en N/A. Scénarios de pub : midgame seulement, entre deux
+  parties (après le récap des mots, avant le bilan), à la 3e, 7e, 13e, 21e,
+  31e… partie finie de la session, jamais en partie, ni pub récompensée ni
+  bannière ; une pub absente ou bloquée laisse le jeu continuer. Pour une mise à
+  jour après le Full Launch, « Continue » envoie directement en vérification
+  (jusqu'à 48 h) : pas d'étapes Details ni Submit.
+
 ## Étape 3 — Details
 
 - Repart **vide** à chaque nouvelle version : tout ressaisir.
