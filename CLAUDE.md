@@ -1030,7 +1030,16 @@ propre téléphone.
   `public/backend.json`, sur la page web, a donnée au précédent. Tout appel
   passe donc par `projectUrl` et `anonKey` de `src/lib/supabase.ts`, jamais
   par `import.meta.env.VITE_SUPABASE_URL`, et la clé de session reste celle du
-  projet d'origine (`VITE_SUPABASE_SESSION_REF`).
+  projet d'origine (`VITE_SUPABASE_SESSION_REF`). **Mais la lecture échoue
+  aujourd'hui** : `jfongue.github.io` répond par un 301 sans CORS vers
+  `minute.fongue.net`, qu'aucune WebView ne suit (`docs/cloudflare-migration.md`).
+- **La façade Cloudflare répond comme Supabase** (`worker/api/`, son README) :
+  elle relaie tout et ne sert elle-même que des lectures qui ne dépendent pas
+  de `auth.uid()` et le `duel_sync` d'une table, depuis un Durable Object tenu
+  par `duel_pulse` (0158). Une lecture ajoutée à son cache doit répondre pareil
+  à tous ceux d'un rôle ; un champ ajouté à `duel_sync` qui bouge sans siège,
+  statut, invitation ni coup doit entrer dans `duel_pulse`, sinon la façade le
+  sert vieux de cinq secondes.
 - **Le client Supabase est assemblé à la main** (`src/lib/supabase.ts`) :
   `auth-js` et `postgrest-js` seuls, sans Storage ni Functions, qu'on
   n'appelle pas et qui pesaient un tiers du bundle ; `realtime-js` ne vient

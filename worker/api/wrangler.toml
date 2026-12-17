@@ -1,0 +1,22 @@
+# The Supabase façade (docs/cloudflare-migration.md, phase 1). Not deployed
+# yet: see README.md for the steps.
+name = "lettre-minute-api"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+
+# The Cache API stores nothing on *.workers.dev: the façade needs its own host.
+routes = [{ pattern = "api.fongue.net", custom_domain = true }]
+
+[vars]
+SUPABASE_URL = "https://zyasesfwzcglvijglffq.supabase.co"
+
+[[durable_objects.bindings]]
+name = "DUEL_TABLE"
+class_name = "DuelTable"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["DuelTable"]
+
+[observability]
+enabled = true
