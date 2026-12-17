@@ -2105,3 +2105,118 @@ ligne d'ordre, le tour et la tuile elle-même — plutôt que de faire défiler.
     padding-block: 0.3rem;
   }
 }
+
+/* A challenge link's card in the landscape frame: the standings beside the
+   rest instead of under it, so the card holds whole, « Accept » and the sign-in
+   in view, without scrolling. No row gap: a line the card leaves out (the
+   challenge's name, its language, a refusal) would still leave its gap. */
+@media (orientation: landscape) and (max-height: 620px) {
+  .challenge-invite--board {
+    width: min(48rem, 100%);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      'art board'
+      'title board'
+      'name board'
+      'lineup board'
+      'lang board'
+      'warn board'
+      'actions board'
+      'sign-in board';
+    grid-template-rows: repeat(8, auto);
+    align-content: center;
+    column-gap: 1.6rem;
+    row-gap: 0;
+  }
+
+  .challenge-invite--board > * {
+    margin-block: 0.25rem;
+  }
+
+  .challenge-invite--board > .offer-pop-art {
+    grid-area: art;
+    width: 3.2rem;
+    height: 3.2rem;
+  }
+
+  .challenge-invite--board > .offer-pop-title {
+    grid-area: title;
+  }
+
+  .challenge-invite--board > .challenge-invite-name {
+    grid-area: name;
+  }
+
+  .challenge-invite--board > .challenge-lineup {
+    grid-area: lineup;
+  }
+
+  .challenge-invite--board > .note:not(.note--warn) {
+    grid-area: lang;
+  }
+
+  .challenge-invite--board > .note--warn {
+    grid-area: warn;
+  }
+
+  .challenge-invite--board > .offer-pop-actions {
+    grid-area: actions;
+    margin-top: 0.6rem;
+  }
+
+  .challenge-invite--board > .btn--quiet {
+    grid-area: sign-in;
+  }
+
+  .challenge-invite--board > .challenge-podium {
+    grid-area: board;
+    align-self: center;
+  }
+}
+
+/* Lower still, the portal's banner under it (a Chromebook's 854 × 410): the
+   shape, the padding and the leader's line give back the last rows. */
+@media (orientation: landscape) and (max-height: 480px) {
+  .challenge-invite--board {
+    padding-block: 0.9rem 0.8rem;
+  }
+
+  .challenge-invite--board > .offer-pop-art {
+    width: 2.4rem;
+    height: 2.4rem;
+  }
+
+  .challenge-invite--board .challenge-podium-title {
+    font-size: 1.2rem;
+  }
+
+  .challenge-invite--board > * {
+    margin-block: 0.1rem;
+  }
+
+  .challenge-invite--board > .offer-pop-actions {
+    margin-top: 0.4rem;
+  }
+}
+
+/* A full or finished challenge has no standings to set beside: its card stays
+   one column, and shrinks its shape and its gaps to hold in the frame. */
+@media (orientation: landscape) and (max-height: 620px) {
+  .challenge-invite:not(.challenge-invite--board) {
+    width: min(36rem, 100%);
+    gap: 0.45rem;
+    padding-block: 0.9rem 0.8rem;
+  }
+
+  .challenge-invite:not(.challenge-invite--board) > .offer-pop-art {
+    width: 2.4rem;
+    height: 2.4rem;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 480px) {
+  .challenge-invite .offer-pop-actions .btn {
+    min-height: 2.75rem;
+    padding-block: 0.5rem;
+  }
+}

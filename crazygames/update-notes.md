@@ -1,5 +1,20 @@
 # Update notes for CrazyGames review
 
+## 1.10.8
+
+Prepared on 17 December 2026. 1.10.8 is 1.10.7 with the following.
+
+- **A challenge link opens on its card.** A friend's challenge link now
+  shows who challenges and the current standings first, newcomers included;
+  the short lesson (still skippable) comes only after « Take up the
+  challenge », then leads straight into the challenge.
+- **Sign in from the card.** A guest who already has an account can sign in
+  from the challenge card; if that account already plays the challenge, it
+  opens directly.
+- **The card fits the landscape frame.** The standings sit beside the rest,
+  so the whole card, its buttons and the sign-in hold without scrolling, the
+  banner included.
+
 ## 1.10.7
 
 Prepared on 17 December 2026, from the QA report on build B60 (1.10.6). 1.10.7 is 1.10.6 with the following.

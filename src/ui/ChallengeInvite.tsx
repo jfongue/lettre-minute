@@ -63,7 +63,7 @@ export function ChallengeInvite({ preview, locale, busy, message, onAccept, onLa
   return (
     <div className="offer-pop-layer" role="dialog" aria-modal="true" aria-labelledby="challenge-invite-title">
       <div className="offer-pop-scrim" onClick={onLater} />
-      <div className="offer-pop challenge-notice challenge-invite">
+      <div className={`offer-pop challenge-notice challenge-invite${closed ? '' : ' challenge-invite--board'}`}>
         <span className="offer-pop-art" aria-hidden="true">
           <span className="offer-pop-shape offer-pop-shape--circle">
             <Shape kind="triangle" tint="red" />
