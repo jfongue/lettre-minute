@@ -298,7 +298,18 @@ export function saveAccount(account: Account | null): void {
 // Two thousand runs of fifteen words each: written as objects, the repeated
 // keys alone would take a good part of the browser's five megabytes.
 type StoredWord = [categoryId: string, word: string, display: string, points: number]
-type StoredRun = [at: number, lang: string, score: number, bestCombo: number, skips: number, categoryIds: string[], words: StoredWord[]]
+// A settled prompt: its category, its letter, 1 when it was passed.
+type StoredPrompt = [categoryId: string, letter: string, passed: 0 | 1]
+type StoredRun = [
+  at: number,
+  lang: string,
+  score: number,
+  bestCombo: number,
+  skips: number,
+  categoryIds: string[],
+  words: StoredWord[],
+  prompts?: StoredPrompt[],
+]
 
 /**
  * One malformed run is dropped, not the history: the next save writes back
@@ -306,7 +317,7 @@ type StoredRun = [at: number, lang: string, score: number, bestCombo: number, sk
  */
 function runOf(stored: unknown): RunRecord | null {
   if (!Array.isArray(stored)) return null
-  const [at, lang, score, bestCombo, skips, categoryIds, words] = stored as unknown[]
+  const [at, lang, score, bestCombo, skips, categoryIds, words, prompts] = stored as unknown[]
   if (!isCount(at) || !isText(lang) || !isCount(score) || !isCount(bestCombo) || !isCount(skips)) return null
   if (!Array.isArray(categoryIds) || !Array.isArray(words)) return null
   return {
@@ -323,6 +334,16 @@ function runOf(stored: unknown): RunRecord | null {
         ? [{ categoryId, word: played, display, points }]
         : []
     }),
+    // Without its prompts, a reloaded run lost its skipped ones and the answers paid for there.
+    ...(Array.isArray(prompts)
+      ? {
+          prompts: prompts.flatMap((entry: unknown) => {
+            if (!Array.isArray(entry)) return []
+            const [categoryId, letter, passed] = entry as unknown[]
+            return isText(categoryId) && isText(letter) ? [{ prompt: { categoryId, letter }, passed: passed === 1 }] : []
+          }),
+        }
+      : {}),
   }
 }
 
@@ -336,15 +357,19 @@ export function loadHistory(): RunRecord[] {
 export function saveHistory(history: readonly RunRecord[]): void {
   write(
     HISTORY_KEY,
-    history.map((run): StoredRun => [
-      run.at,
-      run.lang,
-      run.score,
-      run.bestCombo,
-      run.skips,
-      [...run.categoryIds],
-      run.words.map((played): StoredWord => [played.categoryId, played.word, played.display, played.points]),
-    ]),
+    history.map((run): StoredRun => {
+      const stored: StoredRun = [
+        run.at,
+        run.lang,
+        run.score,
+        run.bestCombo,
+        run.skips,
+        [...run.categoryIds],
+        run.words.map((played): StoredWord => [played.categoryId, played.word, played.display, played.points]),
+      ]
+      if (run.prompts) stored[7] = run.prompts.map((settled): StoredPrompt => [settled.prompt.categoryId, settled.prompt.letter, settled.passed ? 1 : 0])
+      return stored
+    }),
   )
 }
 

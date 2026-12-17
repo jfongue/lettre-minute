@@ -107,6 +107,8 @@ export const de: Messages = {
     fieldLabel: (letter, category) => `Wort mit ${letter}, Kategorie ${category}`,
     placeholderLast: (letter) => `ein Wort, das auf ${letter} endet…`,
     fieldLabelLast: (letter, category) => `Wort, das auf ${letter} endet, Kategorie ${category}`,
+    placeholderFree: 'ein Wort, jeder Buchstabe…',
+    fieldLabelFree: (category) => `Wort mit beliebigem Buchstaben, Kategorie ${category}`,
     skip: (seconds) => `Überspringen −${seconds} s`,
     skipFree: 'Überspringen · gratis',
     submit: 'Bestätigen',

@@ -220,6 +220,7 @@ import { DEFAULT_PLAYER_ACTIONS, PlayerActionsContext, type PlayerActions } from
 import { HomeScreen } from './ui/HomeScreen'
 import { LanguagePicker } from './ui/LanguagePicker'
 import type { MenuPage } from './ui/Menu'
+import { installModalFocus } from './ui/modalFocus'
 import type { FlagWord, RecapActions } from './ui/StatsPage'
 import { ModeratorOffer } from './ui/ModeratorOffer'
 import { MuteButton } from './ui/MuteButton'
@@ -410,6 +411,7 @@ export function App() {
   useEffect(() => {
     if (!menuOpen) setInviteOpen(false)
   }, [menuOpen])
+  useEffect(installModalFocus, [])
   // However the drawer moves — tap, swipe, scrim or back — it sounds the same.
   const drawerMoved = useRef(false)
   useEffect(() => {

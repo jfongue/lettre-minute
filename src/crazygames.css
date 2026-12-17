@@ -395,7 +395,7 @@ textarea {
     height: auto;
     max-height: 100%;
     grid-template-columns: minmax(0, 1fr);
-    align-content: center;
+    align-content: safe center;
   }
 
   .stage--over .sheet.over-sheet:has(> .over-pane--more > *) {
@@ -2065,4 +2065,43 @@ ligne d'ordre, le tour et la tuile elle-même — plutôt que de faire défiler.
 
 :root[data-portal-banner] .offer-pop-layer {
   --pop-bottom: calc(var(--portal-banner, 12vh) + var(--gutter));
+}
+
+/* Under 300 px of height — a short browser window shrinks the portal's frame
+   to a strip — no screen holds in the frame: the document scrolls again, so
+   that « Continue » and the answer field, which focus brings into view, stay
+   within reach instead of under the frame's edge. */
+@media (orientation: landscape) and (max-height: 300px) {
+  .stage {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+    padding-block: 0.4rem;
+  }
+
+  .stage .sheet:not(.sheet--home),
+  .stage--over .reveal,
+  .stage--over .sheet.over-sheet:has(> .over-pane--more > *),
+  .stage--over .sheet.over-sheet:has(> .over-pane--more > *) > .over-pane {
+    height: auto;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .level-up-sun {
+    display: none;
+  }
+
+  .level-up-screen {
+    gap: 0.3rem;
+  }
+
+  .level-up-value {
+    font-size: 2.4rem;
+  }
+
+  .level-up-next {
+    min-height: 2.4rem;
+    padding-block: 0.3rem;
+  }
 }

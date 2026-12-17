@@ -113,6 +113,8 @@ export const en: Messages = {
     fieldLabel: (letter, category) => `Word starting with ${letter}, category ${category}`,
     placeholderLast: (letter) => `a word ending with ${letter}…`,
     fieldLabelLast: (letter, category) => `Word ending with ${letter}, category ${category}`,
+    placeholderFree: 'a word, any letter…',
+    fieldLabelFree: (category) => `Word with any letter, category ${category}`,
     skip: (seconds) => `Skip −${seconds} s`,
     skipFree: 'Skip · free',
     submit: 'Enter',

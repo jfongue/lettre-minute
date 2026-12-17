@@ -7,6 +7,7 @@ import type { Profile } from '../domain/progression'
 import { categoryText, formatNumber, useT, type Messages } from '../i18n'
 import { Figure, LetterMark } from './bauhaus'
 import { HiddenAnswers } from './HiddenAnswers'
+import { PowerBadge } from './PowerIcon'
 import { categoryMotif } from './motifs'
 import { CategoryIcon } from './CategoryIcon'
 import { fetchChallenge, type BanOutcome, type ChallengeSummary } from '../lib/cloud'
@@ -421,6 +422,8 @@ function RunRecap({ run, actions, onBack }: { run: RunRecord; actions: RecapActi
   // A word only leaves the game at the next dictionary build: the flag opens a
   // card rather than acting on the tap that ends it.
   const press = useLongPress<FlagWord>((word) => setFlagged(word))
+  // Flawless is the one bonus a score holds beyond its words: what they leave unexplained is its.
+  const bonus = run.score - run.words.reduce((sum, word) => sum + word.points, 0)
 
   return (
     <div className="stack run-recap">
@@ -448,6 +451,13 @@ function RunRecap({ run, actions, onBack }: { run: RunRecord; actions: RecapActi
                 <span className="reveal-word-points">+{formatNumber(t, word.points)}</span>
               </li>
             ))}
+            {bonus > 0 && (
+              <li className="reveal-word reveal-word--bonus">
+                <PowerBadge id="flawless" />
+                <span className="reveal-word-text">{t.powers.names.flawless[0]}</span>
+                <span className="reveal-word-points">+{formatNumber(t, bonus)}</span>
+              </li>
+            )}
           </ol>
         </section>
       )}

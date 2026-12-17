@@ -138,6 +138,20 @@ describe('local storage', () => {
     expect(loadHistory()).toEqual([RUN, RUN])
   })
 
+  it('keeps the prompts a run settled, so its skipped ones come back after a reload', () => {
+    const settled: RunRecord = {
+      ...RUN,
+      prompts: [
+        { prompt: { categoryId: 'pays', letter: 'F' }, passed: false },
+        { prompt: { categoryId: 'animaux', letter: 'X' }, passed: true },
+      ],
+    }
+    saveHistory([settled])
+    expect(loadHistory()).toEqual([settled])
+    put('history', JSON.stringify([[RUN.at, 'fr', 42, 3, 1, ['pays', 'animaux'], [['pays', 'france', 'France', 12]], [['pays', 'F', 0], ['x'], null]]]))
+    expect(loadHistory()).toEqual([{ ...RUN, prompts: [{ prompt: { categoryId: 'pays', letter: 'F' }, passed: false }] }])
+  })
+
   it('drops the malformed words of a run and keeps the run', () => {
     put('history', JSON.stringify([[RUN.at, 'fr', 42, 3, 1, ['pays', 7], [['pays', 'france', 'France', 12], ['pays'], null, ['pays', 'x', 'X', 'ten']]]]))
     expect(loadHistory()).toEqual([{ ...RUN, categoryIds: ['pays'] }])

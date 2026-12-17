@@ -134,6 +134,8 @@ export const fr = {
     fieldLabel: (letter: string, category: string) => `Mot en ${letter}, catégorie ${category}`,
     placeholderLast: (letter: string) => `un mot qui finit par ${letter}…`,
     fieldLabelLast: (letter: string, category: string) => `Mot qui finit par ${letter}, catégorie ${category}`,
+    placeholderFree: 'un mot, n’importe quelle lettre…',
+    fieldLabelFree: (category: string) => `Mot de n’importe quelle lettre, catégorie ${category}`,
     skip: (seconds: number) => `Passer −${seconds} s`,
     skipFree: 'Passer · gratuit',
     submit: 'Valider',

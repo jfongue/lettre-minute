@@ -107,6 +107,8 @@ export const nl: Messages = {
     fieldLabel: (letter, category) => `Woord met ${letter}, categorie ${category}`,
     placeholderLast: (letter) => `een woord dat op ${letter} eindigt…`,
     fieldLabelLast: (letter, category) => `Woord dat op ${letter} eindigt, categorie ${category}`,
+    placeholderFree: 'een woord, elke letter…',
+    fieldLabelFree: (category) => `Woord met elke letter, categorie ${category}`,
     skip: (seconds) => `Overslaan −${seconds} s`,
     skipFree: 'Overslaan · gratis',
     submit: 'Bevestigen',

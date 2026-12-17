@@ -241,6 +241,8 @@ export function Menu({ onClose, page, leaving = false, ...props }: MenuProps) {
   const backSwipe = useSwipe('right', back)
 
   useEffect(() => {
+    // Closed, the drawer hands the keyboard back to what opened it.
+    const opener = document.activeElement
     drawer.current?.focus()
     const close = (event: KeyboardEvent) => event.key === 'Escape' && closeLatest.current()
     window.addEventListener('keydown', close)
@@ -250,6 +252,7 @@ export function Menu({ onClose, page, leaving = false, ...props }: MenuProps) {
     return () => {
       window.removeEventListener('keydown', close)
       document.body.style.overflow = overflow
+      if (opener instanceof HTMLElement && opener.isConnected) opener.focus({ preventScroll: true })
     }
   }, [onClose])
 

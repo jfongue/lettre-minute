@@ -108,6 +108,8 @@ export const es: Messages = {
     fieldLabel: (letter, category) => `Palabra con ${letter}, categoría ${category}`,
     placeholderLast: (letter) => `una palabra que termina en ${letter}…`,
     fieldLabelLast: (letter, category) => `Palabra que termina en ${letter}, categoría ${category}`,
+    placeholderFree: 'una palabra, cualquier letra…',
+    fieldLabelFree: (category) => `Palabra con cualquier letra, categoría ${category}`,
     skip: (seconds) => `Saltar −${seconds} s`,
     skipFree: 'Saltar · gratis',
     submit: 'Validar',

@@ -118,8 +118,13 @@ export function RunScreen({
   const edge = modeEdge(run.mode)
   // Le champ dit la contrainte que le verdict appliquera : « en M » ne vaut que
   // pour un mot qui commence par la lettre, le renversé cherche sa fin.
-  const placeholder = edge === 'last' ? t.run.placeholderLast : t.run.placeholder
-  const fieldLabel = edge === 'last' ? t.run.fieldLabelLast : t.run.fieldLabel
+  // Magie lève la lettre : le champ ne la réclame plus.
+  const placeholder = run.letterFreed ? () => t.run.placeholderFree : edge === 'last' ? t.run.placeholderLast : t.run.placeholder
+  const fieldLabel = run.letterFreed
+    ? (_letter: string, label: string) => t.run.fieldLabelFree(label)
+    : edge === 'last'
+      ? t.run.fieldLabelLast
+      : t.run.fieldLabel
   // En endurance, le score est le temps à tenir, pas les points : le camembert
   // se vide donc sur lui, sinon il resterait plein dès que le chrono le dépasse.
   const score = runScore(run)

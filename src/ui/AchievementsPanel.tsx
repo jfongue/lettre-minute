@@ -5,6 +5,7 @@ import type { Profile } from '../domain/progression'
 import { useT } from '../i18n'
 import { Avatar } from './Avatar'
 import { achievementText } from './achievementText'
+import { isNativeApp } from '../lib/native'
 
 interface AchievementsPanelProps {
   profile: Profile
@@ -15,6 +16,9 @@ interface AchievementsPanelProps {
 }
 
 /** Les trois rayons, dans l'ordre où la page les montre. */
+// Only the Android app reports to Play Games: on a portal the mark names nothing there.
+const PLAY_GAMES = isNativeApp()
+
 const FAMILIES: readonly Family[] = ['progress', 'exploit', 'explore']
 
 /**
@@ -84,7 +88,7 @@ export function AchievementsPanel({ profile, avatar, discoveries }: Achievements
                       <span className="ach-body">
                         <span className="ach-name">
                           {name}
-                          {achievement.play !== undefined && <span className="ach-play">{t.ach.play}</span>}
+                          {achievement.play !== undefined && PLAY_GAMES && <span className="ach-play">{t.ach.play}</span>}
                         </span>
                         <span className="ach-desc">{desc}</span>
                         {(achievement.family !== 'exploit' || done) && (

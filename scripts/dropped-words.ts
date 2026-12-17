@@ -112,12 +112,57 @@ export const DROPPED_WORDS: Readonly<Record<string, Readonly<Record<string, read
       // A real dialectal name for wild oats, but its corpus frequency (and
       // any player's first thought) is its crude modern sense.
       'branlette',
+      // Homographs and towns the Wiktionnaire files beside a plant of the same name.
+      'dis', 'ben', 'soleil', 'neige', 'plantes', 'casse', 'simples', 'lâche', 'charbon', 'argentine', 'misère',
+      'tokyo', 'guinée', 'veuve', 'bonhomme', 'victoria', 'marion', 'jalousie', 'made', 'bouquet', 'cat', 'jan',
+      'sylvie', 'pistolet', 'allier', 'prusse', 'songe', 'dunkerque', 'girard', 'capsule', 'chi', 'concorde',
+      'narbonne', 'pété', 'bourgeoise', 'philo', 'sharon', 'cabaret', 'lanterne', 'montreuil', 'porcelaine',
+      'baromètre', 'colmar', 'foulard', 'molle', 'purge', 'hachette', 'corneille', 'mayenne', 'saucisse', 'corinne',
+      'émilie', 'fie', 'agathe', 'tata', 'cornet', 'tara',
     ],
     // A sense-matched translation table sometimes lands on the wrong sense of
-    // an ambiguous gloss — a drink, not the fruit or plant it is made from.
-    it: ['legale', 'aranciata'],
-    es: ['chocolateado'],
-    nl: ['jenever'],
+    // an ambiguous gloss — a drink, not the fruit or plant it is made from —
+    // or hangs on an ambiguous English headword — "date", "lawyer", "mate",
+    // "whole wheat" — and brings the other sense along: a day, a notary, a
+    // friend. "Maize (food)" brings every dish made of corn.
+    it: [
+      'legale', 'aranciata', 'roma', 'data', 'amico', 'maria', 'pezzo', 'avvocato', 'compagno', 'red', 'panico',
+      'cavaliere', 'miseria', 'integrale', 'originario', 'macchia', 'alfa', 'scopa', 'mazzo', 'ceppo', 'ammasso',
+      'accompagnatore', 'cornetto', 'grammo', 'padano', 'camerata', 'balilla', 'baldo', 'biondina', 'meteora',
+      'cerere', 'popcorn', 'polenta', 'copra',
+    ],
+    es: [
+      'chocolateado', 'tipo', 'mano', 'cabo', 'fecha', 'loco', 'loca', 'enfermedad', 'reina', 'abogado', 'abogada',
+      'compañero', 'compañera', 'colega', 'liga', 'masa', 'monte', 'ramón', 'pop', 'integral', 'cancha', 'nube',
+      'paco', 'cristóbal', 'chan', 'mota', 'rosado', 'carrasco', 'porro', 'notario', 'mudar', 'melo', 'mela',
+      'macizo', 'polígono', 'gramo', 'viudo', 'letrado', 'mote', 'sorbo', 'pomo', 'molienda', 'tamal', 'tamale',
+      'pozole', 'palomita', 'gachas', 'arar', 'roscas', 'colombina', 'escalador', 'escaladora', 'popcorn',
+      'pochoclos', 'maicena', 'maizena', 'thorn', 'papagayo', 'floristería', 'muñón', 'reventón', 'estoque',
+      'tostón', 'mentol', 'cruceta', 'piras', 'cotufas', 'cacheo', 'palero', 'banderilla', 'mahonesa', 'desmotadora',
+      'reclinatorio', 'herborista', 'cobertera', 'trífido', 'dendrita', 'cotonete', 'vizcachera', 'sardineta',
+      'mazacote', 'grifa', 'copito', 'canchita', 'cabritas', 'esquites', 'nixtamal', 'nixtamalización', 'atol',
+      'atole', 'puches', 'palometa', 'grajo', 'horqueta', 'bastoncillo', 'lande', 'yebo', 'yogo', 'tuera', 'yos',
+      'sango', 'mabe', 'jamaica', 'gallito', 'gallitos', 'polenta', 'borona', 'mongo', 'vera', 'Jericó', 'araña',
+      'mariposa', 'corcho', 'floración', 'suculento', 'caducifolio', 'perennifolio', 'leguminoso', 'panocha',
+      'arboreto', 'arboretum', 'Filicopsida', 'planta no vascular', 'planta ruderal',
+    ],
+    nl: [
+      'jenever', 'bos', 'advocaat', 'vlag', 'date', 'steen', 'geel', 'optie', 'roze', 'green', 'tijdstip', 'emmer',
+      'pol', 'jurist', 'popcorn', 'wijde', 'kameraad', 'advocate', 'raadsman', 'wouw', 'poef', 'watten', 'makker',
+      'eikenhouten', 'arboretum', 'gabber', 'juriste', 'raadsvrouw', 'heul', 'bloeitijd', 'stomp',
+    ],
+    de: [
+      'Freund', 'Zeitpunkt', 'Wald', 'Leiden', 'Krankheit', 'Anwalt', 'Anwältin', 'Rechtsanwalt', 'Rechtsanwältin',
+      'Kollege', 'Türken', 'Kumpel', 'Kennzeichen', 'Markierung', 'Gramm', 'Kissen', 'Dschungel', 'Stroh', 'Stumpf',
+      'Popcorn', 'Flag', 'Verabredung', 'Rosengarten', 'Baumgarten', 'Bean', 'Roos', 'Stevie', 'Kletterer',
+      'Abholzung', 'Dickicht', 'Sternschnuppe', 'Vollkorn', 'Milchreis', 'Rams', 'Unterholz', 'Gestrüpp', 'eichen',
+      'hip', 'Bouquet',
+    ],
+    pt: [
+      'cara', 'data', 'advogado', 'advogada', 'rota', 'bordo', 'mano', 'chapa', 'farinha', 'cairo', 'figueiredo',
+      'pipoca', 'moinho', 'acompanhante', 'camarada', 'toco', 'bicha', 'soberana', 'loirinha', 'criciúma', 'flag',
+      'haste', 'veado', 'diurno', 'floração', 'valverde', 'farelo', 'trombeta',
+    ],
     // The English Wiktionary's "Trees", "Flowers" and "Plants" topics also
     // hold a scattering of unrelated senses — a place, a person, a disease,
     // fiction — that share a headword with a plant elsewhere in the table.
@@ -128,6 +173,9 @@ export const DROPPED_WORDS: Readonly<Record<string, Readonly<Record<string, read
       'china', 'chinas', 'indian', 'indians', 'kaiserin', 'kaiserins', 'cornhuskers', 'cornhusker', 'lawyer',
       'lawyers', 'snapper', 'snappers', 'moth', 'moths', 'rosie', 'rosies', 'lems', 'lem', 'epiphora', 'epiphoras',
       'olay', 'olays', 'queen', 'queens', 'ait', 'aits', 'asham', 'ashams', 'abus', 'abu',
+      'deal', 'blow', 'haha', 'perry', 'benjamin', 'cheat', 'sally', 'brake', 'fog', 'crab', 'popcorn',
+      'willy', 'ambrose', 'stump', 'bouquet', 'malt', 'alba', 'cassie', 'fitch', 'dal', 'pollard', 'chico', 'bundy',
+      'blackjack', 'diss', 'ita', 'alamo', 'desi', 'asp', 'deciduous', 'kaya',
     ],
   },
   // Everyday objects filed under "Tools" or "Containers" alongside a

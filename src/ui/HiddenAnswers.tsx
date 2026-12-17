@@ -1,4 +1,5 @@
 import { useEffect, useState, type CSSProperties } from 'react'
+import { createPortal } from 'react-dom'
 import type { HiddenAnswer, RevealBudget } from '../domain/perks'
 import { promptKey } from '../domain/run'
 import { TUNING } from '../domain/tuning'
@@ -217,7 +218,8 @@ export function HiddenAnswers({
           {door.storeOpen && <PlusLockedSlot icon="eye" label={t.peek.unlimited} onOpen={() => door.open('reveal')} />}
         </div>
       )}
-      {offer !== null && (
+      {/* Hors de la page : un bouton collant du récap (Continuer) passait devant la carte. */}
+      {offer !== null && createPortal(
         <div className="offer-pop-layer" role="dialog" aria-modal="true" aria-labelledby="peek-offer-title">
           <div className="offer-pop-scrim" onClick={() => setOffer(null)} />
           <div className="offer-pop">
@@ -264,7 +266,8 @@ export function HiddenAnswers({
               )}
             </div>
           </div>
-        </div>
+        </div>,
+        document.querySelector('.stage') ?? document.body,
       )}
     </section>
   )
