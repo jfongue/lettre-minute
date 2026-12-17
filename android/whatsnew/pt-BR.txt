@@ -1,3 +1,4 @@
-• Uma palavra revelada no resumo continua revelada nas suas estatísticas, sem contar de novo
-• A tela de novo nível cabe inteira em telas pequenas
+• Palavras reveladas e perguntas puladas continuam nas suas estatísticas, mesmo depois de reiniciar o jogo
+• O detalhe de uma partida mostra o bônus Sem erros
+• Plantas: palavras fora do tema removidas em todos os idiomas
 • Correções de bugs

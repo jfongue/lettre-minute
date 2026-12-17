@@ -1,5 +1,27 @@
 # Update notes for CrazyGames review
 
+## 1.10.7
+
+Prepared on 17 December 2026, from the QA report on build B60 (1.10.6). 1.10.7 is 1.10.6 with the following.
+
+- **Revealed answers survive a reload.** A run's skipped prompts and the
+  answers paid for there are kept on the device and in the portal's save, and
+  are never charged twice.
+- **Dialogs keep the keyboard.** Tab stays inside the dialog in front, and the
+  statistics drawer gives focus back to the button that opened it.
+- **Reveal ad card.** It now sits above « Continue », which can no longer be
+  pressed behind it.
+- **Short frames.** Under 300 px of height the page scrolls, so « Continue »
+  and the answer field stay within reach; the summary scrolls to its top
+  instead of cutting its header.
+- **Plants.** Words that came in from the wrong sense of a translation
+  (« Integral », « Enfermedad », « Notario »…) are gone from every language.
+- **Magic.** The answer field and its accessible name no longer ask for the
+  letter once it is freed.
+- **Achievements.** The « Play Games » mark is gone from the portal.
+- **Statistics.** A run's details list its Flawless bonus, so its lines add up
+  to its score.
+
 ## 1.10.6
 
 Prepared on 16 December 2026, from a QA report on the portal's preview. 1.10.6 is 1.10.5 with the following.

@@ -1,3 +1,4 @@
-• Una parola rivelata nel riepilogo resta rivelata nelle statistiche, senza contare di nuovo
-• La schermata del nuovo livello sta intera sugli schermi piccoli
+• Le parole rivelate e le domande saltate restano nelle statistiche, anche dopo aver riavviato il gioco
+• Il dettaglio di una partita mostra il bonus Senza errori
+• Piante: rimosse parole fuori tema in tutte le lingue
 • Correzioni di bug

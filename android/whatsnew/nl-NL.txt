@@ -1,3 +1,4 @@
-• Een woord dat je in het overzicht onthult, blijft onthuld in je statistieken, zonder opnieuw te tellen
-• Het scherm voor een nieuw level past helemaal op kleine schermen
+• Onthulde woorden en overgeslagen vragen blijven in je statistieken, ook na een herstart
+• De details van een spel tonen de Foutloos-bonus
+• Planten: woorden die er niet bij horen verwijderd in alle talen
 • Bugfixes

@@ -1,3 +1,4 @@
-• Un mot révélé au récap reste révélé dans tes statistiques, sans recompter
-• L’écran de niveau supérieur tient en entier sur les petits écrans
+• Les mots révélés et les questions passées d’une partie restent dans tes statistiques, même après avoir relancé le jeu
+• Le détail d’une partie affiche son bonus Sans faute
+• Plantes : des mots hors sujet retirés dans toutes les langues
 • Corrections de bugs

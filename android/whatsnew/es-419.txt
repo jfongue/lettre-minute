@@ -1,3 +1,4 @@
-• Una palabra revelada en el resumen sigue revelada en tus estadísticas, sin volver a contar
-• La pantalla de subida de nivel cabe entera en pantallas pequeñas
+• Las palabras reveladas y las preguntas saltadas siguen en tus estadísticas, incluso tras reiniciar el juego
+• El detalle de una partida muestra su bonus Impecable
+• Plantas: palabras fuera de tema eliminadas en todos los idiomas
 • Corrección de errores
