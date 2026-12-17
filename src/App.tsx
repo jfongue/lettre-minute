@@ -542,7 +542,8 @@ setMenuPage(null)
     keepBareCode(host.challengeLinks?.launched()) ?? takeAddressCode() ?? loadChallengeCode(),
   )
   const [invite, setInvite] = useState<{ preview: ChallengePreview; busy: boolean; message: string | null } | null>(null)
-  // A newcomer who came by a link plays the first lesson, then the challenge at once, without its card.
+  // A newcomer who came by a link and tapped « Jouer » on its card: the first
+  // lesson, then the challenge at once, without the card a second time.
   const challengeAfterLesson = useRef(false)
   const challengeCodeNow = useRef(challengeCode)
   challengeCodeNow.current = challengeCode
@@ -1396,8 +1397,9 @@ setStartedAt((at) => at ?? Date.now())
   useEffect(() => {
     if (!host.playFirst || playedFirst.current || !answered.profile || locale === null || session.phase !== 'home') return
     playedFirst.current = true
-    // Launched to play with friends: the table comes first, the lesson can wait.
-    if (roomCall) return
+    // Launched to play with friends, or by a challenge's link: the table or the
+    // card comes first, the lesson can wait for « Jouer ».
+    if (roomCall || (challengeCodeNow.current && on('challenges') && !host.challengeLinksOff)) return
     if (session.profile.runs === 0 && !loadTutorialDone() && on('tutorial')) startFirstRun()
   }, [answered.profile, locale, session.phase, session.profile.runs, on, startFirstRun, roomCall])
   // The answer was just handed over: the run that follows must not deal the
@@ -1991,16 +1993,14 @@ setStartedAt((at) => at ?? Date.now())
     return true
   }, [challengeLineup, lang, offerPushForChallenge, refreshChallenges])
 
-  // A link's card waits for the home screen, past the first lesson: the
-  // challenge it names is then read, under the public key if need be.
-  const inviteDue = challengeCode !== null && invite === null && session.phase === 'home' && !tutorial && !modeLesson && on('challenges') && !host.challengeLinksOff
+  // A link's card waits for the home screen, newcomers included — who
+  // challenges and the standings come before the first lesson — and for the
+  // menu to close, where an anonymous player may have gone to sign in: the
+  // challenge it names is then read again, under the public key if need be.
+  const inviteDue =
+    challengeCode !== null && invite === null && session.phase === 'home' && !tutorial && !modeLesson && menuPage === null && on('challenges') && !host.challengeLinksOff
   useEffect(() => {
     if (!inviteDue || !challengeCode) return
-    // A newcomer learns first: the lesson ends on the challenge itself (`endTutorial`).
-    if (!challengeAfterLesson.current && session.profile.runs === 0 && !loadTutorialDone() && on('tutorial')) {
-      startFirstRun()
-      return
-    }
     let live = true
     fetchChallengePreview(challengeCode).then((preview) => {
       if (!live) return
@@ -2087,8 +2087,36 @@ setStartedAt((at) => at ?? Date.now())
     startChallenge(detail)
   }, [closeInvite, lang, refreshChallenges, startChallenge, t])
   const takeUpChallenge = useCallback(() => {
-    if (invite) void takeUp(invite.preview)
-  }, [invite, takeUp])
+    if (!invite) return
+    // A newcomer learns first, skippable: the lesson ends on the challenge itself (`endTutorial`).
+    if (!invite.preview.finished && session.profile.runs === 0 && !loadTutorialDone() && on('tutorial')) {
+      challengeAfterLesson.current = true
+      setInvite(null)
+      setMenuPage(null)
+      setTutorial('teaching')
+      return
+    }
+    void takeUp(invite.preview)
+  }, [invite, takeUp, session.profile.runs, on])
+  // Someone back on a new device signs in from the card, before any lesson:
+  // the account page, or the portal's own sign-in.
+  const inviteSignIn = account?.anonymous
+    ? () => {
+        setInvite(null)
+        setAccountMode('login')
+        setMenuFocus(false)
+        setMenuPage('profile')
+      }
+    : account === null && host.promptAccount
+      ? () => void host.promptAccount!()
+      : undefined
+  // Named at last: the card is read again, which opens the challenge outright
+  // if that account already sits in it.
+  const wasNamed = useRef(named)
+  useEffect(() => {
+    if (named && !wasNamed.current) setInvite((shown) => (shown && !shown.busy ? null : shown))
+    wasNamed.current = named
+  }, [named])
 
   // The guest signed in: their seat is taken and their run sent, then the board reads true.
   useEffect(() => {
@@ -3089,6 +3117,7 @@ setStartedAt((at) => at ?? Date.now())
           onAccept={() => void takeUpChallenge()}
           onLater={closeInvite}
           onOwn={account !== null || host.anonymousAccounts ? () => void ownChallenge(invite.preview) : undefined}
+          onSignIn={inviteSignIn}
         />
       )}
 

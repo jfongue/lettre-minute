@@ -22,6 +22,8 @@ interface ChallengeInviteProps {
    * when this one is full or over; absent without an account to open it with.
    */
   onOwn?(): void
+  /** For a player without a named account, who may have one elsewhere. */
+  onSignIn?(): void
   /** The debug board's standings, read from no server. */
   board?: readonly ChallengeBoardRow[]
 }
@@ -31,7 +33,7 @@ interface ChallengeInviteProps {
  * challenges, the score to beat, and the way in. Shown to anyone, a guest
  * without an account included — they play first, and sign in to post it.
  */
-export function ChallengeInvite({ preview, locale, busy, message, onAccept, onLater, onOwn, board: given }: ChallengeInviteProps) {
+export function ChallengeInvite({ preview, locale, busy, message, onAccept, onLater, onOwn, onSignIn, board: given }: ChallengeInviteProps) {
   const t = useT()
   useBackDismiss(onLater)
   useEffect(() => sound.pop(), [])
@@ -125,6 +127,11 @@ export function ChallengeInvite({ preview, locale, busy, message, onAccept, onLa
             </button>
           )}
         </div>
+        {onSignIn && (
+          <button type="button" className="btn btn--quiet btn--block" data-track="challenge-invite-sign-in" disabled={busy} onClick={onSignIn}>
+            {t.home.haveAccount}
+          </button>
+        )}
       </div>
     </div>
   )

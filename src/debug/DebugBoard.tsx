@@ -2537,6 +2537,16 @@ const SCENARIOS: readonly Scenario[] = [
     render: (back) => <ChallengeInvite preview={PREVIEW} board={BOARD} locale="fr" busy={false} message={null} onAccept={back} onLater={back} />,
   },
   {
+    id: 'open-challenge-invite-newcomer',
+    group: 'Défi ouvert',
+    title: 'Carte d’un lien, nouveau venu',
+    how: 'Premier lancement par un lien : la carte d’abord, la connexion pour qui a déjà un compte, le tutoriel après « Relever le défi »',
+    phase: 'home',
+    render: (back) => (
+      <ChallengeInvite preview={PREVIEW} board={BOARD} locale="fr" busy={false} message={null} onAccept={back} onLater={back} onSignIn={back} />
+    ),
+  },
+  {
     id: 'open-challenge-invite-lang',
     group: 'Défi ouvert',
     title: 'Carte d’un lien, autre langue, refus',
