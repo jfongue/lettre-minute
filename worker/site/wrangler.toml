@@ -1,0 +1,10 @@
+# minute.fongue.net served by Cloudflare, relaying GitHub Pages (README.md).
+# Not deployed yet: the order of the switch is in README.md.
+name = "lettre-minute-site"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+
+routes = [{ pattern = "minute.fongue.net", custom_domain = true }]
+
+[vars]
+ORIGIN = "https://jfongue.github.io/lettre-minute"

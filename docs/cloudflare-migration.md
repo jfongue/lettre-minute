@@ -17,9 +17,9 @@ issues :
 
 1. **Pour les clients livrés** : servir `jfongue.github.io/lettre-minute/`
    sans redirection — retirer le domaine personnalisé de GitHub Pages et servir
-   `minute.fongue.net` par Cloudflare (Pages, ou un Worker qui relaie
-   `jfongue.github.io/lettre-minute`), puisque `fongue.net` y est déjà. Les
-   liens `minute.fongue.net/invite.html` continuent de marcher.
+   `minute.fongue.net` par un Worker qui relaie
+   `jfongue.github.io/lettre-minute`. **Écrit** (`worker/site/`, son README
+   dit la bascule, une à deux minutes de coupure du site), pas déployé.
 2. **Pour les builds à venir** : `BACKEND_CONFIG_URL` vers
    `https://minute.fongue.net/backend.json`, et l'adresse de la façade écrite
    au build (`VITE_SUPABASE_URL=https://api.fongue.net`, la clé de session
