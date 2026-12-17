@@ -1030,9 +1030,11 @@ propre téléphone.
   `public/backend.json`, sur la page web, a donnée au précédent. Tout appel
   passe donc par `projectUrl` et `anonKey` de `src/lib/supabase.ts`, jamais
   par `import.meta.env.VITE_SUPABASE_URL`, et la clé de session reste celle du
-  projet d'origine (`VITE_SUPABASE_SESSION_REF`). **Mais la lecture échoue
-  aujourd'hui** : `jfongue.github.io` répond par un 301 sans CORS vers
-  `minute.fongue.net`, qu'aucune WebView ne suit (`docs/cloudflare-migration.md`).
+  projet d'origine (`VITE_SUPABASE_SESSION_REF`). **Pages n'a donc pas de
+  domaine personnalisé** (`public/CNAME` retiré) : son 301 vers
+  `minute.fongue.net` n'avait pas de CORS, et aucune WebView ne le suivait ;
+  `minute.fongue.net` est relayé par un Worker (`worker/site`), et les pages
+  du jeu ouvertes sur `jfongue.github.io` y renvoient d'elles-mêmes.
 - **La façade Cloudflare répond comme Supabase** (`worker/api/`, son README) :
   elle relaie tout et ne sert elle-même que des lectures qui ne dépendent pas
   de `auth.uid()` et le `duel_sync` d'une table, depuis un Durable Object tenu

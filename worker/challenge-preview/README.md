@@ -49,7 +49,7 @@ d'un robot.
 ## Déployer (à faire par Jérémy)
 
 1. **Domaine : `defi.fongue.net`.** `fongue.net` est déjà chez Cloudflare
-   (ses NS), et le site du jeu y vit (`minute.fongue.net`, `public/CNAME`).
+   (ses NS), et le site du jeu y vit (`minute.fongue.net`, relayé par `worker/site`).
    `wrangler.toml` déclare `defi.fongue.net` en *Custom Domain* : le
    déploiement crée lui-même l'enregistrement DNS et le certificat. Le joker
    proxifié `*.fongue.net` qui existe déjà ne gêne pas, un nom explicite passe

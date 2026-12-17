@@ -6,8 +6,11 @@
 #   scripts/publish-web.sh           build, commit and push
 #   PUBLISH_DRY=1 scripts/publish-web.sh   build and commit, show the diff, push nothing
 #
-# Pages serves the site at the root of minute.fongue.net (public/CNAME), hence
+# Pages serves the site under jfongue.github.io/lettre-minute/, and the
+# Worker of minute.fongue.net (worker/site) relays it at the root, hence
 # --base=/; the build goes to .cache/pages-build, so this never touches dist/.
+# No custom domain on Pages: its redirect carried no CORS header, and no
+# client could read backend.json behind it (docs/cloudflare-migration.md).
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
