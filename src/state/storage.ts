@@ -43,6 +43,9 @@ const MULTIPLAYER_KEY = 'lettre-minute.multiplayer.v1'
 // table se relit à chaque battement, et un rechargement la remontre.
 const DUEL_PAID_KEY = 'lettre-minute.duel-paid.v1'
 const DUEL_PAID_KEPT = 40
+// Le soft ban des classements (0160) : l'appareil qui l'a vu n'envoie plus ses
+// scores au portail. Gardé par clearLocalData : se déconnecter ne l'efface pas.
+const BOARD_BAN_KEY = 'lettre-minute.board-ban.v1'
 // La leçon d'un mode de la réserve : gardée par clearLocalData comme le
 // tutoriel, celui qui se déconnecte a déjà appris la règle du mode.
 
@@ -119,6 +122,15 @@ export function loadQuietSignInTried(): boolean {
 
 export function saveQuietSignInTried(): void {
   write(QUIET_SIGN_IN_KEY, true)
+}
+
+/** Whether this device was soft-banned from the boards (0160): its scores no longer go to the portal. */
+export function loadBoardBan(): boolean {
+  return parsed(BOARD_BAN_KEY) === true
+}
+
+export function saveBoardBan(): void {
+  write(BOARD_BAN_KEY, true)
 }
 
 /** Whether the duel's first-launch tutorial already played on this device. */

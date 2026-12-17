@@ -3382,6 +3382,15 @@ export function fetchMyPremium(): Promise<boolean> {
   }, false)
 }
 
+/** Whether this account is soft-banned from the boards (0160); false when the server is silent or older. */
+export function fetchBoardBan(): Promise<boolean> {
+  return guard(async () => {
+    if (!(await connect())) return false
+    const { data, error } = await supabase!.rpc('my_board_ban')
+    return !error && data === true
+  }, false)
+}
+
 /**
  * Whether the web page's merchant is configured and can take an order: the
  * Edge function holds the keys, so only it knows. Asked before the Premium

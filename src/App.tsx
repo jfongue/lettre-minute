@@ -81,6 +81,7 @@ import {
   type DuelInvitation,
   fetchProgress,
   pushProgress,
+  fetchBoardBan,
 } from './lib/cloud'
 import { progressOf, withProgress } from './domain/progress'
 import { reportAchievements, reportRun } from './lib/playGames'
@@ -182,7 +183,7 @@ import {
   type PendingSubmission,
   saveTutorialDone,
 } from './state/storage'
-import { loadFeatures, loadTuning, saveFeatureFlags, saveFeatureRoles, saveTuning } from './state/storage'
+import { loadFeatures, loadTuning, saveBoardBan, saveFeatureFlags, saveFeatureRoles, saveTuning } from './state/storage'
 import {
   loadActiveDuel,
   loadAvatarNudgeSeen,
@@ -827,8 +828,10 @@ setMenuPage(null)
         answer('account')
         // Unreachable keeps the cached account: the session is still on the device.
         if (found === 'unreachable') return
-        if (found) adopt(found)
-        else {
+        if (found) {
+          adopt(found)
+          fetchBoardBan().then((banned) => banned && saveBoardBan())
+        } else {
           // Batched with the cached account read just before, the null would
           // leave the account's own effect unrun and the cache in place.
           setAccount(null)
@@ -1167,7 +1170,7 @@ setStartedAt((at) => at ?? Date.now())
 }, [session.run?.mode, session.run?.armed])
 
 
-  usePlatformGameplay(session.phase, session.run?.score ?? null, session.profile.bestScore, tutorial === 'teaching')
+  usePlatformGameplay(session.phase, session.run?.score ?? null, session.run?.found.length ?? 0, session.profile.bestScore, tutorial === 'teaching')
 
   // The host's banner, on the run and the screens that close it — each host
   // keeps the places its portal allows: never for Premium, nor when the ads
