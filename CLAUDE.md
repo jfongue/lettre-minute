@@ -1038,7 +1038,7 @@ propre téléphone.
 - **La façade Cloudflare répond comme Supabase** (`worker/api/`, son README) :
   elle relaie tout et ne sert elle-même que des lectures qui ne dépendent pas
   de `auth.uid()` et le `duel_sync` d'une table, depuis un Durable Object tenu
-  par `duel_pulse` (0158). Une lecture ajoutée à son cache doit répondre pareil
+  par `duel_pulse` (0160). Une lecture ajoutée à son cache doit répondre pareil
   à tous ceux d'un rôle ; un champ ajouté à `duel_sync` qui bouge sans siège,
   statut, invitation ni coup doit entrer dans `duel_pulse`, sinon la façade le
   sert vieux de cinq secondes.

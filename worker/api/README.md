@@ -30,10 +30,10 @@ n'y entre jamais : `leaderboard_stat`, `challenge_preview`, `weekly_board`,
 toutes les 450 ms, et `duel_sync` recompte à chaque fois la population du
 classement et le rang de chaque place. L'objet de la table garde une relecture
 complète (toutes les 5 s, ou dès qu'un changement l'exige) et ne demande entre
-deux que `duel_pulse` (0158), qui ne lit que des clés primaires, au plus toutes
+deux que `duel_pulse` (0160), qui ne lit que des clés primaires, au plus toutes
 les 250 ms quel que soit le nombre de joueurs. Ce qu'un client reçoit reste ce
 que `duel_sync` lui aurait rendu : le docstring de `duelCache.ts` dit comment
-(sièges, invitations de l'hôte seul, horloge du serveur, présence). Sans 0158
+(sièges, invitations de l'hôte seul, horloge du serveur, présence). Sans 0160
 sur le serveur, l'objet partage seulement la relecture complète, 400 ms.
 
 **L'adresse du joueur** part vers Supabase dans `X-Forwarded-For` : sans elle,
@@ -55,7 +55,8 @@ Un serveur de dev du jeu peut passer par elle :
 
 ## Déployer (à faire par Jérémy, dans l'ordre)
 
-1. Appliquer 0158 (`supabase db push --linked --yes`) — sans elle la façade
+1. Appliquer 0160 (`supabase db push --linked --yes`, une fois la 0159 déjà
+   en base — branche `db-health` — dans `main`, sans quoi le CLI refuse) — sans elle la façade
    marche, mais n'allège le duel que de moitié environ.
 2. `npx wrangler login`, puis `npm run deploy` : le Worker prend
    `api.fongue.net` en *Custom Domain* (DNS et certificat créés par le

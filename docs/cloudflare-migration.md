@@ -1,6 +1,6 @@
 # Migration de Supabase vers Cloudflare — plan
 
-État au 2026-12-17 : la phase 1 est écrite (`worker/api/`, migration 0158),
+État au 2026-12-17 : la phase 1 est écrite (`worker/api/`, migration 0160),
 ni déployée ni appliquée. Ce document dit l'ordre et les décisions.
 
 ## Comment les clients y arrivent : `backend.json` est cassé
@@ -117,9 +117,9 @@ minimal dans la nouvelle base : `auth.users` (copie), `auth.uid()`,
 Fait dans `worker/api/` (son README dit le détail et le déploiement) : relais
 de tout vers Supabase, cache de bord des lectures de lancement, et un Durable
 Object par table de duel qui sert `duel_sync` depuis une copie tenue par
-`duel_pulse` (0158). Vérifié en local : 33 tests, l'app jouée à travers la
+`duel_pulse` (0160). Vérifié en local : 33 tests, l'app jouée à travers la
 façade (connexion anonyme, profil, classements, popularité), réponses en cache
-identiques octet pour octet à celles du projet. Reste : appliquer 0158,
+identiques octet pour octet à celles du projet. Reste : appliquer 0160,
 déployer, réparer `backend.json` (ci-dessus), puis basculer.
 
 Le plan initial :
