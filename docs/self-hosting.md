@@ -213,9 +213,18 @@ On corrige sur place plutôt.
   `echo 'command="sudo -n /usr/local/bin/lm-ops \"$SSH_ORIGINAL_COMMAND\"",restrict <clé publique>' >> /home/lm-watch/.ssh/authorized_keys`.
 - **La même chose en HTTPS** pour un agent qui garde une URL mais pas une
   clé : `server/lm-ops-publish.sh` (`/etc/cron.d/lm-ops-publish`, chaque
-  minute) écrit `status`, `traffic 15`, `db`, `cron` et `alerts` — jamais de
-  journal — dans `/opt/supabase/ops/<jeton>/status.txt`, que Caddy sert à
-  `https://db.fongue.net/ops/<jeton>/status.txt` sans liste de dossier. Le
-  jeton est dans `/etc/lm-ops-token`, hors du dossier servi ; pour couper
-  l'accès, en tirer un autre (`openssl rand -hex 24 > /etc/lm-ops-token`)
-  et effacer l'ancien dossier.
+  minute) écrit `summary`, `status`, `traffic 15`, `db`, `cron` et
+  `alerts` — jamais de journal — dans `/opt/supabase/ops/<jeton>/status.txt`,
+  que Caddy sert à `https://db.fongue.net/ops/<jeton>/status.txt` sans liste
+  de dossier. Le bloc `summary` ouvre le rapport, une clé par ligne, pour une
+  veille qui juge par règles : `generated_epoch` (un rapport de plus de cinq
+  minutes est périmé), `services_unhealthy` (`none`, un conteneur sans
+  contrôle de santé comptant pour sain tant qu'il tourne),
+  `http_auth_health` (401 attendu), `disk_used_pct` (alerte à 85),
+  `cron_last_run_failed` (dernière exécution de chaque tâche active), et la
+  dernière sauvegarde. Le jeton est dans `/etc/lm-ops-token`, hors du
+  dossier servi ; `lm-ops-publish --rotate` en tire un autre, et l'ancienne
+  URL répond 404 dès ce passage (seul le dossier du jeton courant reste).
+  Le 18 décembre, le jeton a été changé pour la veille horaire, rangée dans
+  son coffre ; la nouvelle URL se lit sur le serveur, jamais dans un journal :
+  `ssh -i ~/.ssh/lettre-minute root@89.234.181.125 'echo https://db.fongue.net/ops/$(cat /etc/lm-ops-token)/status.txt'`.

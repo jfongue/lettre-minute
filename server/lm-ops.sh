@@ -8,7 +8,7 @@
 #   ssh -i <key> lm-watch@89.234.181.125 status
 #   ssh … logs auth 30        (service, minutes: 1 to 1440)
 #   ssh … traffic 15          (minutes)
-#   ssh … backup | cron | db | alerts | help
+#   ssh … summary | backup | cron | db | alerts | help
 set -euf
 cd /opt/supabase
 
@@ -85,6 +85,24 @@ for path, v in sorted(slow.items(), key=lambda kv: -statistics.median(kv[1]))[:1
   backup)
     tail -n 20 /var/log/lm-backup.log 2>/dev/null || echo "no backup log yet"
     ls -l /var/backups/supabase 2>/dev/null | tail -n 8 || true
+    ;;
+  summary)
+    # One key=value per line, for a watcher that alerts on rules, not prose.
+    # A container without a healthcheck (Caddy) counts as healthy while Up.
+    unhealthy=$(docker ps -a --format '{{.Names}} {{.Status}}' | awk '
+      $2 == "Up" && $0 !~ /\((unhealthy|health: starting)\)/ { next } { print $1 }' | sort | paste -sd, -)
+    failed=$(psql_ro "select string_agg(j.jobname, ',' order by j.jobname) from cron.job j
+             join lateral (select status from cron.job_run_details r where r.jobid = j.jobid
+                           order by start_time desc limit 1) d on true
+             where j.active and d.status = 'failed'" 2>/dev/null | grep -v '^SET$' | tr -d ' ' || true)
+    echo "generated_at_utc=$(date -u +%FT%TZ)"
+    echo "generated_epoch=$(date +%s)"
+    echo "services_total=$(docker ps -a -q | wc -l)"
+    echo "services_unhealthy=${unhealthy:-none}"
+    echo "http_auth_health=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 https://db.fongue.net/auth/v1/health)  # 401 expected"
+    echo "disk_used_pct=$(df --output=pcent / | tail -n 1 | tr -dc '0-9')"
+    echo "cron_last_run_failed=${failed:-none}"
+    echo "backup_last=$(tail -n 1 /var/log/lm-backup.log 2>/dev/null || echo none)"
     ;;
   cron)
     psql_ro "select j.jobname, j.active, d.status, d.start_time, left(coalesce(d.return_message, ''), 80)
