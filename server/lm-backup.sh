@@ -1,8 +1,10 @@
 #!/bin/sh
 # Nightly backup of the Lettre Minute database (self-hosted Supabase).
 # Writes /var/backups/supabase/<date>/{globals.sql,postgres.dump}, keeps
-# seven nights on the disk, and copies each night to R2 when rclone has an
-# "r2" remote (rclone config); without one, the copy is skipped, not failed.
+# seven nights on the disk, and copies each night to R2, encrypted, when
+# rclone has an "r2" remote (rclone config); without one, the copy is skipped,
+# not failed. The copy is encrypted with the passphrase in $PASS_FILE, which
+# must also live outside the server: without it R2 holds nothing readable.
 set -eu
 
 DIR=/var/backups/supabase
@@ -10,6 +12,7 @@ DAY=$(date +%F)
 OUT="$DIR/$DAY"
 KEEP_DAYS=7
 R2_PATH="r2:lettre-minute-backups"
+PASS_FILE=/root/.lm-backup-passphrase
 
 cd /opt/supabase
 mkdir -p "$OUT"
@@ -27,9 +30,23 @@ chmod 600 "$OUT"/*
 
 find "$DIR" -mindepth 1 -maxdepth 1 -type d -mtime +"$KEEP_DAYS" -exec rm -rf {} +
 
-if rclone listremotes 2>/dev/null | grep -qx 'r2:'; then
-  rclone copy "$OUT" "$R2_PATH/$DAY" --s3-no-check-bucket
-  echo "backup $DAY: $(du -sh "$OUT" | cut -f1), copied to R2"
-else
+if ! rclone listremotes 2>/dev/null | grep -qx 'r2:'; then
   echo "backup $DAY: $(du -sh "$OUT" | cut -f1), R2 not configured"
+elif [ ! -s "$PASS_FILE" ]; then
+  # The watchdog alerts on a night without "copied to R2".
+  echo "backup $DAY: $(du -sh "$OUT" | cut -f1), R2 skipped: no $PASS_FILE"
+else
+  # Players' e-mails are in the dump: R2 only ever sees ciphertext.
+  # Restore: gpg --batch --pinentry-mode loopback --passphrase-file <file> -d postgres.dump.gpg > postgres.dump
+  SEND="$DIR/.outgoing"
+  rm -rf "$SEND"
+  mkdir -p "$SEND"
+  for f in globals.sql postgres.dump; do
+    gpg --batch --yes --quiet --pinentry-mode loopback --passphrase-file "$PASS_FILE" \
+      --symmetric --cipher-algo AES256 --compress-algo none \
+      -o "$SEND/$f.gpg" "$OUT/$f"
+  done
+  rclone copy "$SEND" "$R2_PATH/$DAY" --s3-no-check-bucket
+  rm -rf "$SEND"
+  echo "backup $DAY: $(du -sh "$OUT" | cut -f1), copied to R2 (encrypted)"
 fi

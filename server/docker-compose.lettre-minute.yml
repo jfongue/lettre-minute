@@ -18,6 +18,17 @@ services:
       GOTRUE_MAILER_TEMPLATES_RECOVERY: http://caddy:8088/recovery.html
       GOTRUE_MAILER_SUBJECTS_RECOVERY: "Ton code Lettre Minute : {{ .Token }}"
 
+  db:
+    # Docker's 64 MB /dev/shm is too small for parallel queries once work_mem
+    # is raised (ALTER SYSTEM, docs/self-hosting.md « Réglages Postgres »).
+    shm_size: 1gb
+
   caddy:
     volumes:
       - ./mail:/srv/mail:ro
+      # lm-ops snapshots behind a secret path, for a monitoring agent that can
+      # keep a URL but not an SSH key (docs/self-hosting.md, « Surveillance »).
+      - ./ops:/srv/ops:ro
+    # Caddy's metrics for Alloy, never on a public address.
+    ports:
+      - "127.0.0.1:9180:9180"

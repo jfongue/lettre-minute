@@ -2,7 +2,27 @@
 
 Plan de bascule du jeu, de Supabase hébergé (`zyasesfwzcglvijglffq.supabase.co`)
 vers Supabase auto-hébergé sur un VPS à nous. Rédigé le 18 décembre 2026,
-une fois le serveur monté et la copie répétée ; rien n'a encore basculé.
+une fois le serveur monté et la copie répétée.
+
+**Basculé le 18 décembre 2026 vers 13 h 50** (phase 2, de jour) : neuf
+tâches pg_cron éteintes sur le projet hébergé, copie avec comptes égaux
+(comptes, coups de duel, migrations ; neuf parties de moins, écrites
+pendant la copie), secrets des fonctions en place, sauvegarde manuelle
+envoyée à R2. Ce qui fuit encore vers le projet hébergé : le **premier
+lancement** d'un nouveau joueur sur un build qui porte l'ancienne adresse
+(CrazyGames, Playgama, Y8, une installation Android neuve), et toute app
+Android antérieure à la 1.9.0. Le premier se ferme en reconstruisant chaque
+version avec `VITE_SUPABASE_URL=https://db.fongue.net` (phase 1, étape 5).
+
+Deux trous de la copie, trouvés et bouchés une heure après : les trois
+déclencheurs du jeu sur `auth.users` (le dump saute le schéma `auth` ; deux
+comptes CrazyGames nés sans profil ont été reliés à la main, et
+`after-restore.sql` les recrée désormais), et les droits d'exécution : les
+privilèges par défaut du serveur avaient ouvert les 289 fonctions de
+`public` à `anon` et `authenticated` (24 et 153 sur le projet hébergé), et
+quatre tables de plus. Les droits ont été recopiés un à un du projet
+hébergé (`has_function_privilege`). Une copie refaite un jour doit refaire
+cette comparaison, fonctions et tables, avant d'ouvrir le serveur.
 
 ## Ce qui existe déjà
 
@@ -11,7 +31,9 @@ une fois le serveur monté et la copie répétée ; rien n'a encore basculé.
   `root@89.234.181.125`, clé `~/.ssh/lettre-minute` du Mac seulement.
 - **Durci** : SSH par clé seule ; pare-feu ufw ouvert à 22 (limité : plus de
   six connexions en trente secondes refusent la suivante), 80 et 443 ;
-  fail2ban ; correctifs de sécurité automatiques ; swap de 4 Go ; heure de
+  fail2ban ; correctifs de sécurité automatiques, avec redémarrage à 5 h 30
+  quand l'un d'eux l'exige (`/etc/apt/apt.conf.d/52lettre-minute-reboot`,
+  après la sauvegarde, environ 75 s de coupure) ; swap de 4 Go ; heure de
   Paris.
 - **Supabase** : le Docker officiel (self-hosted v0.8.6, Postgres 17.6 comme
   le projet hébergé) dans `/opt/supabase`. Secrets dans `/opt/supabase/.env`,
@@ -28,7 +50,19 @@ une fois le serveur monté et la copie répétée ; rien n'a encore basculé.
   chaque nuit à 4 h 30, sept nuits sur le disque, trente dans le compartiment
   R2 `lettre-minute-backups` (règle d'expiration). La clé R2 n'écrit que dans
   ce compartiment et seulement depuis les adresses IPv4 et IPv6 du serveur.
-  Une restauration a rendu les mêmes comptes que la base.
+  Une restauration a rendu les mêmes comptes que la base. Depuis le
+  18 décembre, R2 ne reçoit que des `.gpg` (AES-256, phrase de passe dans
+  `/root/.lm-backup-passphrase`, **à garder aussi hors du serveur**, sans
+  quoi R2 ne rend rien de lisible) ; les copies sur le disque restent en
+  clair, root seul. Déchiffrer :
+  `gpg --batch --pinentry-mode loopback --passphrase-file <fichier> -d postgres.dump.gpg > postgres.dump`.
+- **Réglages Postgres** (`ALTER SYSTEM`, donc dans
+  `postgresql.auto.conf` du volume, qui survit à `update.sh`) : pour 8 Go et
+  du NVMe, `shared_buffers` 2 Go, `effective_cache_size` 5 Go, `work_mem`
+  16 Mo, `maintenance_work_mem` 256 Mo, `random_page_cost` 1,1,
+  `effective_io_concurrency` 200 ; `/dev/shm` du conteneur porté à 1 Go
+  (`server/docker-compose.lettre-minute.yml`) pour les requêtes parallèles.
+  `shared_buffers` ne change qu'au redémarrage de la base.
 - **La copie** : `server/copy-from-hosted.sh` vide la base du serveur et y
   recopie le projet hébergé (rôles, schéma, données, historique des
   migrations), puis rejoue `server/after-restore.sql` : la politique Realtime
@@ -156,3 +190,32 @@ On corrige sur place plutôt.
   `supabase/README.md`, `CLAUDE.local.md` et la façade `worker/api` (dont la
   cible devient `db.fongue.net`, ou qui se retire) suivent.
 - La sauvegarde de la nuit suivante se vérifie dans R2.
+
+## Surveillance
+
+- **Chien de garde** (`server/lm-watchdog.sh`, `/usr/local/bin/lm-watchdog`,
+  `/etc/cron.d/lm-watchdog`, chaque minute) : redémarre un conteneur resté
+  « unhealthy » trois minutes (Docker ne relance que ceux qui s'arrêtent),
+  vérifie que `https://db.fongue.net` sert des données avec la clé anon, le
+  disque (85 %), la sauvegarde de la nuit (partie vers R2) et les échecs de
+  pg_cron. Il écrit dans `/var/log/lm-watchdog.log` et envoie un mail par
+  Brevo à fongue.jeremy@gmail.com quand un problème apparaît, toutes les six
+  heures tant qu'il dure, puis quand il disparaît (`lm-watchdog --test`
+  envoie un essai). Il meurt avec le serveur : une sonde extérieure doit
+  surveiller le serveur lui-même.
+- **Accès en lecture pour un agent** (`server/lm-ops.sh`,
+  `/usr/local/bin/lm-ops`) : le compte `lm-watch`, sans mot de passe, dont
+  chaque clé est forcée sur `sudo -n /usr/local/bin/lm-ops "$SSH_ORIGINAL_COMMAND"`
+  (`/etc/sudoers.d/lm-watch`). Pas de shell, pas d'écriture, pas de secret ;
+  e-mails et jetons masqués dans les journaux. Commandes : `status`,
+  `logs <service> [minutes]`, `traffic [minutes]`, `backup`, `cron`, `db`,
+  `alerts`. Ajouter une clé :
+  `echo 'command="sudo -n /usr/local/bin/lm-ops \"$SSH_ORIGINAL_COMMAND\"",restrict <clé publique>' >> /home/lm-watch/.ssh/authorized_keys`.
+- **La même chose en HTTPS** pour un agent qui garde une URL mais pas une
+  clé : `server/lm-ops-publish.sh` (`/etc/cron.d/lm-ops-publish`, chaque
+  minute) écrit `status`, `traffic 15`, `db`, `cron` et `alerts` — jamais de
+  journal — dans `/opt/supabase/ops/<jeton>/status.txt`, que Caddy sert à
+  `https://db.fongue.net/ops/<jeton>/status.txt` sans liste de dossier. Le
+  jeton est dans `/etc/lm-ops-token`, hors du dossier servi ; pour couper
+  l'accès, en tirer un autre (`openssl rand -hex 24 > /etc/lm-ops-token`)
+  et effacer l'ancien dossier.
