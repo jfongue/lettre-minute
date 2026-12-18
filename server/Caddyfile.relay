@@ -4,6 +4,16 @@
     # address through backend.json before any data moves. Supabase reads the
     # player's address from X-Forwarded-For (checked on 2026-12-18), so its
     # per-IP limits on sign-ups still see each player, not this server.
+    # Counts the apps that already follow backend.json (docs/self-hosting.md):
+    # docker exec supabase-caddy sh -c 'wc -l /data/access.log'
+    log {
+        output file /data/access.log {
+            roll_size 20MiB
+            roll_keep 3
+        }
+        format json
+    }
+
     @supabase_api path /auth/v1/* /rest/v1/* /realtime/v1/* /storage/v1/* /functions/v1/*
 
     handle @supabase_api {
