@@ -80,43 +80,43 @@ c'est leur mise à jour qui les ramène.
 
 ### À réunir avant le jour J
 
-- **Le secret JWT** du projet hébergé (tableau de bord Supabase, Project
-  Settings, JWT Keys, *Legacy JWT secret*), la clé anon et la clé
-  service_role. Les mettre dans `/opt/supabase/.env` (`JWT_SECRET`,
-  `ANON_KEY`, `SERVICE_ROLE_KEY`), puis régénérer les clés asymétriques
-  (`sh /opt/supabase-src/docker/utils/add-new-auth-keys.sh --update-env >/dev/null`).
-  La clé anon des apps reste ainsi valable sans rien changer.
-- **Les jetons en cours** : le projet hébergé signe aujourd'hui ses jetons
-  de session en ES256 (`/auth/v1/.well-known/jwks.json`), d'une clé privée
-  qu'on ne peut pas exporter. Ajouter sa clé **publique** à `JWT_JWKS` du
-  serveur, sinon chaque joueur connecté reçoit des 401 jusqu'à l'expiration
-  de son jeton (une heure) au lieu de passer sans le voir. Les jetons de
-  rafraîchissement, eux, sont des lignes de `auth.refresh_tokens` : la copie
-  les emporte.
-- **L'authentification** (`/opt/supabase/.env`, service `auth`) :
-  - Google, connexion par jeton d'identité (`signInWithIdToken`) :
-    `GOTRUE_EXTERNAL_GOOGLE_ENABLED=true` et les identifiants client du projet
-    Google Cloud « LettreMinute », à relever dans le tableau de bord Supabase
-    (Authentication, Providers, Google) ;
-  - e-mail et mot de passe, confirmation automatique comme aujourd'hui
-    (`mailer_autoconfirm`), comptes anonymes (déjà ouverts) ;
-  - l'e-mail de réinitialisation du mot de passe (`resetPasswordForEmail`,
-    code à six chiffres lu par `verifyOtp`) : il part par Brevo depuis
-    `noreply@minute.fongue.net` (domaine authentifié, DKIM et DMARC dans
-    Cloudflare) — `SMTP_HOST=smtp-relay.brevo.com`, `SMTP_PORT=587`,
-    `SMTP_USER=c955cc001@smtp-brevo.com`, `SMTP_PASS` la clé SMTP
-    « Supabase Lettre Minute » (Brevo, SMTP et API), `SMTP_ADMIN_EMAIL`
-    l'expéditeur, `SMTP_SENDER_NAME=Lettre Minute`, et le modèle
-    « Reset password » du tableau de bord, qui affiche `{{ .Token }}` et
-    jamais de lien (`MAILER_TEMPLATES_RECOVERY`, ou le même HTML servi par
-    Caddy). Le blocage des IP de Brevo reste coupé pour les clés SMTP tant
-    que Supabase hébergé envoie ; une fois sur le serveur, il peut se
-    rallumer en n'autorisant que 89.234.181.125 et son IPv6. Sans SMTP, la
-    réinitialisation ne part plus.
-- **Les secrets des fonctions** dans `/opt/supabase/functions.env` :
-  `FCM_SERVICE_ACCOUNT`, `GMAIL_USER`, `GMAIL_APP_PASSWORD`,
-  `PREMIUM_REDIRECT_URL` — ceux que `supabase secrets list` montre sur le
-  projet hébergé, moins Lemon Squeezy, qui ne sert plus. `RESEND_API_KEY` et
+Fait le 18 décembre 2026, sur la copie de répétition, sans rien couper ;
+les valeurs sont dans `/root/cutover/` (lisible par root seul).
+
+- **Les clés** : `JWT_SECRET`, `ANON_KEY` et `SERVICE_ROLE_KEY` de
+  `/opt/supabase/.env` sont celles du projet hébergé (le secret JWT signe
+  bien ses deux clés), la clé anon des apps reste donc valable. `JWT_KEYS`
+  garde la clé ES256 du serveur, qui signe les sessions nouvelles, avec le
+  secret en HS256 ; `JWT_JWKS` y ajoute la clé **publique** ES256 du projet
+  hébergé (`/auth/v1/.well-known/jwks.json`, kid `d7cc5707…`), dont on ne
+  peut pas exporter la privée : un joueur connecté passe la bascule sans
+  401. Vérifié : clés anon et service acceptées, jeton d'une session
+  hébergée accepté par PostgREST, jeton falsifié refusé. Les jetons de
+  rafraîchissement sont des lignes de `auth.refresh_tokens` : la copie les
+  emporte.
+- **L'authentification** : `server/docker-compose.lettre-minute.yml` ouvre
+  Google (connexion par jeton d'identité, `GOOGLE_CLIENT_ID` et
+  `GOOGLE_SECRET` dans `.env`, ceux du tableau de bord Supabase,
+  Authentication, Providers, Google) et sert le mail de réinitialisation
+  (`server/mail/recovery.html`, le code à six chiffres, jamais de lien), que
+  GoTrue lit sur un port de Caddy fermé à Internet (`http://caddy:8088`,
+  dans `server/Caddyfile` et `server/Caddyfile.relay`). `.env` porte
+  `SITE_URL=https://jfongue.github.io/lettre-minute/`, la confirmation
+  automatique (`ENABLE_EMAIL_AUTOCONFIRM=true`, comme aujourd'hui) et
+  l'envoi par Brevo depuis `noreply@minute.fongue.net` (domaine authentifié,
+  DKIM et DMARC dans Cloudflare) : `SMTP_HOST=smtp-relay.brevo.com`,
+  `SMTP_PORT=587`, `SMTP_USER=c955cc001@smtp-brevo.com`, `SMTP_PASS` une
+  clé SMTP Brevo à elle (« Serveur Lettre Minute »). Le blocage des IP de
+  Brevo reste coupé pour les clés SMTP tant que Supabase hébergé envoie ;
+  une fois sur le serveur, il peut se rallumer en n'autorisant que
+  89.234.181.125 et son IPv6. Sans SMTP, la réinitialisation ne part plus.
+- **Les secrets des fonctions** attendent dans `/root/cutover/functions.env`,
+  **pas** dans `/opt/supabase/functions.env`, qui reste vide jusqu'au jour J :
+  la copie de répétition enverrait sinon de vrais pushs et de vrais mails
+  d'invitation à partir de données périmées. `FCM_SERVICE_ACCOUNT` (compte
+  de service Firebase), `GMAIL_USER` et `GMAIL_APP_PASSWORD` — ceux que
+  `supabase secrets list` montre sur le projet hébergé, moins Lemon Squeezy
+  et `PREMIUM_REDIRECT_URL`, qui ne servaient qu'à lui. `RESEND_API_KEY` et
   `PLAY_SERVICE_ACCOUNT` n'y sont pas aujourd'hui non plus.
 - **Une dernière répétition** la veille, avec tout cela en place :
   `sh server/copy-from-hosted.sh`, puis une connexion à un compte existant
@@ -131,7 +131,9 @@ c'est leur mise à jour qui les ramène.
    `docker compose restart caddy`. Le jeu retombe sur ce qu'il garde sur
    l'appareil ; une partie non envoyée repart au lancement suivant.
 3. `sh server/copy-from-hosted.sh --cutover` (quatre minutes) : comparer les
-   comptes qu'il affiche, qui doivent maintenant être égaux.
+   comptes qu'il affiche, qui doivent maintenant être égaux. Puis
+   `cp /root/cutover/functions.env /opt/supabase/functions.env` et
+   `sh run.sh recreate functions`.
 4. Remettre `server/Caddyfile` (le serveur lui-même), `docker compose restart caddy`.
 5. Vérifier : une partie, un classement, une connexion Google, un duel entre
    deux sessions, une notification de défi, `lm-backup` lancé à la main.

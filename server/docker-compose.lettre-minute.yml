@@ -4,3 +4,20 @@ services:
   functions:
     env_file:
       - ./functions.env
+
+  auth:
+    environment:
+      # Android signs in with signInWithIdToken: only the client id (the
+      # token's audience) and its secret matter, no redirect is followed.
+      GOTRUE_EXTERNAL_GOOGLE_ENABLED: "true"
+      GOTRUE_EXTERNAL_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
+      GOTRUE_EXTERNAL_GOOGLE_SECRET: ${GOOGLE_SECRET}
+      GOTRUE_EXTERNAL_GOOGLE_REDIRECT_URI: ${API_EXTERNAL_URL}/callback
+      # The app asks for the six-digit code, never follows a link: GoTrue
+      # fetches this template over HTTP, from Caddy's internal-only port.
+      GOTRUE_MAILER_TEMPLATES_RECOVERY: http://caddy:8088/recovery.html
+      GOTRUE_MAILER_SUBJECTS_RECOVERY: "Ton code Lettre Minute : {{ .Token }}"
+
+  caddy:
+    volumes:
+      - ./mail:/srv/mail:ro
