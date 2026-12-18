@@ -14,6 +14,20 @@ create policy duel_channels_listen on realtime.messages for select to authentica
     )
   );
 
+-- The dump skips the auth schema, and with it the game's triggers on
+-- auth.users: without them a new account gets no profile (its runs and
+-- saves fail on their foreign key) and an invited address no friend. Missed
+-- by the cutover of 18 December 2026, put back by hand that afternoon.
+drop trigger if exists duel_seats_left_on_delete on auth.users;
+create trigger duel_seats_left_on_delete before delete on auth.users
+  for each row execute function public.duel_seats_left_on_delete();
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created after insert on auth.users
+  for each row execute function public.handle_new_user();
+drop trigger if exists on_auth_user_invited on auth.users;
+create trigger on_auth_user_invited after insert or update of email on auth.users
+  for each row execute function public.befriend_invited();
+
 -- The vault names the hosted project's Edge functions: point it at this
 -- server's own, or a rehearsal copy would wake the live ones.
 select vault.update_secret(id, 'http://api-gw:8000/functions/v1/' ||

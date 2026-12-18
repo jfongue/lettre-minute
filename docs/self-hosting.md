@@ -14,6 +14,16 @@ lancement** d'un nouveau joueur sur un build qui porte l'ancienne adresse
 Android antérieure à la 1.9.0. Le premier se ferme en reconstruisant chaque
 version avec `VITE_SUPABASE_URL=https://db.fongue.net` (phase 1, étape 5).
 
+Deux trous de la copie, trouvés et bouchés une heure après : les trois
+déclencheurs du jeu sur `auth.users` (le dump saute le schéma `auth` ; deux
+comptes CrazyGames nés sans profil ont été reliés à la main, et
+`after-restore.sql` les recrée désormais), et les droits d'exécution : les
+privilèges par défaut du serveur avaient ouvert les 289 fonctions de
+`public` à `anon` et `authenticated` (24 et 153 sur le projet hébergé), et
+quatre tables de plus. Les droits ont été recopiés un à un du projet
+hébergé (`has_function_privilege`). Une copie refaite un jour doit refaire
+cette comparaison, fonctions et tables, avant d'ouvrir le serveur.
+
 ## Ce qui existe déjà
 
 - **Le serveur** : PulseHeberg CLASSIC-8 (8 vCPU, 8 Go, 120 Go NVMe,
@@ -166,3 +176,24 @@ On corrige sur place plutôt.
   `supabase/README.md`, `CLAUDE.local.md` et la façade `worker/api` (dont la
   cible devient `db.fongue.net`, ou qui se retire) suivent.
 - La sauvegarde de la nuit suivante se vérifie dans R2.
+
+## Surveillance
+
+- **Chien de garde** (`server/lm-watchdog.sh`, `/usr/local/bin/lm-watchdog`,
+  `/etc/cron.d/lm-watchdog`, chaque minute) : redémarre un conteneur resté
+  « unhealthy » trois minutes (Docker ne relance que ceux qui s'arrêtent),
+  vérifie que `https://db.fongue.net` sert des données avec la clé anon, le
+  disque (85 %), la sauvegarde de la nuit (partie vers R2) et les échecs de
+  pg_cron. Il écrit dans `/var/log/lm-watchdog.log` et envoie un mail par
+  Brevo à fongue.jeremy@gmail.com quand un problème apparaît, toutes les six
+  heures tant qu'il dure, puis quand il disparaît (`lm-watchdog --test`
+  envoie un essai). Il meurt avec le serveur : une sonde extérieure doit
+  surveiller le serveur lui-même.
+- **Accès en lecture pour un agent** (`server/lm-ops.sh`,
+  `/usr/local/bin/lm-ops`) : le compte `lm-watch`, sans mot de passe, dont
+  chaque clé est forcée sur `sudo -n /usr/local/bin/lm-ops "$SSH_ORIGINAL_COMMAND"`
+  (`/etc/sudoers.d/lm-watch`). Pas de shell, pas d'écriture, pas de secret ;
+  e-mails et jetons masqués dans les journaux. Commandes : `status`,
+  `logs <service> [minutes]`, `traffic [minutes]`, `backup`, `cron`, `db`,
+  `alerts`. Ajouter une clé :
+  `echo 'command="sudo -n /usr/local/bin/lm-ops \"$SSH_ORIGINAL_COMMAND\"",restrict <clé publique>' >> /home/lm-watch/.ssh/authorized_keys`.
