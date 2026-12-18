@@ -101,15 +101,22 @@ c'est leur mise à jour qui les ramène.
   - e-mail et mot de passe, confirmation automatique comme aujourd'hui
     (`mailer_autoconfirm`), comptes anonymes (déjà ouverts) ;
   - l'e-mail de réinitialisation du mot de passe (`resetPasswordForEmail`,
-    code à six chiffres lu par `verifyOtp`) : relever dans le tableau de bord
-    le SMTP et le modèle « Reset password » utilisés aujourd'hui, et les
-    reporter (`SMTP_*`, modèle avec `{{ .Token }}`). Sans SMTP, la
+    code à six chiffres lu par `verifyOtp`) : il part par Brevo depuis
+    `noreply@minute.fongue.net` (domaine authentifié, DKIM et DMARC dans
+    Cloudflare) — `SMTP_HOST=smtp-relay.brevo.com`, `SMTP_PORT=587`,
+    `SMTP_USER=c955cc001@smtp-brevo.com`, `SMTP_PASS` la clé SMTP
+    « Supabase Lettre Minute » (Brevo, SMTP et API), `SMTP_ADMIN_EMAIL`
+    l'expéditeur, `SMTP_SENDER_NAME=Lettre Minute`, et le modèle
+    « Reset password » du tableau de bord, qui affiche `{{ .Token }}` et
+    jamais de lien (`MAILER_TEMPLATES_RECOVERY`, ou le même HTML servi par
+    Caddy). Le blocage des IP de Brevo reste coupé pour les clés SMTP tant
+    que Supabase hébergé envoie ; une fois sur le serveur, il peut se
+    rallumer en n'autorisant que 89.234.181.125 et son IPv6. Sans SMTP, la
     réinitialisation ne part plus.
 - **Les secrets des fonctions** dans `/opt/supabase/functions.env` :
   `FCM_SERVICE_ACCOUNT`, `GMAIL_USER`, `GMAIL_APP_PASSWORD`,
-  `LEMONSQUEEZY_API_KEY`, `LEMONSQUEEZY_STORE_ID`, `LEMONSQUEEZY_VARIANT_ID`,
-  `LEMONSQUEEZY_WEBHOOK_SECRET`, `PREMIUM_REDIRECT_URL` — ceux que
-  `supabase secrets list` montre sur le projet hébergé. `RESEND_API_KEY` et
+  `PREMIUM_REDIRECT_URL` — ceux que `supabase secrets list` montre sur le
+  projet hébergé, moins Lemon Squeezy, qui ne sert plus. `RESEND_API_KEY` et
   `PLAY_SERVICE_ACCOUNT` n'y sont pas aujourd'hui non plus.
 - **Une dernière répétition** la veille, avec tout cela en place :
   `sh server/copy-from-hosted.sh`, puis une connexion à un compte existant
@@ -128,8 +135,6 @@ c'est leur mise à jour qui les ramène.
 4. Remettre `server/Caddyfile` (le serveur lui-même), `docker compose restart caddy`.
 5. Vérifier : une partie, un classement, une connexion Google, un duel entre
    deux sessions, une notification de défi, `lm-backup` lancé à la main.
-6. Changer l'adresse du webhook Lemon Squeezy pour
-   `https://db.fongue.net/functions/v1/premium-webhook`.
 
 ### Retour arrière
 
