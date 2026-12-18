@@ -31,7 +31,9 @@ cette comparaison, fonctions et tables, avant d'ouvrir le serveur.
   `root@89.234.181.125`, clé `~/.ssh/lettre-minute` du Mac seulement.
 - **Durci** : SSH par clé seule ; pare-feu ufw ouvert à 22 (limité : plus de
   six connexions en trente secondes refusent la suivante), 80 et 443 ;
-  fail2ban ; correctifs de sécurité automatiques ; swap de 4 Go ; heure de
+  fail2ban ; correctifs de sécurité automatiques, avec redémarrage à 5 h 30
+  quand l'un d'eux l'exige (`/etc/apt/apt.conf.d/52lettre-minute-reboot`,
+  après la sauvegarde, environ 75 s de coupure) ; swap de 4 Go ; heure de
   Paris.
 - **Supabase** : le Docker officiel (self-hosted v0.8.6, Postgres 17.6 comme
   le projet hébergé) dans `/opt/supabase`. Secrets dans `/opt/supabase/.env`,
@@ -48,7 +50,19 @@ cette comparaison, fonctions et tables, avant d'ouvrir le serveur.
   chaque nuit à 4 h 30, sept nuits sur le disque, trente dans le compartiment
   R2 `lettre-minute-backups` (règle d'expiration). La clé R2 n'écrit que dans
   ce compartiment et seulement depuis les adresses IPv4 et IPv6 du serveur.
-  Une restauration a rendu les mêmes comptes que la base.
+  Une restauration a rendu les mêmes comptes que la base. Depuis le
+  18 décembre, R2 ne reçoit que des `.gpg` (AES-256, phrase de passe dans
+  `/root/.lm-backup-passphrase`, **à garder aussi hors du serveur**, sans
+  quoi R2 ne rend rien de lisible) ; les copies sur le disque restent en
+  clair, root seul. Déchiffrer :
+  `gpg --batch --pinentry-mode loopback --passphrase-file <fichier> -d postgres.dump.gpg > postgres.dump`.
+- **Réglages Postgres** (`ALTER SYSTEM`, donc dans
+  `postgresql.auto.conf` du volume, qui survit à `update.sh`) : pour 8 Go et
+  du NVMe, `shared_buffers` 2 Go, `effective_cache_size` 5 Go, `work_mem`
+  16 Mo, `maintenance_work_mem` 256 Mo, `random_page_cost` 1,1,
+  `effective_io_concurrency` 200 ; `/dev/shm` du conteneur porté à 1 Go
+  (`server/docker-compose.lettre-minute.yml`) pour les requêtes parallèles.
+  `shared_buffers` ne change qu'au redémarrage de la base.
 - **La copie** : `server/copy-from-hosted.sh` vide la base du serveur et y
   recopie le projet hébergé (rôles, schéma, données, historique des
   migrations), puis rejoue `server/after-restore.sql` : la politique Realtime
