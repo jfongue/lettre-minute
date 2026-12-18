@@ -1,0 +1,21 @@
+{$PROXY_DOMAIN} {
+    # Phase 1 of the move (docs/self-hosting.md): db.fongue.net relays the
+    # game to the hosted Supabase project, so that the apps can learn the new
+    # address through backend.json before any data moves. Supabase reads the
+    # player's address from X-Forwarded-For (checked on 2026-12-18), so its
+    # per-IP limits on sign-ups still see each player, not this server.
+    @supabase_api path /auth/v1/* /rest/v1/* /realtime/v1/* /storage/v1/* /functions/v1/*
+
+    handle @supabase_api {
+        reverse_proxy https://zyasesfwzcglvijglffq.supabase.co {
+            header_up Host zyasesfwzcglvijglffq.supabase.co
+            header_up X-Forwarded-For {remote_host}
+        }
+    }
+
+    handle {
+        respond 404
+    }
+
+    header -server
+}

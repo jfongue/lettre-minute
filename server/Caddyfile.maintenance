@@ -1,0 +1,10 @@
+{$PROXY_DOMAIN} {
+    # The few minutes of the cutover (docs/self-hosting.md, phase 2): every
+    # call fails fast, so the game falls back on what it keeps on the device
+    # (a run unsent is sent again at the next launch) instead of writing to a
+    # database that is being copied.
+    header Retry-After 300
+    respond 503
+
+    header -server
+}

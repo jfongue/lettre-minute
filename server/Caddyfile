@@ -1,0 +1,15 @@
+{$PROXY_DOMAIN} {
+    # Only what the game calls goes through. Studio stays off the internet:
+    # reach it with an SSH tunnel to the studio container instead.
+    @supabase_api path /auth/v1/* /rest/v1/* /realtime/v1/* /storage/v1/* /functions/v1/*
+
+    handle @supabase_api {
+        reverse_proxy api-gw:8000
+    }
+
+    handle {
+        respond 404
+    }
+
+    header -server
+}

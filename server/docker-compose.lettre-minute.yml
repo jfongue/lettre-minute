@@ -1,0 +1,6 @@
+# Lettre Minute additions, kept out of the upstream files so update.sh
+# can still merge them.
+services:
+  functions:
+    env_file:
+      - ./functions.env
