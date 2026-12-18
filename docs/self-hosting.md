@@ -197,3 +197,11 @@ On corrige sur place plutôt.
   `logs <service> [minutes]`, `traffic [minutes]`, `backup`, `cron`, `db`,
   `alerts`. Ajouter une clé :
   `echo 'command="sudo -n /usr/local/bin/lm-ops \"$SSH_ORIGINAL_COMMAND\"",restrict <clé publique>' >> /home/lm-watch/.ssh/authorized_keys`.
+- **La même chose en HTTPS** pour un agent qui garde une URL mais pas une
+  clé : `server/lm-ops-publish.sh` (`/etc/cron.d/lm-ops-publish`, chaque
+  minute) écrit `status`, `traffic 15`, `db`, `cron` et `alerts` — jamais de
+  journal — dans `/opt/supabase/ops/<jeton>/status.txt`, que Caddy sert à
+  `https://db.fongue.net/ops/<jeton>/status.txt` sans liste de dossier. Le
+  jeton est dans `/etc/lm-ops-token`, hors du dossier servi ; pour couper
+  l'accès, en tirer un autre (`openssl rand -hex 24 > /etc/lm-ops-token`)
+  et effacer l'ancien dossier.

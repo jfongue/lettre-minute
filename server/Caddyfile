@@ -16,6 +16,14 @@
         reverse_proxy api-gw:8000
     }
 
+    # Read-only lm-ops snapshots; the folder under /srv/ops is a random
+    # token, and there is no listing.
+    handle_path /ops/* {
+        root * /srv/ops
+        header Cache-Control no-store
+        file_server
+    }
+
     handle {
         respond 404
     }

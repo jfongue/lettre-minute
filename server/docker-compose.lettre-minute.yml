@@ -21,3 +21,6 @@ services:
   caddy:
     volumes:
       - ./mail:/srv/mail:ro
+      # lm-ops snapshots behind a secret path, for a monitoring agent that can
+      # keep a URL but not an SSH key (docs/self-hosting.md, « Surveillance »).
+      - ./ops:/srv/ops:ro

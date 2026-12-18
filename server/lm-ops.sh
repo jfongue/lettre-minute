@@ -73,7 +73,8 @@ for line in sys.stdin:
     n += 1; codes[d["status"]] += 1
     info = (d["request"]["headers"].get("X-Client-Info") or ["?"])[0]
     plat[info.split("platform=")[-1].split(";")[0][:12] if "platform=" in info else "?"] += 1
-    slow[d["request"]["uri"].split("?")[0][:60]].append(d["duration"] * 1000)
+    path = d["request"]["uri"].split("?")[0]
+    slow["/ops/…" if path.startswith("/ops/") else path[:60]].append(d["duration"] * 1000)
 print(n, "requests; status", dict(sorted(codes.items())))
 print("platforms", dict(plat.most_common()))
 print("slowest paths (median ms, count):")
