@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import playgamaBridge from '@playgama/bridge/vite'
 import react from '@vitejs/plugin-react'
-import { defineConfig, type Plugin, type PluginOption } from 'vite'
+import { defineConfig, loadEnv, type Plugin, type PluginOption } from 'vite'
 import { configDefaults } from 'vitest/config'
 
 // The version the Play Store knows, shown under the options.
@@ -99,7 +99,25 @@ function plugins(mode: string): PluginOption[] {
   return [fontPreload(), react()]
 }
 
-export default defineConfig(({ mode }) => ({
+// Since 18 December 2026 the game's database lives on db.fongue.net
+// (docs/self-hosting.md): a build carrying the hosted project's address has a
+// new player's first launch write where nobody reads any more, and a build on
+// any other address without the session's project signs every player out
+// (src/lib/supabase.ts). Neither ever leaves the machine.
+const HOSTED_PROJECT = 'zyasesfwzcglvijglffq'
+
+function checkServer(mode: string): void {
+  const env = { ...loadEnv(mode, process.cwd(), ''), ...process.env }
+  const url = env.VITE_SUPABASE_URL
+  if (!url) return
+  if (new URL(url).hostname === `${HOSTED_PROJECT}.supabase.co`)
+    throw new Error(`VITE_SUPABASE_URL vise encore le projet hébergé : https://db.fongue.net dans .env.local.`)
+  if (env.VITE_SUPABASE_SESSION_REF !== HOSTED_PROJECT)
+    throw new Error(`VITE_SUPABASE_SESSION_REF=${HOSTED_PROJECT} manque à .env.local : sans elle, chaque joueur serait déconnecté.`)
+}
+
+export default defineConfig(({ mode, command }) => ({
+  ...(command === 'build' ? (checkServer(mode), {}) : {}),
   plugins: plugins(mode),
   define: {
     'import.meta.env.VITE_APP_VERSION': JSON.stringify(appVersion),
