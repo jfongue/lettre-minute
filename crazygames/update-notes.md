@@ -1,5 +1,17 @@
 # Update notes for CrazyGames review
 
+## 1.10.9
+
+Prepared on 18 December 2026. 1.10.9 is 1.10.8 with the following.
+
+- **New game server.** Leaderboards, friends, challenges and duels now talk
+  to the game's own server at db.fongue.net from the very first launch;
+  nothing changes on screen, and signed-in players stay signed in.
+- **Privacy contact.** The privacy page names the game's new contact
+  address.
+- **Fair leaderboards.** A run sent with far more words than any honest run
+  can hold no longer reaches the shared leaderboards.
+
 ## 1.10.8
 
 Prepared on 17 December 2026. 1.10.8 is 1.10.7 with the following.
