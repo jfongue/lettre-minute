@@ -445,6 +445,13 @@ propre téléphone.
   `leaderboard_board`, `leaderboard_stat` et la vue `leaderboard` les écartent
   par leur compte, jamais par leur nom, qu'un vrai joueur peut porter. Le seul
   score maison d'un tableau reste Demontoon, ajouté côté client.
+- **Un tricheur est mis au soft ban, sans le savoir** (0160, `board_bans`) :
+  ses parties restent en base et sur ses écrans, mais aucun classement ne le
+  compte plus. Une partie de plus de 50 mots l'y met d'office
+  (`QUIET_WORDS`, `src/domain/fairPlay.ts`, et le déclencheur
+  `board_ban_on_long_run`, à tenir égaux : le record honnête est à trente),
+  le reste s'ajoute à la main. L'appareil qui le sait (`my_board_ban`,
+  `loadBoardBan`) n'envoie plus ses scores au classement du portail.
 - **Une découverte se juge contre les sept jours qui précèdent la partie**, pas
   contre la semaine calendaire : un mot écrit dimanche soir n'est plus une
   découverte lundi matin.
@@ -1038,7 +1045,7 @@ propre téléphone.
 - **La façade Cloudflare répond comme Supabase** (`worker/api/`, son README) :
   elle relaie tout et ne sert elle-même que des lectures qui ne dépendent pas
   de `auth.uid()` et le `duel_sync` d'une table, depuis un Durable Object tenu
-  par `duel_pulse` (0160). Une lecture ajoutée à son cache doit répondre pareil
+  par `duel_pulse` (0161). Une lecture ajoutée à son cache doit répondre pareil
   à tous ceux d'un rôle ; un champ ajouté à `duel_sync` qui bouge sans siège,
   statut, invitation ni coup doit entrer dans `duel_pulse`, sinon la façade le
   sert vieux de cinq secondes.
