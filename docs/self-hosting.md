@@ -2,7 +2,17 @@
 
 Plan de bascule du jeu, de Supabase hébergé (`zyasesfwzcglvijglffq.supabase.co`)
 vers Supabase auto-hébergé sur un VPS à nous. Rédigé le 18 décembre 2026,
-une fois le serveur monté et la copie répétée ; rien n'a encore basculé.
+une fois le serveur monté et la copie répétée.
+
+**Basculé le 18 décembre 2026 vers 13 h 50** (phase 2, de jour) : neuf
+tâches pg_cron éteintes sur le projet hébergé, copie avec comptes égaux
+(comptes, coups de duel, migrations ; neuf parties de moins, écrites
+pendant la copie), secrets des fonctions en place, sauvegarde manuelle
+envoyée à R2. Ce qui fuit encore vers le projet hébergé : le **premier
+lancement** d'un nouveau joueur sur un build qui porte l'ancienne adresse
+(CrazyGames, Playgama, Y8, une installation Android neuve), et toute app
+Android antérieure à la 1.9.0. Le premier se ferme en reconstruisant chaque
+version avec `VITE_SUPABASE_URL=https://db.fongue.net` (phase 1, étape 5).
 
 ## Ce qui existe déjà
 

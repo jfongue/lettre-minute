@@ -1,6 +1,15 @@
 {$PROXY_DOMAIN} {
     # Only what the game calls goes through. Studio stays off the internet:
     # reach it with an SSH tunnel to the studio container instead.
+    # The same rotated log as the relay: docker exec supabase-caddy sh -c 'wc -l /data/access.log'
+    log {
+        output file /data/access.log {
+            roll_size 20MiB
+            roll_keep 3
+        }
+        format json
+    }
+
     @supabase_api path /auth/v1/* /rest/v1/* /realtime/v1/* /storage/v1/* /functions/v1/*
 
     handle @supabase_api {
