@@ -1,3 +1,10 @@
+{
+    # Request counters per host for Grafana (server/alloy/lettre-minute.alloy).
+    metrics {
+        per_host
+    }
+}
+
 {$PROXY_DOMAIN} {
     # Only what the game calls goes through. Studio stays off the internet:
     # reach it with an SSH tunnel to the studio container instead.
@@ -36,4 +43,10 @@
 http://:8088 {
     root * /srv/mail
     file_server
+}
+
+# Prometheus metrics for Alloy; published on the host's loopback only
+# (docker-compose.lettre-minute.yml).
+http://:9180 {
+    metrics /metrics
 }

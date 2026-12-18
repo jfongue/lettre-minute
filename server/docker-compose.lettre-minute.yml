@@ -24,3 +24,6 @@ services:
       # lm-ops snapshots behind a secret path, for a monitoring agent that can
       # keep a URL but not an SSH key (docs/self-hosting.md, « Surveillance »).
       - ./ops:/srv/ops:ro
+    # Caddy's metrics for Alloy, never on a public address.
+    ports:
+      - "127.0.0.1:9180:9180"

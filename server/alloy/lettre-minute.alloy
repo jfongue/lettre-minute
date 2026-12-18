@@ -1,0 +1,75 @@
+// The game's own metrics for Grafana Cloud (docs/self-hosting.md,
+// « Surveillance »), loaded next to the config.alloy that Grafana's installer
+// wrote (CONFIG_FILE=/etc/alloy in /etc/default/alloy), whose
+// prometheus.remote_write.metrics_service carries them. Counters only: no
+// container or Caddy log leaves the server, they hold players' addresses.
+
+// Postgres health, every minute, as the read-only grafana_mon role.
+prometheus.exporter.postgres "lm_db" {
+  data_source_names = [sys.env("LM_PG_DSN")]
+  // pg_settings has a value the exporter cannot scan: it fails every scrape.
+  disable_settings_metrics = true
+}
+
+prometheus.scrape "lm_db" {
+  targets         = prometheus.exporter.postgres.lm_db.targets
+  forward_to      = [prometheus.relabel.lm.receiver]
+  job_name        = "lettre-minute/postgres"
+  scrape_interval = "60s"
+}
+
+// The game's counters (lm-queries.yaml), every five minutes.
+prometheus.exporter.postgres "lm_game" {
+  data_source_names          = [sys.env("LM_PG_DSN")]
+  disable_default_metrics    = true
+  disable_settings_metrics   = true
+  custom_queries_config_path = "/etc/alloy/lm-queries.yaml"
+}
+
+prometheus.scrape "lm_game" {
+  targets         = prometheus.exporter.postgres.lm_game.targets
+  forward_to      = [prometheus.relabel.lm.receiver]
+  job_name        = "lettre-minute/game"
+  scrape_interval = "300s"
+  scrape_timeout  = "60s"
+}
+
+// Each Supabase container: CPU, memory, restarts, network.
+prometheus.exporter.cadvisor "lm_docker" {
+  docker_host            = "unix:///var/run/docker.sock"
+  docker_only            = true
+  store_container_labels = false
+  enabled_metrics        = ["cpu", "memory", "network", "oom_event", "process"]
+}
+
+prometheus.scrape "lm_docker" {
+  targets         = prometheus.exporter.cadvisor.lm_docker.targets
+  forward_to      = [prometheus.relabel.lm.receiver]
+  job_name        = "lettre-minute/docker"
+  scrape_interval = "60s"
+}
+
+// Caddy's request counters and latencies (server/Caddyfile, port 9180 on
+// the loopback only).
+prometheus.scrape "lm_caddy" {
+  targets         = [{"__address__" = "127.0.0.1:9180"}]
+  forward_to      = [prometheus.relabel.lm.receiver]
+  job_name        = "lettre-minute/caddy"
+  scrape_interval = "60s"
+}
+
+prometheus.relabel "lm" {
+  forward_to = [prometheus.remote_write.metrics_service.receiver]
+
+  rule {
+    target_label = "instance"
+    replacement  = constants.hostname
+  }
+
+  // cAdvisor also reports every cgroup slice; keep the named containers.
+  rule {
+    source_labels = ["job", "name"]
+    regex         = "lettre-minute/docker;"
+    action        = "drop"
+  }
+}

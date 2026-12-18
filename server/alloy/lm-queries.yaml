@@ -1,0 +1,198 @@
+# Game counters for Grafana (docs/self-hosting.md, « Surveillance »), read by
+# Alloy's postgres exporter every five minutes as the read-only grafana_mon
+# role. Totals only: no row, name or address ever leaves the server. Every
+# query stays on an index or a small table — runs is read by created_at,
+# run_words never.
+
+lm_runs:
+  query: |
+    select p.period, coalesce(r.platform, 'inconnue') as platform,
+           count(*) as runs, count(distinct r.player_id) as players,
+           coalesce(sum(r.words), 0) as words, coalesce(avg(r.score), 0) as avg_score
+    from (values ('1h', interval '1 hour'), ('24h', interval '24 hours'), ('7d', interval '7 days')) p(period, span)
+    join public.runs r on r.created_at > now() - p.span and not coalesce(r.test, false)
+    group by 1, 2
+  metrics:
+    - period: {usage: LABEL, description: "Window"}
+    - platform: {usage: LABEL, description: "Platform that sent the run"}
+    - runs: {usage: GAUGE, description: "Runs played"}
+    - players: {usage: GAUGE, description: "Distinct players"}
+    - words: {usage: GAUGE, description: "Words found"}
+    - avg_score: {usage: GAUGE, description: "Average score"}
+
+lm_players_all:
+  query: |
+    select count(distinct r.player_id) filter (where r.created_at > now() - interval '24 hours') as dau,
+           count(distinct r.player_id) filter (where r.created_at > now() - interval '7 days') as wau,
+           count(distinct r.player_id) filter (where r.created_at > now() - interval '30 days') as mau
+    from public.runs r where r.created_at > now() - interval '30 days' and not coalesce(r.test, false)
+  metrics:
+    - dau: {usage: GAUGE, description: "Players who played in the last 24 h"}
+    - wau: {usage: GAUGE, description: "Players who played in the last 7 days"}
+    - mau: {usage: GAUGE, description: "Players who played in the last 30 days"}
+
+lm_accounts:
+  query: |
+    select p.period, u.kind, count(*) as n
+    from (values ('24h', interval '24 hours'), ('7d', interval '7 days'), ('total', interval '100 years')) p(period, span)
+    join (
+      select u.created_at,
+             case when u.is_anonymous then 'anonyme'
+                  when u.email like '%.cg@crazygames.invalid' then 'crazygames'
+                  when exists (select 1 from public.playgama_accounts g where g.player_id = u.id) then 'playgama'
+                  else 'compte nommé' end as kind
+      from auth.users u
+    ) u on u.created_at > now() - p.span
+    group by 1, 2
+  metrics:
+    - period: {usage: LABEL, description: "Window"}
+    - kind: {usage: LABEL, description: "Kind of account"}
+    - n: {usage: GAUGE, description: "Accounts created"}
+
+lm_duel:
+  query: |
+    select p.period, case when t.ranked then 'classé' else 'amis' end as kind,
+           count(*) as created,
+           count(*) filter (where t.started_at is not null) as started,
+           count(*) filter (where t.status = 'over' and not coalesce(t.voided, false)) as finished,
+           count(*) filter (where coalesce(t.voided, false)) as voided
+    from (values ('24h', interval '24 hours'), ('7d', interval '7 days')) p(period, span)
+    join public.duel_tables t on t.created_at > now() - p.span
+    group by 1, 2
+  metrics:
+    - period: {usage: LABEL, description: "Window"}
+    - kind: {usage: LABEL, description: "Ranked or between friends"}
+    - created: {usage: GAUGE, description: "Tables opened"}
+    - started: {usage: GAUGE, description: "Tables that started"}
+    - finished: {usage: GAUGE, description: "Tables played to the end"}
+    - voided: {usage: GAUGE, description: "Ranked tables voided by disagreement"}
+
+lm_duel_now:
+  query: |
+    select (select count(*) from public.duel_tables where status = 'playing') as playing,
+           (select count(*) from public.duel_tables where status = 'lobby' and created_at > now() - interval '15 minutes') as lobby,
+           (select count(*) from public.duel_queue) as queue,
+           (select count(*) from public.duel_ratings) as ranked_players,
+           (select count(*) from public.duel_ratings where last_played_at > now() - interval '7 days') as ranked_active_7d,
+           (select count(*) from public.duel_pool_entries where played_at > now() - interval '24 hours') as pool_runs_24h
+  metrics:
+    - playing: {usage: GAUGE, description: "Duel tables being played now"}
+    - lobby: {usage: GAUGE, description: "Lobbies open in the last 15 minutes"}
+    - queue: {usage: GAUGE, description: "Players in the ranked queue"}
+    - ranked_players: {usage: GAUGE, description: "Players with a duel rating"}
+    - ranked_active_7d: {usage: GAUGE, description: "Rated players active in 7 days"}
+    - pool_runs_24h: {usage: GAUGE, description: "Deferred ranked runs played in 24 h"}
+
+lm_challenges:
+  query: |
+    select p.period,
+           (select count(*) from public.challenges c where c.created_at > now() - p.span) as created,
+           (select count(*) from public.challenge_players cp where cp.invited_at > now() - p.span) as joined,
+           (select count(*) from public.challenge_players cp where cp.invited_at > now() - p.span and cp.by_link) as joined_by_link,
+           (select count(*) from public.challenge_players cp where cp.played_at > now() - p.span) as played,
+           (select count(*) from public.weekly_attempts w where w.started_at > now() - p.span) as weekly_started,
+           (select count(*) from public.weekly_attempts w where w.finished_at > now() - p.span) as weekly_finished
+    from (values ('24h', interval '24 hours'), ('7d', interval '7 days')) p(period, span)
+  metrics:
+    - period: {usage: LABEL, description: "Window"}
+    - created: {usage: GAUGE, description: "Challenges created"}
+    - joined: {usage: GAUGE, description: "Challenge seats taken"}
+    - joined_by_link: {usage: GAUGE, description: "Seats taken through the link"}
+    - played: {usage: GAUGE, description: "Challenge runs played"}
+    - weekly_started: {usage: GAUGE, description: "Weekly challenge attempts started"}
+    - weekly_finished: {usage: GAUGE, description: "Weekly challenge attempts finished"}
+
+lm_moderation_pending:
+  query: |
+    select coalesce(nullif(split_part(category_id, ':', 1), category_id), 'fr') as lang,
+           coalesce(kind, 'add') as kind, count(*) as n,
+           coalesce(extract(epoch from now() - min(created_at)) / 3600, 0) as oldest_hours
+    from public.word_reviews where status = 'pending'
+    group by 1, 2
+  metrics:
+    - lang: {usage: LABEL, description: "Language"}
+    - kind: {usage: LABEL, description: "add or ban"}
+    - n: {usage: GAUGE, description: "Words waiting for a verdict"}
+    - oldest_hours: {usage: GAUGE, description: "Age of the oldest waiting word, hours"}
+
+lm_moderation_reserve:
+  query: |
+    select coalesce(nullif(split_part(category_id, ':', 1), category_id), 'fr') as lang, count(*) as n
+    from public.moderation_reserve where released_at is null group by 1
+  metrics:
+    - lang: {usage: LABEL, description: "Language"}
+    - n: {usage: GAUGE, description: "Reserve words not yet released"}
+
+lm_moderation:
+  query: |
+    select p.period,
+           (select count(*) from public.moderation_votes v where v.created_at > now() - p.span) as votes,
+           (select count(distinct v.moderator_id) from public.moderation_votes v where v.created_at > now() - p.span) as moderators,
+           (select count(*) from public.word_reviews r where r.decided_at > now() - p.span and r.status = 'accepted') as accepted,
+           (select count(*) from public.word_reviews r where r.decided_at > now() - p.span and r.status = 'rejected') as rejected,
+           (select count(*) from public.word_submissions s where s.created_at > now() - p.span) as submissions
+    from (values ('24h', interval '24 hours'), ('7d', interval '7 days')) p(period, span)
+  metrics:
+    - period: {usage: LABEL, description: "Window"}
+    - votes: {usage: GAUGE, description: "Moderation votes cast"}
+    - moderators: {usage: GAUGE, description: "Distinct moderators who voted"}
+    - accepted: {usage: GAUGE, description: "Words accepted"}
+    - rejected: {usage: GAUGE, description: "Words rejected"}
+    - submissions: {usage: GAUGE, description: "Words proposed by players"}
+
+lm_social:
+  query: |
+    select p.period,
+           (select count(*) from public.friendships f where f.created_at > now() - p.span and f.status = 'accepted') as friendships,
+           (select count(*) from public.friendships f where f.created_at > now() - p.span and f.status = 'pending') as friend_requests,
+           (select count(*) from public.tester_invites i where i.created_at > now() - p.span) as mail_invites,
+           (select count(*) from public.tester_invites i where i.joined_at > now() - p.span) as mail_invites_joined,
+           (select count(*) from public.invite_links l where l.created_at > now() - p.span) as invite_links,
+           (select count(*) from public.ideas d where d.created_at > now() - p.span) as ideas
+    from (values ('24h', interval '24 hours'), ('7d', interval '7 days'), ('total', interval '100 years')) p(period, span)
+  metrics:
+    - period: {usage: LABEL, description: "Window"}
+    - friendships: {usage: GAUGE, description: "Friendships accepted"}
+    - friend_requests: {usage: GAUGE, description: "Friend requests still pending"}
+    - mail_invites: {usage: GAUGE, description: "Invitations by e-mail"}
+    - mail_invites_joined: {usage: GAUGE, description: "E-mail invitations that became players"}
+    - invite_links: {usage: GAUGE, description: "Invitation links created"}
+    - ideas: {usage: GAUGE, description: "Ideas sent"}
+
+lm_queues:
+  query: |
+    select (select count(*) from public.push_outbox o where o.sent_at is null and o.created_at > now() - interval '1 day'
+              and exists (select 1 from public.push_tokens t where t.player_id = o.player_id)) as push_waiting,
+           (select count(*) from public.push_outbox o where o.sent_at is null and o.attempts >= 3 and o.created_at > now() - interval '1 day'
+              and exists (select 1 from public.push_tokens t where t.player_id = o.player_id)) as push_stuck,
+           (select count(*) from public.push_outbox where sent_at > now() - interval '24 hours') as push_sent_24h,
+           (select count(*) from public.push_tokens) as push_devices,
+           (select count(*) from public.tester_invites where mailed_at is null and created_at > now() - interval '7 days') as mail_invites_waiting,
+           (select count(*) from public.ideas where archived_at is null) as ideas_unread,
+           (select count(*) from public.purchases where created_at > now() - interval '7 days') as purchases_7d,
+           (select count(*) from public.purchases) as purchases_total
+  metrics:
+    - push_waiting: {usage: GAUGE, description: "Deliverable pushes not sent yet (last day): players without a device never get one"}
+    - push_stuck: {usage: GAUGE, description: "Pushes failing after three tries"}
+    - push_sent_24h: {usage: GAUGE, description: "Pushes sent in 24 h"}
+    - push_devices: {usage: GAUGE, description: "Devices registered for pushes"}
+    - mail_invites_waiting: {usage: GAUGE, description: "Invitation e-mails not sent yet"}
+    - ideas_unread: {usage: GAUGE, description: "Ideas not archived"}
+    - purchases_7d: {usage: GAUGE, description: "Purchases in 7 days"}
+    - purchases_total: {usage: GAUGE, description: "Purchases ever"}
+
+lm_cron:
+  query: |
+    select j.jobname as job,
+           count(d.*) filter (where d.status = 'succeeded') as ok_24h,
+           count(d.*) filter (where d.status not in ('succeeded', 'running', 'starting')) as failed_24h,
+           coalesce(extract(epoch from now() - max(d.start_time)), 999999) as since_last_run_seconds
+    from cron.job j
+    left join cron.job_run_details d on d.jobid = j.jobid and d.start_time > now() - interval '24 hours'
+    where j.active
+    group by 1
+  metrics:
+    - job: {usage: LABEL, description: "pg_cron job"}
+    - ok_24h: {usage: GAUGE, description: "Successful runs in 24 h"}
+    - failed_24h: {usage: GAUGE, description: "Failed runs in 24 h"}
+    - since_last_run_seconds: {usage: GAUGE, description: "Seconds since the last run"}
