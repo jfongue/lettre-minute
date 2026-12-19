@@ -1,4 +1,5 @@
-• Palavras reveladas e perguntas puladas continuam nas suas estatísticas, mesmo depois de reiniciar o jogo
-• O detalhe de uma partida mostra o bônus Sem erros
-• Plantas: palavras fora do tema removidas em todos os idiomas
-• Correções de bugs
+• O jogo agora se conecta ao seu próprio servidor desde a primeira abertura
+• Links de desafio abrem direto o cartão do desafio para novos jogadores
+• O e-mail de recuperação de senha agora envia o código de seis dígitos
+• Os rankings agora excluem partidas impossíveis
+• Correções de bugs (convites de duelo ao vivo)

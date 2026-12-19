@@ -1,4 +1,5 @@
-• Aufgedeckte Wörter und übersprungene Fragen bleiben in deiner Statistik, auch nach einem Neustart
-• Die Details einer Runde zeigen ihren Fehlerfrei-Bonus
-• Pflanzen: themenfremde Wörter in allen Sprachen entfernt
-• Fehlerbehebungen
+• Das Spiel verbindet sich ab dem ersten Start mit seinem eigenen Server
+• Herausforderungslinks öffnen für neue Spieler direkt die Herausforderungskarte
+• Die E-Mail zum Zurücksetzen des Passworts sendet den sechsstelligen Code
+• Bestenlisten schließen unmögliche Runden nun aus
+• Fehlerbehebungen (Live-Duelleinladungen)
