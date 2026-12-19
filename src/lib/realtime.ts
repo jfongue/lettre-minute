@@ -34,6 +34,11 @@ export async function liveSocket(): Promise<LiveSocket | null> {
   if (!(await connect())) return null
   const live = socket()
   if (!live) return null
+  // Resolve the session JWT before subscribing: RealtimeClient.connect() starts
+  // setAuth() without awaiting it, so the first phx_join would carry no
+  // access_token and fall back to the anon apikey.
+  await live.setAuth()
+  if (!live.accessTokenValue) return null
   return {
     listen(topic, ring, up) {
       const channel = live.channel(topic, { config: { private: true } })
