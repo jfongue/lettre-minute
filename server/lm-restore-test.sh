@@ -52,21 +52,31 @@ docker run -d --name "$CONTAINER" --network none \
   -e POSTGRES_PASSWORD="$TEST_PW" \
   "$IMAGE" >/dev/null
 
+# Wait until the final Postgres server is up (the entrypoint runs a temporary
+# init server first; require two consecutive healthy queries to avoid it).
 ready=0
-for _ in $(seq 1 40); do
-  if docker exec "$CONTAINER" pg_isready -U postgres >/dev/null 2>&1; then
-    ready=1
-    break
+ok=0
+for _ in $(seq 1 60); do
+  if docker exec "$CONTAINER" psql -U supabase_admin -d postgres -tAc "select 1" >/dev/null 2>&1; then
+    ok=$((ok + 1))
+    if [ "$ok" -ge 3 ]; then
+      ready=1
+      break
+    fi
+  else
+    ok=0
   fi
   sleep 1
 done
 [ "$ready" -eq 1 ] || { log "FAIL: scratch postgres did not become ready"; exit 1; }
 
-# Restore globals (ignore already-existing role errors) and the main dump.
-docker exec -i "$CONTAINER" psql -U postgres < "$WORK/globals.sql" >/dev/null 2>&1 || true
-docker exec -i "$CONTAINER" pg_restore -U postgres -d postgres --no-owner --no-acl < "$WORK/postgres.dump" >/dev/null 2>&1 || true
+# Restore globals (ignore already-existing role errors) and the main dump into
+# a fresh database so Supabase's pre-seeded schemas in `postgres` do not collide.
+docker exec -i "$CONTAINER" psql -U supabase_admin -d postgres < "$WORK/globals.sql" >/dev/null 2>&1 || true
+docker exec "$CONTAINER" createdb -U supabase_admin verify
+docker exec -i "$CONTAINER" pg_restore -U supabase_admin -d verify --no-owner --no-acl < "$WORK/postgres.dump" >/dev/null 2>&1 || true
 
-COUNTS=$(docker exec "$CONTAINER" psql -U postgres -tA -c "
+COUNTS=$(docker exec "$CONTAINER" psql -U supabase_admin -d verify -tA -c "
   select 'profiles=' || (select count(*) from public.profiles)
       || ' runs=' || (select count(*) from public.runs)
       || ' duel_ratings=' || (select count(*) from public.duel_ratings);
