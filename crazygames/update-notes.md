@@ -1,5 +1,18 @@
 # Update notes for CrazyGames review
 
+## 1.12.0
+
+Prepared on 21 December 2026. 1.12.0 is 1.11.0 with the following.
+
+- **Spy on a leaderboard run.** On a best-run board (home screen, or the
+  leaderboards page under « Best run »), tapping a player's name offers to
+  see the run that put them there, after a rewarded ad: its score, every
+  word found, and the answers left hidden. One ad per player and period in a
+  session; nothing opens if the ad is skipped or fails. Guests can use it
+  too, as they already read the boards.
+- **Unlimited reveals with ads.** When the summary's reveals run out, every
+  rewarded ad unlocks three more, as many times as the player likes.
+
 ## 1.11.0
 
 Prepared on 21 December 2026. 1.11.0 is 1.10.10 with the following.
