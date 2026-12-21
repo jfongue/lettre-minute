@@ -13,6 +13,7 @@ afterEach(() => {
 async function withBridge(unlocked: string[] = []) {
   vi.resetModules()
   const listeners = new Map<string, (state: string) => void>()
+  const platformListeners = new Map<string, () => void>()
   const advertisement = {
     isAdvancedBannersSupported: true,
     showAdvancedBanners: vi.fn(),
@@ -27,7 +28,14 @@ async function withBridge(unlocked: string[] = []) {
   }
   const bridge = {
     initialize: () => Promise.resolve(),
-    platform: { id: 'playgama', language: 'en', isAudioEnabled: true, isPaused: false, sendMessage: () => Promise.resolve(), on() {} },
+    platform: {
+      id: 'playgama',
+      language: 'en',
+      isAudioEnabled: true,
+      isPaused: false,
+      sendMessage: () => Promise.resolve(),
+      on: (event: string, listener: () => void) => void platformListeners.set(event, listener),
+    },
     advertisement,
     storage: { get: () => Promise.resolve([]), set: () => Promise.resolve(), delete: () => Promise.resolve() },
     achievements: {
@@ -45,7 +53,11 @@ async function withBridge(unlocked: string[] = []) {
     listeners.get('interstitial_state_changed')?.(state)
   }
   const banner = (state: string) => listeners.get('advanced_banners_state_changed')?.(state)
-  return { host: portal.playgamaHost, advertisement, interstitial, banner, root, bridge }
+  const pause = (paused: boolean) => {
+    bridge.platform.isPaused = paused
+    platformListeners.get('pause_state_changed')?.()
+  }
+  return { host: portal.playgamaHost, advertisement, interstitial, banner, pause, root, bridge }
 }
 
 describe('les pubs du Bridge', () => {
@@ -86,6 +98,17 @@ describe('les pubs du Bridge', () => {
     void host.midgame(false)
     await vi.advanceTimersByTimeAsync(10_000)
     interstitial('opened')
+    interstitial('closed')
+    expect(covered).toEqual([false, true, false])
+  })
+
+  it('fige la partie pendant une pause du portail, et pendant une pub qui la chevauche', async () => {
+    const { host, interstitial, pause } = await withBridge()
+    const covered: boolean[] = []
+    host.onAdBreak((on) => covered.push(on))
+    pause(true)
+    interstitial('opened')
+    pause(false)
     interstitial('closed')
     expect(covered).toEqual([false, true, false])
   })

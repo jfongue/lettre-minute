@@ -89,9 +89,13 @@ export async function initPlaygama(): Promise<void> {
     if ((await within(candidate.initialize().then(() => 'ready' as const), INIT_PATIENCE_MS)) !== 'ready') return
     bridge = candidate
     platformSilent = !candidate.platform.isAudioEnabled || candidate.platform.isPaused
+    platformPaused = candidate.platform.isPaused
     const follow = () => {
+      const before = covered()
       platformSilent = !candidate.platform.isAudioEnabled || candidate.platform.isPaused
+      platformPaused = candidate.platform.isPaused
       announceMute()
+      if (covered() !== before) for (const listener of adBreakListeners) listener(covered())
     }
     candidate.platform.on('audio_state_changed', follow)
     candidate.platform.on('pause_state_changed', follow)
@@ -200,6 +204,9 @@ function platformLanguages(): readonly string[] {
 const muteListeners = new Set<(muted: boolean) => void>()
 const adBreakListeners = new Set<(covered: boolean) => void>()
 let platformSilent = false
+// Playgama's QA refuses a run whose clock goes on while the portal pauses
+// the game: a pause holds it as an ad does.
+let platformPaused = false
 
 // Followed for every ad the Bridge reports, not only the one the game waits
 // for: an ad the game gave up on may still open later, over a run.
@@ -209,21 +216,24 @@ function adPlaying(): boolean {
   return adsOnScreen.size > 0
 }
 
+function covered(): boolean {
+  return adPlaying() || platformPaused
+}
+
 function adStateChanged(kind: 'interstitial' | 'rewarded', state: AdState): void {
   const before = adPlaying()
+  const wasCovered = covered()
   if (state === 'opened') adsOnScreen.add(kind)
   else if (state === 'closed' || state === 'failed') adsOnScreen.delete(kind)
-  if (adPlaying() !== before) {
-    announceMute()
-    for (const listener of adBreakListeners) listener(adPlaying())
-  }
+  if (adPlaying() !== before) announceMute()
+  if (covered() !== wasCovered) for (const listener of adBreakListeners) listener(covered())
   adListener?.(kind, state)
 }
 
-/** True while a Bridge ad covers the game: the run's clock holds. */
+/** True while a Bridge ad covers the game or the portal pauses it: the run's clock holds. */
 function onAdBreak(listener: (covered: boolean) => void): void {
   adBreakListeners.add(listener)
-  listener(adPlaying())
+  listener(covered())
 }
 
 function announceMute(): void {
