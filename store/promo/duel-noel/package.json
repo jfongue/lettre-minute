@@ -1,0 +1,20 @@
+{
+  "name": "lettre-minute-duel-noel",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "words": "rolldown words.ts -o .words.mjs -f esm --platform node --log-level silent && node .words.mjs",
+    "sound": "cd sound && node render.mjs",
+    "render": "hyperframes render -f 30 -q high -o lettre-minute-duel-noel.mp4",
+    "nomusic": "ffmpeg -y -loglevel error -i lettre-minute-duel-noel.mp4 -i assets/sfx-nomusic.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -shortest lettre-minute-duel-noel-sans-musique.mp4",
+    "sheet": "ffmpeg -y -loglevel error -i lettre-minute-duel-noel.mp4 -vf \"select='eq(mod(n+23\\,45)\\,0)',scale=360:-1,tile=5x3\" -frames:v 1 -q:v 3 snapshots/contact-sheet.jpg",
+    "snapshot": "hyperframes snapshot --describe false --no-end"
+  },
+  "devDependencies": {
+    "hyperframes": "0.8.96",
+    "puppeteer-core": "*",
+    "esbuild": "*",
+    "gsap": "3.14.2",
+    "rolldown": "1.2.9"
+  }
+}

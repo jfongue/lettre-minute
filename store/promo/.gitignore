@@ -5,3 +5,9 @@ video/node_modules/
 video/snapshots/
 video/assets/sfx.wav
 sound/.sfx.*
+duel-noel/node_modules/
+duel-noel/assets/*.wav
+duel-noel/sound/.sfx.*
+duel-noel/.words.mjs
+duel-noel/snapshots/*
+!duel-noel/snapshots/contact-sheet.jpg
