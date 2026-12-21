@@ -262,3 +262,9 @@ PostgreSQL de Grafana.
 
    Pour des semaines ou des mois, sommer côté SQL
    (`date_trunc('week', day)`) plutôt que de tirer des milliers de points.
+5. **Tableau de bord prêt à importer** : `server/grafana/history-dashboard.json`
+   (Dashboards → New → Import, puis choisir la source PostgreSQL de
+   l'étape 3). Six panneaux sur 90 jours : parties, joueurs actifs, comptes,
+   duels, mots et score moyen par jour. La pile Grafana Cloud est
+   `beigebalcony3406.grafana.net` ; sa période d'essai gratuite est limitée
+   (vérifier la date dans le portail).
