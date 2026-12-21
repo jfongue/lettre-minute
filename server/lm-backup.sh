@@ -46,7 +46,9 @@ else
       --symmetric --cipher-algo AES256 --compress-algo none \
       -o "$SEND/$f.gpg" "$OUT/$f"
   done
-  rclone copy "$SEND" "$R2_PATH/$DAY" --s3-no-check-bucket
+  # --s3-no-head avoids rclone 1.60's post-PUT HEAD ?versionId=..., which
+  # Cloudflare R2 rejects with 501 NotImplemented (causing a spurious retry).
+  rclone copy "$SEND" "$R2_PATH/$DAY" --s3-no-check-bucket --s3-no-head
   rm -rf "$SEND"
   echo "backup $DAY: $(du -sh "$OUT" | cut -f1), copied to R2 (encrypted)"
 fi

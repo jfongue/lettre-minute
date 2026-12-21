@@ -1,4 +1,5 @@
-• Las palabras reveladas y las preguntas saltadas siguen en tus estadísticas, incluso tras reiniciar el juego
-• El detalle de una partida muestra su bonus Impecable
-• Plantas: palabras fuera de tema eliminadas en todos los idiomas
-• Corrección de errores
+• El juego se conecta a su propio servidor desde el primer inicio
+• Los enlaces de desafío abren directamente la ficha del desafío para nuevos jugadores
+• El correo para restablecer la contraseña envía el código de seis dígitos
+• Las clasificaciones excluyen ahora las partidas imposibles
+• Correcciones de errores (invitaciones de duelo en directo)
