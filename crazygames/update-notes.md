@@ -1,5 +1,14 @@
 # Update notes for CrazyGames review
 
+## 1.10.10
+
+Prepared on 21 December 2026. 1.10.10 is 1.10.9 with the following.
+
+- **The challenge keeps a guest's best across languages.** A guest who
+  switches language no longer sees « Not played yet » on the weekly challenge
+  after playing it: the best of the week is kept once for every language,
+  like the leaderboard and the attempts already are.
+
 ## 1.10.9
 
 Prepared on 18 December 2026. 1.10.9 is 1.10.8 with the following.
