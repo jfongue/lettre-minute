@@ -27,7 +27,14 @@ const sessionRef =
  * with it (0072), and `duel=` names the duel rules this client replays (0122):
  * a table plays the newest rules every seated player knows.
  */
-const CLIENT_INFO = `supabase-js/2.117.0; runtime=web; platform=${PLATFORM}; duel=${DUEL_RULES}`
+/**
+ * The commit this bundle was built from (`vite.config.ts`): the server files it
+ * on each run (0163), so a version that regresses or never reaches players
+ * shows by itself, and a portal's approved build tells apart from its upload.
+ */
+const BUILD_ID = /^[0-9a-f]{7,12}/.exec(import.meta.env.VITE_BUILD ?? '')?.[0]
+
+const CLIENT_INFO = `supabase-js/2.117.0; runtime=web; platform=${PLATFORM}; duel=${DUEL_RULES}${BUILD_ID ? `; build=${BUILD_ID}` : ''}`
 
 /**
  * The two parts of supabase-js the game uses, assembled the way `createClient`

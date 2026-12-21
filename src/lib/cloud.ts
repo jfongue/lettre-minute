@@ -32,9 +32,12 @@ import {
   type UnsentRun,
 } from '../state/storage'
 import { host } from '../platform'
+import { countStat, restoreStats, takeStats, watchClientErrors } from './clientStats'
 import { googleIdToken } from './native'
 import { anonKey, connect, forgetSession, heldPlayer, projectUrl, supabase } from './supabase'
 import { testClient } from './testClient'
+
+watchClientErrors()
 
 export interface CrowdUsage {
   /** Normalized word → share of recent runs that contained it. */
@@ -197,7 +200,9 @@ const MISSING_COLUMN = new Set(['PGRST204', '42703'])
  * worth sending again. Anything else — a rule refused it — is final.
  */
 function busy(error: { code?: string } | null, status: number): boolean {
-  return status === 0 || status === 401 || status === 408 || status === 429 || status >= 500 || !error?.code || error.code === '57014'
+  const waiting = status === 0 || status === 401 || status === 408 || status === 429 || status >= 500 || !error?.code || error.code === '57014'
+  if (waiting) countStat('nf')
+  return waiting
 }
 
 /**
@@ -212,12 +217,20 @@ function busy(error: { code?: string } | null, status: number): boolean {
  * plus ancien : elles tombent l'une après l'autre quand il les refuse — et
  * seulement alors : retenter sur une base saturée ne faisait que la charger.
  */
+/** False once the server has refused `stats` (a project before 0163). */
+let statsAccepted = true
+
 async function shipRun(entry: UnsentRun, dated: boolean): Promise<Shipped> {
   const { record } = entry
+  const stats = takeStats()
   const fields: [string, () => unknown][] = [
     ['record', () => record],
     ['powers', () => [...entry.powers]],
     ['test', () => testClient()],
+    // Last, so a project before 0163 drops it first (the fields fall off from
+    // the end), and sent only when something was counted: a run with nothing
+    // to say adds nothing.
+    ...(statsAccepted && stats ? [['stats', () => stats] as [string, () => unknown]] : []),
   ]
   let late = dated
   const payload = () => ({
@@ -237,9 +250,13 @@ async function shipRun(entry: UnsentRun, dated: boolean): Promise<Shipped> {
       id = answer.data.id as string
       break
     }
-    if (busy(answer.error, answer.status)) return { sent: false, again: true }
+    if (busy(answer.error, answer.status)) {
+      restoreStats(stats)
+      return { sent: false, again: true }
+    }
     if (fields.length > 0 && MISSING_COLUMN.has(answer.error?.code ?? '')) {
-      fields.pop()
+      // A server before 0163 refuses `stats` once; the next runs do not ask again.
+      if (fields.pop()?.[0] === 'stats') statsAccepted = false
       continue
     }
     // A late run the server will not date (a project before 0112, a clock
@@ -248,6 +265,7 @@ async function shipRun(entry: UnsentRun, dated: boolean): Promise<Shipped> {
       late = false
       continue
     }
+    restoreStats(stats)
     return { sent: false, again: false }
   }
 
@@ -302,6 +320,7 @@ export async function pushRun(run: Run, record: RunRecord, profile: Profile): Pr
   try {
     entry = { player, seed: run.seed, powers: [...run.powers], record }
     if (!identity) {
+      countStat('nf')
       keepUnsent(entry)
       return false
     }

@@ -1,7 +1,8 @@
 import { isNativeApp, rewardedAdsConfigured } from '../lib/native'
 import { appHost } from './app'
 import { crazyGamesHost } from './crazygames'
-import type { Host, Platform } from './host'
+import { countStat } from '../lib/clientStats'
+import type { AdBreak, Host, Platform } from './host'
 import { playgamaHost } from './playgama'
 import { y8Host } from './y8'
 
@@ -26,7 +27,7 @@ export const PLATFORM: Platform =
           ? 'android'
           : 'web'
 
-export const host: Host =
+const portalHost: Host =
   BUILD === 'crazygames'
     ? crazyGamesHost
     : BUILD === 'playgama'
@@ -34,6 +35,36 @@ export const host: Host =
       : BUILD === 'y8'
         ? y8Host
         : appHost
+
+/**
+ * The host, with what its ads did counted for the run that follows
+ * (`src/lib/clientStats.ts`): no screen has to remember to say so, and every
+ * version reports the same way.
+ */
+export const host: Host = Object.assign(Object.create(portalHost) as Host, {
+  // Not a copy: Y8's `keepsProgress` is a getter that must keep reading the
+  // live sign-in, so the host's own members stay reachable through the prototype.
+  midgame: async (adFree: boolean) => {
+    const done = await portalHost.midgame(adFree)
+    countAd(done)
+    return done
+  },
+  breakAfterRecap: async (adFree: boolean, afterAd?: boolean, announce?: () => Promise<void>) => {
+    const done = await portalHost.breakAfterRecap(adFree, afterAd, announce)
+    countAd(done)
+    return done
+  },
+  showRewarded: async () => {
+    const result = await portalHost.showRewarded()
+    countStat(result === 'rewarded' ? 'r' : result === 'skipped' ? 'rs' : 'ru')
+    return result
+  },
+})
+
+function countAd(done: AdBreak): void {
+  if (done === 'shown') countStat('m')
+  else if (done === 'unavailable') countStat('mu')
+}
 
 /**
  * What the feature table opened, plus what this host opens itself, minus what

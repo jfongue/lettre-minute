@@ -196,3 +196,87 @@ lm_cron:
     - ok_24h: {usage: GAUGE, description: "Successful runs in 24 h"}
     - failed_24h: {usage: GAUGE, description: "Failed runs in 24 h"}
     - since_last_run_seconds: {usage: GAUGE, description: "Seconds since the last run"}
+
+# Which build played, from the commit each client names (0163): a version that
+# regresses, or that players never received, shows here by itself. Read by
+# created_at over 24 h, like lm_runs.
+lm_builds:
+  query: |
+    select coalesce(r.platform, 'inconnue') as platform, coalesce(r.build, 'inconnu') as build,
+           count(*) as runs, count(distinct r.player_id) as players
+    from public.runs r
+    where r.created_at > now() - interval '24 hours' and not coalesce(r.test, false)
+    group by 1, 2
+    order by runs desc
+    limit 40
+  metrics:
+    - platform: {usage: LABEL, description: "Platform that sent the run"}
+    - build: {usage: LABEL, description: "Commit of the build that played"}
+    - runs: {usage: GAUGE, description: "Runs played by this build, last 24 h"}
+    - players: {usage: GAUGE, description: "Distinct players on this build, last 24 h"}
+
+# What clients counted and folded into their runs (runs.stats, 0163): ads shown
+# or unavailable, calls the server did not answer, uncaught JavaScript errors.
+# A value that is not a number is ignored, whatever a client sends.
+lm_client_stats:
+  query: |
+    select coalesce(r.platform, 'inconnue') as platform,
+           count(*) filter (where r.stats is not null) as runs_reporting,
+           coalesce(sum(case when jsonb_typeof(r.stats -> 'm') = 'number' then (r.stats ->> 'm')::numeric end), 0) as midgame_shown, coalesce(sum(case when jsonb_typeof(r.stats -> 'mu') = 'number' then (r.stats ->> 'mu')::numeric end), 0) as midgame_unavailable,
+           coalesce(sum(case when jsonb_typeof(r.stats -> 'r') = 'number' then (r.stats ->> 'r')::numeric end), 0) as rewarded_earned, coalesce(sum(case when jsonb_typeof(r.stats -> 'rs') = 'number' then (r.stats ->> 'rs')::numeric end), 0) as rewarded_skipped, coalesce(sum(case when jsonb_typeof(r.stats -> 'ru') = 'number' then (r.stats ->> 'ru')::numeric end), 0) as rewarded_unavailable,
+           coalesce(sum(case when jsonb_typeof(r.stats -> 'nf') = 'number' then (r.stats ->> 'nf')::numeric end), 0) as failed_calls, coalesce(sum(case when jsonb_typeof(r.stats -> 'je') = 'number' then (r.stats ->> 'je')::numeric end), 0) as js_errors
+    from public.runs r
+    where r.created_at > now() - interval '24 hours' and not coalesce(r.test, false)
+    group by 1
+  metrics:
+    - platform: {usage: LABEL, description: "Platform that sent the run"}
+    - runs_reporting: {usage: GAUGE, description: "Runs that carried counters, last 24 h"}
+    - midgame_shown: {usage: GAUGE, description: "Midgame ads shown"}
+    - midgame_unavailable: {usage: GAUGE, description: "Midgame ads asked for and unavailable"}
+    - rewarded_earned: {usage: GAUGE, description: "Rewarded ads watched to the end"}
+    - rewarded_skipped: {usage: GAUGE, description: "Rewarded ads skipped"}
+    - rewarded_unavailable: {usage: GAUGE, description: "Rewarded ads asked for and unavailable"}
+    - failed_calls: {usage: GAUGE, description: "Calls the server did not answer, before a run got through"}
+    - js_errors: {usage: GAUGE, description: "Uncaught JavaScript errors"}
+
+# Day-1 / 7 / 30 return of the players who arrived on each day, from the
+# snapshot pg_cron writes at 04:10 (retention_daily, 0163): a few hundred
+# rows, never runs. Each window holds only cohorts old enough to be complete;
+# the rate is the ratio of the two gauges.
+lm_retention:
+  query: |
+    select platform,
+           coalesce(sum(new_players) filter (where cohort between current_date - 8 and current_date - 2), 0) as d1_base,
+           coalesce(sum(d1) filter (where cohort between current_date - 8 and current_date - 2), 0) as d1_back,
+           coalesce(sum(new_players) filter (where cohort between current_date - 14 and current_date - 8), 0) as d7_base,
+           coalesce(sum(d7) filter (where cohort between current_date - 14 and current_date - 8), 0) as d7_back,
+           coalesce(sum(new_players) filter (where cohort between current_date - 37 and current_date - 31), 0) as d30_base,
+           coalesce(sum(d30) filter (where cohort between current_date - 37 and current_date - 31), 0) as d30_back
+    from public.retention_daily
+    group by platform
+  metrics:
+    - platform: {usage: LABEL, description: "Platform of the first run"}
+    - d1_base: {usage: GAUGE, description: "New players, cohorts 2 to 8 days old"}
+    - d1_back: {usage: GAUGE, description: "...of whom back the next day"}
+    - d7_base: {usage: GAUGE, description: "New players, cohorts 8 to 14 days old"}
+    - d7_back: {usage: GAUGE, description: "...of whom back seven days later"}
+    - d30_base: {usage: GAUGE, description: "New players, cohorts 31 to 37 days old"}
+    - d30_back: {usage: GAUGE, description: "...of whom back thirty days later"}
+
+# The costliest calls of the game's own database, normalized by Postgres (no
+# constant, so no player's value): where a slow RPC shows up. Needs
+# pg_read_all_stats for grafana_mon (granted in 0163).
+lm_slow_calls:
+  query: |
+    select s.queryid::text as queryid, left(regexp_replace(s.query, '\s+', ' ', 'g'), 70) as call,
+           s.calls::float8 as calls, s.mean_exec_time as mean_ms, (s.total_exec_time / 1000)::float8 as total_s
+    from pg_stat_statements s
+    where s.dbid = (select oid from pg_database where datname = current_database()) and s.calls >= 20
+    order by s.total_exec_time desc
+    limit 8
+  metrics:
+    - queryid: {usage: LABEL, description: "Postgres query id"}
+    - call: {usage: LABEL, description: "Start of the normalized statement"}
+    - calls: {usage: GAUGE, description: "Calls since the statistics were reset"}
+    - mean_ms: {usage: GAUGE, description: "Mean execution time in ms"}
+    - total_s: {usage: GAUGE, description: "Total execution time in seconds"}

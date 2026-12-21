@@ -193,6 +193,22 @@ On corrige sur place plutôt.
 
 ## Surveillance
 
+- **Ce que les clients disent d'eux-mêmes** (0163, sans requête en plus) :
+  chaque partie envoyée porte le commit du build qui l'a jouée (`runs.build`,
+  tiré de `X-Client-Info`) et, quand il y a quelque chose à dire,
+  `runs.stats`, de petits compteurs pliés dans la même insertion (pubs
+  montrées ou indisponibles, appels sans réponse, erreurs JavaScript non
+  attrapées — `src/lib/clientStats.ts`). Grafana les lit sur 24 h par plateforme
+  (`lm_builds`, `lm_client_stats`) ; la rétention J1/J7/J30 vient de
+  `retention_daily`, un instantané écrit à 04:10 par pg_cron
+  (`refresh-retention`), et `lm_slow_calls` donne les appels les plus coûteux
+  (`pg_stat_statements`). **Rien n'est écrit par événement** : l'ajout d'un
+  compteur passe par une clé de `stats`, jamais par une table ni une requête de
+  plus. Ce qu'on ne voit pas : un joueur qui n'atteint jamais le serveur
+  n'envoie aucune partie, donc aucun compteur. Les clients plus récents que la
+  migration reviennent à l'envoi sans `stats` à son premier refus : **appliquer
+  0163 avant de publier un build qui la parle**. Pour retrouver une version,
+  `git tag --contains <commit>`.
 - **Chien de garde** (`server/lm-watchdog.sh`, `/usr/local/bin/lm-watchdog`,
   `/etc/cron.d/lm-watchdog`, chaque minute) : redémarre un conteneur resté
   « unhealthy » trois minutes (Docker ne relance que ceux qui s'arrêtent),
