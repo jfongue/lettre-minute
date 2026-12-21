@@ -1,4 +1,1 @@
-• Aufgedeckte Wörter und übersprungene Fragen bleiben in deiner Statistik, auch nach einem Neustart
-• Die Details einer Runde zeigen ihren Fehlerfrei-Bonus
-• Pflanzen: themenfremde Wörter in allen Sprachen entfernt
-• Fehlerbehebungen
+• Dein Bestwert in der Wochen-Herausforderung bleibt beim Sprachwechsel erhalten

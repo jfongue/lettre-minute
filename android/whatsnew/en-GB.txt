@@ -1,4 +1,1 @@
-• Revealed words and skipped prompts stay in your statistics, even after restarting the game
-• A run's details show its Flawless bonus
-• Plants: off-topic words removed in every language
-• Bug fixes
+• Your best score in the weekly challenge is kept when you switch language

@@ -1,4 +1,1 @@
-• Le parole rivelate e le domande saltate restano nelle statistiche, anche dopo aver riavviato il gioco
-• Il dettaglio di una partita mostra il bonus Senza errori
-• Piante: rimosse parole fuori tema in tutte le lingue
-• Correzioni di bug
+• Il tuo miglior punteggio della sfida della settimana resta quando cambi lingua

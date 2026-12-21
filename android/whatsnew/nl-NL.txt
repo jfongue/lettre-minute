@@ -1,4 +1,1 @@
-• Onthulde woorden en overgeslagen vragen blijven in je statistieken, ook na een herstart
-• De details van een spel tonen de Foutloos-bonus
-• Planten: woorden die er niet bij horen verwijderd in alle talen
-• Bugfixes
+• Je beste score van de wekelijkse uitdaging blijft bewaard als je van taal wisselt

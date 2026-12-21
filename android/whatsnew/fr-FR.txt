@@ -1,4 +1,1 @@
-• Les mots révélés et les questions passées d’une partie restent dans tes statistiques, même après avoir relancé le jeu
-• Le détail d’une partie affiche son bonus Sans faute
-• Plantes : des mots hors sujet retirés dans toutes les langues
-• Corrections de bugs
+• Ton meilleur score du défi du moment est conservé quand tu changes de langue

@@ -1,4 +1,1 @@
-• Palavras reveladas e perguntas puladas continuam nas suas estatísticas, mesmo depois de reiniciar o jogo
-• O detalhe de uma partida mostra o bônus Sem erros
-• Plantas: palavras fora do tema removidas em todos os idiomas
-• Correções de bugs
+• Sua melhor pontuação do desafio da semana é mantida ao trocar de idioma

@@ -1,4 +1,1 @@
-• Las palabras reveladas y las preguntas saltadas siguen en tus estadísticas, incluso tras reiniciar el juego
-• El detalle de una partida muestra su bonus Impecable
-• Plantas: palabras fuera de tema eliminadas en todos los idiomas
-• Corrección de errores
+• Tu mejor puntuación del desafío de la semana se conserva al cambiar de idioma
