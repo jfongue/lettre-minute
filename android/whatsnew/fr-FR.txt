@@ -1,5 +1,1 @@
-• Le jeu passe sur son propre serveur dès le premier lancement
-• Les liens de défi ouvrent directement la fiche du défi pour les nouveaux joueurs
-• Le mail de mot de passe oublié envoie bien le code à six chiffres
-• Les classements écartent désormais les parties impossibles
-• Corrections de bugs (invitations de duel en direct)
+• Ton meilleur score du défi du moment est conservé quand tu changes de langue

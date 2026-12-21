@@ -1,5 +1,1 @@
-• Il gioco si collega al proprio server sin dal primo avvio
-• I link di sfida aprono subito la scheda della sfida per i nuovi giocatori
-• L'e-mail di recupero password invia ora il codice a sei cifre
-• Le classifiche escludono ora le partite impossibili
-• Correzioni di bug (inviti di duello in diretta)
+• Il tuo miglior punteggio della sfida della settimana resta quando cambi lingua

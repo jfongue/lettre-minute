@@ -1,5 +1,1 @@
-• The game now talks to its own server from the very first launch
-• Challenge links open straight on the challenge card for newcomers
-• Password reset emails now send the six-digit code reliably
-• Leaderboards now exclude impossible runs
-• Bug fixes (live duel invitations)
+• Your best score in the weekly challenge is kept when you switch language

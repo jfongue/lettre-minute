@@ -1,5 +1,1 @@
-• De game verbindt vanaf de eerste start met zijn eigen server
-• Uitdagingslinks openen voor nieuwe spelers meteen de uitdagingskaart
-• De e-mail voor wachtwoordherstel stuurt nu de zescijferige code
-• Ranglijsten sluiten onmogelijke rondes nu uit
-• Bugfixes (live dueluitnodigingen)
+• Je beste score van de wekelijkse uitdaging blijft bewaard als je van taal wisselt

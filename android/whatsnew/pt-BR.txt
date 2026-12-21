@@ -1,5 +1,1 @@
-• O jogo agora se conecta ao seu próprio servidor desde a primeira abertura
-• Links de desafio abrem direto o cartão do desafio para novos jogadores
-• O e-mail de recuperação de senha agora envia o código de seis dígitos
-• Os rankings agora excluem partidas impossíveis
-• Correções de bugs (convites de duelo ao vivo)
+• Sua melhor pontuação do desafio da semana é mantida ao trocar de idioma

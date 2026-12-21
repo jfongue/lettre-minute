@@ -1,5 +1,1 @@
-• El juego se conecta a su propio servidor desde el primer inicio
-• Los enlaces de desafío abren directamente la ficha del desafío para nuevos jugadores
-• El correo para restablecer la contraseña envía el código de seis dígitos
-• Las clasificaciones excluyen ahora las partidas imposibles
-• Correcciones de errores (invitaciones de duelo en directo)
+• Tu mejor puntuación del desafío de la semana se conserva al cambiar de idioma
