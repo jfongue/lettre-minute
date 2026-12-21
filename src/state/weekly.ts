@@ -96,25 +96,27 @@ export function recapDue(currentWeekId: string, playedWeek: string | null): bool
 }
 
 /**
- * Le meilleur résultat de la semaine sur l'appareil, par langue : le serveur
- * le garde pour de bon, mais sans lui (CrazyGames, hors ligne) c'est le seul
- * record que l'écran du défi puisse montrer.
+ * Le meilleur résultat de la semaine sur l'appareil, toutes langues
+ * confondues comme le classement et les tentatives (0085) : le serveur le
+ * garde pour de bon, mais sans lui (CrazyGames, hors ligne) c'est le seul
+ * record que l'écran du défi puisse montrer. Un enregistrement d'avant, qui
+ * portait une langue, reste lu : seule la semaine compte.
  */
-export function loadLocalBest(weekId: string, lang: string): number | null {
+export function loadLocalBest(weekId: string): number | null {
   try {
     const value: unknown = JSON.parse(localStorage.getItem(BEST_KEY) ?? 'null')
     if (typeof value !== 'object' || value === null) return null
-    const { weekId: week, lang: language, best } = value as Record<string, unknown>
-    return week === weekId && language === lang && typeof best === 'number' && Number.isFinite(best) && best >= 0 ? best : null
+    const { weekId: week, best } = value as Record<string, unknown>
+    return week === weekId && typeof best === 'number' && Number.isFinite(best) && best >= 0 ? best : null
   } catch {
     return null
   }
 }
 
-export function saveLocalBest(weekId: string, lang: string, value: number): void {
-  const best = Math.max(value, loadLocalBest(weekId, lang) ?? 0)
+export function saveLocalBest(weekId: string, value: number): void {
+  const best = Math.max(value, loadLocalBest(weekId) ?? 0)
   try {
-    localStorage.setItem(BEST_KEY, JSON.stringify({ weekId, lang, best }))
+    localStorage.setItem(BEST_KEY, JSON.stringify({ weekId, best }))
   } catch {
     /* le serveur reste la référence */
   }

@@ -56,7 +56,7 @@ export async function loadWeeklyStatus(lang: string, now: number): Promise<Weekl
     window,
     used: mergeUsed(local.used, today),
     ads: local.ads,
-    best: bestOf(recap?.best ?? null, loadLocalBest(week.weekId, lang)),
+    best: bestOf(recap?.best ?? null, loadLocalBest(week.weekId)),
     rank: rankFrom(recap),
     players: recap?.players ?? 0,
     online: recap !== null,

@@ -232,7 +232,7 @@ export function useWeeklyFlow({ enabled, lang, t, session, dispatch, judgeFor, p
       players: 0,
       sending: online ? 'sending' : 'sent',
     }
-    saveLocalBest(current.weekId, current.lang, base.value)
+    saveLocalBest(current.weekId, base.value)
     best.current = Math.max(best.current ?? 0, base.value)
     setDone(base)
     // Sans serveur, rien ne part : le bilan s'arrête au record de l'appareil.

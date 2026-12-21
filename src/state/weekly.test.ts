@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { lastRecapSeen, loadLocalAttempts, markRecapSeen, recapDue, recordLocalAd, recordLocalAttempt } from './weekly'
+import { lastRecapSeen, loadLocalAttempts, loadLocalBest, markRecapSeen, recapDue, recordLocalAd, recordLocalAttempt, saveLocalBest } from './weekly'
 
 const store = new Map<string, string>()
 const memory = {
@@ -36,6 +36,32 @@ describe('the local attempts', () => {
     expect(loadLocalAttempts(MONDAY)).toEqual({ used: 0, ads: 0 })
     store.set('lettre-minute.weekly-attempts.v1', '{nope')
     expect(loadLocalAttempts(MONDAY)).toEqual({ used: 0, ads: 0 })
+  })
+})
+
+describe('the local best', () => {
+  it('is the week\'s whatever the language, like the ranking and the attempts', () => {
+    expect(loadLocalBest(MONDAY.weekId)).toBeNull()
+    saveLocalBest(MONDAY.weekId, 117)
+    saveLocalBest(MONDAY.weekId, 90)
+    expect(loadLocalBest(MONDAY.weekId)).toBe(117)
+    saveLocalBest(MONDAY.weekId, 130)
+    expect(loadLocalBest(MONDAY.weekId)).toBe(130)
+    expect(loadLocalBest('2026-10-18')).toBeNull()
+  })
+
+  it('still reads a record saved with a language by an earlier version', () => {
+    store.set('lettre-minute.weekly-best.v1', '{"weekId":"2026-10-11","lang":"fr","best":117}')
+    expect(loadLocalBest(MONDAY.weekId)).toBe(117)
+    saveLocalBest(MONDAY.weekId, 100)
+    expect(loadLocalBest(MONDAY.weekId)).toBe(117)
+  })
+
+  it('shrugs off a damaged value', () => {
+    store.set('lettre-minute.weekly-best.v1', '{"weekId":"2026-10-11","best":-4}')
+    expect(loadLocalBest(MONDAY.weekId)).toBeNull()
+    store.set('lettre-minute.weekly-best.v1', '{nope')
+    expect(loadLocalBest(MONDAY.weekId)).toBeNull()
   })
 })
 
