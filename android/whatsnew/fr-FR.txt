@@ -1,3 +1,2 @@
-• Nouveau duel : jusqu’à 8 amis lancent la même partie à la même seconde, chacun à son rythme, le meilleur score gagne
-• Récap mot par mot avec le classement en direct, les pouvoirs utilisés et des réactions sur les mots
-• Revanche en une touche, même chez tes amis
+• Espionne la partie d’un joueur du classement : touche son nom, regarde une courte pub, et découvre tous ses mots
+• Révélations sans limite : chaque pub t’en débloque trois de plus
