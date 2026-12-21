@@ -7,6 +7,7 @@ import { loadMessages } from './i18n'
 import { host } from './platform'
 import { initCrazyGames, loadingStart, loadingStop, restoreSavedProgress } from './platform/crazygames'
 import { armSound } from './lib/sound'
+import { funnel } from './lib/funnel'
 import { loadLocale } from './state/locale'
 import { drawPageBarOnIos, tightenUnderKeyboard } from './portalPage'
 import { applyTheme, loadTheme } from './state/theme'
@@ -36,6 +37,7 @@ void loadMessages(loadLocale() ?? 'en').catch(() => undefined)
 
 void (async () => {
   await initCrazyGames()
+  funnel.step('sdk')
   loadingStart()
   await restoreSavedProgress()
   // Before the first paint, so a dark-theme player never sees a light flash.
@@ -47,5 +49,6 @@ void (async () => {
     </StrictMode>,
   )
   loadingStop()
+  funnel.step('render')
   armSound()
 })()
