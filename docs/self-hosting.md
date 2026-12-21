@@ -228,3 +228,37 @@ On corrige sur place plutôt.
   Le 18 décembre, le jeton a été changé pour la veille horaire, rangée dans
   son coffre ; la nouvelle URL se lit sur le serveur, jamais dans un journal :
   `ssh -i ~/.ssh/lettre-minute root@89.234.181.125 'echo https://db.fongue.net/ops/$(cat /etc/lm-ops-token)/status.txt'`.
+
+## Historique dans Grafana
+
+Les compteurs d'Alloy (`server/alloy/lm-queries.yaml`) sont des instantanés :
+leurs séries ne commencent qu'à la mise en route d'Alloy. L'historique d'avant
+(et de toujours) se lit directement dans la base, par la source de données
+PostgreSQL de Grafana.
+
+1. **Créer le rôle et les vues** (à la main, une fois ; la migration ne le
+   fait pas, un rôle n'a rien à faire dans `supabase/migrations/`) :
+   `server/grafana-history.sql`, avec le mot de passe en variable `pw` (la
+   commande est en tête du fichier). Le rôle `grafana_history` ne lit que le
+   schéma `grafana_history` : totaux par jour, jamais une ligne, un
+   identifiant de joueur ni un e-mail. `statement_timeout` de 20 s, cinq
+   connexions au plus.
+2. **Joindre la base sans ouvrir le port** : Private Data Source Connect de
+   Grafana Cloud (un agent `pdc` sur le serveur, sortant seulement), ou, à
+   défaut, un tunnel SSH depuis une machine qui fait tourner Grafana. Jamais
+   le 5432 ouvert sur Internet.
+3. **Source de données** PostgreSQL : hôte `127.0.0.1:5432` vu du serveur
+   (ou de l'agent), base `postgres`, utilisateur `grafana_history.<tenant>`
+   (le même suffixe que celui de `postgres.<tenant>` : on passe par Supavisor),
+   TLS selon le chemin, version 17.
+4. **Panneaux** (« Time series », format *Time series*) :
+   - parties par jour et plateforme :
+     `select day as time, platform, runs from grafana_history.runs_daily where $__timeFilter(day) order by 1`
+   - joueurs actifs par jour :
+     `select day as time, dau from grafana_history.players_daily where $__timeFilter(day) order by 1`
+   - comptes créés :
+     `select day as time, kind, accounts from grafana_history.accounts_daily where $__timeFilter(day) order by 1`
+   - duels : `select day as time, kind, created, finished from grafana_history.duels_daily where $__timeFilter(day) order by 1`
+
+   Pour des semaines ou des mois, sommer côté SQL
+   (`date_trunc('week', day)`) plutôt que de tirer des milliers de points.
