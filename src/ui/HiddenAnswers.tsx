@@ -61,9 +61,8 @@ export function HiddenAnswers({
   const [open, setOpen] = useState<ReadonlySet<number>>(() => new Set())
   const [watching, setWatching] = useState(false)
   const [noAd, setNoAd] = useState(false)
-  // Ce que la bande vide propose : la pub la première fois, Premium ensuite.
+  // Ce que la bande vide propose : la pub tant qu'il y en a une, Premium sinon.
   const [offer, setOffer] = useState<'ad' | 'premium' | null>(null)
-  const [walls, setWalls] = useState(0)
   const adPossible = door.adsOpen && budget.adsLeft > 0
   // Le carré de l'œil tressaute à chaque révélation : remonter sa clé rejoue l'animation.
   const [beat, setBeat] = useState(0)
@@ -96,17 +95,14 @@ export function HiddenAnswers({
   }
 
   /**
-   * Plus rien à arracher : la première fois, la pub (trois révélations d'un coup) ;
-   * ensuite Premium, qui offre les deux réponses. Sans boutique ni pub, la bande
-   * ne dit rien, comme avant.
+   * Plus rien à arracher : la pub, à chaque mur, sans plafond (trois révélations
+   * d'un coup) ; Premium seulement là où aucune pub ne se montre. Sans boutique
+   * ni pub, la bande ne dit rien.
    */
   const ask = () => {
     tapFeedback('light')
-    const hit = walls + 1
-    setWalls(hit)
-    if (hit === 1 && adPossible) setOffer('ad')
+    if (adPossible) setOffer('ad')
     else if (door.storeOpen) setOffer('premium')
-    else if (adPossible) setOffer('ad')
   }
 
   if (!shown) return null
