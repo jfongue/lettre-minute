@@ -3,7 +3,7 @@
 -- migration: it creates a role. Idempotent.
 --
 --   ssh -i ~/.ssh/lettre-minute root@89.234.181.125 \
---     "docker exec -i supabase-db psql -U postgres -v pw=\"'<mot de passe>'\"" < server/grafana-history.sql
+--     "docker exec -i supabase-db psql -U supabase_admin -d postgres -v pw=\"'<mot de passe>'\"" < server/grafana-history.sql
 --
 -- The role reads nothing but the views below: daily totals, no row, no
 -- player id, no e-mail (auth.users carries them). The views run as their
