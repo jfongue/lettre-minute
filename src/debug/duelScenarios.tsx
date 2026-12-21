@@ -26,7 +26,7 @@ import {
   type WordMark,
 } from '../domain/duel'
 import { castMove, endMove, powersMove, replay, skipMove, voteMove, wordMove, type DuelDeclaration, type DuelMove, type DuelSetup } from '../domain/duelLog'
-import type { PowerId } from '../domain/powers'
+import { equipPower, equippedPowers, type PowerId } from '../domain/powers'
 import { NEW_PROFILE, xpForLevel, type Profile } from '../domain/progression'
 import type { RarityTier } from '../domain/rarity'
 import { createRun, type Prompt } from '../domain/run'
@@ -49,7 +49,7 @@ const AVATARS: readonly AvatarChoice[] = [
 ]
 const NAMES = ['Jérémy', 'Ondine', 'Maxitoon', 'Terretciel', 'Lucie', 'Pipelette', 'Bastien', 'Nour'] as const
 /** Les pouvoirs que chacun emporte : de quoi voir chaque badge au récapitulatif. */
-const POWERS: readonly (readonly PowerId[])[] = [['joker', 'hush'], ['hush'], ['magic'], ['chatter'], ['latecomer'], [], ['joker'], ['flawless']]
+const POWERS: readonly (readonly PowerId[])[] = [['joker', 'dodge'], ['hush', 'dyslexia'], ['magic', 'double-skip'], ['chatter', 'complication'], ['latecomer'], [], ['joker'], ['flawless']]
 
 export const DUEL_CATALOG = ['animaux', 'pays', 'couleurs', 'metiers', 'sports', 'fruits-legumes', 'instruments'] as const
 
@@ -100,7 +100,8 @@ export const BOARD_TABLE: DuelTable = {
   owned: ['joker', 'hush', 'permutation', 'magic', 'chatter'],
   worn: ['joker', 'hush'],
   slots: 2,
-  wear: noop,
+  loadout: { ...NEW_PROFILE, xp: xpForLevel(8), powers: ['joker', 'hush', 'permutation', 'magic', 'chatter'], equipped: ['joker', 'hush'], bonuses: ['slot'] },
+  equip: noop,
   votes: [],
   vote: noop,
   voteLeft: 0,
@@ -141,6 +142,8 @@ function answerOf(seat: number, round: number): { kind: 'word'; entry: Entry; ma
   if (seat === 2 && round === 2) marks.push('magic')
   if (seat === 4 && round === 4) marks.push('latecomer')
   if (seat === 7 && round === 3) marks.push('flawless')
+  if (seat === 1 && round === 0) marks.push('approx', 'dyslexia')
+  if (seat === 3 && round === 0) marks.push('boost')
   return { kind: 'word', entry, marks }
 }
 
@@ -168,7 +171,9 @@ export function boardDuel(count: number, seed = 7): { setup: DuelSetup; moves: r
       const answer = answerOf(seat, round)
       if (!answer) continue
       if (answer.kind === 'skip') {
-        timed.push({ at: start + at, move: skipMove(seat, round, prompt, at, score) })
+        // Esquive allège la passe de la place 0, Passe-passe offre la suivante à la place 2.
+        const eased = seat === 0 ? (['dodge'] as const) : seat === 2 ? (['double-skip'] as const) : []
+        timed.push({ at: start + at, move: skipMove(seat, round, prompt, at, score, eased) })
         continue
       }
       const [display, points, tier] = answer.entry
@@ -234,15 +239,16 @@ function useBoardTime(from: number, step = 0.1): number {
   return at
 }
 
-/** Le salon, avec mes pouvoirs à choisir : la touche prend ou repose, Échange reste fermé. */
+/** Le salon, mes pouvoirs déjà portés dans leurs emplacements : une touche ouvre le choix, Échange n'y est pas. */
 export function SyncLobbyScenario({ count = 3 }: { count?: number }) {
-  const [worn, setWorn] = useState<readonly PowerId[]>(['joker'])
+  const [loadout, setLoadout] = useState<Profile>(BOARD_TABLE.loadout)
   const seats = boardSeats(count, false).map((seat, index) => (index === 0 ? { ...seat, name: '' } : { ...seat, ready: index % 2 === 1 }))
   const table: DuelTable = {
     ...BOARD_TABLE,
     seats,
-    worn,
-    wear: (power) => setWorn((current) => (current.includes(power) ? current.filter((one) => one !== power) : [...current, power].slice(-2))),
+    loadout,
+    worn: equippedPowers(loadout),
+    equip: (slot, power) => setLoadout((current) => equipPower(current, slot, power)),
   }
   return <Lobby table={table} onRules={noop} />
 }

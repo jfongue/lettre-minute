@@ -41,6 +41,8 @@ export const DUEL_VOTES_EACH = 2
 export const DUEL_CATEGORIES = 4
 /** Le temps du vote, que tout le monde fait en même temps. */
 export const DUEL_VOTE_SECONDS = 10
+/** Sous ce vivier, le vote ne choisirait presque rien : la table joue tout le vivier, sans voter. */
+export const DUEL_VOTE_FROM = 6
 /** Les catégories gagnantes restent à l'écran, puis trois temps sonnent. */
 export const DUEL_REVEAL_SECONDS = 2.6
 export const DUEL_COUNTDOWN_SECONDS = 3
@@ -53,8 +55,12 @@ export const DUEL_ABSENT_SECONDS = 15
 /** Le dernier joueur fini, la table souffle avant le récapitulatif. */
 export const DUEL_GATHER_SECONDS = 1.6
 
-/** Les pouvoirs que le duel ferme : ceux qui changeraient la suite de couples d'un joueur seul. */
-export const DUEL_CLOSED_POWERS: readonly PowerId[] = BARRED_POWERS
+/**
+ * Les pouvoirs que le duel ferme : ceux qui changeraient la suite de couples
+ * d'un joueur seul, et Professeur, qui n'agit que sur les mots suggérés au
+ * bilan d'une partie seule — le duel n'en a pas.
+ */
+export const DUEL_CLOSED_POWERS: readonly PowerId[] = [...BARRED_POWERS, 'professor']
 
 /** Ce qu'un pouvoir fait au duel : fermé, ou ouvert avec ou sans trace au récapitulatif. */
 export function duelPowerOpen(power: PowerId): boolean {
@@ -68,7 +74,7 @@ export const DUEL_RUN_TUNING: RunTuning = DEFAULT_RUN_TUNING
 export const DUEL_XP_BONUS = D['duel.xpBonus']
 
 /** Ce qui distingue un mot au récapitulatif : un pouvoir, une faute rattrapée. */
-export type WordMark = 'joker' | 'magic' | 'chatter' | 'approx' | 'boost' | 'latecomer' | 'flawless'
+export type WordMark = 'joker' | 'magic' | 'chatter' | 'approx' | 'dyslexia' | 'boost' | 'latecomer' | 'flawless'
 
 export interface DuelWord {
   /** Le numéro du couple dans la suite commune (0 pour le premier). */
@@ -100,8 +106,8 @@ export interface DuelPlayer {
   /** Ses catégories cochées au vote, la dernière déclaration faisant foi. */
   votes: readonly string[]
   words: readonly DuelWord[]
-  /** Les couples qu'il a passés. */
-  skipped: readonly { round: number; prompt: Prompt; at: number }[]
+  /** Les couples qu'il a passés, et les pouvoirs qui ont allégé le passage (Esquive, Passe-passe, Bavardage). */
+  skipped: readonly { round: number; prompt: Prompt; at: number; powers: readonly PowerId[] }[]
   casts: readonly DuelCast[]
   score: number
   /** Le dernier couple qu'il a eu en main. */
@@ -173,8 +179,13 @@ function mix(seed: number, salt: number): number {
 
 // ------------------------------------------------------------- l'horaire --
 
+/** La table vote-t-elle ? Pas quand son vivier est trop court pour qu'un choix compte. */
+export function duelVotes(duel: Duel): boolean {
+  return duel.pool.length >= DUEL_VOTE_FROM
+}
+
 export function voteEndsAt(duel: Duel): number {
-  return duel.voteAt + DUEL_VOTE_SECONDS
+  return duel.voteAt + (duelVotes(duel) ? DUEL_VOTE_SECONDS : 0)
 }
 
 /** L'heure où tout le monde part : le vote, les catégories montrées, trois temps. */
@@ -231,9 +242,11 @@ export function voteCounts(duel: Duel): ReadonlyMap<string, number> {
 /**
  * Les catégories de la partie : les plus votées, la graine départageant les
  * égalités — l'ordre du vivier, qu'elle a tiré. Sans voix, les premières du
- * vivier : une table qui ne vote pas joue quand même.
+ * vivier : une table qui ne vote pas joue quand même. Un vivier trop court ne
+ * se vote pas : il se joue tout entier.
  */
 export function duelCategories(duel: Duel): readonly string[] {
+  if (!duelVotes(duel)) return duel.pool
   const counts = voteCounts(duel)
   return [...duel.pool]
     .map((id, index) => ({ id, index, votes: counts.get(id) ?? 0 }))
@@ -257,7 +270,7 @@ export interface DuelEvent {
     | { kind: 'vote'; votes: readonly string[] }
     | { kind: 'powers'; powers: readonly PowerId[] }
     | { kind: 'word'; word: DuelWord; score: number }
-    | { kind: 'skip'; round: number; prompt: Prompt; at: number; score: number }
+    | { kind: 'skip'; round: number; prompt: Prompt; at: number; score: number; powers: readonly PowerId[] }
     | { kind: 'cast'; cast: DuelCast; score: number }
     | { kind: 'end'; score: number; reached: number }
     | { kind: 'timeout' }
@@ -285,7 +298,7 @@ export function applyEvent(duel: Duel, { seat, at, event }: DuelEvent): Duel {
       return playing ? set({ words: [...player.words, event.word], score: event.score, reached: Math.max(player.reached, event.word.round) }) : duel
     case 'skip':
       return playing
-        ? set({ skipped: [...player.skipped, { round: event.round, prompt: event.prompt, at: event.at }], score: event.score, reached: Math.max(player.reached, event.round + 1) })
+        ? set({ skipped: [...player.skipped, { round: event.round, prompt: event.prompt, at: event.at, powers: event.powers }], score: event.score, reached: Math.max(player.reached, event.round + 1) })
         : duel
     case 'cast':
       return playing ? set({ casts: [...player.casts, event.cast], score: event.score, reached: Math.max(player.reached, event.cast.round) }) : duel
@@ -344,6 +357,8 @@ export interface RecapAnswer {
   /** Ses mots sur ce couple : plusieurs sous Bavardage, aucun s'il a passé ou n'a rien trouvé. */
   words: readonly DuelWord[]
   skipped: boolean
+  /** Ce qui a allégé son passage : Esquive, Passe-passe, ou la sortie d'un Bavardage. */
+  skipPowers: readonly PowerId[]
   /** Les pouvoirs qu'il y a lancés (Silence, Magie). */
   casts: readonly PowerId[]
 }
@@ -379,7 +394,8 @@ export function duelRecap(duel: Duel): readonly RecapRound[] {
           const words = player.words.filter((word) => word.round === round)
           // Magie libère une lettre : son mot le dit déjà ; Silence se dit à part.
           const casts = player.casts.filter((cast) => cast.round === round).map((cast) => cast.power)
-          return { player: index, words, skipped: player.skipped.some((skip) => skip.round === round), casts }
+          const skips = player.skipped.filter((skip) => skip.round === round)
+          return { player: index, words, skipped: skips.length > 0, skipPowers: [...new Set(skips.flatMap((skip) => skip.powers))], casts }
         })
         .filter((answer): answer is RecapAnswer => answer !== null)
         .sort((a, b) => value(a) - value(b) || a.player - b.player)
@@ -458,6 +474,7 @@ export function wordMarks(found: KeptWord, before: Run, after: Run): readonly Wo
   if (before.letterFreed) marks.push('magic')
   if (after.chatter > 0 || (before.chatter > 0 && after.drawn === before.drawn)) marks.push('chatter')
   if (found.approximate && !found.joker) marks.push('approx')
+  if (found.edits >= 2) marks.push('dyslexia')
   if (found.boost > 1) marks.push('boost')
   if (after.latecomerSeconds > before.latecomerSeconds) marks.push('latecomer')
   if (after.score - before.score > found.points) marks.push('flawless')

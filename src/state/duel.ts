@@ -50,12 +50,12 @@ import {
 import { createRng } from '../domain/rng'
 import { sharedCategoryIds } from '../domain/catalogue'
 import { playableCategoryIds } from '../domain/perks'
-import { equippedPowers, ownedPowers, slotsOf, wearOrDrop, type PowerId, type Spell } from '../domain/powers'
+import { equipPower, equippedPowers, ownedPowers, slotsOf, type PowerId, type Spell } from '../domain/powers'
 import { liveTransport, type LiveRing } from '../lib/live'
 import { onAppActive } from '../lib/native'
 import { host } from '../platform'
 import { applyDuel, type Profile } from '../domain/progression'
-import { hasPower, isHushed, nextPrompt, remainingSeconds, submit, type Judge, type Prompt, type Run, type Verdict } from '../domain/run'
+import { hasPower, isHushed, nextPrompt, remainingSeconds, skipPenalty, submit, type Judge, type Prompt, type Run, type Verdict } from '../domain/run'
 import { ownedCategoryIds } from '../domain/unlocks'
 import { DEFAULT_DUEL_TUNING, duelTuning, type DuelTuning } from '../domain/tuning'
 import {
@@ -236,7 +236,10 @@ export interface DuelTable {
   owned: readonly PowerId[]
   worn: readonly PowerId[]
   slots: number
-  wear(power: PowerId): void
+  /** Mon profil tel que le salon le montre : sans les pouvoirs fermés en duel. */
+  loadout: Profile
+  /** Met un pouvoir dans un emplacement, ou le vide : le même équipement que la partie seule. */
+  equip(slot: number, power: PowerId | null): void
 
   /** Le vote : mes voix, et le temps qu'il reste. */
   votes: readonly string[]
@@ -915,11 +918,16 @@ export function useDuelTable({ lang, mode, join = null, onExit, onProfile, quick
 
   const owned = useMemo(() => ownedPowers(profile), [profile])
   const myPowers = useMemo(() => equippedPowers(profile).filter(duelPowerOpen), [profile])
-  /** Le salon règle les pouvoirs portés, ceux de la partie seule aussi : le même équipement partout. */
-  const wear = useCallback(
-    (power: PowerId) => {
-      if (!duelPowerOpen(power)) return
-      const next = wearOrDrop(loadProfile(), power)
+  const loadout = useMemo(() => withoutClosedPowers(profile), [profile])
+  /**
+   * Le salon règle les pouvoirs portés, ceux de la partie seule aussi : le même
+   * équipement partout. Un pouvoir fermé en duel ne garde pas sa place quand on
+   * touche aux emplacements : les numéros d'emplacement sont ceux que le salon montre.
+   */
+  const equip = useCallback(
+    (slot: number, power: PowerId | null) => {
+      if (power !== null && !duelPowerOpen(power)) return
+      const next = equipPower(withoutClosedPowers(loadProfile()), slot, power)
       saveProfile(next)
       setProfile(next)
       onProfile?.(next)
@@ -928,7 +936,8 @@ export function useDuelTable({ lang, mode, join = null, onExit, onProfile, quick
   )
   const powersSent = useRef('')
   useEffect(() => {
-    if (gamePhase !== 'vote' || myIndex < 0 || powersSent.current === tableKey) return
+    // Une table au vivier court ne vote pas : les pouvoirs partent avant le départ, quel qu'en soit le temps.
+    if ((gamePhase !== 'vote' && gamePhase !== 'reveal' && gamePhase !== 'countdown') || myIndex < 0 || powersSent.current === tableKey) return
     powersSent.current = tableKey
     if (myPowers.length > 0) void post(powersMove(myIndex, myPowers))
   }, [gamePhase, myIndex, myPowers, post, tableKey])
@@ -1266,7 +1275,8 @@ export function useDuelTable({ lang, mode, join = null, onExit, onProfile, quick
     owned,
     worn: myPowers,
     slots: slotsOf(profile),
-    wear,
+    loadout,
+    equip,
     votes,
     vote,
     voteLeft: duel ? Math.max(0, voteEndsAt(duel) - at) : 0,
@@ -1308,6 +1318,17 @@ function declarationsOf(seat: number, before: Run, after: Run, at: number): Duel
   if (after.hush && !before.hush) moves.push(castMove(seat, roundOf(before), before.prompt, 'hush', at, after.score))
   if (after.letterFreed && !before.letterFreed) moves.push(castMove(seat, roundOf(before), before.prompt, 'magic', at, after.score))
   if (found) moves.push(wordMove(seat, duelWordOf(found, before, after), after.score))
-  else if (after.drawn > before.drawn) moves.push(skipMove(seat, roundOf(before), before.prompt, at, after.score))
+  else if (after.drawn > before.drawn) moves.push(skipMove(seat, roundOf(before), before.prompt, at, after.score, skipPowersOf(before)))
   return moves
+}
+
+/** Ce qui allège un passage, dit au récapitulatif : la sortie d'un Bavardage, la passe offerte, ou Esquive. */
+function skipPowersOf(before: Run): PowerId[] {
+  if (before.chatter > 0) return ['chatter']
+  if (before.freeSkipReady) return ['double-skip']
+  return hasPower(before, 'dodge') && skipPenalty(before) > 0 ? ['dodge'] : []
+}
+
+function withoutClosedPowers(profile: Profile): Profile {
+  return { ...profile, equipped: equippedPowers(profile).filter(duelPowerOpen) }
 }

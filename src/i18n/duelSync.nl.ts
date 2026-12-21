@@ -3,14 +3,11 @@ import type { DuelSyncMessages } from './duelSync.fr'
 const plural = (count: number, one: string, many: string) => (count === 1 ? one : many)
 
 export const duelSyncNl: DuelSyncMessages = {
-  lead: 'Iedereen speelt hetzelfde spel, op dezelfde seconde. De hoogste score wint.',
   cardNote: 'Iedereen tegelijk in hetzelfde spel: de hoogste score wint.',
   cardPlayers: '2 tot 8 spelers',
   cardGuest: 'Log in om met je vrienden te spelen.',
   powersTitle: 'Je krachten',
-  powersLead: (slots: number) => (slots > 1 ? 'Tik de twee krachten aan die je meeneemt.' : 'Tik de kracht aan die je meeneemt.'),
   powersNone: 'Nog geen krachten: die verdien je door een level hoger te gaan.',
-  powerClosed: (name: string) => `${name} · dicht in een duel`,
   voteTitle: 'Stem op de categorieën',
   voteLead: (votes: number, kept: number) => `Kies er tot ${votes}. De ${kept} met de meeste stemmen worden gespeeld.`,
   voteLeft: (seconds: number) => `${seconds} s`,
@@ -19,10 +16,11 @@ export const duelSyncNl: DuelSyncMessages = {
   sameGame: 'Dezelfde letters en categorieën voor iedereen. Ieder in zijn eigen tempo.',
   loading: 'De woorden komen eraan…',
   waitingTitle: 'Je spel is voorbij',
-  waitingLead: (points: string) => `${points} punten. We wachten op de anderen…`,
-  playing: 'speelt nog',
-  finished: 'klaar',
+  waitingLead: 'De anderen spelen nog. De stand wacht op het overzicht.',
+  waitingLate: 'Nog maar een paar seconden…',
+  secondsLeft: (seconds: number) => `${seconds} s`,
   recapEyebrow: 'Het overzicht',
+  liveTitle: 'De stand',
   round: (index: number, total: number) => `Paar ${index} van ${total}`,
   passed: 'overgeslagen',
   nothing: 'niets',
@@ -30,10 +28,18 @@ export const duelSyncNl: DuelSyncMessages = {
   faster: 'Tik om te versnellen',
   toPodium: 'Naar het podium',
   podiumEyebrow: 'Uitslag',
+  winnerDrum: 'En de winnaar is…',
+  winnerName: (names: string) => `${names}!`,
+  winnerYou: 'Dat ben jij!',
+  detailTitle: 'Paar per paar',
   scoreLine: (words: number, points: string) => `${words} ${plural(words, 'woord', 'woorden')} · ${points} ptn`,
   tie: 'Gelijkspel!',
   approx: 'één letter ernaast',
   hushed: 'klok bevroren',
+  /** Ce qu'un pouvoir a coûté ou rapporté, après son nom : « Esquive · −3 s ». */
+  costSeconds: (seconds: number) => `−${seconds} s`,
+  free: 'gratis',
+  bonusPoints: (points: number) => `+${points}`,
   outdated: 'Iemand aan deze tafel moet Lettre Minute bijwerken om duels te spelen.',
   /** Les trois temps des règles : le vote, la même partie, le score. */
   tutorial: [

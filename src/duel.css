@@ -2468,61 +2468,14 @@ que là. Les autres se lisent à leur barre. */
   font-size: 0.7rem;
 }
 
-/* Les pouvoirs du salon : une ligne par pouvoir, le badge à gauche. */
+/* Les pouvoirs du salon : les emplacements de l'accueil, tels quels. */
 .duel-powers {
   display: grid;
   gap: 0.45rem;
 }
 
-.duel-powers__list {
-  list-style: none;
+.duel-powers .power-slots {
   margin: 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-}
-
-.duel-power {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  min-height: 2.6rem;
-  padding: 0.25rem 0.7rem 0.25rem 0.3rem;
-  border: 2px solid var(--ink);
-  border-radius: 999px;
-  background: var(--paper);
-  color: var(--ink);
-  font: inherit;
-  font-weight: 700;
-  font-size: 0.85rem;
-  cursor: pointer;
-  transition:
-    transform 160ms var(--ease-out),
-    box-shadow 160ms var(--ease-out);
-}
-
-.duel-power .power-badge {
-  width: 2rem;
-  height: 2rem;
-}
-
-.duel-power--worn {
-  background: var(--ink);
-  color: var(--paper);
-  box-shadow: 3px 3px 0 var(--yellow);
-  transform: translate(-1px, -1px);
-}
-
-.duel-power:disabled {
-  cursor: default;
-  opacity: 0.45;
-  border-style: dashed;
-}
-
-.duel-power--worn:disabled {
-  opacity: 1;
-  border-style: solid;
 }
 
 /* Le vote : la grille des tuiles du vivier, les voix en pastilles de couleur. */
@@ -2607,7 +2560,7 @@ que là. Les autres se lisent à leur barre. */
   justify-self: center;
 }
 
-/* L'attente : le tableau des scores, ceux qui jouent encore battent. */
+/* L'attente : rien que les secondes des autres, grandes, sans un score. */
 .duel-waiting {
   width: 100%;
   display: grid;
@@ -2615,67 +2568,20 @@ que là. Les autres se lisent à leur barre. */
   gap: var(--step);
 }
 
-.duel-board {
-  list-style: none;
+.duel-waiting__clock {
   margin: 0;
-  padding: 0;
+  min-height: 1.2em;
   display: grid;
-  gap: 0.4rem;
-}
-
-.duel-board__row {
-  display: grid;
-  grid-template-columns: 1.6rem auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0.45rem 0.6rem;
-  border: 2px solid var(--ink);
-  border-left: 0.6rem solid var(--seat);
-  background: var(--paper);
-  animation: band-from-left 420ms var(--ease-out) both;
-  animation-delay: calc(var(--i, 0) * 60ms);
-}
-
-.duel-board__row--me {
-  background: var(--paper-2);
-}
-
-.duel-board__place {
-  font-weight: 800;
-  text-align: center;
-}
-
-.duel-board__who {
-  display: grid;
-  min-width: 0;
-}
-
-.duel-board__who b {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.duel-board__who small {
-  color: var(--ink-soft);
-}
-
-.duel-board__row--live .duel-board__who small::before {
-  content: '';
-  display: inline-block;
-  width: 0.5rem;
-  height: 0.5rem;
-  margin-right: 0.3rem;
-  border-radius: 50%;
-  background: var(--green);
-  animation: duel-blink 1s ease-in-out infinite;
-}
-
-.duel-board__score {
-  font-weight: 800;
-  font-size: 1.2rem;
+  place-items: center;
+  font-size: clamp(4rem, 22vw, 7rem);
+  font-weight: 900;
+  line-height: 1;
   font-variant-numeric: tabular-nums;
-  animation: pop-in 280ms var(--ease-spring) both;
+}
+
+.duel-waiting__clock--late {
+  color: var(--red);
+  animation: pop-in 320ms var(--ease-spring) both;
 }
 
 /* Le récapitulatif : une carte par couple, la lettre et la catégorie en tête,
@@ -2797,6 +2703,11 @@ que là. Les autres se lisent à leur barre. */
 .duel-answer__who {
   font-size: 0.75rem;
   opacity: 0.75;
+}
+
+.duel-answer__line {
+  display: grid;
+  gap: 0.2rem;
 }
 
 .duel-answer__word {
@@ -3006,8 +2917,51 @@ que là. Les autres se lisent à leur barre. */
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  /* Le récap couché : la carte du couple à gauche, le classement en colonne à
+     droite, une ligne par joueur, qui monte et descend mot par mot. */
   .stage.stage--duel > .sheet.duel-recap {
-    width: min(46rem, 100%);
+    width: min(56rem, 100%);
+    grid-template-columns: minmax(0, 1.7fr) minmax(11rem, 1fr);
+    grid-template-areas:
+      'head head'
+      'dots dots'
+      'card live'
+      'foot live';
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    column-gap: clamp(1rem, 3vw, 2rem);
+    align-items: start;
+  }
+
+  .duel-recap > .spread {
+    grid-area: head;
+  }
+
+  .duel-recap > .duel-recap__dots {
+    grid-area: dots;
+  }
+
+  .duel-recap > .duel-card {
+    grid-area: card;
+  }
+
+  .duel-recap > .duel-recap__foot {
+    grid-area: foot;
+  }
+
+  .duel-recap > .duel-live {
+    grid-area: live;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 0.3rem;
+  }
+
+  .duel-recap > .duel-live .race-entry {
+    font-size: 0.85rem;
+  }
+
+  .duel-recap > .duel-live .race-name {
+    flex: 1;
+    max-width: none;
   }
 }
 
@@ -3028,8 +2982,37 @@ que là. Les autres se lisent à leur barre. */
     display: none;
   }
 
+  /* Sans l'avatar, le corps de la réponse reprend la colonne qui s'étire :
+     ses points restent dans la carte. */
   .duel-answer {
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: 0.4rem;
+  }
+
+  /* Le podium du bilan tient avec la revanche dans la hauteur du cadre, son
+     trait du haut compris. */
+  .stage.stage--duel > .sheet.duel-over {
+    padding-top: 6px;
+  }
+
+  .duel-podium .avatar--md {
+    width: min(3.6rem, 11vh);
+  }
+
+  .duel-podium__step b {
+    font-size: 0.8rem;
+  }
+
+  .duel-podium__step--1 .duel-podium__block {
+    height: min(5.2rem, 13vh);
+  }
+
+  .duel-podium__step--2 .duel-podium__block {
+    height: min(3.8rem, 10vh);
+  }
+
+  .duel-podium__step--3 .duel-podium__block {
+    height: min(2.8rem, 8vh);
   }
 
   .duel-answer {
@@ -3049,4 +3032,155 @@ que là. Les autres se lisent à leur barre. */
   .duel-vote__count i {
     animation: none;
   }
+}
+
+/* Le classement du récap : la course de la partie, rejouée mot par mot. */
+.duel-live {
+  margin: 0;
+}
+
+.duel-live .race-entry {
+  border-left: 0.35rem solid var(--seat);
+}
+
+.duel-live__place {
+  min-width: 1em;
+  font-weight: 800;
+  text-align: center;
+}
+
+.duel-live .race-score {
+  animation: pop-in 280ms var(--ease-spring) both;
+}
+
+/* Le résultat : « Gagnant… », un temps, puis le nom qui tombe. */
+.duel-winner--drum {
+  animation: duel-drum 800ms ease-in-out infinite alternate;
+}
+
+.duel-winner--named {
+  animation: duel-crown 620ms var(--ease-spring) both;
+}
+
+.duel-winner__you {
+  margin: 0;
+  font-weight: 800;
+  color: var(--red);
+  animation: pop-in 420ms var(--ease-spring) 300ms both;
+}
+
+.duel-podium:not(.duel-podium--in) {
+  visibility: hidden;
+}
+
+@keyframes duel-drum {
+  from {
+    opacity: 0.55;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.02);
+  }
+}
+
+@keyframes duel-crown {
+  0% {
+    opacity: 0;
+    transform: scale(1.6) rotate(-3deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(0.94);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+/* Le détail sous le classement : chaque couple, et la réponse de chacun. */
+.duel-detail {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.duel-detail__rounds,
+.duel-detail__answers {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+
+.duel-detail__rounds {
+  gap: 0.7rem;
+}
+
+.duel-detail__answers {
+  gap: 0.15rem;
+}
+
+.duel-detail__head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.25rem;
+}
+
+.duel-detail__answer {
+  display: grid;
+  grid-template-columns: minmax(4.5rem, 0.8fr) minmax(0, 2fr) auto;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.15rem 0 0.15rem 0.5rem;
+  border-left: 0.3rem solid var(--seat);
+  font-size: 0.85rem;
+}
+
+.duel-detail__answer--me {
+  background: var(--paper-2);
+}
+
+.duel-detail__who {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink-soft);
+}
+
+.duel-detail__words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem 0.5rem;
+  font-weight: 700;
+}
+
+.duel-detail__words em {
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+.duel-detail__points {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .duel-winner--drum,
+  .duel-winner--named,
+  .duel-winner__you,
+  .duel-live .race-score {
+    animation: none;
+  }
+}
+
+/* Le départ : les joueurs de la table, sous les catégories, comme la course de la partie. */
+.duel-launch__players {
+  justify-content: center;
+  margin: 0.4rem 0 0;
+  animation: fade 400ms ease 700ms both;
+}
+
+.duel-launch__players .race-entry {
+  border-left: 0.35rem solid var(--seat);
 }

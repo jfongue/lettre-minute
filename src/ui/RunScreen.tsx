@@ -79,6 +79,8 @@ interface RunScreenProps {
   rivals?: readonly Racer[]
   /** The player's own avatar, set among the rivals. */
   avatar?: AvatarChoice
+  /** The rivals' scores hidden: a duel keeps its last seconds in suspense. */
+  raceVeiled?: boolean
   onType(draft: string): void
   /** `auto`: Célérité validated it, not the player. */
   onSubmit(auto?: boolean): void
@@ -101,6 +103,7 @@ export function RunScreen({
   proposed,
   mine,
   rivals,
+  raceVeiled = false,
   avatar,
   onType,
   onSubmit,
@@ -344,7 +347,7 @@ else if (doubleSkip) sound.power('double-skip')
           )}
         </div>
       )}
-      {rivals && rivals.length > 0 && avatar && <Race rivals={rivals} avatar={avatar} score={run.score} />}
+      {rivals && rivals.length > 0 && avatar && <Race rivals={rivals} avatar={avatar} score={run.score} veiled={raceVeiled} />}
       {hushed && <HushVoice lines={t.powers.hushLines} label={t.powers.hushed} />}
 
       <section className={`prompt${edge === 'last' ? ' prompt--last' : ''}`} key={`${run.drawn}`}>
@@ -667,13 +670,13 @@ flawlessTriggered: boolean
  * The rivals' scores, second by second, around the player's own: points only,
  * never a word — the Petit Bac is settled at the end.
  */
-function Race({ rivals, avatar, score }: { rivals: readonly Racer[]; avatar: AvatarChoice; score: number }) {
+function Race({ rivals, avatar, score, veiled }: { rivals: readonly Racer[]; avatar: AvatarChoice; score: number; veiled: boolean }) {
   const t = useT()
   const racers = [...rivals, { id: '', name: t.challenge.you, avatar, score }].sort((a, b) => b.score - a.score)
   const list = useRef<HTMLOListElement>(null)
   useFlip(list, racers.map((racer) => racer.id).join(' '))
   return (
-    <ol className="race" aria-label={t.challenge.race} ref={list}>
+    <ol className={`race${veiled ? ' race--veiled' : ''}`} aria-label={t.challenge.race} aria-hidden={veiled} ref={list}>
       {racers.map((racer, index) => (
         <li key={racer.id} data-flip={racer.id} className={`race-entry${racer.id === '' ? ' race-entry--me' : ''}${index === 0 ? ' race-entry--lead' : ''}`}>
           <Avatar choice={racer.avatar} size="sm" />

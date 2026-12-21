@@ -657,7 +657,14 @@ export function ChallengeRecap({ detail, suspense = false, onRevealed, onRematch
   return (
     <>
       {standingsPanel}
-      <ScoreRace standings={standings} player={player} />
+      <ScoreRace
+        standings={standings}
+        me={standings.find((standing) => player(standing.playerId)?.me)?.playerId ?? null}
+        name={(id) => {
+          const who = player(id)
+          return who?.me ? t.challenge.you : who?.anonymous ? t.openChallenge.anonymous : (who?.name ?? '')
+        }}
+      />
       <Trophies detail={detail} reactions={reactions} />
       {mine && <MyWords detail={detail} standing={mine} />}
       <MoreStats detail={detail} reactions={reactions} />

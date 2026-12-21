@@ -8390,6 +8390,15 @@ rien d’autre — aucun point, aucune rareté ne bouge. */
   margin-top: calc(var(--step) * -0.5);
 }
 
+/* Les dernières secondes d'un duel : la course s'efface sans rendre sa place. */
+.race--veiled {
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 500ms ease,
+    visibility 0s 500ms;
+}
+
 .race-entry {
   display: flex;
   align-items: center;

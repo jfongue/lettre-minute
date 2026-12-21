@@ -66,7 +66,7 @@ export function startDuel(setup: DuelSetup): Duel {
 // ------------------------------------------------------- l'écriture d'un coup --
 
 const TIERS: readonly RarityTier[] = ['courant', 'peu commun', 'rare', 'très rare']
-const MARKS: Readonly<Record<WordMark, string>> = { joker: 'j', magic: 'm', chatter: 'c', approx: 'a', boost: 'b', latecomer: 'l', flawless: 'f' }
+const MARKS: Readonly<Record<WordMark, string>> = { joker: 'j', magic: 'm', chatter: 'c', approx: 'a', dyslexia: 'd', boost: 'b', latecomer: 'l', flawless: 'f' }
 const round1 = (seconds: number) => Math.round(seconds * 10) / 10
 
 /** Ce qu'un appareil déclare de sa propre partie, avant que le journal lui donne un numéro. */
@@ -101,8 +101,8 @@ export function wordMove(seat: number, word: DuelWord, score: number): DuelDecla
   return { seat, kind: 'word', payload }
 }
 
-export function skipMove(seat: number, round: number, prompt: Prompt, at: number, score: number): DuelDeclaration {
-  return { seat, kind: 'skip', payload: JSON.stringify({ r: round, c: prompt.categoryId, l: prompt.letter, x: round1(at), s: score }) }
+export function skipMove(seat: number, round: number, prompt: Prompt, at: number, score: number, powers: readonly PowerId[] = []): DuelDeclaration {
+  return { seat, kind: 'skip', payload: JSON.stringify({ r: round, c: prompt.categoryId, l: prompt.letter, x: round1(at), s: score, u: powers }) }
 }
 
 export function castMove(seat: number, round: number, prompt: Prompt, power: PowerId, at: number, score: number): DuelDeclaration {
@@ -165,7 +165,7 @@ export function eventOf(move: DuelMove): DuelEvent | null {
       return { ...base, event: { kind: 'word', word, score: num(fields.s) } }
     }
     case 'skip':
-      return { ...base, event: { kind: 'skip', round: num(fields.r), prompt: promptOf(fields), at: num(fields.x), score: num(fields.s) } }
+      return { ...base, event: { kind: 'skip', round: num(fields.r), prompt: promptOf(fields), at: num(fields.x), score: num(fields.s), powers: Array.isArray(fields.u) ? fields.u.filter((one): one is PowerId => typeof one === 'string' && isPowerId(one)) : [] } }
     case 'cast': {
       const power = str(fields.p)
       if (!isPowerId(power)) return null
@@ -218,7 +218,7 @@ export function botRuns(duel: Duel, judge: Judge): BotRuns {
     run.settled.forEach((settled, round) => {
       if (settled.passed) {
         const at = run.found[words]?.at ?? run.found.at(-1)?.at ?? 0
-        events.push({ kind: 'skip', round, prompt: settled.prompt, at, score })
+        events.push({ kind: 'skip', round, prompt: settled.prompt, at, score, powers: [] })
         events.times.push(at)
         return
       }

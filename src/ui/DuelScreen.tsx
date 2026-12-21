@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { MAX_TABLE, useDuelTable, type Candidate, type DuelExit, type DuelMode, type DuelPayout, type DuelTable, type Seat } from '../state/duel'
-import { duelPowerOpen, voteCounts, winners, DUEL_CATEGORIES, DUEL_VOTE_SECONDS, DUEL_VOTES_EACH, type DuelWord, type RecapAnswer, type RecapRound, type WordMark } from '../domain/duel'
+import { runSeconds, runStartsAt, voteCounts, DUEL_CLOSED_POWERS, DUEL_RUN_TUNING, winners, DUEL_CATEGORIES, DUEL_VOTE_SECONDS, DUEL_VOTES_EACH, type DuelWord, type RecapAnswer, type RecapRound, type WordMark } from '../domain/duel'
 import { achievementIcon, achievementReward, newlyEarnedAchievements } from '../domain/achievements'
 import { inGround, type AvatarChoice } from '../domain/avatar'
 import { levelFor, levelProgress, type Profile } from '../domain/progression'
@@ -20,9 +20,12 @@ import { CategoryIcon } from './CategoryIcon'
 import { achievementText } from './achievementText'
 import { categoryMotif, motifAt, onTint, type Motif, type Tint } from './motifs'
 import { PowerBadge } from './PowerIcon'
+import { PowerSlots } from './PowerSlots'
 import type { PowerId } from '../domain/powers'
 import { RankShift } from './RankShift'
 import { RunScreen } from './RunScreen'
+import { ScoreRace } from './ScoreRace'
+import { useFlip } from './useFlip'
 import { reducedMotion, useTween } from './useCountUp'
 import { useLongPress } from './useLongPress'
 import { DuelTutorial } from './DuelTutorial'
@@ -50,6 +53,9 @@ const BEAT_MOTIFS: Record<number, Motif> = {
 const SEAT_TINTS: readonly Tint[] = ['yellow', 'blue', 'red', 'green']
 const seatTint = (index: number): Tint => SEAT_TINTS[index % SEAT_TINTS.length]!
 const seatStyle = (index: number): CSSProperties => ({ '--seat': `var(--${seatTint(index)})`, '--seat-ink': `var(--${onTint(seatTint(index))})` }) as CSSProperties
+
+/** Les dernières secondes de ma partie, la course des autres se cache : le suspense tient jusqu'au récap. */
+const DUEL_VEIL_SECONDS = 5
 
 const nameOf = (seat: Seat | Candidate | undefined, you: string, mine = false): string => (mine || !seat ? you : seat.name)
 
@@ -121,7 +127,7 @@ export function Lobby({
             <h1 className="duel-title duel-title--poster">{table.rematchOpen ? t.duel.rematchTitle : t.duel.leadTitle}</h1>
             {table.isPublic ? <span className="duel-chip duel-chip--public">{t.duel.publicChip}</span> : null}
           </header>
-          <p className="note duel-lead">{table.rematchOpen ? t.duel.rematchLead : t.duelSync.lead}</p>
+          {table.rematchOpen ? <p className="note duel-lead">{t.duel.rematchLead}</p> : null}
 
           <ul className={`duel-seats${slots.length > 4 ? ' duel-seats--many' : ''}`} aria-label={t.duel.table}>
             {slots.map((seat, index) => {
@@ -173,7 +179,7 @@ export function Lobby({
         </div>
 
         <div className="duel-lobby__side">
-          <PowerPicker table={table} locked={locked} />
+          <LobbyPowers table={table} locked={locked} />
           {table.canPublish && !locked ? <PublicSwitch table={table} /> : null}
           {onSignIn && !locked ? (
             <section className="duel-signin">
@@ -264,53 +270,25 @@ export function Lobby({
 }
 
 /**
- * Les pouvoirs que j'emporte, réglés au salon : les mêmes emplacements que
- * pour une partie seule. Échange y reste grisé — il changerait mes catégories
- * et ma suite de couples, plus celles de la table.
+ * Les pouvoirs que j'emporte, réglés au salon comme sous « Jouer » : les
+ * emplacements, déjà garnis de ce que je porte, et le même choix au toucher.
+ * Échange n'y est pas proposé — il changerait ma suite de couples, plus celle
+ * de la table.
  */
-function PowerPicker({ table, locked }: { table: DuelTable; locked: boolean }) {
+function LobbyPowers({ table, locked }: { table: DuelTable; locked: boolean }) {
   const t = useT()
-  const text = t.duelSync
+  if (table.owned.length === 0) {
+    return (
+      <section className="duel-powers" aria-label={t.duelSync.powersTitle}>
+        <p className="eyebrow">{t.duelSync.powersTitle}</p>
+        <p className="note">{t.duelSync.powersNone}</p>
+      </section>
+    )
+  }
   return (
-    <section className="duel-powers" aria-label={text.powersTitle}>
-      <div className="spread">
-        <p className="eyebrow">{text.powersTitle}</p>
-        {table.owned.length > 0 ? <p className="note">{table.worn.length}/{table.slots}</p> : null}
-      </div>
-      {table.owned.length === 0 ? (
-        <p className="note">{text.powersNone}</p>
-      ) : (
-        <>
-          <ul className="duel-powers__list">
-            {table.owned.map((id) => {
-              const open = duelPowerOpen(id)
-              const worn = table.worn.includes(id)
-              const name = t.powers.names[id][0]
-              return (
-                <li key={id}>
-                  <button
-                    type="button"
-                    className={`duel-power${worn ? ' duel-power--worn' : ''}`}
-                    aria-pressed={worn}
-                    disabled={!open || locked}
-                    title={open ? t.powers.names[id][1] : text.powerClosed(name)}
-                    onClick={() => {
-                      armSound()
-                      sound.tile('marimba', worn ? 2 : 5)
-                      table.wear(id)
-                    }}
-                  >
-                    <PowerBadge id={id} />
-                    <span>{open ? name : text.powerClosed(name)}</span>
-                  </button>
-                </li>
-              )
-            })}
-          </ul>
-          {locked ? null : <p className="note">{text.powersLead(table.slots)}</p>}
-        </>
-      )}
-    </section>
+    <div className="duel-powers">
+      <PowerSlots profile={table.loadout} disabled={locked} onEquip={table.equip} barred={DUEL_CLOSED_POWERS} />
+    </div>
   )
 }
 
@@ -477,54 +455,67 @@ export function Vote({ table }: { table: DuelTable }) {
 
 /* ----------------------------------------------------------- le départ - */
 
-/** Les catégories que le vote a gardées, puis trois temps : le même départ pour toute la table. */
+/** Le même tempo que l'annonce d'une partie seule : chaque tuile sonne en se posant. */
+const TILE_DELAY_S = 0.15
+const TILE_STAGGER_S = 0.2
+
+/**
+ * Le départ, le même que celui d'une partie seule : les catégories que la
+ * table a gardées, posées une à une, puis 3, 2, 1 en plein écran — à la même
+ * heure chez tous, puisque l'horloge de la table le règle.
+ */
 export function Launch({ table }: { table: DuelTable }) {
   const t = useT()
   const counting = table.phase === 'countdown'
   const beat = counting ? Math.max(1, Math.ceil(table.countdown)) : null
+  const lineup = table.categories.join(',')
   useEffect(() => {
-    if (!counting) sound.news()
-  }, [counting])
+    if (!lineup) return
+    lineup.split(',').forEach((id, index) => {
+      const kind = categoryMotif(id).kind
+      sound.tile(kind === 'square' ? 'wood' : kind === 'triangle' ? 'glass' : 'marimba', index, TILE_DELAY_S + index * TILE_STAGGER_S)
+    })
+  }, [lineup])
   useEffect(() => {
     if (beat !== null) sound.beat()
   }, [beat])
   const motif = beat ? BEAT_MOTIFS[beat] : null
   return (
-    <main className="stage stage--duel">
+    <main className="stage stage--countdown stage--duel-sync">
       <Cut table={table} />
-      <div className="sheet duel-opening">
-        <p className="eyebrow">{t.duelSync.revealTitle}</p>
-        <ul className="duel-pool" aria-label={t.duelSync.revealTitle}>
-          {table.categories.map((id, index) => {
-            const tint = categoryMotif(id).tint
-            return (
-              <li key={id} style={{ '--i': index, background: `var(--${tint})`, color: `var(--${onTint(tint)})` } as CSSProperties}>
-                <CategoryIcon categoryId={id} tint={onTint(tint)} className="duel-pool__icon" />
-                <span>{categoryText(t, id).label}</span>
-              </li>
-            )
-          })}
-        </ul>
-        <ol className="duel-wheel duel-wheel--all">
-          {table.seats.map((seat, index) => (
-            <li key={seat.id} className="duel-wheel__seat duel-wheel__seat--lit" style={{ '--i': index, ...seatStyle(index) } as CSSProperties}>
-              <Avatar choice={seat.avatar} size="sm" />
-              <b>{nameOf(seat, t.duel.you, index === table.myIndex)}</b>
-            </li>
-          ))}
-        </ol>
-        <div className="duel-opening__stage" aria-live="assertive">
-          {motif && beat ? (
-            <p className={`countdown-beat duel-beat mark--${motif.kind}`} key={beat} style={{ color: `var(--${onTint(motif.tint)})` }}>
-              <Shape kind={motif.kind} tint={motif.tint} />
-              <span className="countdown-number">{beat}</span>
-            </p>
-          ) : (
-            <p className="note">{t.duelSync.sameGame}</p>
-          )}
+      {motif && beat ? (
+        <div className="sheet countdown">
+          <p className={`countdown-beat mark--${motif.kind}`} key={beat} aria-live="assertive" style={{ color: `var(--${onTint(motif.tint)})` }}>
+            <Shape kind={motif.kind} tint={motif.tint} />
+            <span className="countdown-number">{beat}</span>
+          </p>
         </div>
-        <Quit table={table} />
-      </div>
+      ) : (
+        <div className="sheet countdown">
+          <p className="eyebrow countdown-eyebrow">{t.countdown.lineup}</p>
+          <ul className="dealt">
+            {table.categories.map((id, index) => {
+              const tint = categoryMotif(id).tint
+              return (
+                <li key={id} style={{ '--i': index, background: `var(--${tint})`, color: `var(--${onTint(tint)})` } as CSSProperties}>
+                  <span className="dealt-tile">
+                    <CategoryIcon categoryId={id} tint={onTint(tint)} className="dealt-shape" />
+                    <span>{categoryText(t, id).label}</span>
+                  </span>
+                </li>
+              )
+            })}
+          </ul>
+          <ol className="race duel-launch__players" aria-label={t.duel.table}>
+            {table.seats.map((seat, index) => (
+              <li key={seat.id} className={`race-entry${index === table.myIndex ? ' race-entry--me' : ''}`} style={{ '--i': index, ...seatStyle(index) } as CSSProperties}>
+                <Avatar choice={seat.avatar} size="sm" />
+                <span className="race-name">{nameOf(seat, t.duel.you, index === table.myIndex)}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
     </main>
   )
 }
@@ -554,6 +545,7 @@ export function Play({ table, avatar }: { table: DuelTable; avatar: AvatarChoice
         proposed={proposed}
         rivals={table.racers.map((racer) => ({ id: racer.id, name: racer.name, avatar: racer.avatar, score: racer.score }))}
         avatar={avatar}
+        raceVeiled={mine.remaining <= DUEL_VEIL_SECONDS}
         onType={table.type}
         onSubmit={table.submit}
         onSkip={table.skip}
@@ -573,58 +565,35 @@ export function Play({ table, avatar }: { table: DuelTable; avatar: AvatarChoice
 }
 
 /**
- * Ma partie est finie, pas celle des autres : mon score figé, et les leurs qui
- * montent encore, jusqu'à ce que le dernier ait fini et que le récapitulatif
- * s'ouvre au même instant chez tous.
+ * Ma partie est finie, pas celle des autres : ni score ni classement, le
+ * suspense tient jusqu'au récap — seulement les secondes qu'il reste aux
+ * autres. Silence et Retardataire peuvent les prolonger un peu : passé zéro,
+ * l'écran dit seulement que c'est presque fini.
  */
 export function Waiting({ table }: { table: DuelTable }) {
   const t = useT()
   const duel = table.duel!
-  const me = duel.players[table.myIndex]
-  const order = useMemo(
-    () => duel.players.map((player, index) => ({ player, index })).sort((a, b) => b.player.score - a.player.score || a.index - b.index),
-    [duel],
-  )
-  const done = (index: number) => {
-    const player = duel.players[index]!
-    return player.endedAt !== null || player.resigned || player.timedOut
-  }
+  const left = Math.ceil(Math.max(0, runStartsAt(duel) + runSeconds() - table.at))
+  useEffect(() => {
+    if (left > 0 && left <= 3) sound.beat()
+  }, [left])
   return (
     <main className="stage stage--duel">
       <Cut table={table} />
       <div className="sheet duel-waiting">
         <p className="eyebrow">{t.duel.title}</p>
         <h1 className="duel-title">{t.duelSync.waitingTitle}</h1>
-        <p className="note">{t.duelSync.waitingLead(formatNumber(t, me?.score ?? 0))}</p>
-        <ol className="duel-board">
-          {order.map(({ player, index }, place) => {
-            const seat = table.seats[index]
-            if (!seat) return null
-            const finished = done(index)
-            return (
-              <li
-                key={seat.id}
-                className={`duel-board__row${index === table.myIndex ? ' duel-board__row--me' : ''}${finished ? '' : ' duel-board__row--live'}`}
-                style={{ '--i': place, ...seatStyle(index) } as CSSProperties}
-              >
-                <span className="duel-board__place">{place + 1}</span>
-                <Avatar choice={seat.avatar} size="sm" />
-                <span className="duel-board__who">
-                  <b>{nameOf(seat, t.duel.you, index === table.myIndex)}</b>
-                  <small>{finished ? t.duelSync.finished : t.duelSync.playing}</small>
-                </span>
-                <span className="duel-board__score" key={player.score}>
-                  {formatNumber(t, player.score)}
-                </span>
-              </li>
-            )
-          })}
-        </ol>
-        <span className="duel-notice__dots" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-        </span>
+        <p className="note">{left > 0 ? t.duelSync.waitingLead : t.duelSync.waitingLate}</p>
+        <p className={`duel-waiting__clock${left <= 3 ? ' duel-waiting__clock--late' : ''}`} key={left <= 3 ? left : 'calm'} aria-live="polite">
+          {left > 0 ? t.duelSync.secondsLeft(left) : null}
+          {left > 0 ? null : (
+            <span className="duel-notice__dots" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </span>
+          )}
+        </p>
       </div>
     </main>
   )
@@ -632,21 +601,49 @@ export function Waiting({ table }: { table: DuelTable }) {
 
 /* ---------------------------------------------------- le récapitulatif - */
 
+/** Le pouvoir derrière chaque marque d'un mot : le récap le nomme en clair. */
 const MARK_POWER: Partial<Record<WordMark, PowerId>> = {
   joker: 'joker',
   magic: 'magic',
   chatter: 'chatter',
+  dyslexia: 'dyslexia',
+  boost: 'complication',
   latecomer: 'latecomer',
   flawless: 'flawless',
+}
+
+/** Un pouvoir qui a servi, son badge et son nom — et ce qu'il a rapporté quand le récap peut le dire. */
+function PowerTag({ id, label, detail }: { id: PowerId; label?: string; detail?: string }) {
+  const t = useT()
+  const name = label ?? t.powers.names[id][0]
+  return (
+    <span className={`duel-answer__cast power--${id}`}>
+      <PowerBadge id={id} />
+      {detail ? `${name} · ${detail}` : name}
+    </span>
+  )
 }
 
 /** Une réponse du récapitulatif : le joueur, ses mots, leurs points, les pouvoirs qui les ont faits. */
 function Answer({ answer, round, table, index, shared }: { answer: RecapAnswer; round: RecapRound; table: DuelTable; index: number; shared: ReadonlySet<string> }) {
   const t = useT()
   const seat = table.seats[answer.player]
-  const casts = answer.casts.filter((power) => power !== 'magic')
+  // Magie se dit sur le mot qu'elle a fait passer ; lancée sans mot, elle se dit seule.
+  const casts = answer.casts.filter((power) => power !== 'magic' || answer.words.length === 0)
   const points = answer.words.reduce((sum, word) => sum + word.points, 0)
   const best = answer.words.length > 0 && round.answers[round.answers.length - 1] === answer && round.answers.filter((one) => one.words.length > 0).length > 1
+  const tags = [
+    ...casts.map((power) => <PowerTag key={`cast-${power}`} id={power} label={power === 'hush' ? t.duelSync.hushed : undefined} />),
+    ...(answer.words.length === 0
+      ? answer.skipPowers.map((power) => (
+          <PowerTag
+            key={`skip-${power}`}
+            id={power}
+            detail={power === 'dodge' ? t.duelSync.costSeconds(DUEL_RUN_TUNING['run.dodgePenalty']) : power === 'double-skip' ? t.duelSync.free : undefined}
+          />
+        ))
+      : []),
+  ]
   return (
     <li
       className={`duel-answer${answer.player === table.myIndex ? ' duel-answer--me' : ''}${answer.words.length === 0 ? ' duel-answer--empty' : ''}${best ? ' duel-answer--best' : ''}`}
@@ -660,16 +657,7 @@ function Answer({ answer, round, table, index, shared }: { answer: RecapAnswer; 
         ) : (
           answer.words.map((word) => <WordLine key={`${word.word}-${word.at}`} word={word} shared={shared.has(word.word)} />)
         )}
-        {casts.length > 0 ? (
-          <span className="duel-answer__casts">
-            {casts.map((power) => (
-              <span key={power} className="duel-answer__cast">
-                <PowerBadge id={power} />
-                {power === 'hush' ? t.duelSync.hushed : t.powers.names[power][0]}
-              </span>
-            ))}
-          </span>
-        ) : null}
+        {tags.length > 0 ? <span className="duel-answer__casts">{tags}</span> : null}
       </span>
       {answer.words.length > 0 ? <span className="duel-answer__points">+{formatNumber(t, points)}</span> : null}
     </li>
@@ -678,17 +666,69 @@ function Answer({ answer, round, table, index, shared }: { answer: RecapAnswer; 
 
 function WordLine({ word, shared }: { word: DuelWord; shared: boolean }) {
   const t = useT()
-  const powers = word.marks.flatMap((mark) => (MARK_POWER[mark] ? [MARK_POWER[mark]!] : []))
+  const powers = [...new Set(word.marks.flatMap((mark) => (MARK_POWER[mark] ? [MARK_POWER[mark]!] : [])))]
   return (
-    <span className="duel-answer__word">
-      <b>{capitalized(word.display)}</b>
-      <TierTag tier={word.tier} />
-      {shared ? <em className="duel-answer__shared">{t.duelSync.sameWord}</em> : null}
-      {word.marks.includes('approx') ? <em className="duel-answer__mark">{t.duelSync.approx}</em> : null}
-      {powers.map((power) => (
-        <PowerBadge key={power} id={power} className="duel-answer__power" />
-      ))}
+    <span className="duel-answer__line">
+      <span className="duel-answer__word">
+        <b>{capitalized(word.display)}</b>
+        <TierTag tier={word.tier} />
+        {shared ? <em className="duel-answer__shared">{t.duelSync.sameWord}</em> : null}
+        {word.marks.includes('approx') && !word.marks.includes('dyslexia') && !word.marks.includes('joker') ? <em className="duel-answer__mark">{t.duelSync.approx}</em> : null}
+      </span>
+      {powers.length > 0 ? (
+        <span className="duel-answer__casts">
+          {powers.map((power) => (
+            <PowerTag key={power} id={power} detail={power === 'flawless' ? t.duelSync.bonusPoints(DUEL_RUN_TUNING['run.flawlessPoints']) : undefined} />
+          ))}
+        </span>
+      ) : null}
     </span>
+  )
+}
+
+/** Les points de chacun à ce point du récapitulatif : les couples passés, puis les réponses déjà tombées. */
+function recapTotals(recap: readonly RecapRound[], current: number, revealed: number, count: number): readonly number[] {
+  const totals = Array.from({ length: count }, () => 0)
+  recap.forEach((round, index) => {
+    if (index > current) return
+    const answers = index < current ? round.answers : round.answers.slice(0, revealed)
+    for (const answer of answers) totals[answer.player] = (totals[answer.player] ?? 0) + answer.words.reduce((sum, word) => sum + word.points, 0)
+  })
+  return totals
+}
+
+/**
+ * Le classement qui bouge mot par mot pendant le récap : chacun glisse à sa
+ * place quand une réponse le fait passer devant — la même course que pendant
+ * la partie, rejouée cette fois avec les mots.
+ */
+function LiveRanking({ table, totals }: { table: DuelTable; totals: readonly number[] }) {
+  const t = useT()
+  const order = totals.map((score, index) => ({ score, index })).sort((a, b) => b.score - a.score || a.index - b.index)
+  const list = useRef<HTMLOListElement>(null)
+  useFlip(list, order.map((entry) => entry.index).join(' '), 420)
+  return (
+    <ol className="race duel-live" aria-label={t.duelSync.liveTitle} ref={list}>
+      {order.map(({ score, index }, place) => {
+        const seat = table.seats[index]
+        if (!seat) return null
+        return (
+          <li
+            key={seat.id}
+            data-flip={seat.id}
+            className={`race-entry${index === table.myIndex ? ' race-entry--me' : ''}${place === 0 && score > 0 ? ' race-entry--lead' : ''}`}
+            style={seatStyle(index)}
+          >
+            <span className="duel-live__place">{place + 1}</span>
+            <Avatar choice={seat.avatar} size="sm" />
+            <span className="race-name">{nameOf(seat, t.duel.you, index === table.myIndex)}</span>
+            <span className="race-score" key={score}>
+              {formatNumber(t, score)}
+            </span>
+          </li>
+        )
+      })}
+    </ol>
   )
 }
 
@@ -724,6 +764,7 @@ export function Recap({ table, onPodium }: { table: DuelTable; onPodium(): void 
     else sound.tile('wood', 1)
   }, [current, revealed, round])
 
+  const totals = useMemo(() => recapTotals(table.recap, current, revealed, table.seats.length), [table.recap, current, revealed, table.seats.length])
   if (!round) return <Notice text={t.duelSync.loading} />
   // « Même mot » ne se dit qu'une fois le deuxième tombé : il ne gâche pas la surprise.
   const told = round.answers.slice(0, revealed).flatMap((answer) => [...new Set(answer.words.map((word) => word.word))])
@@ -750,6 +791,7 @@ export function Recap({ table, onPodium }: { table: DuelTable; onPodium(): void 
             <li key={one.round} className={index < current ? 'duel-recap__dot--done' : index === current ? 'duel-recap__dot--now' : ''} />
           ))}
         </ol>
+        <LiveRanking table={table} totals={totals} />
         <section className="duel-card" key={round.round} style={{ '--card': `var(--${motif.tint})`, '--card-ink': `var(--${onTint(motif.tint)})` } as CSSProperties}>
           <header className="duel-card__head">
             <LetterMark letter={round.prompt.letter} motif={motif} size="md" />
@@ -785,7 +827,14 @@ export function Recap({ table, onPodium }: { table: DuelTable; onPodium(): void 
 
 /* -------------------------------------------------------- le podium - */
 
-/** Le podium, puis le tableau complet, l'XP et le rang : la fin de la table. */
+/** Le temps du roulement de tambour, avant que le nom du gagnant tombe. */
+const DRUM_MS = 1600
+
+/**
+ * Le résultat : « Gagnant… », un temps, puis son nom. Viennent ensuite le
+ * podium, le classement complet, la course des scores seconde par seconde,
+ * le détail de chaque couple, l'XP et le rang.
+ */
 export function Podium({ table }: { table: DuelTable }) {
   const adBreaks = useFeature('adBreaks')
   const t = useT()
@@ -794,37 +843,47 @@ export function Podium({ table }: { table: DuelTable }) {
   const crowned = useMemo(() => winners(duel), [duel])
   const win = crowned.includes(table.myIndex)
   const tie = crowned.length > 1
+  const [named, setNamed] = useState(() => reducedMotion())
   const [shown, setShown] = useState(() => (reducedMotion() ? order.length : 0))
 
   useEffect(() => {
-    const timer = setTimeout(() => sound.crowned(win), 280)
+    if (named) return
+    sound.suspense(DRUM_MS / 1000)
+    const timer = setTimeout(() => setNamed(true), DRUM_MS)
     return () => clearTimeout(timer)
-  }, [win])
+  }, [named])
   useEffect(() => {
-    if (shown >= order.length) return
+    if (!named) return
+    const timer = setTimeout(() => sound.crowned(win), 80)
+    return () => clearTimeout(timer)
+  }, [named, win])
+  useEffect(() => {
+    if (!named || shown >= order.length) return
     const timer = setTimeout(() => setShown((current) => current + 1), shown === 0 ? 700 : 360)
     return () => clearTimeout(timer)
-  }, [order.length, shown])
+  }, [named, order.length, shown])
   // Les places s'allument de la dernière à la première, en montant.
   useEffect(() => {
     if (shown > 0) sound.unveil(order.length - shown)
   }, [order.length, shown])
 
   const done = shown >= order.length
-  const champion = order[0] ?? 0
-  const seat = table.seats[champion]
   const someoneElse = table.mode === 'online' && table.rematchOpen
   const me = table.seats[table.myIndex]
   const steps = order.slice(0, 3)
+  const champions = crowned.map((index) => table.seats[index]?.name || t.duel.you).join(' & ')
   return (
     <main className="stage stage--duel">
       <Cut table={table} />
       <div className="sheet reveal duel-over">
-        <header className={`duel-poster${win ? ' duel-poster--win' : ''}`}>
-          {win ? <Burst /> : null}
-          <p className="eyebrow">{t.duelSync.podiumEyebrow}</p>
-          <h1 className="duel-winner">{tie ? t.duelSync.tie : win ? t.duel.youWin : t.duel.overTitle(nameOf(seat, t.duel.you))}</h1>
-          <ol className={`duel-podium duel-podium--${steps.length}`}>
+        <header className={`duel-poster${win && named ? ' duel-poster--win' : ''}`}>
+          {win && named ? <Burst /> : null}
+          <p className="eyebrow">{tie && named ? t.duelSync.tie : t.duelSync.podiumEyebrow}</p>
+          <h1 className={`duel-winner${named ? ' duel-winner--named' : ' duel-winner--drum'}`} key={named ? 'named' : 'drum'}>
+            {named ? t.duelSync.winnerName(champions) : t.duelSync.winnerDrum}
+          </h1>
+          {named && win ? <p className="duel-winner__you">{t.duelSync.winnerYou}</p> : null}
+          <ol className={`duel-podium duel-podium--${steps.length}${named ? ' duel-podium--in' : ''}`}>
             {steps.map((index, place) => {
               const row = table.seats[index]
               const player = duel.players[index]
@@ -849,7 +908,6 @@ export function Podium({ table }: { table: DuelTable }) {
               const player = duel.players[index]
               if (!row || !player) return null
               const visible = order.length - 1 - place < shown
-              const best = [...player.words].sort((a, b) => b.points - a.points).slice(0, 3)
               return (
                 <li
                   key={row.id}
@@ -863,19 +921,25 @@ export function Podium({ table }: { table: DuelTable }) {
                     <b>{nameOf(row, t.duel.you, index === table.myIndex)}</b>
                     <small>{t.duelSync.scoreLine(player.words.length, formatNumber(t, player.score))}</small>
                   </span>
-                  <span className="duel-rank__words">
-                    {best.map((word) => (
-                      <em key={`${word.word}-${word.at}`} className={word.tier === 'courant' ? '' : 'duel-rank__word--rare'}>
-                        {capitalized(word.display)}
-                      </em>
-                    ))}
-                  </span>
                 </li>
               )
             })}
           </ol>
           {table.ranked ? <RankShift rating={table.rating} show={done} /> : null}
           {table.payout ? <DuelXp payout={table.payout} avatar={me?.avatar ?? null} show={done} /> : null}
+          {done ? (
+            <>
+              <ScoreRace
+                standings={order.flatMap((index) => {
+                  const player = duel.players[index]
+                  return player ? [{ playerId: String(index), score: player.score, words: player.words.map((word) => ({ at: word.at, settled: word.points })) }] : []
+                })}
+                me={String(table.myIndex)}
+                name={(id) => nameOf(table.seats[Number(id)], t.duel.you, Number(id) === table.myIndex)}
+              />
+              <RoundDetail table={table} />
+            </>
+          ) : null}
         </div>
         <div className={`stack duel-actions${done ? ' duel-actions--in' : ''}`}>
           {someoneElse ? <p className="note">{t.duel.rematchWaiting}</p> : null}
@@ -898,6 +962,49 @@ export function Podium({ table }: { table: DuelTable }) {
         </div>
       </div>
     </main>
+  )
+}
+
+/** Chaque couple de la partie, et ce que chacun y a fait : le détail, sous le classement. */
+function RoundDetail({ table }: { table: DuelTable }) {
+  const t = useT()
+  return (
+    <section className="panel duel-detail">
+      <p className="section-title">{t.duelSync.detailTitle}</p>
+      <ol className="duel-detail__rounds">
+        {table.recap.map((round) => {
+          const motif = categoryMotif(round.prompt.categoryId)
+          const answers = [...round.answers].reverse()
+          return (
+            <li key={round.round} className="duel-detail__round">
+              <header className="duel-detail__head">
+                <LetterMark letter={round.prompt.letter} motif={motif} size="sm" />
+                <b>{categoryText(t, round.prompt.categoryId).label}</b>
+              </header>
+              <ul className="duel-detail__answers">
+                {answers.map((answer) => {
+                  const seat = table.seats[answer.player]
+                  const points = answer.words.reduce((sum, word) => sum + word.points, 0)
+                  return (
+                    <li key={answer.player} className={answer.player === table.myIndex ? 'duel-detail__answer duel-detail__answer--me' : 'duel-detail__answer'} style={seatStyle(answer.player)}>
+                      <span className="duel-detail__who">{nameOf(seat, t.duel.you, answer.player === table.myIndex)}</span>
+                      <span className="duel-detail__words">
+                        {answer.words.length === 0 ? (
+                          <em>{answer.skipped ? t.duelSync.passed : t.duelSync.nothing}</em>
+                        ) : (
+                          answer.words.map((word) => <span key={`${word.word}-${word.at}`}>{capitalized(word.display)}</span>)
+                        )}
+                      </span>
+                      <span className="duel-detail__points">{answer.words.length > 0 ? `+${formatNumber(t, points)}` : '–'}</span>
+                    </li>
+                  )
+                })}
+              </ul>
+            </li>
+          )
+        })}
+      </ol>
+    </section>
   )
 }
 

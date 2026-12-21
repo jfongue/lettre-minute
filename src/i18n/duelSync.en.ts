@@ -3,14 +3,11 @@ import type { DuelSyncMessages } from './duelSync.fr'
 const plural = (count: number, one: string, many: string) => (count === 1 ? one : many)
 
 export const duelSyncEn: DuelSyncMessages = {
-  lead: 'Everyone plays the same game, at the same second. The highest score wins.',
   cardNote: 'Everyone at once on the same game: the highest score wins.',
   cardPlayers: '2 to 8 players',
   cardGuest: 'Sign in to play with your friends.',
   powersTitle: 'Your powers',
-  powersLead: (slots: number) => (slots > 1 ? 'Tap the two powers to bring.' : 'Tap the power to bring.'),
   powersNone: 'No powers yet: you earn them by levelling up.',
-  powerClosed: (name: string) => `${name} · off in duels`,
   voteTitle: 'Vote for the categories',
   voteLead: (votes: number, kept: number) => `Tick up to ${votes}. The ${kept} with the most votes make the game.`,
   voteLeft: (seconds: number) => `${seconds}s`,
@@ -19,10 +16,11 @@ export const duelSyncEn: DuelSyncMessages = {
   sameGame: 'Same letters and same categories for everyone. Each at their own pace.',
   loading: 'Fetching the words…',
   waitingTitle: 'Your game is over',
-  waitingLead: (points: string) => `${points} points. Waiting for the others…`,
-  playing: 'still playing',
-  finished: 'done',
+  waitingLead: 'The others are still playing. The standings wait for the recap.',
+  waitingLate: 'Just a few more seconds…',
+  secondsLeft: (seconds: number) => `${seconds} s`,
   recapEyebrow: 'The recap',
+  liveTitle: 'Standings',
   round: (index: number, total: number) => `Pair ${index} of ${total}`,
   passed: 'skipped',
   nothing: 'nothing',
@@ -30,10 +28,18 @@ export const duelSyncEn: DuelSyncMessages = {
   faster: 'Tap to speed up',
   toPodium: 'See the podium',
   podiumEyebrow: 'Result',
+  winnerDrum: 'And the winner is…',
+  winnerName: (names: string) => `${names}!`,
+  winnerYou: 'That’s you!',
+  detailTitle: 'Pair by pair',
   scoreLine: (words: number, points: string) => `${words} ${plural(words, 'word', 'words')} · ${points} pts`,
   tie: 'It’s a tie!',
   approx: 'one letter off',
   hushed: 'clock frozen',
+  /** Ce qu'un pouvoir a coûté ou rapporté, après son nom : « Esquive · −3 s ». */
+  costSeconds: (seconds: number) => `−${seconds} s`,
+  free: 'free',
+  bonusPoints: (points: number) => `+${points}`,
   outdated: 'A player at this table needs to update Lettre Minute to play duels.',
   /** Les trois temps des règles : le vote, la même partie, le score. */
   tutorial: [

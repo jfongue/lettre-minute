@@ -3,14 +3,11 @@ import type { DuelSyncMessages } from './duelSync.fr'
 const plural = (count: number, one: string, many: string) => (count === 1 ? one : many)
 
 export const duelSyncEs: DuelSyncMessages = {
-  lead: 'Todos juegan la misma partida, en el mismo segundo. Gana la puntuación más alta.',
   cardNote: 'Todos a la vez en la misma partida: gana la puntuación más alta.',
   cardPlayers: 'De 2 a 8 jugadores',
   cardGuest: 'Inicia sesión para jugar con tus amigos.',
   powersTitle: 'Tus poderes',
-  powersLead: (slots: number) => (slots > 1 ? 'Toca los dos poderes que te llevas.' : 'Toca el poder que te llevas.'),
   powersNone: 'Aún no tienes poderes: se ganan subiendo de nivel.',
-  powerClosed: (name: string) => `${name} · cerrado en duelo`,
   voteTitle: 'Vota las categorías',
   voteLead: (votes: number, kept: number) => `Marca hasta ${votes}. Las ${kept} más votadas forman la partida.`,
   voteLeft: (seconds: number) => `${seconds} s`,
@@ -19,10 +16,11 @@ export const duelSyncEs: DuelSyncMessages = {
   sameGame: 'Mismas letras y mismas categorías para todos. Cada uno a su ritmo.',
   loading: 'Llegan las palabras…',
   waitingTitle: 'Tu partida ha terminado',
-  waitingLead: (points: string) => `${points} puntos. Esperamos a los demás…`,
-  playing: 'sigue jugando',
-  finished: 'ha terminado',
+  waitingLead: 'Los demás siguen jugando. La clasificación espera al resumen.',
+  waitingLate: 'Solo unos segundos más…',
+  secondsLeft: (seconds: number) => `${seconds} s`,
   recapEyebrow: 'El resumen',
+  liveTitle: 'La clasificación',
   round: (index: number, total: number) => `Pareja ${index} de ${total}`,
   passed: 'pasó',
   nothing: 'nada',
@@ -30,10 +28,18 @@ export const duelSyncEs: DuelSyncMessages = {
   faster: 'Toca para acelerar',
   toPodium: 'Ver el podio',
   podiumEyebrow: 'Resultado',
+  winnerDrum: 'Y el ganador es…',
+  winnerName: (names: string) => `¡${names}!`,
+  winnerYou: '¡Eres tú!',
+  detailTitle: 'Pareja por pareja',
   scoreLine: (words: number, points: string) => `${words} ${plural(words, 'palabra', 'palabras')} · ${points} pts`,
   tie: '¡Empate!',
   approx: 'a una letra',
   hushed: 'reloj congelado',
+  /** Ce qu'un pouvoir a coûté ou rapporté, après son nom : « Esquive · −3 s ». */
+  costSeconds: (seconds: number) => `−${seconds} s`,
+  free: 'gratis',
+  bonusPoints: (points: number) => `+${points}`,
   outdated: 'Un jugador de la mesa tiene que actualizar Lettre Minute para jugar al duelo.',
   /** Les trois temps des règles : le vote, la même partie, le score. */
   tutorial: [

@@ -35,12 +35,19 @@ Choisis dans le salon, parmi ceux du joueur (ses emplacements habituels).
 | Pouvoir | En duel | Trace au récap |
 |---|---|---|
 | Échange (permutation) | **fermé** : changerait les catégories du joueur seul | — |
-| Tricherie (joker) | oui | « mot du joker » |
-| Magie | oui | badge Magie, initiale hors lettre |
-| Bavardage | oui | plusieurs mots sur un couple |
-| Silence | oui | « chrono gelé n s » |
-| Retardataire | oui | « +n s » |
-| Esquive, Passe-passe, Dyslexie, Divination, Challenge, Célérité, Professeur, Sans faute | oui | points seulement (Challenge et Sans faute visibles dans le détail) |
+| Professeur | **fermé** : n'agit que sur les mots suggérés au bilan solo | — |
+| Tricherie (joker) | oui | badge « Tricherie » sur le mot |
+| Magie | oui | badge « Magie » sur le mot (seul s'il n'a rien donné) |
+| Bavardage | oui | badge sur chaque mot gardé, ou sur la sortie passée |
+| Silence | oui | « chrono gelé » |
+| Retardataire | oui | badge sur le mot qui a rendu la seconde |
+| Dyslexie, Challenge | oui | badge sur le mot rattrapé ou majoré |
+| Sans faute | oui | « Sans faute · +30 » sur le mot qui a payé la série |
+| Esquive, Passe-passe | oui | « Esquive · −3 s », « Passe-passe · gratuit » sur le couple passé |
+| Divination, Célérité | oui | rien : ils agissent sur la saisie, pas sur un mot |
+
+Chaque badge porte l'icône et le nom du pouvoir : le récap se lit sans
+connaître les icônes.
 
 La compatibilité vit dans le domaine (`DUEL_CLOSED_POWERS` ou équivalent), pas
 dans l'écran.
@@ -54,6 +61,8 @@ dans l'écran.
   morts.
 - **Draft** : **vote simultané**, 10 s ; un pool de catégories, chacun touche
   ses préférées, les plus votées font la partie, le sort (graine) départage.
+  Sous six catégories au cumul (`DUEL_VOTE_FROM`), il n'y a pas de vrai choix :
+  le vote est sauté et tout le vivier est au programme.
 - **Joueurs ordinateur** : retirés du duel. Seule la planche debug / un super
   modérateur peut encore en inviter, pour tester.
 - **Ancien duel** : fermé. Le serveur refuse les tables tour à tour ; une app

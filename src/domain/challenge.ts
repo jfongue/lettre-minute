@@ -272,7 +272,7 @@ export function scoreAt(words: readonly Pick<ChallengeWord, 'points' | 'at'>[], 
 }
 
 /** A settled score at this second of the run: what the recap's race draws. */
-export function settledScoreAt(words: readonly SettledWord[], seconds: number): number {
+export function settledScoreAt(words: readonly Pick<SettledWord, 'at' | 'settled'>[], seconds: number): number {
   let score = 0
   for (const word of words) if (word.at <= seconds) score += word.settled
   return score
@@ -357,7 +357,7 @@ export function nextReveal(shown: number, count: number): number {
 export const RACED_LEADERS = 5
 
 /** The players a race draws in colour: the leaders and the player; the others are drawn faint. */
-export function racedPlayers(standings: readonly Standing[], me: string | null, limit = RACED_LEADERS): Set<string> {
+export function racedPlayers(standings: readonly Pick<Standing, 'playerId'>[], me: string | null, limit = RACED_LEADERS): Set<string> {
   const raced = new Set(standings.slice(0, limit).map((standing) => standing.playerId))
   if (me) raced.add(me)
   return raced

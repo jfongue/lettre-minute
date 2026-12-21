@@ -7,14 +7,11 @@ const plural = (count: number, one: string, many: string) => (count > 1 ? many :
  * chantier.
  */
 export const duelSyncFr = {
-  lead: 'Tout le monde joue la même partie, à la même seconde. Le plus gros score gagne.',
   cardNote: 'Tous en même temps sur la même partie : le plus gros score gagne.',
   cardPlayers: '2 à 8 joueurs',
   cardGuest: 'Connecte-toi pour jouer avec tes amis.',
   powersTitle: 'Tes pouvoirs',
-  powersLead: (slots: number): string => (slots > 1 ? 'Touche les deux pouvoirs à emporter.' : 'Touche le pouvoir à emporter.'),
   powersNone: 'Pas encore de pouvoir : ils se gagnent en montant de niveau.',
-  powerClosed: (name: string) => `${name} · fermé en duel`,
   voteTitle: 'Vote les catégories',
   voteLead: (votes: number, kept: number) => `Coche-en jusqu’à ${votes}. Les ${kept} plus votées font la partie.`,
   voteLeft: (seconds: number) => `${seconds} s`,
@@ -23,10 +20,11 @@ export const duelSyncFr = {
   sameGame: 'Mêmes lettres et mêmes catégories pour tous. Chacun à son rythme.',
   loading: 'Les mots arrivent…',
   waitingTitle: 'Ta partie est finie',
-  waitingLead: (points: string) => `${points} points. On attend les autres…`,
-  playing: 'joue encore',
-  finished: 'a fini',
+  waitingLead: 'Les autres jouent encore. Le classement attend le récap.',
+  waitingLate: 'Plus que quelques secondes…',
+  secondsLeft: (seconds: number) => `${seconds} s`,
   recapEyebrow: 'Le récap',
+  liveTitle: 'Le classement',
   round: (index: number, total: number) => `Couple ${index} sur ${total}`,
   passed: 'passé',
   nothing: 'rien',
@@ -34,10 +32,18 @@ export const duelSyncFr = {
   faster: 'Touche pour accélérer',
   toPodium: 'Voir le podium',
   podiumEyebrow: 'Résultat',
+  winnerDrum: 'Gagnant…',
+  winnerName: (names: string) => `${names} !`,
+  winnerYou: 'C’est toi !',
+  detailTitle: 'Couple par couple',
   scoreLine: (words: number, points: string) => `${words} ${plural(words, 'mot', 'mots')} · ${points} pts`,
   tie: 'Égalité !',
   approx: 'à une lettre',
   hushed: 'chrono gelé',
+  /** Ce qu'un pouvoir a coûté ou rapporté, après son nom : « Esquive · −3 s ». */
+  costSeconds: (seconds: number) => `−${seconds} s`,
+  free: 'gratuit',
+  bonusPoints: (points: number) => `+${points}`,
   outdated: 'Un joueur de la table doit mettre à jour Lettre Minute pour jouer au duel.',
   /** Les trois temps des règles : le vote, la même partie, le score. */
   tutorial: [

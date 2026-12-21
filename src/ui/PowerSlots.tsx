@@ -17,13 +17,15 @@ interface PowerSlotsProps {
   profile: Profile
   disabled: boolean
   onEquip(slot: number, powerId: PowerId | null): void
+  /** Ceux que ce mode ferme : le choix ne les propose pas (Échange au duel). */
+  barred?: readonly PowerId[]
 }
 
 /** Under « Jouer »: the two powers the next run carries, each a tap away from being changed. */
-export function PowerSlots({ profile, disabled, onEquip }: PowerSlotsProps) {
+export function PowerSlots({ profile, disabled, onEquip, barred = [] }: PowerSlotsProps) {
   const t = useT()
   const [open, setOpen] = useState<number | null>(null)
-  const owned = ownedPowers(profile)
+  const owned = ownedPowers(profile).filter((id) => !barred.includes(id))
   const worn = equippedPowers(profile)
   const slots = slotsOf(profile)
   if (owned.length === 0) return null

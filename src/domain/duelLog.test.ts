@@ -192,7 +192,7 @@ describe('le récapitulatif', () => {
     const duel = replay(setup, journal([
       { ...wordMove(0, word(0, 'Bhoutan', 24, 3), 24), at: start + 3 },
       { ...wordMove(1, word(0, 'Belgique', 12, 4), 12), at: start + 4 },
-      { ...skipMove(2, 0, { categoryId: 'pays', letter: 'B' }, 6, 0), at: start + 6 },
+      { ...skipMove(2, 0, { categoryId: 'pays', letter: 'B' }, 6, 0, ['dodge']), at: start + 6 },
       { ...wordMove(0, word(1, 'Chine', 10, 8), 34), at: start + 8 },
       { ...wordMove(1, word(1, 'Chine', 10, 9), 22), at: start + 9 },
       { ...endMove(0, 34, 2), at: start + 60 },
@@ -203,6 +203,7 @@ describe('le récapitulatif', () => {
     expect(recap.map((round) => round.round)).toEqual([0, 1])
     expect(recap[0]!.answers.map((answer) => answer.player)).toEqual([2, 1, 0])
     expect(recap[0]!.answers[0]!.skipped).toBe(true)
+    expect(recap[0]!.answers[0]!.skipPowers).toEqual(['dodge'])
     expect(recap[1]!.answers.map((answer) => answer.player)).toEqual([2, 0, 1])
     expect(recap[1]!.answers[0]!.words).toEqual([])
     expect(recap[1]!.shared).toEqual(['chine'])
