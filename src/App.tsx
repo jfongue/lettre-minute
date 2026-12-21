@@ -147,6 +147,7 @@ import { buyPremium, premiumOwned, premiumPrice, restorePremium } from './lib/bi
 import { PremiumSheet, type PremiumReason } from './ui/PremiumSheet'
 import { PremiumContext, type PremiumDoor } from './ui/premiumContext'
 import { usePlatformGameplay } from './platform/usePlatformGameplay'
+import { useFunnel } from './ui/useFunnel'
 import { FeedbackPop } from './ui/FeedbackPop'
 import { RatingPop } from './ui/RatingPop'
 import type { BanActions } from './ui/CategoriesPage'
@@ -1171,6 +1172,15 @@ setStartedAt((at) => at ?? Date.now())
 
 
   usePlatformGameplay(session.phase, session.run?.score ?? null, session.run?.found.length ?? 0, session.profile.bestScore, tutorial === 'teaching')
+  useFunnel({
+    ready: answered.profile,
+    phase: session.phase,
+    lesson: tutorial === 'teaching',
+    words: session.run?.found.length ?? 0,
+    score: session.run?.score ?? null,
+    runs: session.profile.runs,
+    lang,
+  })
 
   // The host's banner, on the run and the screens that close it — each host
   // keeps the places its portal allows: never for Premium, nor when the ads

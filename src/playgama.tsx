@@ -7,6 +7,7 @@ import { loadMessages } from './i18n'
 import { host } from './platform'
 import { gameReady, initPlaygama, restoreSavedProgress } from './platform/playgama'
 import { armSound } from './lib/sound'
+import { funnel } from './lib/funnel'
 import { loadLocale } from './state/locale'
 import { applyTheme, loadTheme } from './state/theme'
 import { drawPageBarOnIos, submitFormsInSandbox, tightenUnderKeyboard } from './portalPage'
@@ -30,6 +31,7 @@ submitFormsInSandbox()
 
 void (async () => {
   await initPlaygama()
+  funnel.step('sdk')
   await restoreSavedProgress()
   // Before the first paint, so a dark-theme player never sees a light flash.
   applyTheme(loadTheme())
@@ -39,6 +41,7 @@ void (async () => {
       <App />
     </StrictMode>,
   )
+  funnel.step('render')
   // The home screen is drawn on the next frame: only then is the game playable.
   requestAnimationFrame(() => requestAnimationFrame(gameReady))
   armSound()

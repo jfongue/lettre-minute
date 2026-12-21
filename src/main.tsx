@@ -7,6 +7,7 @@ import { App } from './App'
 import { loadMessages, MessagesContext, messagesFor } from './i18n'
 import { startNativeShell } from './lib/native'
 import { armSound } from './lib/sound'
+import { funnel } from './lib/funnel'
 import { loadLocale } from './state/locale'
 import { applyTheme, loadTheme } from './state/theme'
 import { ScreenBoundary } from './ui/ScreenBoundary'
@@ -34,6 +35,7 @@ void loadMessages(locale)
     // Hidden once React has something to paint, not before: the launch screen
     // would give way to an empty page.
     startNativeShell()
+    funnel.step('render')
   })
 
 armSound()

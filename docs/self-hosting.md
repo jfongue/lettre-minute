@@ -209,6 +209,19 @@ On corrige sur place plutôt.
   migration reviennent à l'envoi sans `stats` à son premier refus : **appliquer
   0163 avant de publier un build qui la parle**. Pour retrouver une version,
   `git tag --contains <commit>`.
+- **L'entonnoir des sessions, ceux qui partent avant d'envoyer une partie**
+  (`src/lib/funnel.ts`, `src/ui/useFunnel.ts`) : chaque chargement de page
+  envoie ses étapes (SDK, rendu, accueil, leçon, compte à rebours, chrono,
+  premier mot, récap, départ) directement du navigateur à Grafana Cloud,
+  Frontend Observability, app `lettre-minute` (id 24) — jamais par la base.
+  Quatre envois au plus par partie, une session tirée au hasard, aucun compte
+  ni mot. Le collecteur n'accepte que les origines listées dans l'app
+  (portails, `https://localhost` de l'app Android, la page web, les ports
+  5199 et 5747) : une version servie ailleurs doit y être ajoutée. Les
+  étapes se lisent dans Loki (`{app_id="24", kind="event"} | logfmt`,
+  `event_name`, `event_data_ms`, `session_attr_platform`) ; le tableau de
+  bord est `server/grafana/funnel-dashboard.json` (« Lettre Minute —
+  entonnoir des sessions », production seulement).
 - **Chien de garde** (`server/lm-watchdog.sh`, `/usr/local/bin/lm-watchdog`,
   `/etc/cron.d/lm-watchdog`, chaque minute) : redémarre un conteneur resté
   « unhealthy » trois minutes (Docker ne relance que ceux qui s'arrêtent),

@@ -7,6 +7,7 @@ import { loadMessages } from './i18n'
 import { host } from './platform'
 import { initY8, restoreSavedProgress } from './platform/y8'
 import { armSound } from './lib/sound'
+import { funnel } from './lib/funnel'
 import { loadLocale } from './state/locale'
 import { drawPageBarOnIos, tightenUnderKeyboard } from './portalPage'
 import { applyTheme, loadTheme } from './state/theme'
@@ -32,6 +33,7 @@ void loadMessages(loadLocale() ?? 'en').catch(() => undefined)
 
 void (async () => {
   await initY8()
+  funnel.step('sdk')
   await restoreSavedProgress()
   // Before the first paint, so a dark-theme player never sees a light flash.
   applyTheme(loadTheme())
@@ -41,5 +43,6 @@ void (async () => {
       <App />
     </StrictMode>,
   )
+  funnel.step('render')
   armSound()
 })()
