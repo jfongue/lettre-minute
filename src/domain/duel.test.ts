@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { applyEvent, createDuel, duelCategories, duelPhase, duelPowerOpen, duelVotes, voteEndsAt, DUEL_CATEGORIES, DUEL_VOTE_SECONDS, duelReward, recapTiming, RECAP_BUDGET_SECONDS, RECAP_INTRO_SECONDS, wordMarks, type RecapRound } from './duel'
+import { applyEvent, createDuel, longestClock, runStartsAt, duelCategories, duelPhase, duelPowerOpen, duelVotes, voteEndsAt, DUEL_CATEGORIES, DUEL_VOTE_SECONDS, duelReward, recapTiming, RECAP_BUDGET_SECONDS, RECAP_INTRO_SECONDS, wordMarks, type RecapRound } from './duel'
 import { createRun, type KeptWord } from './run'
 
 describe('les pouvoirs au duel', () => {
@@ -35,6 +35,8 @@ describe('le vote', () => {
     expect(duelVotes(duel)).toBe(false)
     expect(voteEndsAt(duel)).toBe(100)
     expect(duelPhase(duel, 100)).toBe('reveal')
+    // L'annonce non plus ne montre pas d'écran de vote.
+    expect(duelPhase(duel, 97)).toBe('reveal')
     expect([...duelCategories(duel)].sort()).toEqual(catalog(5))
   })
 
@@ -99,5 +101,19 @@ describe('les marques d’un mot', () => {
   it('disent aussi Dyslexie et Challenge, là où ils ont joué', () => {
     expect(wordMarks(found({ approximate: true, edits: 2 }), run, { ...run, score: 10 })).toEqual(['approx', 'dyslexia'])
     expect(wordMarks(found({ boost: 1.5 }), run, { ...run, score: 10 })).toEqual(['boost'])
+  })
+})
+
+describe('le chrono qu’on attend', () => {
+  it('suit le joueur à qui il reste le plus, Silence compris', () => {
+    const base = createDuel({ seed: 3, players: [{ id: 'a' }, { id: 'b' }], catalog: ['c0', 'c1', 'c2'], voteAt: 100 })
+    const start = runStartsAt(base)
+    const prompt = { categoryId: 'c0', letter: 'B' }
+    const ended = applyEvent(base, { seat: 0, at: start + 60, event: { kind: 'end', score: 10, reached: 1 } })
+    expect(longestClock(ended, start + 50)).toBeCloseTo(10)
+    const hushed = applyEvent(ended, { seat: 1, at: start + 20, event: { kind: 'cast', cast: { round: 0, prompt, power: 'hush', at: 20 }, score: 0 } })
+    expect(longestClock(hushed, start + 50)).toBeCloseTo(20)
+    const resumed = applyEvent(hushed, { seat: 1, at: start + 24, event: { kind: 'skip', round: 0, prompt, at: 24, score: 0, powers: [] } })
+    expect(longestClock(resumed, start + 50)).toBeCloseTo(14)
   })
 })

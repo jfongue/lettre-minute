@@ -2452,20 +2452,53 @@ que là. Les autres se lisent à leur barre. */
 
 /* ------------------------------------------------------ le duel synchro - */
 
-/* Huit places : quatre colonnes serrées plutôt que quatre rangées. */
-.duel-seats--many {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.5rem;
+/* Plus de quatre places : deux colonnes de cartes basses, l'avatar à gauche,
+   le nom entier et l'état à droite. Quatre colonnes ne laissaient lire ni
+   l'un ni l'autre. Le préfixe passe devant les règles du cadre du portail. */
+.stage.stage--duel .duel-seats.duel-seats--many {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem;
 }
 
-.duel-seats--many .duel-seatcard__button {
-  min-height: 5.6rem;
-  padding: 0.45rem;
+.stage.stage--duel .duel-seats--many .duel-seatcard__button {
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  grid-template-areas:
+    'face name'
+    'face stamp';
+  align-items: center;
+  column-gap: 0.5rem;
+  row-gap: 0.1rem;
+  min-height: 0;
+  padding: 0.4rem 0.5rem;
 }
 
-.duel-seats--many .duel-seatcard__text small,
-.duel-seats--many .duel-seatcard__stamp {
-  font-size: 0.7rem;
+.stage.stage--duel .duel-seats--many .duel-seatcard__face {
+  grid-area: face;
+  grid-row: 1 / span 2;
+}
+
+.stage.stage--duel .duel-seats--many .duel-seatcard__face .avatar,
+.stage.stage--duel .duel-seats--many .duel-seatcard__face--empty {
+  width: 2.2rem;
+}
+
+.stage.stage--duel .duel-seats--many .duel-seatcard__text {
+  grid-area: name;
+}
+
+.stage.stage--duel .duel-seats--many .duel-seatcard__text b {
+  font-size: 0.9rem;
+}
+
+.stage.stage--duel .duel-seats--many .duel-seatcard:not(.duel-seatcard--empty) .duel-seatcard__text small {
+  display: none;
+}
+
+.stage.stage--duel .duel-seats--many .duel-seatcard__stamp {
+  grid-area: stamp;
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
 }
 
 /* Les pouvoirs du salon : les emplacements de l'accueil, tels quels. */
@@ -3195,4 +3228,94 @@ que là. Les autres se lisent à leur barre. */
 .duel-detail__words .power-badge {
   width: 1.05rem;
   height: 1.05rem;
+}
+
+/* La place libre ouverte à tous : pleine, du vert de l'étiquette publique. */
+.duel-seatcard--public .duel-seatcard__button {
+  border-style: solid;
+  border-color: var(--ink);
+  background: var(--green);
+  color: var(--cream);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.duel-seatcard--empty button.duel-seatcard__button {
+  width: 100%;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Un autre a lancé la revanche : l'appel tient en haut de l'écran, par-dessus
+   le récap comme le bilan, jusqu'à ce qu'on le suive ou qu'on quitte. */
+.duel-rematch-call {
+  position: fixed;
+  left: 50%;
+  top: calc(0.8rem + env(safe-area-inset-top, 0px));
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  width: min(26rem, calc(100% - 1.6rem));
+  padding: 0.6rem 0.6rem 0.6rem 1rem;
+  border: var(--line) solid var(--ink);
+  background: var(--yellow);
+  color: var(--black);
+  box-shadow: 4px 4px 0 var(--ink);
+  transform: translateX(-50%);
+  animation: rise-in 360ms var(--ease-spring) both;
+}
+
+.duel-rematch-call b {
+  flex: 1;
+  line-height: 1.2;
+}
+
+.duel-rematch-call .btn--play {
+  min-height: 0;
+  padding: 0.45rem 0.6rem 0.45rem 0.9rem;
+  font-size: 0.85rem;
+}
+
+.duel-rematch-call .btn--play .play-glyph {
+  width: 1.8rem;
+  height: 1.8rem;
+}
+
+/* La revanche sous le classement ; le cadre couché la garde déjà dans sa colonne de gauche. */
+.duel-over__rematch {
+  margin-block: 0.2rem 0.4rem;
+}
+
+@media (orientation: landscape) and (min-width: 700px) {
+  .duel-over__rematch {
+    display: none;
+  }
+}
+
+/* Un mot du récap se touche pour y réagir : il garde sa mise en page. */
+.duel-answer__react,
+.duel-detail__react {
+  min-width: 0;
+}
+
+.duel-detail__react .reactable-body {
+  display: inline-flex;
+  width: auto;
+}
+
+.duel-detail__react .reaction-bubble {
+  right: auto;
+  left: 100%;
+  bottom: auto;
+  top: -0.2rem;
+  margin-left: 0.3rem;
+  font-size: 0.75rem;
+}
+
+/* La place libre dit en entier ce qu'une touche y fait. */
+.duel-seatcard--empty .duel-seatcard__text small {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
 }

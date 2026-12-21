@@ -29,7 +29,8 @@ export const duelSyncFr = {
   passed: 'passé',
   nothing: 'rien',
   sameWord: 'même mot',
-  faster: 'Touche pour accélérer',
+  /** Le bouton du récap qui passe au couple suivant. */
+  nextCard: 'Passer',
   toPodium: 'Voir le podium',
   podiumEyebrow: 'Résultat',
   winnerDrum: 'Gagnant…',
@@ -40,6 +41,11 @@ export const duelSyncFr = {
   tie: 'Égalité !',
   approx: 'à une lettre',
   hushed: 'chrono gelé',
+  rematchCall: 'Une revanche est lancée !',
+  rematchJoin: 'Rejoindre',
+  /** La place libre du salon, qui ouvre la table aux inconnus. */
+  seatOpen: 'Toucher pour ouvrir à tous',
+  seatPublic: 'Ouverte à tous',
   /** Ce qu'un pouvoir a coûté ou rapporté, après son nom : « Esquive · −3 s ». */
   costSeconds: (seconds: number) => `−${seconds} s`,
   free: 'gratuit',

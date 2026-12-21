@@ -101,3 +101,18 @@ Il doit être le moment fort.
   des autres, attente de fin, récap (2, 4 et 8 joueurs, pouvoirs), « mets à
   jour ».
 - `DuelTutorial` réécrit pour les nouvelles règles.
+
+## Fin de partie et revanche
+
+- **Attente** : celui qui a fini voit seulement les secondes du joueur à qui il
+  en reste le plus (Silence et Retardataire compris, `longestClock`), jamais
+  les scores.
+- **Récap** : un bouton « Passer » avance d'un couple, chez soi seulement. Une
+  touche sur un mot ouvre les réactions (les mêmes émojis que les défis), au
+  récap comme dans le détail couple par couple du bilan. Elles voyagent par le
+  journal (coup `react`, 0166), que la table accepte encore une fois jouée.
+- **Bilan** : la revanche se lance sous le classement et en bas, après le
+  détail. Dès qu'un joueur l'a lancée, les autres voient un appel en haut de
+  l'écran, au récap comme au bilan, qui les y mène d'une touche.
+- **Salon** : la place libre ouvre la table au public d'une touche ; « Inviter à
+  la table » ne paraît que s'il y a un ami à inviter.

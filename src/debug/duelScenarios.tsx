@@ -16,12 +16,14 @@ import {
   duelPhase,
   duelRanking,
   duelRecap,
+  duelWordTarget,
   overAt,
   recapTiming,
   runSeconds,
   runStartsAt,
   voteEndsAt,
   type Duel,
+  type DuelReaction,
   type DuelWord,
   type WordMark,
 } from '../domain/duel'
@@ -102,6 +104,8 @@ export const BOARD_TABLE: DuelTable = {
   slots: 2,
   loadout: { ...NEW_PROFILE, xp: xpForLevel(8), powers: ['joker', 'hush', 'permutation', 'magic', 'chatter'], equipped: ['joker', 'hush'], bonuses: ['slot'] },
   equip: noop,
+  reactions: [],
+  react: noop,
   // Deux couples que personne n'a trouvés : la bande à arracher du bilan.
   unfound: [
     { prompt: { categoryId: 'pays', letter: 'Z' }, display: 'Zambie' },
@@ -337,7 +341,19 @@ export function SyncOverScenario({ count, podium = false, overrides = {} }: { co
     before: PROFILE_BEFORE,
     after: { ...PROFILE_BEFORE, xp: PROFILE_BEFORE.xp + points + DUEL_XP_BONUS },
   }
-  return <Over table={{ ...final, phase: 'over', at, recapAt: at - opens, payout, ...overrides }} />
+  // Deux voisins ont déjà réagi à mon premier mot ; les miennes s'ajoutent à la touche.
+  const first = me.words[0]
+  const [reactions, setReactions] = useState<readonly DuelReaction[]>(() =>
+    first
+      ? [
+          { seat: 1, target: duelWordTarget(0, first), emoji: '🔥' },
+          { seat: 2, target: duelWordTarget(0, first), emoji: '👏' },
+        ]
+      : [],
+  )
+  const react = (target: string, emoji: string | null) =>
+    setReactions((current) => [...current.filter((one) => !(one.seat === 0 && one.target === target)), ...(emoji ? [{ seat: 0, target, emoji }] : [])])
+  return <Over table={{ ...final, phase: 'over', at, recapAt: at - opens, payout, reactions, react, ...overrides }} />
 }
 
 /** Une place de la table joue une version d'avant le duel synchro : la table ne part pas. */

@@ -134,6 +134,20 @@ export interface Duel {
   voteAt: number
   players: readonly DuelPlayer[]
   tuning: DuelTuning
+  /** Les réactions posées sur les mots du récapitulatif : une par joueur et par mot au plus. */
+  reactions: readonly DuelReaction[]
+}
+
+export interface DuelReaction {
+  seat: number
+  /** Le mot visé : `duelWordTarget`. */
+  target: string
+  emoji: string
+}
+
+/** Ce qu'une réaction vise : un mot d'un joueur sur un couple. */
+export function duelWordTarget(player: number, word: Pick<DuelWord, 'round' | 'word'>): string {
+  return `word:${word.round}:${player}:${word.word}`
 }
 
 export interface CreateDuelInput {
@@ -156,6 +170,7 @@ export function createDuel({ seed, players, catalog, voteAt, rules = DUEL_RULES,
     catalog,
     pool: shuffled(createRng(mix(seed, 0x706f6f6c)), catalog).slice(0, Math.min(DUEL_VOTE_POOL, catalog.length)),
     voteAt,
+    reactions: [],
     players: players.map((player) => ({
       id: player.id,
       bot: player.bot === true,
@@ -220,10 +235,36 @@ export function overAt(duel: Duel): number | null {
   return Math.max(runStartsAt(duel), ...ends) + DUEL_GATHER_SECONDS
 }
 
+/**
+ * Les secondes qu'il reste au joueur le plus en retard sur la fin : son chrono,
+ * avec ce que Silence a gelé et ce que Retardataire a rendu. Les déclarations
+ * comptent en secondes de sa partie, depuis le départ commun.
+ */
+export function longestClock(duel: Duel, at: number): number {
+  const t = DUEL_RUN_TUNING
+  const start = runStartsAt(duel)
+  const now = at - start
+  const clocks = duel.players
+    .filter((player) => player.endedAt === null && !player.resigned && !player.timedOut)
+    .map((player) => {
+      const late = Math.min(t['run.latecomerCap'], player.words.filter((word) => word.marks.includes('latecomer')).length * t['run.latecomerSeconds'])
+      const moves = [...player.words.map((word) => word.at), ...player.skipped.map((skip) => skip.at)]
+      const frozen = player.casts
+        .filter((cast) => cast.power === 'hush')
+        .reduce((sum, cast) => {
+          const next = Math.min(...moves.filter((one) => one > cast.at), Math.max(cast.at, now))
+          return sum + Math.min(t['run.hushSeconds'], next - cast.at)
+        }, 0)
+      return runSeconds(t) + late + frozen - now
+    })
+  return Math.max(0, ...clocks)
+}
+
 export function duelPhase(duel: Duel, at: number): DuelPhase {
   const over = overAt(duel)
   if (over !== null && at >= over) return 'over'
-  if (at < voteEndsAt(duel)) return 'vote'
+  // Sans vote, l'annonce montre déjà le programme : aucun écran de vote ne passe.
+  if (at < voteEndsAt(duel)) return duelVotes(duel) ? 'vote' : 'reveal'
   if (at < voteEndsAt(duel) + DUEL_REVEAL_SECONDS) return 'reveal'
   if (at < runStartsAt(duel)) return 'countdown'
   return 'play'
@@ -272,6 +313,7 @@ export interface DuelEvent {
     | { kind: 'powers'; powers: readonly PowerId[] }
     | { kind: 'word'; word: DuelWord; score: number }
     | { kind: 'skip'; round: number; prompt: Prompt; at: number; score: number; powers: readonly PowerId[] }
+    | { kind: 'react'; target: string; emoji: string | null }
     | { kind: 'cast'; cast: DuelCast; score: number }
     | { kind: 'end'; score: number; reached: number }
     | { kind: 'timeout' }
@@ -309,6 +351,11 @@ export function applyEvent(duel: Duel, { seat, at, event }: DuelEvent): Duel {
       return done || at < absentAt(duel) ? duel : set({ timedOut: true, endedAt: absentAt(duel) })
     case 'resign':
       return player.resigned ? duel : set({ resigned: true })
+    case 'react': {
+      // La dernière réaction d'un joueur sur un mot remplace la précédente ; vide, elle la retire.
+      const others = duel.reactions.filter((one) => !(one.seat === seat && one.target === event.target))
+      return { ...duel, reactions: event.emoji ? [...others, { seat, target: event.target, emoji: event.emoji }] : others }
+    }
   }
 }
 

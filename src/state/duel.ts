@@ -24,12 +24,14 @@ import {
   DUEL_VOTES_EACH,
   type Duel,
   type DuelReward,
+  type DuelReaction,
   type RecapRound,
   type RecapTiming,
 } from '../domain/duel'
 import {
   botRuns,
   castMove,
+  reactMove,
   driverMove,
   driverOf,
   endMove,
@@ -264,6 +266,10 @@ export interface DuelTable {
   recap: readonly RecapRound[]
   /** Les couples que personne n'a trouvés, et le mot que le jeu y avait, sous sa bande. */
   unfound: readonly HiddenAnswer[]
+  /** Les réactions sur les mots du récap, les miennes dès que je les pose. */
+  reactions: readonly DuelReaction[]
+  /** Réagit à un mot (`duelWordTarget`), ou retire ma réaction. */
+  react(target: string, emoji: string | null): void
   /** Les révélations du jour, les mêmes qu'en fin de partie seule. */
   reveals: RevealBudget
   /** Une bande arrachée : une révélation dépensée. */
@@ -924,6 +930,23 @@ export function useDuelTable({ lang, mode, join = null, onExit, onProfile, quick
     [flush, mode, table, tableId],
   )
 
+  // Ma réaction se montre tout de suite ; le journal la confirme au battement suivant.
+  const [myReactions, setMyReactions] = useState<ReadonlyMap<string, string | null>>(() => new Map())
+  const react = useCallback(
+    (target: string, emoji: string | null) => {
+      if (myIndex < 0) return
+      setMyReactions((current) => new Map(current).set(target, emoji))
+      void post(reactMove(myIndex, target, emoji))
+    },
+    [myIndex, post],
+  )
+  const reactions = useMemo(() => {
+    const logged = duel?.reactions ?? []
+    const others = logged.filter((one) => one.seat !== myIndex || !myReactions.has(one.target))
+    const mine = [...myReactions].flatMap(([target, emoji]) => (emoji ? [{ seat: myIndex, target, emoji }] : []))
+    return [...others, ...mine]
+  }, [duel?.reactions, myIndex, myReactions])
+
   // --------------------------------------------------- mes pouvoirs --
 
   const owned = useMemo(() => ownedPowers(profile), [profile])
@@ -1312,6 +1335,8 @@ export function useDuelTable({ lang, mode, join = null, onExit, onProfile, quick
     racers,
     recap,
     unfound,
+    reactions,
+    react,
     reveals: revealBudget(profile, todayKey(), host.unlimitedReveals),
     peek,
     revealAd,

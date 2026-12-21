@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { MAX_TABLE, useDuelTable, type Candidate, type DuelExit, type DuelMode, type DuelPayout, type DuelTable, type Seat } from '../state/duel'
-import { runSeconds, runStartsAt, voteCounts, DUEL_CLOSED_POWERS, DUEL_RUN_TUNING, winners, DUEL_CATEGORIES, DUEL_VOTE_SECONDS, DUEL_VOTES_EACH, type DuelWord, type RecapAnswer, type RecapRound, type WordMark } from '../domain/duel'
+import { duelWordTarget, longestClock, voteCounts, DUEL_CLOSED_POWERS, DUEL_RUN_TUNING, winners, DUEL_CATEGORIES, DUEL_VOTE_SECONDS, DUEL_VOTES_EACH, type DuelWord, type RecapAnswer, type RecapRound, type WordMark } from '../domain/duel'
 import { achievementIcon, achievementReward, newlyEarnedAchievements } from '../domain/achievements'
 import { inGround, type AvatarChoice } from '../domain/avatar'
 import { levelFor, levelProgress, type Profile } from '../domain/progression'
@@ -22,6 +22,8 @@ import { categoryMotif, motifAt, onTint, type Motif, type Tint } from './motifs'
 import { PowerBadge } from './PowerIcon'
 import { PowerSlots } from './PowerSlots'
 import { HiddenAnswers } from './HiddenAnswers'
+import { Reactable, type RecapReactions } from './Reactions'
+import { REACTIONS, type ReactionEmoji } from '../lib/cloud'
 import type { PowerId } from '../domain/powers'
 import { RankShift } from './RankShift'
 import { RunScreen } from './RunScreen'
@@ -133,16 +135,39 @@ export function Lobby({
           <ul className={`duel-seats${slots.length > 4 ? ' duel-seats--many' : ''}`} aria-label={t.duel.table}>
             {slots.map((seat, index) => {
               if (!seat) {
+                // La place libre ouvre la table à tous : la touche l'ouvre ou la referme.
+                const publishable = table.canPublish && !locked
+                const open = table.isPublic
+                const body = (
+                  <>
+                    <span className="duel-seatcard__face duel-seatcard__face--empty" aria-hidden="true">
+                      +
+                    </span>
+                    <span className="duel-seatcard__text">
+                      <b>{t.duel.emptySeat}</b>
+                      {publishable ? <small>{open ? t.duelSync.seatPublic : t.duelSync.seatOpen}</small> : null}
+                    </span>
+                  </>
+                )
                 return (
-                  <li key="empty" className="duel-seatcard duel-seatcard--empty" style={{ '--i': index } as CSSProperties}>
-                    <div className="duel-seatcard__button">
-                      <span className="duel-seatcard__face duel-seatcard__face--empty" aria-hidden="true">
-                        +
-                      </span>
-                      <span className="duel-seatcard__text">
-                        <b>{t.duel.emptySeat}</b>
-                      </span>
-                    </div>
+                  <li key="empty" className={`duel-seatcard duel-seatcard--empty${publishable && open ? ' duel-seatcard--public' : ''}`} style={{ '--i': index } as CSSProperties}>
+                    {publishable ? (
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={open}
+                        className="duel-seatcard__button"
+                        onClick={() => {
+                          armSound()
+                          sound.tile('marimba', open ? 2 : 5)
+                          table.setPublic(!open)
+                        }}
+                      >
+                        {body}
+                      </button>
+                    ) : (
+                      <div className="duel-seatcard__button">{body}</div>
+                    )}
                   </li>
                 )
               }
@@ -175,13 +200,12 @@ export function Lobby({
             })}
           </ul>
           <p className="note duel-hint" aria-live="polite">
-            {left.length > 0 ? t.duel.left(left.join(', '), left.length) : table.host && !locked && table.seats.length > 1 ? t.duel.kickHint : ' '}
+            {left.length > 0 ? t.duel.left(left.join(', '), left.length) : ' '}
           </p>
         </div>
 
         <div className="duel-lobby__side">
           <LobbyPowers table={table} locked={locked} />
-          {table.canPublish && !locked ? <PublicSwitch table={table} /> : null}
           {onSignIn && !locked ? (
             <section className="duel-signin">
               <p className={friendWaits ? 'note note--warn' : 'note'}>{friendWaits ? t.duel.signInFriend : t.duel.signInLead}</p>
@@ -190,7 +214,7 @@ export function Lobby({
               </button>
             </section>
           ) : null}
-          {table.host && !locked && !full ? <InviteList table={table} /> : null}
+          {table.host && !locked && !full && table.candidates.length > 0 ? <InviteList table={table} /> : null}
 
           {table.pool.length === 0 ? (
             <p className="note note--warn">{t.duel.loadFailed}</p>
@@ -305,74 +329,36 @@ function PlayGlyph() {
   )
 }
 
-/**
- * L'ouverture au public : un interrupteur, pour l'hôte d'une table en ligne qui
- * a encore une place. Ouverte, la file du matchmaking y assoit les joueurs de
- * sa langue avant de les apparier entre eux.
- */
-function PublicSwitch({ table }: { table: DuelTable }) {
-  const t = useT()
-  const open = table.isPublic
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={open}
-      className={`duel-public${open ? ' duel-public--on' : ''}`}
-      onClick={() => {
-        armSound()
-        sound.tile('marimba', open ? 2 : 5)
-        table.setPublic(!open)
-      }}
-    >
-      <span className="duel-public__text">
-        <b>{t.duel.publicTitle}</b>
-        <small>{t.duel.publicNote}</small>
-      </span>
-      <span className="duel-public__state">
-        <span className="duel-public__track" aria-hidden="true">
-          <i />
-        </span>
-        <small>{open ? t.duel.publicOn : t.duel.publicOff}</small>
-      </span>
-    </button>
-  )
-}
-
 /** Qui l'hôte peut asseoir à sa table : les joueurs ordinateur, et ses amis en ligne. */
 function InviteList({ table }: { table: DuelTable }) {
   const t = useT()
   return (
     <section className="duel-invite">
       <p className="eyebrow">{t.duel.inviteTitle}</p>
-      {table.candidates.length === 0 ? (
-        <p className="note">{t.duel.inviteEmpty}</p>
-      ) : (
-        <ul className="duel-invite__list">
-          {table.candidates.map((candidate, index) => (
-            <li key={candidate.id} style={{ '--i': index } as CSSProperties}>
-              <button
-                type="button"
-                className="duel-invite__row"
-                onClick={() => {
-                  armSound()
-                  sound.tile('marimba', 5)
-                  table.invite(candidate.id)
-                }}
-              >
-                <Avatar choice={candidate.avatar} size="sm" />
-                <span className="duel-invite__name">
-                  <b>{candidate.name}</b>
-                  <small>{candidate.bot && candidate.trait ? t.duel.trait[candidate.trait] : candidate.bot ? t.duel.houseBot : t.duel.friend}</small>
-                </span>
-                <span className="duel-invite__plus" aria-hidden="true">
-                  +
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
+      <ul className="duel-invite__list">
+        {table.candidates.map((candidate, index) => (
+          <li key={candidate.id} style={{ '--i': index } as CSSProperties}>
+            <button
+              type="button"
+              className="duel-invite__row"
+              onClick={() => {
+                armSound()
+                sound.tile('marimba', 5)
+                table.invite(candidate.id)
+              }}
+            >
+              <Avatar choice={candidate.avatar} size="sm" />
+              <span className="duel-invite__name">
+                <b>{candidate.name}</b>
+                <small>{candidate.bot && candidate.trait ? t.duel.trait[candidate.trait] : candidate.bot ? t.duel.houseBot : t.duel.friend}</small>
+              </span>
+              <span className="duel-invite__plus" aria-hidden="true">
+                +
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
     </section>
   )
 }
@@ -574,7 +560,8 @@ export function Play({ table, avatar }: { table: DuelTable; avatar: AvatarChoice
 export function Waiting({ table }: { table: DuelTable }) {
   const t = useT()
   const duel = table.duel!
-  const left = Math.ceil(Math.max(0, runStartsAt(duel) + runSeconds() - table.at))
+  // Le chrono de celui qui a le plus de temps : c'est lui que la table attend.
+  const left = Math.ceil(longestClock(duel, table.at))
   useEffect(() => {
     if (left > 0 && left <= 3) sound.beat()
   }, [left])
@@ -628,6 +615,7 @@ function PowerTag({ id, label, detail }: { id: PowerId; label?: string; detail?:
 /** Une réponse du récapitulatif : le joueur, ses mots, leurs points, les pouvoirs qui les ont faits. */
 function Answer({ answer, round, table, index, shared }: { answer: RecapAnswer; round: RecapRound; table: DuelTable; index: number; shared: ReadonlySet<string> }) {
   const t = useT()
+  const reactions = useDuelReactions(table)
   const seat = table.seats[answer.player]
   // Magie se dit sur le mot qu'elle a fait passer ; lancée sans mot, elle se dit seule.
   const casts = answer.casts.filter((power) => power !== 'magic' || answer.words.length === 0)
@@ -656,7 +644,11 @@ function Answer({ answer, round, table, index, shared }: { answer: RecapAnswer; 
         {answer.words.length === 0 ? (
           <b className="duel-answer__none">{answer.skipped ? t.duelSync.passed : t.duelSync.nothing}</b>
         ) : (
-          answer.words.map((word) => <WordLine key={`${word.word}-${word.at}`} word={word} shared={shared.has(word.word)} />)
+          answer.words.map((word) => (
+            <Reactable key={`${word.word}-${word.at}`} target={duelWordTarget(answer.player, word)} reactions={reactions} className="duel-answer__react">
+              <WordLine word={word} shared={shared.has(word.word)} />
+            </Reactable>
+          ))
         )}
         {tags.length > 0 ? <span className="duel-answer__casts">{tags}</span> : null}
       </span>
@@ -779,14 +771,9 @@ export function Recap({ table, onPodium }: { table: DuelTable; onPodium(): void 
   const category = categoryText(t, round.prompt.categoryId)
   const next = timing.cards[current + 1] ?? timing.podium
   return (
-    <main
-      className="stage stage--duel"
-      onClick={() => {
-        armSound()
-        setAhead((value) => value + Math.max(0, next - clock))
-      }}
-    >
+    <main className="stage stage--duel">
       <Cut table={table} />
+      <RematchCall table={table} />
       <div className="sheet duel-recap">
         <div className="spread">
           <p className="eyebrow">{t.duelSync.recapEyebrow}</p>
@@ -813,12 +800,21 @@ export function Recap({ table, onPodium }: { table: DuelTable; onPodium(): void 
           </ol>
         </section>
         <div className="duel-recap__foot">
-          <p className="note">{t.duelSync.faster}</p>
+          <button
+            type="button"
+            className="btn btn--ghost duel-recap__next"
+            onClick={() => {
+              armSound()
+              sound.click()
+              setAhead((value) => value + Math.max(0, next - clock))
+            }}
+          >
+            {t.duelSync.nextCard}
+          </button>
           <button
             type="button"
             className="btn btn--quiet"
-            onClick={(event) => {
-              event.stopPropagation()
+            onClick={() => {
               armSound()
               onPodium()
             }}
@@ -828,6 +824,70 @@ export function Recap({ table, onPodium }: { table: DuelTable; onPodium(): void 
         </div>
       </div>
     </main>
+  )
+}
+
+/**
+ * Les réactions du récap, comme celles d'un défi : une touche sur un mot ouvre
+ * la barre des émojis, la bulle dit qui a réagi. Elles voyagent par le journal.
+ */
+function useDuelReactions(table: DuelTable): RecapReactions {
+  const t = useT()
+  const reacting = useFeature('reactions')
+  return {
+    list: table.reactions.flatMap((one) =>
+      (REACTIONS as readonly string[]).includes(one.emoji) ? [{ target: one.target, emoji: one.emoji as ReactionEmoji, playerId: String(one.seat) }] : [],
+    ),
+    myId: String(table.myIndex),
+    canReact: reacting && table.myIndex >= 0,
+    name: (id) => nameOf(table.seats[Number(id)], t.duel.you, Number(id) === table.myIndex),
+    react: (target, emoji) => table.react(target, emoji),
+  }
+}
+
+/** Un autre a lancé la revanche : l'appel à le suivre, posé sur le récap comme sur le bilan. */
+function RematchCall({ table }: { table: DuelTable }) {
+  const t = useT()
+  const adBreaks = useFeature('adBreaks')
+  if (table.mode !== 'online' || !table.rematchOpen) return null
+  return (
+    <aside className="duel-rematch-call" role="status">
+      <b>{t.duelSync.rematchCall}</b>
+      <button
+        type="button"
+        className="btn btn--play"
+        onClick={() => {
+          armSound()
+          sound.go()
+          void host.midgame(!adBreaks).then(() => table.joinRematch())
+        }}
+      >
+        <span>{t.duelSync.rematchJoin}</span>
+        <PlayGlyph />
+      </button>
+    </aside>
+  )
+}
+
+/** Revanche, ou la rejoindre quand un autre l'a lancée : sous le classement, et en bas du bilan. */
+function RematchButton({ table, disabled = false }: { table: DuelTable; disabled?: boolean }) {
+  const t = useT()
+  const adBreaks = useFeature('adBreaks')
+  const someoneElse = table.mode === 'online' && table.rematchOpen
+  return (
+    <button
+      type="button"
+      className="btn btn--play btn--block"
+      disabled={disabled}
+      onClick={() => {
+        armSound()
+        sound.go()
+        void host.midgame(!adBreaks).then(() => (someoneElse ? table.joinRematch() : table.openRematch()))
+      }}
+    >
+      <span>{someoneElse ? t.duel.joinRematch : t.duel.rematch}</span>
+      <PlayGlyph />
+    </button>
   )
 }
 
@@ -881,6 +941,7 @@ export function Podium({ table }: { table: DuelTable }) {
   return (
     <main className="stage stage--duel">
       <Cut table={table} />
+      <RematchCall table={table} />
       <div className="sheet reveal duel-over">
         <header className={`duel-poster${win && named ? ' duel-poster--win' : ''}`}>
           {win && named ? <Burst /> : null}
@@ -931,6 +992,11 @@ export function Podium({ table }: { table: DuelTable }) {
               )
             })}
           </ol>
+          {done ? (
+            <div className="duel-over__rematch">
+              <RematchButton table={table} />
+            </div>
+          ) : null}
           {table.ranked ? <RankShift rating={table.rating} show={done} /> : null}
           {table.payout ? <DuelXp payout={table.payout} avatar={me?.avatar ?? null} show={done} /> : null}
           {done ? (
@@ -950,19 +1016,7 @@ export function Podium({ table }: { table: DuelTable }) {
         </div>
         <div className={`stack duel-actions${done ? ' duel-actions--in' : ''}`}>
           {someoneElse ? <p className="note">{t.duel.rematchWaiting}</p> : null}
-          <button
-            type="button"
-            className="btn btn--play btn--block"
-            disabled={!done}
-            onClick={() => {
-              armSound()
-              sound.go()
-              void host.midgame(!adBreaks).then(() => (someoneElse ? table.joinRematch() : table.openRematch()))
-            }}
-          >
-            <span>{someoneElse ? t.duel.joinRematch : t.duel.rematch}</span>
-            <PlayGlyph />
-          </button>
+          <RematchButton table={table} disabled={!done} />
           <button type="button" className="btn btn--ghost btn--block" disabled={!done} onClick={() => void host.midgame(!adBreaks).then(() => table.leave())}>
             {t.duel.quit}
           </button>
@@ -975,6 +1029,7 @@ export function Podium({ table }: { table: DuelTable }) {
 /** Chaque couple de la partie, et ce que chacun y a fait : le détail, sous le classement. */
 function RoundDetail({ table }: { table: DuelTable }) {
   const t = useT()
+  const reactions = useDuelReactions(table)
   return (
     <section className="panel duel-detail">
       <p className="section-title">{t.duelSync.detailTitle}</p>
@@ -1000,12 +1055,14 @@ function RoundDetail({ table }: { table: DuelTable }) {
                           <em>{answer.skipped ? t.duelSync.passed : t.duelSync.nothing}</em>
                         ) : (
                           answer.words.map((word) => (
-                            <span key={`${word.word}-${word.at}`} className="duel-detail__word">
-                              {capitalized(word.display)}
-                              {markPowers(word).map((power) => (
-                                <PowerBadge key={power} id={power} />
-                              ))}
-                            </span>
+                            <Reactable key={`${word.word}-${word.at}`} target={duelWordTarget(answer.player, word)} reactions={reactions} className="duel-detail__react">
+                              <span className="duel-detail__word">
+                                {capitalized(word.display)}
+                                {markPowers(word).map((power) => (
+                                  <PowerBadge key={power} id={power} />
+                                ))}
+                              </span>
+                            </Reactable>
                           ))
                         )}
                         {[...answer.casts.filter((power) => power !== 'magic' || answer.words.length === 0), ...(answer.words.length === 0 ? answer.skipPowers : [])].map((power) => (

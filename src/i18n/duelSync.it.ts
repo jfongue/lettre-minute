@@ -25,7 +25,8 @@ export const duelSyncIt: DuelSyncMessages = {
   passed: 'saltata',
   nothing: 'niente',
   sameWord: 'stessa parola',
-  faster: 'Tocca per accelerare',
+  /** Le bouton du récap qui passe au couple suivant. */
+  nextCard: 'Salta',
   toPodium: 'Vedi il podio',
   podiumEyebrow: 'Risultato',
   winnerDrum: 'E il vincitore è…',
@@ -36,6 +37,11 @@ export const duelSyncIt: DuelSyncMessages = {
   tie: 'Pareggio!',
   approx: 'per una lettera',
   hushed: 'tempo fermo',
+  rematchCall: 'È partita una rivincita!',
+  rematchJoin: 'Unisciti',
+  /** La place libre du salon, qui ouvre la table aux inconnus. */
+  seatOpen: 'Tocca per aprirla a tutti',
+  seatPublic: 'Aperta a tutti',
   /** Ce qu'un pouvoir a coûté ou rapporté, après son nom : « Esquive · −3 s ». */
   costSeconds: (seconds: number) => `−${seconds} s`,
   free: 'gratis',

@@ -35,7 +35,7 @@ export const DRIVER_SILENCE = 4
 /** La plus longue charge que le serveur garde (0165). */
 export const DUEL_PAYLOAD_MAX = 240
 
-export type DuelMoveKind = 'vote' | 'powers' | 'word' | 'skip' | 'cast' | 'end' | 'timeout' | 'resign'
+export type DuelMoveKind = 'vote' | 'powers' | 'word' | 'skip' | 'cast' | 'end' | 'timeout' | 'resign' | 'react'
 
 export interface DuelMove {
   seq: number
@@ -109,6 +109,11 @@ export function castMove(seat: number, round: number, prompt: Prompt, power: Pow
   return { seat, kind: 'cast', payload: JSON.stringify({ r: round, c: prompt.categoryId, l: prompt.letter, p: power, x: round1(at), s: score }) }
 }
 
+/** Une réaction sur un mot du récapitulatif ; `null` la retire. */
+export function reactMove(seat: number, target: string, emoji: string | null): DuelDeclaration {
+  return { seat, kind: 'react', payload: JSON.stringify({ t: target.slice(0, 160), e: emoji ?? '' }) }
+}
+
 export function endMove(seat: number, score: number, reached: number): DuelDeclaration {
   return { seat, kind: 'end', payload: JSON.stringify({ s: score, r: reached }) }
 }
@@ -173,6 +178,8 @@ export function eventOf(move: DuelMove): DuelEvent | null {
     }
     case 'end':
       return { ...base, event: { kind: 'end', score: num(fields.s), reached: num(fields.r) } }
+    case 'react':
+      return str(fields.t) ? { ...base, event: { kind: 'react', target: str(fields.t), emoji: str(fields.e) || null } } : null
   }
 }
 
