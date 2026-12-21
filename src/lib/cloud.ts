@@ -2681,7 +2681,7 @@ export function declineDuel(table: string): Promise<boolean> {
   }, false)
 }
 
-export type DuelReadyOutcome = 'waiting' | 'started' | 'closed' | 'unreachable'
+export type DuelReadyOutcome = 'waiting' | 'started' | 'closed' | 'outdated' | 'unreachable'
 
 export function setDuelReady(table: string, ready: boolean): Promise<DuelReadyOutcome> {
   return guard(async () => {

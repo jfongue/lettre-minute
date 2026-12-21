@@ -2449,3 +2449,555 @@ que là. Les autres se lisent à leur barre. */
     transform: translateY(-0.6rem);
   }
 }
+
+/* ------------------------------------------------------ le duel synchro - */
+
+/* Huit places : quatre colonnes serrées plutôt que quatre rangées. */
+.duel-seats--many {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.duel-seats--many .duel-seatcard__button {
+  min-height: 5.6rem;
+  padding: 0.45rem;
+}
+
+.duel-seats--many .duel-seatcard__text small,
+.duel-seats--many .duel-seatcard__stamp {
+  font-size: 0.7rem;
+}
+
+/* Les pouvoirs du salon : une ligne par pouvoir, le badge à gauche. */
+.duel-powers {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.duel-powers__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.duel-power {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.6rem;
+  padding: 0.25rem 0.7rem 0.25rem 0.3rem;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition:
+    transform 160ms var(--ease-out),
+    box-shadow 160ms var(--ease-out);
+}
+
+.duel-power .power-badge {
+  width: 2rem;
+  height: 2rem;
+}
+
+.duel-power--worn {
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: 3px 3px 0 var(--yellow);
+  transform: translate(-1px, -1px);
+}
+
+.duel-power:disabled {
+  cursor: default;
+  opacity: 0.45;
+  border-style: dashed;
+}
+
+.duel-power--worn:disabled {
+  opacity: 1;
+  border-style: solid;
+}
+
+/* Le vote : la grille des tuiles du vivier, les voix en pastilles de couleur. */
+.duel-vote {
+  display: grid;
+  gap: var(--step);
+}
+
+.duel-vote__left {
+  font-weight: 800;
+  font-size: 1.4rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.duel-vote__left--late {
+  color: var(--red);
+  animation: pop-in 260ms var(--ease-spring) both;
+}
+
+.duel-vote__pool .dealt-tile {
+  position: relative;
+}
+
+.duel-vote__pool .dealt--chosen .dealt-tile {
+  outline: 4px solid var(--ink);
+  outline-offset: -4px;
+}
+
+.duel-vote__tile--mine::after {
+  content: '✓';
+  position: absolute;
+  top: 0.3rem;
+  right: 0.4rem;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 0.85rem;
+  font-weight: 800;
+  animation: pop-in 240ms var(--ease-spring) both;
+}
+
+.duel-vote__count {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 3px;
+  min-height: 0.75rem;
+}
+
+.duel-vote__count i {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: var(--seat);
+  border: 2px solid var(--ink);
+  animation: pop-in 260ms var(--ease-spring) both;
+}
+
+/* Le départ : toute la table d'un coup, en petit. */
+.duel-wheel--all {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.duel-wheel--all .duel-wheel__seat {
+  animation: pop-in 320ms var(--ease-spring) both;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+
+/* La partie, l'écran de la partie seule : le bouton quitter sous sa feuille. */
+.stage--duel-sync {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+}
+
+.stage--duel-sync > .duel-quit {
+  justify-self: center;
+}
+
+/* L'attente : le tableau des scores, ceux qui jouent encore battent. */
+.duel-waiting {
+  width: 100%;
+  display: grid;
+  gap: var(--step);
+}
+
+.duel-board {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.duel-board__row {
+  display: grid;
+  grid-template-columns: 1.6rem auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 0.6rem;
+  border: 2px solid var(--ink);
+  border-left: 0.6rem solid var(--seat);
+  background: var(--paper);
+  animation: band-from-left 420ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+
+.duel-board__row--me {
+  background: var(--paper-2);
+}
+
+.duel-board__place {
+  font-weight: 800;
+  text-align: center;
+}
+
+.duel-board__who {
+  display: grid;
+  min-width: 0;
+}
+
+.duel-board__who b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.duel-board__who small {
+  color: var(--ink-soft);
+}
+
+.duel-board__row--live .duel-board__who small::before {
+  content: '';
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: 0.3rem;
+  border-radius: 50%;
+  background: var(--green);
+  animation: duel-blink 1s ease-in-out infinite;
+}
+
+.duel-board__score {
+  font-weight: 800;
+  font-size: 1.2rem;
+  font-variant-numeric: tabular-nums;
+  animation: pop-in 280ms var(--ease-spring) both;
+}
+
+/* Le récapitulatif : une carte par couple, la lettre et la catégorie en tête,
+   puis les réponses qui tombent une à une. */
+.duel-recap {
+  width: 100%;
+  display: grid;
+  gap: var(--step);
+  cursor: pointer;
+}
+
+.duel-recap__dots {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 4px;
+}
+
+.duel-recap__dots li {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--rule);
+  transition: background 300ms ease;
+}
+
+.duel-recap__dots .duel-recap__dot--done {
+  background: var(--ink);
+}
+
+.duel-recap__dots .duel-recap__dot--now {
+  background: var(--ink);
+  animation: duel-blink 1.2s ease-in-out infinite;
+}
+
+.duel-card {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.8rem;
+  border: var(--line) solid var(--ink);
+  background: var(--paper);
+  box-shadow: 5px 5px 0 var(--card);
+  animation: pop-in 360ms var(--ease-spring) both;
+}
+
+.duel-card__head {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.duel-card__category {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0.7rem 0.3rem 0.4rem;
+  background: var(--card);
+  color: var(--card-ink);
+  font-size: 1.05rem;
+}
+
+.duel-card__icon {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+
+.duel-card__answers {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.duel-answer {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.4rem 0.55rem;
+  border-left: 0.45rem solid var(--seat);
+  background: var(--paper-2);
+  animation: duel-answer-in 420ms var(--ease-spring) both;
+}
+
+.duel-answer--me {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+
+.duel-answer--empty {
+  color: var(--ink-soft);
+}
+
+.duel-answer--empty .avatar {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+
+.duel-answer--best {
+  background: var(--seat);
+  color: var(--seat-ink);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.duel-answer--best .duel-answer__points {
+  animation: duel-best 600ms var(--ease-spring) both;
+  animation-delay: 160ms;
+}
+
+.duel-answer__body {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.duel-answer__who {
+  font-size: 0.75rem;
+  opacity: 0.75;
+}
+
+.duel-answer__word {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.duel-answer__word b {
+  font-size: 1.15rem;
+}
+
+.duel-answer__none {
+  font-style: italic;
+  font-weight: 600;
+}
+
+.duel-answer__shared,
+.duel-answer__mark {
+  font-size: 0.7rem;
+  font-style: normal;
+  font-weight: 700;
+  padding: 0.05rem 0.4rem;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+}
+
+.duel-answer__power.power-badge,
+.duel-answer__cast .power-badge {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+
+.duel-answer__casts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.duel-answer__cast {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.duel-answer__points {
+  font-weight: 800;
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.duel-recap__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+@keyframes duel-answer-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.8rem) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes duel-best {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.35) rotate(-4deg);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Le podium : trois marches, la première au milieu et plus haute. */
+.duel-podium {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+}
+
+.duel-podium__step {
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 6.5rem;
+  animation: rise-in 520ms var(--ease-spring) both;
+  animation-delay: calc(240ms + (2 - var(--i, 0)) * 180ms);
+}
+
+.duel-podium__step b {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.85rem;
+}
+
+.duel-podium__step--1 {
+  order: 2;
+}
+
+.duel-podium__step--2 {
+  order: 1;
+}
+
+.duel-podium__step--3 {
+  order: 3;
+}
+
+.duel-podium__block {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  width: 100%;
+  border: var(--line) solid var(--ink);
+  background: var(--seat);
+  color: var(--seat-ink);
+}
+
+.duel-podium__block span {
+  font-weight: 900;
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+.duel-podium__block small {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.duel-podium__step--1 .duel-podium__block {
+  height: 5.2rem;
+}
+
+.duel-podium__step--2 .duel-podium__block {
+  height: 3.8rem;
+}
+
+.duel-podium__step--3 .duel-podium__block {
+  height: 2.8rem;
+}
+
+/* Les règles : les voix posées sur les tuiles, la même partie chez chacun. */
+.demo-pool__tile {
+  position: relative;
+}
+
+.demo-votes {
+  position: absolute;
+  bottom: 0.2rem;
+  display: flex;
+  gap: 2px;
+}
+
+.demo-votes i {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  border: 1.5px solid var(--ink);
+  animation: demo-pop 240ms var(--ease-spring) both;
+}
+
+.demo-same {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.demo-same__row {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.6rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .duel-answer,
+  .duel-card,
+  .duel-podium__step,
+  .duel-board__row,
+  .duel-vote__count i {
+    animation: none;
+  }
+}

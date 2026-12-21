@@ -11,6 +11,7 @@ import type { AuthError, BanOutcome, BlockOutcome, ChallengeInviteOutcome, Frien
 import type { PushState } from '../lib/native'
 import { weeklyFr } from './weekly.fr'
 import { rankedFr } from './ranked.fr'
+import { duelSyncFr } from './duelSync.fr'
 import { openChallengeFr } from './openChallenge.fr'
 
 interface LeaderboardText {
@@ -1032,6 +1033,7 @@ latecomer: ['Retardataire', 'Valide un mot dans les 10 dernières secondes : +
 
   weekly: weeklyFr,
   ranked: rankedFr,
+  duelSync: duelSyncFr,
   openChallenge: openChallengeFr,
 
   premiumPage: {

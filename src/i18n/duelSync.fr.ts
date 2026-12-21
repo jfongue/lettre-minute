@@ -1,0 +1,50 @@
+const plural = (count: number, one: string, many: string) => (count > 1 ? many : one)
+
+/**
+ * Le duel synchro : le salon et ses pouvoirs, le vote, l'attente, le
+ * récapitulatif mot par mot et le podium. Écrit à part de `fr.ts` — qui le
+ * reprend sous `duelSync` — pour que ses sept langues tiennent dans un seul
+ * chantier.
+ */
+export const duelSyncFr = {
+  lead: 'Tout le monde joue la même partie, à la même seconde. Le plus gros score gagne.',
+  cardNote: 'Tous en même temps sur la même partie : le plus gros score gagne.',
+  cardPlayers: '2 à 8 joueurs',
+  cardGuest: 'Connecte-toi pour jouer avec tes amis.',
+  powersTitle: 'Tes pouvoirs',
+  powersLead: (slots: number): string => (slots > 1 ? 'Touche les deux pouvoirs à emporter.' : 'Touche le pouvoir à emporter.'),
+  powersNone: 'Pas encore de pouvoir : ils se gagnent en montant de niveau.',
+  powerClosed: (name: string) => `${name} · fermé en duel`,
+  voteTitle: 'Vote les catégories',
+  voteLead: (votes: number, kept: number) => `Coche-en jusqu’à ${votes}. Les ${kept} plus votées font la partie.`,
+  voteLeft: (seconds: number) => `${seconds} s`,
+  votes: (count: number) => `${count} ${plural(count, 'voix', 'voix')}`,
+  revealTitle: 'Au programme',
+  sameGame: 'Mêmes lettres et mêmes catégories pour tous. Chacun à son rythme.',
+  loading: 'Les mots arrivent…',
+  waitingTitle: 'Ta partie est finie',
+  waitingLead: (points: string) => `${points} points. On attend les autres…`,
+  playing: 'joue encore',
+  finished: 'a fini',
+  recapEyebrow: 'Le récap',
+  round: (index: number, total: number) => `Couple ${index} sur ${total}`,
+  passed: 'passé',
+  nothing: 'rien',
+  sameWord: 'même mot',
+  faster: 'Touche pour accélérer',
+  toPodium: 'Voir le podium',
+  podiumEyebrow: 'Résultat',
+  scoreLine: (words: number, points: string) => `${words} ${plural(words, 'mot', 'mots')} · ${points} pts`,
+  tie: 'Égalité !',
+  approx: 'à une lettre',
+  hushed: 'chrono gelé',
+  outdated: 'Un joueur de la table doit mettre à jour Lettre Minute pour jouer au duel.',
+  /** Les trois temps des règles : le vote, la même partie, le score. */
+  tutorial: [
+    ['On vote', 'Chacun coche ses catégories préférées. Les plus votées font la partie.'],
+    ['Même partie, même seconde', 'Tout le monde reçoit les mêmes lettres et les mêmes catégories, dans le même ordre. Tes pouvoirs viennent avec toi.'],
+    ['Le plus gros score gagne', 'Pendant la partie, tu vois monter le score des autres. À la fin, le récap montre qui a répondu quoi.'],
+  ] as readonly (readonly [string, string])[],
+}
+
+export type DuelSyncMessages = typeof duelSyncFr

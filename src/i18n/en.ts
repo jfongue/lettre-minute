@@ -1,6 +1,7 @@
 import type { Messages } from './fr'
 import { weeklyEn } from './weekly.en'
 import { rankedEn } from './ranked.en'
+import { duelSyncEn } from './duelSync.en'
 import { openChallengeEn } from './openChallenge.en'
 
 const plural = (count: number, one: string, many: string) => (count === 1 ? one : many)
@@ -987,6 +988,7 @@ flawless: ['Flawless', 'Every six valid words typed without a mistake earn 30 bo
 
   weekly: weeklyEn,
   ranked: rankedEn,
+  duelSync: duelSyncEn,
   openChallenge: openChallengeEn,
 
   premiumPage: {

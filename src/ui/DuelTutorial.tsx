@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
-import { DUEL_PASS_PENALTY_SECONDS, DUEL_RESERVE_SECONDS, DUEL_TIME_BONUS, reserveShown } from '../domain/duel'
 import { capitalized, initialOf } from '../domain/text'
-import { useT, type Messages } from '../i18n'
+import { useT } from '../i18n'
 import { holdMusic, sound } from '../lib/sound'
 import { HOUSE_BOTS, type Seat } from '../state/duel'
 import { Avatar } from './Avatar'
@@ -11,7 +10,8 @@ import { CategoryIcon } from './CategoryIcon'
 import { categoryMotif, onTint } from './motifs'
 
 /**
- * Les règles du duel, montrées en trois temps : la table, le draft, la partie.
+ * Les règles du duel, montrées en trois temps : le vote, la même partie, la
+ * course des scores.
  * Chaque temps est une saynète qui tourne en boucle dans un cadre, et le bouton
  * du bas passe au suivant. Une saynète ne garde que ce qui porte la règle — des
  * avatars, des tuiles, une lettre —, jamais un nom ni un libellé : le cadre
@@ -24,10 +24,10 @@ import { categoryMotif, onTint } from './motifs'
 const STEPS = 3
 /** La table de la démonstration : moi et deux joueurs ordinateur, pas plus. */
 const BOTS = HOUSE_BOTS.slice(0, 2)
-/** Le vivier du draft, dont les joueurs prennent les `PICKS` premières tuiles. */
+/** Le vivier du vote ; les `KEPT` premières tuiles l'emportent. */
 const POOL = ['couleurs', 'pays', 'animaux', 'metiers', 'fruits-legumes'] as const
-const PICKS = 3
-/** La catégorie jouée dans la troisième saynète. */
+const KEPT = 3
+/** La catégorie jouée dans la deuxième saynète. */
 const PLAYED = POOL[0]
 
 /** Une image d'une saynète : ce qu'elle montre pendant `ms`, et son bruit. */
@@ -36,75 +36,51 @@ interface Beat {
   cue?: () => void
 }
 
-interface SeatBeat extends Beat {
-  seated: number
-  ready?: boolean
+interface VoteBeat extends Beat {
+  /** Les voix posées, par tuile du vivier : la place de chaque votant. */
+  votes: readonly (readonly number[])[]
+  /** Le vote est clos : les tuiles gardées s'allument. */
+  closed?: boolean
 }
 
-/** 1 — les trois places se remplissent, puis la table se déclare prête. */
-const TABLE_BEATS: readonly SeatBeat[] = [
-  { ms: 440, cue: () => sound.tile('marimba', 3), seated: 1 },
-  { ms: 440, cue: () => sound.tile('marimba', 4), seated: 2 },
-  { ms: 1000, cue: () => sound.go(), seated: 3, ready: true },
+/** 1 — le vote : les voix tombent en même temps, les plus votées restent. */
+const VOTE_BEATS: readonly VoteBeat[] = [
+  { ms: 420, votes: [[], [], [], [], []] },
+  { ms: 380, cue: () => sound.tile('marimba', 3), votes: [[0], [], [1], [], []] },
+  { ms: 380, cue: () => sound.tile('marimba', 4), votes: [[0, 2], [1], [1], [], []] },
+  { ms: 380, cue: () => sound.tile('marimba', 5), votes: [[0, 2], [1, 2], [1, 0], [], []] },
+  { ms: 1300, cue: () => sound.news(), votes: [[0, 2], [1, 2], [1, 0], [], []], closed: true },
 ]
 
-interface PickBeat extends Beat {
-  /** Les tuiles que les joueurs ont prises, dans l'ordre de la table. */
-  picks: number
-  /** Celles que le sort complète à leur suite. */
-  luck: number
+interface SameBeat extends Beat {
+  /** La part du mot que chaque place a écrite, de 0 à 1. */
+  typed: readonly number[]
 }
 
-/** 2 — le draft : un choix chacun, le sort complète la liste. */
-const PICK_BEATS: readonly PickBeat[] = [
-  { ms: 520, cue: () => sound.tile('glass', 3), picks: 1, luck: 0 },
-  { ms: 520, cue: () => sound.tile('glass', 4), picks: 2, luck: 0 },
-  { ms: 520, cue: () => sound.tile('glass', 5), picks: 3, luck: 0 },
-  { ms: 640, cue: () => sound.tile('wood', 4), picks: 3, luck: 1 },
-  { ms: 1000, cue: () => sound.tile('wood', 5), picks: 3, luck: 2 },
+/** 2 — la même partie : le même couple chez tous, chacun à son rythme. */
+const SAME_BEATS: readonly SameBeat[] = [
+  { ms: 360, cue: () => sound.tile('glass', 4), typed: [0, 0, 0] },
+  { ms: 260, cue: () => sound.key(), typed: [0.4, 0.2, 0] },
+  { ms: 260, cue: () => sound.key(), typed: [0.8, 0.4, 0.3] },
+  { ms: 520, cue: () => sound.recognized(), typed: [1, 0.7, 0.5] },
+  { ms: 520, cue: () => sound.recognized(), typed: [1, 1, 0.8] },
+  { ms: 900, cue: () => sound.recognized(), typed: [1, 1, 1] },
 ]
 
-interface PlayBeat extends Beat {
-  /** La place dont c'est le tour ; aucune pendant une mort. */
-  holder: number | null
-  /** La part du mot déjà écrite, de 0 à 1. */
-  typed: number
-  reserves: readonly number[]
-  dead: readonly number[]
-  chip?: { player: number; delta: number }
-  /** La place qui reste seule debout : la première, la sienne. */
+interface RaceBeat extends Beat {
+  scores: readonly number[]
   winner?: number
 }
 
-/** 3 — une passe, une mort, un mot trouvé, et la première place qui gagne. */
-const PLAY_BEATS: readonly PlayBeat[] = [
-  { ms: 460, cue: () => sound.tile('glass', 4), holder: 1, typed: 0, reserves: [26, 24, 25], dead: [] },
-  {
-    ms: 560,
-    cue: () => sound.skipped(),
-    holder: 1,
-    typed: 0,
-    reserves: [26, 22, 25],
-    dead: [],
-    chip: { player: 1, delta: -DUEL_PASS_PENALTY_SECONDS },
-  },
-  { ms: 440, cue: () => sound.tile('glass', 5), holder: 2, typed: 0, reserves: [26, 22, 25], dead: [] },
-  { ms: 440, cue: () => sound.tick(3), holder: 2, typed: 0, reserves: [26, 22, 3], dead: [] },
-  { ms: 760, cue: () => sound.dead(), holder: null, typed: 0, reserves: [27, 23, 0], dead: [2] },
-  { ms: 400, cue: () => sound.tile('glass', 4), holder: 0, typed: 0, reserves: [27, 23, 0], dead: [2] },
-  { ms: 200, cue: () => sound.key(), holder: 0, typed: 0.45, reserves: [26.7, 23, 0], dead: [2] },
-  { ms: 220, cue: () => sound.key(), holder: 0, typed: 1, reserves: [26.5, 23, 0], dead: [2] },
-  {
-    ms: 720,
-    cue: () => sound.recognized(),
-    holder: 0,
-    typed: 1,
-    reserves: [26.5 + DUEL_TIME_BONUS.rare, 23, 0],
-    dead: [2],
-    chip: { player: 0, delta: DUEL_TIME_BONUS.rare },
-  },
-  { ms: 1500, cue: () => sound.crowned(true), holder: null, typed: 1, reserves: [26, 0, 0], dead: [1, 2], winner: 0 },
+/** 3 — la course : les scores montent ensemble, le plus haut gagne. */
+const RACE_BEATS: readonly RaceBeat[] = [
+  { ms: 400, scores: [0, 0, 0] },
+  { ms: 420, cue: () => sound.tile('glass', 3), scores: [40, 25, 30] },
+  { ms: 420, cue: () => sound.tile('glass', 4), scores: [70, 65, 45] },
+  { ms: 420, cue: () => sound.tile('glass', 5), scores: [120, 85, 90] },
+  { ms: 1500, cue: () => sound.crowned(true), scores: [150, 105, 95], winner: 0 },
 ]
+const RACE_TOP = 160
 
 /** Rejoue les images d'une saynète en boucle : chacune tient son temps. */
 function useScene<F extends Beat>(beats: readonly F[]): F {
@@ -123,54 +99,28 @@ function useScene<F extends Beat>(beats: readonly F[]): F {
   return frame
 }
 
-/** 1 — la table : les places se remplissent, puis se cochent. */
-function TableScene({ seats }: { seats: readonly Seat[] }) {
-  const frame = useScene(TABLE_BEATS)
-  return (
-    <ol className="demo-seats">
-      {seats.map((seat, index) => {
-        const state = index >= frame.seated ? 'empty' : frame.ready ? 'ready' : 'seated'
-        return (
-          <li key={seat.id} className={`demo-seat demo-seat--${state}`}>
-            {state === 'empty' ? null : <Avatar choice={seat.avatar} size="md" />}
-            {state === 'ready' ? (
-              <span className="demo-seat__tick" aria-hidden="true">
-                ✓
-              </span>
-            ) : null}
-          </li>
-        )
-      })}
-    </ol>
-  )
+const paint = (id: string): CSSProperties => {
+  const tint = categoryMotif(id).tint
+  return { background: `var(--${tint})`, color: `var(--${onTint(tint)})` }
 }
+const SEAT_TINTS = ['yellow', 'blue', 'red'] as const
 
-/** 2 — le draft : les tuiles tombent, jamais leur nom, et l'ouvreur ne s'y tire pas. */
-function PickScene() {
-  const frame = useScene(PICK_BEATS)
-  const shown = (index: number): boolean =>
-    index < frame.picks || (index >= PICKS && index - PICKS < frame.luck)
-  const paint = (id: string): CSSProperties => {
-    const tint = categoryMotif(id).tint
-    return { background: `var(--${tint})`, color: `var(--${onTint(tint)})` }
-  }
+/** 1 — le vote : chaque place pose ses voix, les tuiles les plus votées s'allument. */
+function VoteScene() {
+  const frame = useScene(VOTE_BEATS)
   return (
     <ol className="demo-pool">
       {POOL.map((id, index) => {
-        const taken = shown(index)
+        const kept = frame.closed && index < KEPT
+        const voters = frame.votes[index] ?? []
         return (
-          <li
-            key={id}
-            className={`demo-pool__tile${taken ? ' demo-pool__tile--taken' : ''}`}
-            style={taken ? paint(id) : undefined}
-          >
-            {taken ? (
-              <CategoryIcon categoryId={id} tint={onTint(categoryMotif(id).tint)} className="demo-pool__icon" />
-            ) : (
-              <span className={`demo-pool__dot${index >= PICKS ? ' demo-pool__dot--luck' : ''}`} aria-hidden="true">
-                {index >= PICKS ? '?' : ''}
-              </span>
-            )}
+          <li key={id} className={`demo-pool__tile${kept ? ' demo-pool__tile--taken' : ''}`} style={kept || !frame.closed ? paint(id) : undefined}>
+            <CategoryIcon categoryId={id} tint={onTint(categoryMotif(id).tint)} className="demo-pool__icon" />
+            <span className="demo-votes">
+              {voters.map((seat) => (
+                <i key={seat} style={{ background: `var(--${SEAT_TINTS[seat]})` }} />
+              ))}
+            </span>
           </li>
         )
       })}
@@ -178,55 +128,51 @@ function PickScene() {
   )
 }
 
-/** 3 — la partie : la table, ses réserves, le mot qui s'écrit, la victoire. */
-function PlayScene({ seats, answer }: { seats: readonly Seat[]; answer: string }) {
-  const t = useT()
-  const frame = useScene(PLAY_BEATS)
+/** 2 — la même partie : le même couple devant chaque place, chacune à son rythme. */
+function SameScene({ seats, answer }: { seats: readonly Seat[]; answer: string }) {
+  const frame = useScene(SAME_BEATS)
   const letter = initialOf(answer)
-  const typed = answer.slice(0, Math.max(1, Math.round(answer.length * frame.typed)))
-  const solved = typed === answer
   return (
-    <div className="demo-play">
-      <ol className="demo-strip">
-        {seats.map((seat, index) => {
-          const dead = frame.dead.includes(index)
-          const won = frame.winner === index
-          const active = frame.holder === index && !dead
-          const seconds = frame.reserves[index] ?? DUEL_RESERVE_SECONDS
-          const chip = frame.chip?.player === index ? frame.chip : null
-          const marks = `${active ? ' demo-slot--active' : ''}${dead ? ' demo-slot--dead' : ''}${won ? ' demo-slot--win' : ''}`
-          return (
-            <li key={seat.id} className={`demo-slot${marks}`}>
-              <Avatar choice={seat.avatar} size="sm" />
-              <span className="demo-slot__bar" aria-hidden="true">
-                <i style={{ transform: `scaleX(${Math.min(1, seconds / DUEL_RESERVE_SECONDS)})` } as CSSProperties} />
-              </span>
-              <span className="demo-slot__clock">{dead ? '✕' : won ? '✓' : active ? `${reserveShown(seconds)}s` : ''}</span>
-              {chip ? (
-                <em className={`demo-slot__delta${chip.delta < 0 ? ' demo-slot__delta--loss' : ''}`}>
-                  {t.duel.seconds(chip.delta)}
-                </em>
-              ) : null}
-            </li>
-          )
-        })}
-      </ol>
-
-      <span className="demo-prompt">
-        <LetterMark letter={letter} motif={categoryMotif(PLAYED)} size="md" />
-      </span>
-      <span className={`demo-word${solved ? ' demo-word--valid' : ''}`}>
-        {typed}
-        {solved ? null : <span className="demo-caret" aria-hidden="true" />}
-      </span>
-    </div>
+    <ol className="demo-same">
+      {seats.map((seat, index) => {
+        const part = frame.typed[index] ?? 0
+        const typed = answer.slice(0, Math.max(part > 0 ? 1 : 0, Math.round(answer.length * part)))
+        const solved = part >= 1
+        return (
+          <li key={seat.id} className="demo-same__row">
+            <Avatar choice={seat.avatar} size="sm" />
+            <LetterMark letter={letter} motif={categoryMotif(PLAYED)} size="sm" />
+            <span className={`demo-word${solved ? ' demo-word--valid' : ''}`}>
+              {typed}
+              {solved ? null : <span className="demo-caret" aria-hidden="true" />}
+            </span>
+          </li>
+        )
+      })}
+    </ol>
   )
 }
 
-/** Ce que la feuille dit sous sa saynète, selon le temps qui joue. */
-function copyFor(t: Messages, step: number): { title: string; text: string } {
-  if (step === 0) return t.duel.tutorial.seats
-  return step === 1 ? t.duel.tutorial.draft : t.duel.tutorial.play
+/** 3 — la course : les scores de la table montent ensemble, le plus haut gagne. */
+function RaceScene({ seats }: { seats: readonly Seat[] }) {
+  const frame = useScene(RACE_BEATS)
+  return (
+    <ol className="demo-strip">
+      {seats.map((seat, index) => {
+        const won = frame.winner === index
+        const score = frame.scores[index] ?? 0
+        return (
+          <li key={seat.id} className={`demo-slot${won ? ' demo-slot--win' : ''}`}>
+            <Avatar choice={seat.avatar} size="sm" />
+            <span className="demo-slot__bar" aria-hidden="true">
+              <i style={{ transform: `scaleX(${Math.min(1, score / RACE_TOP)})` } as CSSProperties} />
+            </span>
+            <span className="demo-slot__clock">{won ? '✓' : score}</span>
+          </li>
+        )
+      })}
+    </ol>
+  )
 }
 
 interface DuelTutorialProps {
@@ -262,7 +208,7 @@ export function DuelTutorial({ me, onDone }: DuelTutorialProps) {
     })),
   ]
   const answer = capitalized(t.colours.rouge ?? '')
-  const caption = copyFor(t, step)
+  const [title, text] = t.duelSync.tutorial[step] ?? ['', '']
   const last = step === STEPS - 1
   const leave = (): void => {
     sound.go()
@@ -281,20 +227,14 @@ export function DuelTutorial({ me, onDone }: DuelTutorialProps) {
       </div>
 
       <div className="demo-stage" key={step} aria-hidden="true">
-        {step === 0 ? (
-          <TableScene seats={seats} />
-        ) : step === 1 ? (
-          <PickScene />
-        ) : (
-          <PlayScene seats={seats} answer={answer} />
-        )}
+        {step === 0 ? <VoteScene /> : step === 1 ? <SameScene seats={seats} answer={answer} /> : <RaceScene seats={seats} />}
       </div>
 
-      <h1 className="duel-title" key={`title-${caption.title}`}>
-        {caption.title}
+      <h1 className="duel-title" key={`title-${title}`}>
+        {title}
       </h1>
       <p className="note demo-text" key={`text-${step}`}>
-        {caption.text}
+        {text}
       </p>
 
       <button

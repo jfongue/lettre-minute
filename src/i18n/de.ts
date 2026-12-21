@@ -1,6 +1,7 @@
 import type { Messages } from './fr'
 import { weeklyDe } from './weekly.de'
 import { rankedDe } from './ranked.de'
+import { duelSyncDe } from './duelSync.de'
 import { openChallengeDe } from './openChallenge.de'
 
 const plural = (count: number, one: string, many: string) => (count === 1 ? one : many)
@@ -981,6 +982,7 @@ flawless: ['Fehlerfrei', 'Je sechs fehlerfrei eingegebene Wörter bringen sofort
 
   weekly: weeklyDe,
   ranked: rankedDe,
+  duelSync: duelSyncDe,
   openChallenge: openChallengeDe,
 
   premiumPage: {

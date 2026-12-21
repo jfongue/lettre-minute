@@ -2892,10 +2892,6 @@ setStartedAt((at) => at ?? Date.now())
         <ScreenBoundary>
           <DuelMatchmaking
             queue={duelQueue}
-            onBots={() => {
-              setMatching(false)
-              setDuelOpen({ join: null })
-            }}
             onPool={
               poolsOn
                 ? () =>

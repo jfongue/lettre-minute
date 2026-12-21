@@ -78,20 +78,20 @@ import { RatingPop } from '../ui/RatingPop'
 import { useT } from '../i18n'
 import { IdeasAdminView } from './IdeasAdmin'
 import { FeaturesBoardView } from './FeaturesBoard'
-import { DuelScreen, Draft, Lobby, Over } from '../ui/DuelScreen'
+import { DuelScreen, Lobby } from '../ui/DuelScreen'
 import { RankedNewsPop } from '../ui/RankedNewsPop'
 import { OpenChallengeNewsPop } from '../ui/OpenChallengeNewsPop'
 import { RankedHistory } from '../ui/RankedHistory'
-import { badgesStub, historyStub, ME_RATING, AwayScenario, FlowFoundScenario, FlowOverScenario, FlowPlayScenario, FlowSearchScenario, LadderScenario, MatchFoundScenario, MatchmakingScenario, poolResult, QueuePillScenario, RankedOverScenario, ResumeScenario, PoolWatchedScenario } from './rankedScenarios'
+import { badgesStub, historyStub, ME_RATING, FlowFoundScenario, FlowOverScenario, FlowPlayScenario, FlowSearchScenario, LadderScenario, MatchFoundScenario, MatchmakingScenario, poolResult, QueuePillScenario, RankedOverScenario, ResumeScenario, PoolWatchedScenario } from './rankedScenarios'
 import { PoolNewsPop } from '../ui/PoolResult'
 import { DuelBanner, DuelInviteCard, PlayTogether } from '../ui/PlayTogether'
 import { RankedHub } from '../ui/RankedHub'
 import { FEATURES, type FlagRow } from '../domain/features'
 import type { AdminIdea } from '../lib/cloud'
 import { DuelTutorial } from '../ui/DuelTutorial'
-import { DUEL_XP_BONUS, pickCategory, type Duel, type DuelPlayer } from '../domain/duel'
-import { startDuel, type DuelFact, type DuelSetup } from '../domain/duelLog'
-import { activeCheers, HOUSE_BOTS, type DuelPayout, type DuelTable, type Seat } from '../state/duel'
+import { DUEL_XP_BONUS } from '../domain/duel'
+import { BOARD_TABLE, boardTable, DUEL_ME, SyncLaunchScenario, SyncLobbyScenario, SyncOutdatedScenario, SyncOverScenario, SyncPlayScenario, SyncVoteScenario, SyncWaitingScenario } from './duelScenarios'
+import { HOUSE_BOTS, type DuelTable, type Seat } from '../state/duel'
 // La feuille du duel vit hors du paquet de l'accueil : cette planche est le
 // seul écran de l'app qui la montre, donc elle l'apporte avec elle.
 import '../duel.css'
@@ -1709,96 +1709,6 @@ const offerModerator =
     />
   )
 
-/** Ma place au duel : le salon la tire du profil, la planche l’invente. */
-const DUEL_ME: Seat = { id: 'me', name: '', avatar: DEFAULT_AVATAR, bot: false, owned: 7, ready: false }
-
-/**
- * Le draft vu par celui qui attend son tour : quatre catégories libres, quatre
- * conseils reçus — le plafond de trois écarte le plus ancien —, et c'est le
- * joueur ordinateur qui choisit. Les faits passent par la même règle que l'écran
- * (`activeCheers`), donc la planche montre ce que le jeu montrerait.
- */
-const CHEER_TABLE: DuelTable = (() => {
-  const categories = ['pays', 'animaux', 'couleurs', 'metiers', 'sports']
-  const seats: readonly Seat[] = [
-    DUEL_ME,
-    { id: 'maxitoon', name: 'Maxitoon', avatar: HOUSE_BOTS[0]!.avatar, bot: true, trait: HOUSE_BOTS[0]!.trait, owned: 999, ready: true },
-    { id: 'terretciel', name: 'Terretciel', avatar: HOUSE_BOTS[1]!.avatar, bot: true, trait: HOUSE_BOTS[1]!.trait, owned: 999, ready: true },
-  ]
-  const setup: DuelSetup = { seed: 9, playerIds: seats.map((seat) => seat.id), categories, owned: [7, 999, 999], startedAt: 0 }
-  const duel = pickCategory(startDuel(setup), 'pays', 10)
-  const at = 14
-  const facts: DuelFact[] = [
-    { id: 'cheer-1', kind: 'cheered', player: 0, at: 12.6, cheer: 'animaux' },
-    { id: 'cheer-2', kind: 'cheered', player: 2, at: 13, cheer: 'couleurs' },
-    { id: 'cheer-3', kind: 'cheered', player: 0, at: 13.4, cheer: 'metiers' },
-    { id: 'cheer-4', kind: 'cheered', player: 2, at: 13.8, cheer: 'sports' },
-  ]
-  return {
-    mode: 'local',
-    phase: 'draft',
-    at,
-    seats,
-    myIndex: 0,
-    host: true,
-    candidates: [],
-    invite: noop,
-    kick: noop,
-    isPublic: false,
-    canPublish: false,
-    setPublic: noop,
-    payout: null,
-    ready: {},
-    markReady: noop,
-    unready: noop,
-    cancelStart: noop,
-    draftLobby: false,
-    showLobby: noop,
-    hideLobby: noop,
-    duel,
-    judge: null,
-    pool: categories,
-    prompt: null,
-    picker: seats[1]!,
-    pickLeft: 6.4,
-    forced: null,
-    myTurn: false,
-    myPickTurn: false,
-    watching: false,
-    event: null,
-    feed: [],
-    facts,
-    cheers: activeCheers(facts, at),
-    error: false,
-    offline: false,
-    joined: false,
-    embedded: true,
-    fallen: null,
-    fallenAt: 0,
-    openingAt: 0,
-    drawnShown: 0,
-    rematchOpen: false,
-    kept: false,
-    leavers: [],
-    openRematch: noop,
-    joinRematch: noop,
-    backToRecap: noop,
-    inspect: () => ({ kind: 'empty', found: null }),
-    hold: noop,
-    pick: noop,
-    cheer: noop,
-    play: noop,
-    pass: noop,
-    leave: noop,
-    ranked: false,
-    rating: null,
-    away: [],
-    echoes: true,
-    echoesLeft: 3,
-    echo: noop,
-  }
-})()
-
 /**
  * Un salon en ligne ouvert au public : l'hôte, un inconnu que la file du
  * matchmaking vient d'asseoir — prêt tout seul, comme un appariement — et un
@@ -1812,14 +1722,8 @@ function PublicLobbyScenario() {
     { id: 'maxitoon', name: 'Maxitoon', avatar: HOUSE_BOTS[0]!.avatar, bot: true, trait: HOUSE_BOTS[0]!.trait, owned: 999, ready: true },
   ]
   const table: DuelTable = {
-    ...CHEER_TABLE,
-    mode: 'online',
-    phase: 'lobby',
+    ...BOARD_TABLE,
     seats,
-    myIndex: 0,
-    host: true,
-    duel: null,
-    picker: null,
     candidates: [
       { id: 'terretciel', name: 'Terretciel', avatar: HOUSE_BOTS[1]!.avatar, bot: true, trait: HOUSE_BOTS[1]!.trait },
       { id: 'lucie', name: 'Lucie', avatar: { design: 5, ground: 'rose', shape: 'vert', accent: 'creme' }, bot: false },
@@ -1828,80 +1732,17 @@ function PublicLobbyScenario() {
     isPublic: open,
     canPublish: true,
     setPublic: setOpen,
-    embedded: true,
   }
   return <Lobby table={table} onRules={noop} />
 }
 
-/** Un mot gardé par un joueur du duel : ce que le bilan lit, sans dictionnaire. */
-function duelWord(display: string, categoryId: string, points: number, tier: KeptWord['tier'], rarity: number): KeptWord {
-  return {
-    prompt: { categoryId, letter: display.charAt(0) },
-    word: display.toLowerCase(),
-    display,
-    points,
-    rarity,
-    tier,
-    approximate: false,
-    edits: 0,
-    joker: false,
-    taught: false,
-    boost: 1,
-    seconds: 4,
-    at: 0,
-  }
-}
-
-/**
- * La fin d'un duel en ligne contre un vrai joueur : le classement, puis l'XP
- * qu'il paie — les points des mots trouvés et le forfait —, qui franchit un
- * niveau et fait tomber un succès. L'offre du niveau attend la partie seule.
- */
-const DUEL_OVER_TABLE: DuelTable = (() => {
-  const seats: readonly Seat[] = [
-    { ...DUEL_ME, name: 'Jérémy' },
-    { id: 'ondine', name: 'Ondine', avatar: { design: 21, ground: 'bleu', shape: 'jaune', accent: 'rouge' }, bot: false, owned: 9, ready: true },
-    { id: 'maxitoon', name: 'Maxitoon', avatar: HOUSE_BOTS[0]!.avatar, bot: true, trait: HOUSE_BOTS[0]!.trait, owned: 999, ready: true },
-  ]
-  const words: KeptWord[] = [
-    duelWord('Ornithorynque', 'animaux', 92, 'très rare', 0.94),
-    duelWord('Bhoutan', 'pays', 64, 'rare', 0.81),
-    duelWord('Vermillon', 'couleurs', 38, 'peu commun', 0.55),
-    duelWord('Chat', 'animaux', 10, 'courant', 0.1),
-  ]
-  const player = (id: string, alive: boolean, kept: KeptWord[]): DuelPlayer => ({
-    id,
-    reserve: alive ? 12 : 0,
-    alive,
-    words: kept,
-    used: kept.map((word) => word.word),
-    score: kept.reduce((sum, word) => sum + word.points, 0),
-    combo: 0,
-  })
-  const duel: Duel = {
-    seed: 4,
-    categories: ['animaux', 'pays', 'couleurs', 'metiers', 'sports'],
-    picks: ['animaux', 'pays', 'couleurs', 'metiers', 'sports'],
-    order: [0, 1, 2],
-    pickSince: 0,
-    draftedAt: 0,
-    opener: 1,
-    dealt: Array.from({ length: 11 }, (_, index) => `animaux:${'ABCDEFGHIJK'[index]}`),
-    turns: 24,
-    phase: 'over',
-    players: [
-      player('me', true, words),
-      player('ondine', false, [duelWord('Canada', 'pays', 12, 'courant', 0.2), duelWord('Lama', 'animaux', 14, 'peu commun', 0.4)]),
-      player('maxitoon', false, [duelWord('Rouge', 'couleurs', 10, 'courant', 0.05)]),
-    ],
-    turn: null,
-    deaths: [2, 1],
-  }
-  const points = words.reduce((sum, word) => sum + word.points, 0)
-  const before: Profile = { ...NEW_PROFILE, xp: xpForLevel(4) - 120 }
-  const payout: DuelPayout = { xp: points + DUEL_XP_BONUS, words: words.length, points, before, after: { ...before, xp: before.xp + points + DUEL_XP_BONUS } }
-  return { ...CHEER_TABLE, mode: 'online', phase: 'over', seats, myIndex: 0, duel, picker: null, payout, rematchOpen: false }
-})()
+/** La fin d'un duel à trois, au podium : la base des bilans classés. */
+const DUEL_OVER_TABLE: DuelTable = boardTable(2, 1e6, {
+  payout: (() => {
+    const before: Profile = { ...NEW_PROFILE, xp: xpForLevel(4) - 120 }
+    return { xp: 140 + DUEL_XP_BONUS, words: 5, points: 140, before, after: { ...before, xp: before.xp + 140 + DUEL_XP_BONUS } }
+  })(),
+})
 
 /** La fiche Premium : un achat factice qui réussit après une seconde, sans toucher au serveur. */
 function PremiumSheetScenario({ reason, status, onBack }: { reason: PremiumReason; status?: PremiumStatus; onBack(): void }) {
@@ -3347,14 +3188,6 @@ const SCENARIOS: readonly Scenario[] = [
     render: () => <RankedOverScenario base={DUEL_OVER_TABLE} settle="voided" />,
   },
   {
-    id: 'duel-seat-away',
-    group: 'Duel classé',
-    title: 'Adversaire hors ligne en pleine partie',
-    how: 'Ondine ne relit plus la table depuis six secondes : sa place pâlit et dit « Hors ligne », sa réserve coule',
-    phase: 'duel',
-    render: () => <AwayScenario base={CHEER_TABLE} />,
-  },
-  {
     id: 'duel-ranked-news',
     group: 'Duel classé',
     title: 'Pop-up : le duel classé présenté',
@@ -3408,7 +3241,7 @@ const SCENARIOS: readonly Scenario[] = [
     title: '4. Jérémy en partie',
     how: 'La table classée, vue de la place de Jérémy',
     phase: 'duel',
-    render: () => <FlowPlayScenario base={CHEER_TABLE} side="a" />,
+    render: () => <FlowPlayScenario side="a" />,
   },
   {
     id: 'duel-flow-play-b',
@@ -3416,39 +3249,7 @@ const SCENARIOS: readonly Scenario[] = [
     title: '4. Ondine en partie',
     how: 'La même table, vue de la place d’Ondine',
     phase: 'duel',
-    render: () => <FlowPlayScenario base={CHEER_TABLE} side="b" />,
-  },
-  {
-    id: 'duel-flow-echo-a',
-    group: 'Duel classé : le parcours à deux',
-    title: '4 bis. Jérémy trouve pendant le tour d’Ondine',
-    how: 'Un mot juste tapé pendant le tour de l’autre : l’étiquette annonce « Bonus +1 s », Valider l’envoie',
-    phase: 'duel',
-    render: () => <FlowPlayScenario base={CHEER_TABLE} side="a" echo />,
-  },
-  {
-    id: 'duel-flow-echo-b',
-    group: 'Duel classé : le parcours à deux',
-    title: '4 bis. Ondine voit Jérémy trouver',
-    how: 'Chez celle qui a la main : « Jérémy a trouvé un mot », +1 s sur sa place, le mot reste caché',
-    phase: 'duel',
-    render: () => <FlowPlayScenario base={CHEER_TABLE} side="b" echo />,
-  },
-  {
-    id: 'duel-flow-away-a',
-    group: 'Duel classé : le parcours à deux',
-    title: '5. Jérémy voit Ondine décrocher',
-    how: 'Ondine ne relit plus la table : sa place pâlit, la ligne du tour le dit',
-    phase: 'duel',
-    render: () => <FlowPlayScenario base={CHEER_TABLE} side="a" away />,
-  },
-  {
-    id: 'duel-flow-away-b',
-    group: 'Duel classé : le parcours à deux',
-    title: '5. Ondine a perdu sa connexion',
-    how: 'Chez Ondine : le dernier état reste à l’écran avec « connexion perdue »',
-    phase: 'duel',
-    render: () => <FlowPlayScenario base={CHEER_TABLE} side="b" away />,
+    render: () => <FlowPlayScenario side="b" />,
   },
   {
     id: 'duel-flow-over-a',
@@ -3456,7 +3257,7 @@ const SCENARIOS: readonly Scenario[] = [
     title: '6. Jérémy gagne et monte en Or',
     how: 'Le bilan de Jérémy : +11, l’Elo franchit 1 100 et passe en Or',
     phase: 'duel',
-    render: () => <FlowOverScenario base={DUEL_OVER_TABLE} side="a" />,
+    render: () => <FlowOverScenario side="a" />,
   },
   {
     id: 'duel-flow-over-b',
@@ -3464,7 +3265,7 @@ const SCENARIOS: readonly Scenario[] = [
     title: '6. Ondine perd',
     how: 'Le bilan d’Ondine : −11, sa ligue tient',
     phase: 'duel',
-    render: () => <FlowOverScenario base={DUEL_OVER_TABLE} side="b" />,
+    render: () => <FlowOverScenario side="b" />,
   },
   {
     id: 'duel-resume',
@@ -3486,7 +3287,7 @@ const SCENARIOS: readonly Scenario[] = [
     id: 'duel-table',
     group: 'Duel',
     title: 'Table contre les joueurs ordinateur',
-    how: 'Une table locale, sans serveur : salon, expulsion par appui long, draft, ouvreur, partie, morts, bilan, revanche',
+    how: 'Une table locale, sans serveur, contre les robots (outil de développeur, plus offert aux joueurs) : salon, pouvoirs, vote, partie synchro, attente, récap, podium, revanche',
     phase: 'home',
     render: () => <DuelScreen lang="fr" mode="local" />,
   },
@@ -3499,20 +3300,92 @@ const SCENARIOS: readonly Scenario[] = [
     render: () => <PublicLobbyScenario />,
   },
   {
-    id: 'duel-over-xp',
+    id: 'duel-sync-lobby',
     group: 'Duel',
-    title: 'Bilan d’un duel en ligne : l’XP et un succès',
-    how: 'Fin d’un duel contre un vrai joueur, resté jusqu’au bout : les points des mots trouvés et le forfait du duel, un niveau franchi — son offre attend la prochaine partie seule — et un succès débloqué',
+    title: 'Salon : les pouvoirs à emporter',
+    how: 'Au salon, mes pouvoirs : une touche en prend ou en repose un, deux emplacements, Échange grisé « fermé en duel »',
     phase: 'duel',
-    render: () => <Over table={DUEL_OVER_TABLE} />,
+    render: () => <SyncLobbyScenario />,
   },
   {
-    id: 'duel-cheer',
+    id: 'duel-sync-lobby-full',
     group: 'Duel',
-    title: 'Conseils pendant le draft',
-    how: 'Quatre conseils reçus pendant le tour d’un autre : trois icônes frémissent, les tuiles s’entourent, le plus ancien est écarté par le plafond ; toucher une catégorie conseille à son tour',
+    title: 'Salon à huit',
+    how: 'Une table entre amis pleine : huit places, plus de place libre ni d’invitation',
     phase: 'duel',
-    render: () => <Draft table={CHEER_TABLE} />,
+    render: () => <SyncLobbyScenario count={8} />,
+  },
+  {
+    id: 'duel-sync-vote',
+    group: 'Duel',
+    title: 'Vote des catégories',
+    how: 'Dix secondes, toute la table en même temps : les voix des autres tombent sur les tuiles, mes deux voix se posent pour de vrai',
+    phase: 'duel',
+    render: () => <SyncVoteScenario />,
+  },
+  {
+    id: 'duel-sync-launch',
+    group: 'Duel',
+    title: 'Départ : catégories gardées et 3, 2, 1',
+    how: 'Les quatre catégories les plus votées, la table, puis le compte à rebours commun',
+    phase: 'duel',
+    render: () => <SyncLaunchScenario />,
+  },
+  {
+    id: 'duel-sync-play',
+    group: 'Duel',
+    title: 'Partie : la course des scores',
+    how: 'Mon écran de partie seule, avec le score des trois autres en tête ; leurs mots restent cachés',
+    phase: 'duel',
+    render: () => <SyncPlayScenario />,
+  },
+  {
+    id: 'duel-sync-waiting',
+    group: 'Duel',
+    title: 'Attente des derniers',
+    how: 'Ma partie est finie : mon score figé, ceux des autres montent encore jusqu’à ce que tout le monde ait fini',
+    phase: 'duel',
+    render: () => <SyncWaitingScenario />,
+  },
+  {
+    id: 'duel-sync-recap-2',
+    group: 'Duel',
+    title: 'Récap à deux',
+    how: 'Couple par couple, les réponses tombent une à une, de la main vide au meilleur mot ; toucher avance d’une carte, puis le podium',
+    phase: 'duel',
+    render: () => <SyncOverScenario count={2} />,
+  },
+  {
+    id: 'duel-sync-recap-4',
+    group: 'Duel',
+    title: 'Récap à quatre, avec pouvoirs',
+    how: 'Joker, Silence, Magie, Bavardage : chaque pouvoir laisse son badge sur la réponse ; un même mot se dit « même mot »',
+    phase: 'duel',
+    render: () => <SyncOverScenario count={4} />,
+  },
+  {
+    id: 'duel-sync-recap-8',
+    group: 'Duel',
+    title: 'Récap à huit',
+    how: 'Une table pleine : le pas raccourcit pour que le récap tienne dans son budget',
+    phase: 'duel',
+    render: () => <SyncOverScenario count={8} />,
+  },
+  {
+    id: 'duel-sync-podium',
+    group: 'Duel',
+    title: 'Podium, XP et revanche',
+    how: 'Après le récap : le podium, le tableau complet, l’XP qui franchit un niveau, puis la revanche',
+    phase: 'duel',
+    render: () => <SyncOverScenario count={4} podium />,
+  },
+  {
+    id: 'duel-sync-outdated',
+    group: 'Duel',
+    title: 'Table refusée : un joueur doit mettre à jour',
+    how: 'Une place joue une version d’avant le duel synchro : la table ne part pas',
+    phase: 'duel',
+    render: (back) => <SyncOutdatedScenario onBack={back} />,
   },
   {
     id: 'words-board',

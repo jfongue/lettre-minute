@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it } from 'vitest'
-import { createDuel, tuningOf } from './duel'
+import { createDuel } from './duel'
 import { nextBreak, interstitialBreaks } from './adBreaks'
 import { kFactor } from './ranked'
 import { applyTuning, DEFAULT_TUNING, duelTuning, parseTuning, runTuning, TUNING, TUNING_KEYS, tuningRange } from './tuning'
@@ -39,16 +39,11 @@ describe('les familles', () => {
   })
 
   it('un duel garde les siens, quoi que l’appareil lise ensuite', () => {
-    applyTuning({ 'duel.reserve': 40 })
-    const duel = createDuel({ seed: 1, playerIds: ['a', 'b'], categories: ['pays'] })
+    applyTuning({ 'duel.xpBonus': 40 })
+    const duel = createDuel({ seed: 1, players: [{ id: 'a' }, { id: 'b' }], catalog: ['pays'], voteAt: 0, tuning: duelTuning() })
     applyTuning({})
-    expect(duel.players[0]?.reserve).toBe(40)
-    expect(tuningOf(duel)['duel.reserve']).toBe(40)
-    expect(duelTuning({})['duel.reserve']).toBe(30)
-  })
-
-  it('un duel gardé par une version d’avant joue les défauts', () => {
-    expect(tuningOf({})['duel.passPenalty']).toBe(DEFAULT_TUNING['duel.passPenalty'])
+    expect(duel.tuning['duel.xpBonus']).toBe(40)
+    expect(duelTuning({})['duel.xpBonus']).toBe(100)
   })
 
   it('l’appareil lit les siens à l’appel', () => {

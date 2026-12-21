@@ -1,6 +1,7 @@
 import type { Messages } from './fr'
 import { weeklyIt } from './weekly.it'
 import { rankedIt } from './ranked.it'
+import { duelSyncIt } from './duelSync.it'
 import { openChallengeIt } from './openChallenge.it'
 
 const plural = (count: number, one: string, many: string) => (count === 1 ? one : many)
@@ -983,6 +984,7 @@ flawless: ['Senza errori', 'Ogni sei parole valide digitate senza errori danno s
 
   weekly: weeklyIt,
   ranked: rankedIt,
+  duelSync: duelSyncIt,
   openChallenge: openChallengeIt,
 
   premiumPage: {

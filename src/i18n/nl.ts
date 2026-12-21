@@ -1,6 +1,7 @@
 import type { Messages } from './fr'
 import { weeklyNl } from './weekly.nl'
 import { rankedNl } from './ranked.nl'
+import { duelSyncNl } from './duelSync.nl'
 import { openChallengeNl } from './openChallenge.nl'
 
 const plural = (count: number, one: string, many: string) => (count === 1 ? one : many)
@@ -982,6 +983,7 @@ flawless: ['Foutloos', 'Elke zes goed gespelde woorden leveren meteen 30 bonuspu
 
   weekly: weeklyNl,
   ranked: rankedNl,
+  duelSync: duelSyncNl,
   openChallenge: openChallengeNl,
 
   premiumPage: {

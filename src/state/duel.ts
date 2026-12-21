@@ -1,41 +1,63 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { availableCategoryIds, loadPacks } from '../data/packs'
 import type { AvatarChoice } from '../domain/avatar'
 import {
-  draftComplete,
-  draftPlayer,
-  drawnShownAt,
-  duelPrompt,
+  duelCategories,
+  duelPhase,
+  duelPowerOpen,
   duelRanking,
-  duelRound,
-  inspectFor,
-  onlyChoice,
-  openingAt,
-  pickDeadline,
-  reserveSeconds,
-  DUEL_DEATH_PAUSE_SECONDS,
+  duelRecap,
+  duelReward,
+  duelWordOf,
+  overAt,
+  recapTiming,
+  roundOf,
+  runStartsAt,
+  voteEndsAt,
+  DUEL_COUNTDOWN_SECONDS,
   DUEL_MAX_PLAYERS,
   DUEL_MIN_PLAYERS,
-  DUEL_OPENING_SECONDS,
-  duelReward,
   DUEL_RULES,
-  DUEL_TUNED_RULES,
-  tuningOf,
-  passCost,
-  type BotProfile,
+  DUEL_RUN_TUNING,
+  DUEL_SYNC_RULES,
+  DUEL_VOTES_EACH,
   type Duel,
   type DuelReward,
+  type RecapRound,
+  type RecapTiming,
 } from '../domain/duel'
-import { DUEL_ANNOUNCE_SECONDS, driverMove, driverOf, mergeJournal, postMove, replay, sameMove, settle, silenceOf, type DuelFact, type DuelMove, type DuelPost, type DuelSetup } from '../domain/duelLog'
+import {
+  botRuns,
+  castMove,
+  driverMove,
+  driverOf,
+  endMove,
+  mergeJournal,
+  postMove,
+  powersMove,
+  replay,
+  sameMove,
+  silenceOf,
+  skipMove,
+  voteMove,
+  withBots,
+  wordMove,
+  type DuelDeclaration,
+  type DuelMove,
+  type DuelPost,
+  type DuelSetup,
+} from '../domain/duelLog'
 import { createRng } from '../domain/rng'
 import { sharedCategoryIds } from '../domain/catalogue'
 import { playableCategoryIds } from '../domain/perks'
+import { equippedPowers, ownedPowers, slotsOf, wearOrDrop, type PowerId, type Spell } from '../domain/powers'
 import { liveTransport, type LiveRing } from '../lib/live'
 import { onAppActive } from '../lib/native'
 import { host } from '../platform'
 import { applyDuel, type Profile } from '../domain/progression'
-import type { Judge, Prompt, Verdict } from '../domain/run'
+import { hasPower, isHushed, nextPrompt, remainingSeconds, submit, type Judge, type Prompt, type Run, type Verdict } from '../domain/run'
 import { ownedCategoryIds } from '../domain/unlocks'
+import { DEFAULT_DUEL_TUNING, duelTuning, type DuelTuning } from '../domain/tuning'
 import {
   createDuelTable,
   fetchDuelCandidates,
@@ -61,29 +83,29 @@ import {
 } from '../lib/cloud'
 import { setMusic, sound } from '../lib/sound'
 import { createJudge } from './judge'
+import { initialSession, sessionReducer, type Cheer, type Session, type SessionAction } from './session'
 import { duelPaid, loadAccount, loadAvatar, loadProfile, markDuelPaid, saveActiveDuel, saveProfile } from './storage'
-import { DEFAULT_DUEL_TUNING, duelTuning, type DuelTuning } from '../domain/tuning'
 
 /**
- * La table de duel vue d'un appareil. La partie elle-même n'est qu'un journal
- * de coups que le domaine rejoue (`src/domain/duelLog.ts`) : ce fichier tient
- * ce journal, l'horloge de la table et ce que l'appareil doit déclarer de
- * lui-même — ses propres coups, le temps écoulé de son tour, et, quand il mène
- * la table, les coups des joueurs ordinateur et les choix que le temps tranche.
+ * La table de duel vue d'un appareil. Le duel n'est qu'un journal de
+ * déclarations que le domaine rejoue (`src/domain/duelLog.ts`) : ce fichier
+ * tient ce journal, l'horloge de la table, et ma partie — la partie solo
+ * partagée que chacun joue de son côté, dont chaque geste se déclare à la
+ * table (`src/domain/duel.ts`).
  *
  * Deux sources pour le même déroulé :
- * - `online` : la table vit sur le serveur (0046), relue plusieurs fois par
- *   seconde, l'horloge est la sienne ;
- * - `local` : la table vit ici, contre les joueurs ordinateur, sans serveur — la
- *   page `duel.html`, et le repli de l'app hors ligne. Le serveur y est
- *   simulé au plus près : les robots se déclarent prêts, partent d'une
- *   revanche, le journal se numérote.
+ * - `online` : la table vit sur le serveur (0046, 0165), relue plusieurs fois
+ *   par seconde, l'horloge est la sienne ;
+ * - `local` : la table vit ici, contre les joueurs ordinateur, sans serveur —
+ *   la page `duel.html` et la planche debug. Les joueurs ordinateur ne
+ *   s'invitent plus ailleurs.
  *
  * Toute phase de l'écran se déduit de la table et de l'heure : deux appareils
- * à la même table montrent le même écran au même moment.
+ * à la même table montrent le même écran au même moment, récapitulatif compris.
  */
 
-export interface HouseBot extends BotProfile {
+export interface HouseBot {
+  id: string
   name: string
   avatar: AvatarChoice
   /** Le trait du joueur, lu dans le salon : le texte vient de l'i18n. */
@@ -94,9 +116,9 @@ const avatarOf = (design: number, ground: string, shape: string, accent: string)
 
 /** Les trois joueurs ordinateur de la table locale ; en ligne, ceux du serveur (`bots`) prennent leur profil par leur nom. */
 export const HOUSE_BOTS: readonly HouseBot[] = [
-  { id: 'maxitoon', name: 'Maxitoon', avatar: avatarOf(47, 'vert', 'creme', 'rose'), trait: 'fast', think: [2.6, 6.5], answerChance: 0.72 },
-  { id: 'terretciel', name: 'Terretciel', avatar: avatarOf(12, 'rouge', 'jaune', 'bleu'), trait: 'steady', think: [3.4, 9], answerChance: 0.8 },
-  { id: 'demontoon', name: 'Demontoon', avatar: avatarOf(73, 'bleu', 'creme', 'jaune'), trait: 'sharp', think: [2.4, 7.5], answerChance: 0.88 },
+  { id: 'maxitoon', name: 'Maxitoon', avatar: avatarOf(47, 'vert', 'creme', 'rose'), trait: 'fast' },
+  { id: 'terretciel', name: 'Terretciel', avatar: avatarOf(12, 'rouge', 'jaune', 'bleu'), trait: 'steady' },
+  { id: 'demontoon', name: 'Demontoon', avatar: avatarOf(73, 'bleu', 'creme', 'jaune'), trait: 'sharp' },
 ]
 
 /** La place d'un joueur ordinateur de la table locale : l'un des trois de la maison. */
@@ -105,35 +127,22 @@ function localBotSeat(id: string): Seat & { seat: null; gone: false; kicked: fal
   return { id, name: bot.name, avatar: bot.avatar, bot: true, trait: bot.trait, owned: 999, ready: false, seat: null, gone: false, kicked: false, seen: wall() }
 }
 
-/** Un joueur ordinateur du serveur qui n'a pas d'homologue local joue posément. */
-const STEADY: Omit<BotProfile, 'id'> = { think: [3, 8], answerChance: 0.8 }
-
 export const MIN_TABLE = DUEL_MIN_PLAYERS
 export const MAX_TABLE = DUEL_MAX_PLAYERS
 
-export type TablePhase = 'connecting' | 'lobby' | 'announcing' | 'draft' | 'opening' | 'play' | 'deaths' | 'over' | 'gone'
+/**
+ * Ce que l'écran montre : le salon, le vote, les catégories gagnantes, le
+ * compte à rebours, ma partie, l'attente des autres une fois la mienne finie,
+ * puis le récapitulatif et le podium.
+ */
+export type TablePhase = 'connecting' | 'lobby' | 'vote' | 'reveal' | 'countdown' | 'play' | 'waiting' | 'over' | 'gone'
 export type DuelMode = 'local' | 'online'
 /** Pourquoi la table a renvoyé le joueur : l'accueil le lui dit. */
 export type DuelExit = 'kicked' | 'closed' | null
 
-/** Le draft complet reste à l'écran le temps de lire ce que le sort a ajouté. */
-export const DRAFT_HOLD_SECONDS = 1.8
-/** Combien de fois le chargement des dictionnaires du pool se relance avant de rendre la main au joueur. */
-const DRAFT_LOAD_RETRIES = 2
-/** Un juge qui manque encore ce long après l'heure d'ouverture : le chargement est perdu, on le relance. */
-const OPENING_STALL_SECONDS = 6
-/** Le tirage de l'ouvreur, puis son nom posé, puis trois temps : `DUEL_OPENING_SECONDS` en tout. */
-export const OPENING_SPIN_SECONDS = 2.1
-export const OPENING_LAND_SECONDS = 1.1
-export const BEAT_SECONDS = 0.8
-export const BEATS = 3
-/** La dernière mort laisse lire le nom du gagnant avant le bilan. */
-const LAST_DEATH_SECONDS = 3.2
 const READY_GAP = 0.6
-const FEED_SIZE = 3
-/** Le temps qu'un conseil de draft fait frémir sa catégorie, et combien s'affichent à la fois. */
-export const CHEER_SECONDS = 2.4
-export const CHEERS_SHOWN = 3
+/** Une table qu'un client d'avant le duel synchro a lancée ne se rejoue plus : on la quitte. */
+const OUTDATED = 'outdated'
 
 export interface Seat {
   id: string
@@ -141,7 +150,7 @@ export interface Seat {
   avatar: AvatarChoice
   bot: boolean
   trait?: HouseBot['trait']
-  /** Combien de catégories il possède : le plus petit catalogue ouvre le draft. */
+  /** Combien de catégories il possède. */
   owned: number
   ready: boolean
   /** Invité, pas encore assis. */
@@ -166,6 +175,29 @@ export interface DuelPayout extends DuelReward {
   after: Profile
 }
 
+/** Un autre joueur pendant la partie : son score, jamais ses mots. */
+export interface DuelRacer {
+  id: string
+  name: string
+  avatar: AvatarChoice
+  score: number
+  /** Il a fini sa partie. */
+  done: boolean
+}
+
+/** Ma partie : la partie solo partagée, avec ce que son écran lit. */
+export interface MyRun {
+  run: Run
+  draft: string
+  live: Verdict | null
+  cheer: Cheer | null
+  /** Les secondes qu'il me reste. */
+  remaining: number
+  hushed: boolean
+  /** Le couple suivant, sous Divination. */
+  next: Prompt | null
+}
+
 export interface DuelTable {
   mode: DuelMode
   phase: TablePhase
@@ -181,63 +213,64 @@ export interface DuelTable {
   kick(id: string): void
   /** Le salon est ouvert au public : la file du matchmaking peut y asseoir ses joueurs. */
   isPublic: boolean
-  /** L'hôte peut ouvrir ou refermer son salon : en ligne, au salon, une place libre. */
   canPublish: boolean
   setPublic(open: boolean): void
   /** L'XP que ce duel a payée à la fin, une seule fois par table ; null sinon. */
   payout: DuelPayout | null
   /** La table compte pour le classement du duel (0122). */
   ranked: boolean
-  /**
-   * Ce que le classement a fait de moi : null tant que la table n'est pas
-   * réglée, `voided` quand les rapports ne concordaient pas.
-   */
   rating: DuelRatingResult | null
   /** Les places, dans l'ordre de la partie, dont l'appareil ne relit plus la table. */
   away: readonly number[]
-  /** La table joue les mots trouvés hors de son tour, et combien j'en ai encore ce tour-ci. */
-  echoes: boolean
-  echoesLeft: number
-  /** Valider un mot pendant le tour d'un autre. */
-  echo(raw: string): void
   ready: Readonly<Record<string, boolean>>
   markReady(): void
   unready(): void
-  /** Renoncer au départ : la table revient au salon tant que personne n'a choisi. */
+  /** Renoncer au départ : la table revient au salon tant que le vote n'est pas fini. */
   cancelStart(): void
   duel: Duel | null
   judge: Judge | null
+  /** Ce que la table offre au vote. */
   pool: readonly string[]
-  prompt: Prompt | null
-  picker: Seat | null
-  pickLeft: number
-  forced: string | null
-  myTurn: boolean
-  myPickTurn: boolean
-  /** Le draft se regarde depuis le salon : un aller-retour, pas un départ. */
-  draftLobby: boolean
-  showLobby(): void
-  hideLobby(): void
-  watching: boolean
-  event: DuelFact | null
-  feed: readonly DuelFact[]
-  facts: readonly DuelFact[]
-  /** Les catégories que d'autres conseillent au draft, la plus fraîche en tête. */
-  cheers: readonly DuelFact[]
+
+  /** Mes pouvoirs, choisis au salon : ceux que je possède, ceux que je porte, combien je peux en porter. */
+  owned: readonly PowerId[]
+  worn: readonly PowerId[]
+  slots: number
+  wear(power: PowerId): void
+
+  /** Le vote : mes voix, et le temps qu'il reste. */
+  votes: readonly string[]
+  vote(categoryId: string): void
+  voteLeft: number
+  /** Les catégories que la partie joue, une fois le vote fini. */
+  categories: readonly string[]
+  /** Les secondes avant le départ, pendant le compte à rebours. */
+  countdown: number
+
+  mine: MyRun | null
+  type(draft: string): void
+  submit(auto?: boolean): void
+  skip(): void
+  freeLetter(): void
+  /** Les autres, leur score à cette heure. */
+  racers: readonly DuelRacer[]
+
+  /** Le récapitulatif : les couples, leur horaire, et le temps écoulé depuis son ouverture — le même sur chaque appareil. */
+  recap: readonly RecapRound[]
+  timing: RecapTiming
+  recapAt: number
+  /** Les places dans l'ordre du classement. */
+  ranking: readonly number[]
+
   error: boolean
+  /** Une place de la table joue une version d'avant le duel synchro. */
+  outdated: boolean
   /** La table en ligne n'a pas pu s'ouvrir : pas de compte nommé, ou pas de serveur. */
   offline: boolean
   /** La table est prise sur le serveur : une coupure se dit alors sans quitter la partie. */
   joined: boolean
   /** Dans l'app : quitter la table rend l'accueil, au lieu d'en rouvrir une. */
   embedded: boolean
-  /** La mise en scène d'une mort : qui est tombé, et quand elle a commencé. */
-  fallen: number | null
-  fallenAt: number
-  /** L'heure où le tirage de l'ouvreur commence. */
-  openingAt: number
-  /** Combien des catégories tirées au sort sont déjà posées sur le draft. */
-  drawnShown: number
   rematchOpen: boolean
   /** La table est une revanche (ou un matchmaking) : mêmes joueurs, ni place libre ni invitation. */
   kept: boolean
@@ -245,14 +278,6 @@ export interface DuelTable {
   openRematch(): void
   joinRematch(): void
   backToRecap(): void
-  inspect(raw: string): Verdict
-  /** Ce que mon champ tient : à zéro, il se valide tout seul s'il est juste. */
-  hold(raw: string): void
-  pick(categoryId: string): void
-  /** Conseiller une catégorie à celui qui choisit, quand ce n'est pas mon tour. */
-  cheer(categoryId: string): void
-  play(raw: string): void
-  pass(): void
   leave(): void
 }
 
@@ -298,20 +323,6 @@ interface TableData {
 }
 
 const wall = () => Date.now() / 1000
-
-/**
- * Les conseils encore frais d'un journal : le dernier reçu par catégorie, le
- * plus récent en tête, trois au plus. Le journal les garde tous ; c'est ici
- * que l'écran choisit ce qu'il montre.
- */
-export function activeCheers(facts: readonly DuelFact[], at: number): readonly DuelFact[] {
-  const byCategory = new Map<string, DuelFact>()
-  for (const fact of facts) {
-    if (fact.kind !== 'cheered' || !fact.cheer || at - fact.at >= CHEER_SECONDS) continue
-    byCategory.set(fact.cheer, fact)
-  }
-  return [...byCategory.values()].sort((a, b) => b.at - a.at).slice(0, CHEERS_SHOWN)
-}
 
 const botByName = (name: string): HouseBot | undefined => HOUSE_BOTS.find((bot) => bot.name.toLowerCase() === name.toLowerCase())
 
@@ -361,8 +372,7 @@ function fromSnapshot(snapshot: DuelSnapshot): TableData {
     public: snapshot.table.public,
     ranked: snapshot.table.ranked,
     rules: snapshot.table.rules,
-    // Une table d'avant les règles 3, ou d'un joueur plus ancien, joue les réglages par défaut.
-    tuning: snapshot.table.rules >= DUEL_TUNED_RULES && snapshot.table.tuning ? duelTuning(snapshot.table.tuning) : DEFAULT_DUEL_TUNING,
+    tuning: snapshot.table.tuning ? duelTuning(snapshot.table.tuning) : DEFAULT_DUEL_TUNING,
     settled: snapshot.table.settled,
     voided: snapshot.table.voided,
     ratings: snapshot.table.ratings,
@@ -374,7 +384,6 @@ function fromSnapshot(snapshot: DuelSnapshot): TableData {
         avatar: row.avatar,
         bot: row.bot,
         trait: house?.trait,
-        // Un joueur ordinateur n'a pas de catalogue : il choisit après les joueurs.
         owned: row.bot ? 999 : row.owned,
         ready: row.ready,
         seat: row.seat,
@@ -401,7 +410,7 @@ export interface DuelTableOptions {
   join?: string | null
   /** La table renvoie le joueur : expulsé, table fermée, ou départ de lui-même. */
   onExit?(reason: DuelExit): void
-  /** Le profil vient de gagner un compteur de duel : l'appelant le range à l'écran. */
+  /** Le profil vient de changer (XP, pouvoirs portés) : l'appelant le range à l'écran. */
   onProfile?(profile: Profile): void
   /** Table ouverte par le matchmaking : les deux joueurs sont assis, chacun se déclare prêt dès qu'il la voit. */
   quick?: boolean
@@ -413,12 +422,16 @@ export interface DuelTableOptions {
   onTable?(table: string | null): void
   /** La table sonne par Realtime (`realtime`) : le relevé ne reste que son filet. */
   realtime?: boolean
+  /** Ce qui lance les pouvoirs écrits dans le champ, dans la langue du joueur. */
+  spells?: Readonly<Record<Spell, readonly string[]>>
+  /** Les joueurs ordinateur s'invitent : un outil de développeur, plus une offre au joueur. */
+  bots?: boolean
 }
 
 export { duelPool } from './duelPool'
 
-export function useDuelTable({ lang, mode, join = null, onExit, onProfile, quick = false, room = false, resume = false, onTable, realtime = false }: DuelTableOptions): DuelTable {
-  const profile = useMemo(() => loadProfile(), [])
+export function useDuelTable({ lang, mode, join = null, onExit, onProfile, quick = false, room = false, resume = false, onTable, realtime = false, spells, bots: botsOpen = false }: DuelTableOptions): DuelTable {
+  const [profile, setProfile] = useState(() => loadProfile())
   const account = useMemo(() => loadAccount(), [])
   const shipped = useMemo(() => availableCategoryIds(lang), [lang])
   // A table deals what every seat can: the avant-premières stay out.
@@ -449,12 +462,11 @@ export function useDuelTable({ lang, mode, join = null, onExit, onProfile, quick
   /** L'écart entre l'horloge du serveur et celle de l'appareil, mesuré sur l'aller-retour le plus court. */
   const offset = useRef({ value: 0, rtt: Infinity })
   const now = useCallback(() => wall() + (mode === 'online' ? offset.current.value : 0), [mode])
-  const pending = useRef('')
   const readyMarks = useRef<Record<string, number>>({})
   /** Le salon de revanche local garde la table finie pour y revenir. */
   const finished = useRef<TableData | null>(null)
-  /** Le draft se regarde depuis le salon : un aller-retour, pas un départ. */
-  const [draftLobby, setDraftLobby] = useState(false)
+  /** Un joueur du salon a une app trop ancienne pour le duel synchro. */
+  const [outdated, setOutdated] = useState(false)
 
   // -------------------------------------------------- la source en ligne --
 
@@ -618,9 +630,10 @@ export function useDuelTable({ lang, mode, join = null, onExit, onProfile, quick
   useEffect(() => {
     if (mode !== 'online') return
     void fetchDuelCandidates().then((rows) => {
-      if (rows) setCandidates(rows.map((row) => ({ ...row, trait: row.bot ? botByName(row.name)?.trait : undefined })))
+      // Les joueurs ordinateur du serveur ne s'invitent plus que pour tester.
+      if (rows) setCandidates(rows.filter((row) => botsOpen || !row.bot).map((row) => ({ ...row, trait: row.bot ? botByName(row.name)?.trait : undefined })))
     })
-  }, [mode])
+  }, [botsOpen, mode])
 
   // Un serveur sans `duel_seen` (0141) : la relecture reste seule à dire qui est là.
   const [beatless, setBeatless] = useState(false)
@@ -760,7 +773,12 @@ export function useDuelTable({ lang, mode, join = null, onExit, onProfile, quick
         }
         return
       }
-      if (table.id) void setDuelReady(table.id, ready).then(() => void sync())
+      if (table.id)
+        void setDuelReady(table.id, ready).then((outcome) => {
+          // Un joueur de la table a une app d'avant le duel synchro : elle ne partira pas.
+          if (outcome === OUTDATED) setOutdated(true)
+          void sync()
+        })
     },
     [mode, myId, sync, table],
   )
@@ -815,97 +833,75 @@ export function useDuelTable({ lang, mode, join = null, onExit, onProfile, quick
     })
   }, [mode, sync, table])
 
+
   // -------------------------------------------------------- la partie --
 
   const players = useMemo(
     () => (table?.status === 'lobby' ? [] : (table?.seats ?? []).filter((seat) => seat.seat !== null).sort((a, b) => a.seat! - b.seat!)),
     [table?.seats, table?.status],
   )
+  // Une table lancée par un client d'avant le duel synchro ne se rejoue pas : elle est perdue pour ce client.
+  const stale = !!table && table.status !== 'lobby' && table.rules < DUEL_SYNC_RULES
   const fresh: DuelSetup | null =
-    !table || table.startedAt === null || players.length < MIN_TABLE
+    !table || table.startedAt === null || players.length < MIN_TABLE || stale
       ? null
-      : { seed: table.seed, playerIds: players.map((seat) => seat.id), categories: table.categories, owned: players.map((seat) => seat.owned), startedAt: table.startedAt, rules: table.rules, tuning: table.tuning }
+      : {
+          seed: table.seed,
+          players: players.map((seat) => ({ id: seat.id, bot: seat.bot })),
+          catalog: table.categories,
+          startedAt: table.startedAt,
+          rules: table.rules,
+          tuning: table.tuning,
+        }
   // Every poll (450 ms) rebuilds the table and its seats: keyed on what the
   // setup says, the whole journal is replayed only when a move or a seat changes.
   const setupKey = fresh && JSON.stringify(fresh)
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const setup = useMemo(() => fresh, [setupKey])
   const moves = table?.moves
-  const replayed = useMemo(() => (setup && moves ? replay(setup, moves, judge) : null), [judge, moves, setup])
+  const base = useMemo(() => (setup && moves ? replay(setup, moves) : null), [moves, setup])
   const myIndex = players.findIndex((seat) => seat.id === myId)
-  const bots = useMemo(() => {
-    const map: Record<number, BotProfile> = {}
-    players.forEach((seat, index) => {
-      if (!seat.bot) return
-      const house = mode === 'local' ? HOUSE_BOTS.find((bot) => bot.id === seat.id) : botByName(seat.name)
-      map[index] = { ...(house ?? STEADY), id: seat.id }
-    })
-    return map
-  }, [mode, players])
+  const tableKey = table ? `${table.id ?? 'local'}:${table.seed}` : ''
 
-  // Les dictionnaires du pool, chargés dès qu'il est complet : le tirage de
-  // l'ouvreur leur laisse le temps d'arriver.
-  const picks = replayed && draftComplete(replayed.duel) ? replayed.duel.picks.join(',') : replayed && replayed.duel.phase !== 'draft' ? replayed.duel.picks.join(',') : ''
+  // Les dictionnaires des catégories votées, chargés dès la fin du vote : les
+  // catégories montrées et le compte à rebours leur laissent le temps d'arriver.
+  const voted = !!base && at >= voteEndsAt(base)
+  const categoriesKey = base && voted ? duelCategories(base).join(',') : ''
   const loadingFor = useRef('')
   const [loadTry, setLoadTry] = useState(0)
-  const tries = useRef(0)
-  useEffect(() => {
-    tries.current = loadTry
-  })
   const packsLang = table?.lang
-  // Pas de nettoyage qui jette la réponse : la table se relit toutes les
-  // secondes, et un chargement un peu long voyait son résultat périmé sans
-  // jamais être relancé — le juge n'arrivait pas, le décompte restait à 1.
-  // La réponse se juge à la clé qu'elle porte, pas à l'effet qui l'a lancée.
   useEffect(() => {
-    if (!picks || !packsLang) return
-    const key = `${packsLang}:${picks}:${loadTry}`
+    if (!categoriesKey || !packsLang) return
+    const key = `${packsLang}:${categoriesKey}:${loadTry}`
     if (loadingFor.current === key) return
     loadingFor.current = key
-    loadPacks(packsLang, picks.split(','))
+    loadPacks(packsLang, categoriesKey.split(','))
       .then((packs) => {
-        if (loadingFor.current === key) setJudge(createJudge(packs, { own: {}, crowd: {} }))
+        if (loadingFor.current === key) setJudge(createJudge(packs, { own: {}, crowd: {} }, spells))
       })
       .catch(() => {
         if (loadingFor.current !== key) return
-        if (loadTry < DRAFT_LOAD_RETRIES) setLoadTry((n) => n + 1)
+        if (loadTry < 2) setLoadTry((n) => n + 1)
         else setFailed(true)
       })
-  }, [picks, packsLang, loadTry])
+  }, [categoriesKey, packsLang, loadTry, spells])
 
-  // Le garde-fou du flux : le pool est complet, l'ouverture est passée de
-  // plusieurs secondes et il n'y a toujours pas de juge — on relance le
-  // chargement, puis on rend la main au joueur plutôt que de le laisser devant
-  // un décompte figé.
-  const stuckSince = replayed && draftComplete(replayed.duel) && !judge && replayed.duel.draftedAt !== null ? openingAt(replayed.duel) : null
-  useEffect(() => {
-    if (stuckSince === null) return
-    const timer = setInterval(() => {
-      if (now() < stuckSince + OPENING_STALL_SECONDS) return
-      if (tries.current >= DRAFT_LOAD_RETRIES) setFailed(true)
-      else setLoadTry(tries.current + 1)
-    }, OPENING_STALL_SECONDS * 1000)
-    return () => clearInterval(timer)
-  }, [now, stuckSince])
-
-  const duel = replayed ? settle(replayed.duel, judge, at) : null
-  const facts = replayed?.facts ?? []
-
-  // Les conseils encore frais : le journal les garde tous, l'écran n'en montre
-  // que les derniers, une catégorie une seule fois — c'est le dernier reçu qui
-  // la fait frémir.
-  const cheers = useMemo(() => activeCheers(replayed?.facts ?? [], at), [at, replayed])
+  // Les parties des joueurs ordinateur, rejouées de la graine une fois les dictionnaires là.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const bots = useMemo(() => (base && judge && categoriesKey ? botRuns(base, judge) : null), [judge, categoriesKey, setupKey])
+  const duel = base && bots ? withBots(base, bots, at) : base
+  const gamePhase = duel ? duelPhase(duel, at) : null
+  const runStart = duel ? runStartsAt(duel) : 0
 
   const post = useCallback(
-    async (move: Omit<DuelMove, 'seq' | 'at'>) => {
+    async (move: DuelDeclaration) => {
       if (!table) return
       if (mode === 'local') {
         setTable((current) => current && { ...current, moves: [...current.moves, { ...move, seq: (current.moves.at(-1)?.seq ?? 0) + 1, at: wall() }] })
         return
       }
       // Le coup part par la file : une table injoignable le garde au lieu de le
-      // jeter, et la relecture suivante l'emporte. Le battement redemande le
-      // même coup tant que la relecture ne l'a pas inscrit : il n'attend qu'une fois.
+      // jeter, et la relecture suivante l'emporte.
       if (!table.id || table.id !== tableId) return
       const id = table.id
       if (outbox.current.some((queued) => queued.table === id && sameMove(queued.post.move, move))) return
@@ -915,68 +911,164 @@ export function useDuelTable({ lang, mode, join = null, onExit, onProfile, quick
     [flush, mode, table, tableId],
   )
 
-  // Celui qui mène la table déclare ce que personne d'autre ne déclarera : le
-  // premier joueur présent, dans l'ordre des places, qui relit encore la table.
+  // --------------------------------------------------- mes pouvoirs --
+
+  const owned = useMemo(() => ownedPowers(profile), [profile])
+  const myPowers = useMemo(() => equippedPowers(profile).filter(duelPowerOpen), [profile])
+  /** Le salon règle les pouvoirs portés, ceux de la partie seule aussi : le même équipement partout. */
+  const wear = useCallback(
+    (power: PowerId) => {
+      if (!duelPowerOpen(power)) return
+      const next = wearOrDrop(loadProfile(), power)
+      saveProfile(next)
+      setProfile(next)
+      onProfile?.(next)
+    },
+    [onProfile],
+  )
+  const powersSent = useRef('')
+  useEffect(() => {
+    if (gamePhase !== 'vote' || myIndex < 0 || powersSent.current === tableKey) return
+    powersSent.current = tableKey
+    if (myPowers.length > 0) void post(powersMove(myIndex, myPowers))
+  }, [gamePhase, myIndex, myPowers, post, tableKey])
+
+  // --------------------------------------------------------- le vote --
+
+  const [myVotes, setMyVotes] = useState<{ table: string; votes: readonly string[] }>({ table: '', votes: [] })
+  const declaredVotes = duel?.players[myIndex]?.votes
+  const votes = useMemo(() => (myVotes.table === tableKey ? myVotes.votes : (declaredVotes ?? [])), [declaredVotes, myVotes, tableKey])
+  const vote = useCallback(
+    (categoryId: string) => {
+      if (!duel || gamePhase !== 'vote' || myIndex < 0 || !duel.pool.includes(categoryId)) return
+      const next = votes.includes(categoryId)
+        ? votes.filter((id) => id !== categoryId)
+        : [...(votes.length >= DUEL_VOTES_EACH ? votes.slice(1) : votes), categoryId]
+      setMyVotes({ table: tableKey, votes: next })
+      void post(voteMove(myIndex, next))
+    },
+    [duel, gamePhase, myIndex, post, tableKey, votes],
+  )
+
+  // ------------------------------------------------------- ma partie --
+
+  const [session, dispatch] = useReducer((state: Session, action: SessionAction) => sessionReducer(state, action), profile, initialSession)
+  const runFor = useRef('')
+  const mineHere = runFor.current === tableKey && session.run !== null
+  const elapsed = Math.max(0, at - runStart)
+  const elapsedRef = useRef(elapsed)
+  elapsedRef.current = elapsed
+  const myPlayer = duel?.players[myIndex]
+  const endedHere = useRef('')
+  const myEnded = !!myPlayer && (myPlayer.endedAt !== null || myPlayer.resigned || myPlayer.timedOut || endedHere.current === tableKey)
+
+  // Ma partie se crée au compte à rebours, dès que les dictionnaires sont là :
+  // la même graine, les mêmes catégories et les mêmes réglages que tous, mes pouvoirs.
+  useEffect(() => {
+    if (!duel || !judge || myIndex < 0 || runFor.current === tableKey) return
+    if (gamePhase !== 'countdown' && gamePhase !== 'play') return
+    runFor.current = tableKey
+    const declared = (myPlayer?.words.length ?? 0) + (myPlayer?.skipped.length ?? 0) + (myPlayer?.casts.length ?? 0)
+    // Une partie reprise après une coupure ne se rejoue pas : ce qu'elle avait
+    // déclaré reste, et elle finit là.
+    if (declared > 0 && !myEnded) {
+      endedHere.current = tableKey
+      void post(endMove(myIndex, myPlayer?.score ?? 0, myPlayer?.reached ?? 0))
+      return
+    }
+    lastRun.current = null
+    dispatch({ type: 'ready', judge, seed: duel.seed, categoryIds: duelCategories(duel), reserve: [], challenge: { id: tableKey, powers: myPowers, tuning: DUEL_RUN_TUNING } })
+    dispatch({ type: 'start' })
+  }, [duel, gamePhase, judge, myEnded, myIndex, myPlayer, myPowers, post, tableKey])
+
+  // Chaque geste de ma partie se déclare à la table : un mot, un passe, un pouvoir lancé.
+  const lastRun = useRef<Run | null>(null)
+  useEffect(() => {
+    const before = lastRun.current
+    const after = session.run
+    lastRun.current = after
+    if (!before || !after || before === after || myIndex < 0 || endedHere.current === tableKey) return
+    for (const move of declarationsOf(myIndex, before, after, elapsedRef.current)) void post(move)
+  }, [myIndex, post, session.run, tableKey])
+  useEffect(() => {
+    if (mineHere && lastRun.current === null) lastRun.current = session.run
+  }, [mineHere, session.run])
+
+  const run = mineHere ? session.run : null
+  const remaining = run ? remainingSeconds(run, elapsed) : 0
+  const hushed = !!run && gamePhase === 'play' && isHushed(run, elapsed)
+
+  // Le zéro : un mot juste encore dans le champ compte — il a été écrit à
+  // temps —, puis la fin se déclare avec le score.
+  useEffect(() => {
+    if (!run || !judge || gamePhase !== 'play' || remaining > 0 || endedHere.current === tableKey || myIndex < 0) return
+    endedHere.current = tableKey
+    let final = run
+    if (session.live?.kind === 'accepted') {
+      const played = submit(run, session.draft, judge, elapsed)
+      if (played.verdict.kind === 'accepted') {
+        for (const move of declarationsOf(myIndex, run, played.run, elapsed)) void post(move)
+        final = played.run
+      }
+    }
+    lastRun.current = null
+    sound.timeUp()
+    void post(endMove(myIndex, final.score, roundOf(final)))
+  }, [elapsed, gamePhase, judge, myIndex, post, remaining, run, session.draft, session.live, tableKey])
+
+  const playing = !!run && gamePhase === 'play' && !myEnded
+  const type = useCallback((draft: string) => playing && dispatch({ type: 'type', draft }), [playing])
+  const submitWord = useCallback((auto?: boolean) => playing && dispatch({ type: 'submit', at: elapsedRef.current, auto }), [playing])
+  const skip = useCallback(() => playing && dispatch({ type: 'skip', at: elapsedRef.current }), [playing])
+  const freeLetter = useCallback(() => playing && dispatch({ type: 'free-letter' }), [playing])
+  const next = useMemo(() => (run && judge && hasPower(run, 'divination') ? nextPrompt(run, judge) : null), [run, judge])
+  const myRun: MyRun | null = run ? { run, draft: session.draft, live: session.live, cheer: session.cheer, remaining, hushed, next } : null
+
+  // Celui qui mène la table clôt les absents : le premier joueur présent, dans
+  // l'ordre des places, qui relit encore la table.
   const driver = useMemo(
     () => (mode === 'local' ? true : driverOf(players, at, { id: myId, hidden }, table?.readAt ?? null) === myId),
     [at, hidden, mode, myId, players, table?.readAt],
   )
-
   useEffect(() => {
-    if (!replayed || !duel || table?.status !== 'playing') return
-    // Mon tour vide : mon mot s'il est juste, sinon ma mort, déclarés par moi.
-    const turn = duel.turn
-    if (judge && duel.phase === 'play' && turn && turn.player === myIndex && at >= turn.startedAt && reserveSeconds(duel, myIndex, at) <= 0) {
-      const verdict = inspectFor(duel, myIndex, pending.current, judge)
-      void post(verdict.kind === 'accepted' ? { seat: myIndex, kind: 'word', payload: pending.current } : { seat: myIndex, kind: 'timeout', payload: '' })
-      return
-    }
-    if (!driver) return
-    const due = driverMove(duel, judge, at, bots)
+    if (!driver || !duel || table?.status !== 'playing' || gamePhase !== 'play') return
+    const due = driverMove(duel, at)
     if (due) void post(due)
-  }, [at, bots, driver, duel, judge, myIndex, post, replayed, table?.status])
+  }, [at, driver, duel, gamePhase, post, table?.status])
 
-  // La partie rejouée est finie : la table le sait, et ne se relit plus qu'au ralenti.
-  const ended = duel?.phase === 'over'
+  // Tout le monde a fini : la table le sait, et ne se relit plus qu'au ralenti.
+  const ended = gamePhase === 'over'
   useEffect(() => {
-    if (!ended || !table || table.status !== 'playing') return
+    if (!ended || !table || table.status !== 'playing' || !duel) return
     if (mode === 'local') setTable((current) => current && { ...current, status: 'over' })
-    else if (table.id && duel) {
-      // L'ordre d'arrivée rejoué part avec la fin : c'est lui que le classement
-      // règle. Un serveur d'avant 0122 ne connaît que la fin seule.
+    else if (table.id) {
+      // L'ordre d'arrivée part avec la fin : c'est lui que le classement règle.
       const id = table.id
       void reportDuel(id, duelRanking(duel)).then((sent) => sent || finishDuel(id))
     }
   }, [duel, ended, mode, table])
 
-  // La partie où je suis encore vivant se garde sur l'appareil : fermer l'app
-  // en plein duel ne la perd pas, l'accueil propose de la reprendre.
-  const aliveHere = mode === 'online' && table?.status === 'playing' && !!duel && duel.phase !== 'over' && duel.players[myIndex]?.alive === true
-  const activeId = aliveHere ? (table?.id ?? null) : null
+  // La partie que je joue encore se garde sur l'appareil : fermer l'app en
+  // plein duel ne la perd pas, l'accueil propose de revenir à la table.
+  const activeId = mode === 'online' && table?.status === 'playing' && gamePhase !== 'over' && !!myPlayer && !myPlayer.resigned ? (table?.id ?? null) : null
   useEffect(() => {
     if (mode !== 'online' || !table) return
     saveActiveDuel(activeId)
   }, [activeId, mode, table])
 
-  // La fin d'une table se garde au profil, une fois : le plus grand nombre de
-  // manches tenues à quatre, que la table seule connaît, et l'XP d'un duel fini —
-  // joueurs ordinateur et table d'invité comprises —, payée une seule fois par
-  // table sur cet appareil (`duelPaid`) — la fin se relit à chaque battement.
+  // La fin d'une table se garde au profil, une fois : l'XP d'un duel fini,
+  // payée une seule fois par table sur cet appareil (`duelPaid`), et le plus
+  // de couples tenus à une table de quatre ou plus.
   const [payout, setPayout] = useState<(DuelPayout & { table: string }) | null>(null)
-  const tableKey = table ? `${table.id ?? 'local'}:${table.seed}` : ''
   const closedFor = useRef('')
-  const mineAtTable = players[myIndex]
   useEffect(() => {
-    if (!ended || !duel || !table || closedFor.current === tableKey) return
+    if (!ended || !duel || !table || closedFor.current === tableKey || myIndex < 0) return
     closedFor.current = tableKey
     const before = loadProfile()
     let after = before
-    const rounds = duelRound(duel)
-    if (table.seats.length >= 4 && rounds > before.duelRounds4) after = { ...after, duelRounds4: rounds }
-    const earned =
-      !duelPaid(tableKey)
-        ? duelReward(duel, myIndex, { present: !!mineAtTable && !mineAtTable.gone })
-        : null
+    const rounds = duel.players[myIndex]?.reached ?? 0
+    if (duel.players.length >= 4 && rounds > before.duelRounds4) after = { ...after, duelRounds4: rounds }
+    const earned = !duelPaid(tableKey) ? duelReward(duel, myIndex) : null
     if (earned) {
       markDuelPaid(tableKey)
       after = applyDuel(after, earned.xp)
@@ -984,42 +1076,29 @@ export function useDuelTable({ lang, mode, join = null, onExit, onProfile, quick
     }
     if (after === before) return
     saveProfile(after)
+    setProfile(after)
     onProfile?.(after)
     if (earned) void pushDuelProfile(after)
-  }, [ended, duel, table, tableKey, myIndex, mineAtTable, onProfile])
+  }, [ended, duel, table, tableKey, myIndex, onProfile])
 
   // ------------------------------------------------------ les phases --
 
-  const lastDeath = [...facts].reverse().find((fact) => fact.kind === 'dead')
   const phase: TablePhase = (() => {
     if (!table) return failed || offline ? 'gone' : 'connecting'
-    if (table.status === 'closed') return 'gone'
+    if (table.status === 'closed' || stale) return 'gone'
     if (table.status === 'lobby') return 'lobby'
-    if (!duel || table.startedAt === null) return 'connecting'
-    // Une table du matchmaking passe l'annonce : le draft est la première chose qu'on y voit.
-    if (!quick && at < table.startedAt + DUEL_ANNOUNCE_SECONDS) return 'announcing'
-    if (duel.phase === 'draft') {
-      if (!draftComplete(duel) || duel.draftedAt === null || at < duel.draftedAt + DRAFT_HOLD_SECONDS) return 'draft'
-      return 'opening'
-    }
-    if (lastDeath) {
-      const until = lastDeath.at + (duel.phase === 'over' ? LAST_DEATH_SECONDS : DUEL_DEATH_PAUSE_SECONDS)
-      if (at < until) return 'deaths'
-    }
-    return duel.phase === 'over' ? 'over' : 'play'
+    if (!duel || !gamePhase) return 'connecting'
+    if (gamePhase === 'play' && myEnded) return 'waiting'
+    return gamePhase
   })()
 
   // La musique suit les écrans, comme autour d'une partie seule : le menu
-  // autour, le pouls pendant la partie, et l'heure sonne à la fin.
+  // autour, le pouls pendant la partie.
   useEffect(() => {
-    const around = phase === 'lobby' || phase === 'announcing' || phase === 'over' || phase === 'connecting'
-    setMusic(around ? 'menu' : phase === 'play' || phase === 'deaths' ? 'pulse' : null)
-    if (phase === 'over') sound.timeUp()
+    setMusic(phase === 'play' || phase === 'countdown' ? 'pulse' : phase === 'gone' ? null : 'menu')
   }, [phase])
-  // Quitter la table, par n'importe quelle sortie, rend la musique du menu : le
-  // pouls de la partie (son tic-tac) ne doit pas survivre à l'écran qui l'a lancé.
+  // Quitter la table, par n'importe quelle sortie, rend la musique du menu.
   useEffect(() => () => setMusic('menu'), [])
-
   // ------------------------------------------------------ la revanche --
 
   const openRematch = useCallback(() => {
@@ -1091,71 +1170,12 @@ export function useDuelTable({ lang, mode, join = null, onExit, onProfile, quick
     setTable(freshLocal(lang, meSeat, [HOUSE_BOTS[0]!.id], mine))
   }, [activeId, currentId, lang, meSeat, mine, mode])
 
-  // ------------------------------------------------------ mes gestes --
-
-  const myTurn = phase === 'play' && duel?.turn?.player === myIndex
-  const pick = useCallback(
-    (categoryId: string) => {
-      if (!duel || duel.phase !== 'draft' || draftComplete(duel) || draftPlayer(duel) !== myIndex) return
-      if (!duel.categories.includes(categoryId) || duel.picks.includes(categoryId)) return
-      void post({ seat: myIndex, kind: 'pick', payload: categoryId })
-    },
-    [duel, myIndex, post],
-  )
-
-  const lastCheer = useRef({ categoryId: '', at: 0 })
-  const cheer = useCallback(
-    (categoryId: string) => {
-      if (!duel || duel.phase !== 'draft' || draftComplete(duel) || draftPlayer(duel) === myIndex) return
-      if (!duel.categories.includes(categoryId) || duel.picks.includes(categoryId)) return
-      // Le même conseil répété sous le doigt ne part qu'une fois par seconde :
-      // c'est un geste, pas un vote.
-      if (lastCheer.current.categoryId === categoryId && at - lastCheer.current.at < 1) return
-      lastCheer.current = { categoryId, at }
-      void post({ seat: myIndex, kind: 'cheer', payload: categoryId })
-    },
-    [at, duel, myIndex, post],
-  )
-
-  const inspect = useCallback(
-    (raw: string): Verdict => (duel && judge && myIndex >= 0 ? inspectFor(duel, myIndex, raw, judge) : { kind: 'empty', found: null }),
-    [duel, judge, myIndex],
-  )
-
-  const echoes = !!table && table.rules >= 2
-  const echoesLeft = duel?.turn ? tuningOf(duel)['duel.echoMax'] - (duel.turn.echoes ?? []).filter((one) => one === myIndex).length : 0
-  const echo = useCallback(
-    (raw: string) => {
-      if (!duel || !judge || !echoes || phase !== 'play' || !duel.turn || duel.turn.player === myIndex || echoesLeft <= 0) return
-      if (duel.players[myIndex]?.alive !== true || inspectFor(duel, myIndex, raw, judge).kind !== 'accepted') return
-      void post({ seat: myIndex, kind: 'echo', payload: raw })
-    },
-    [duel, echoes, echoesLeft, judge, myIndex, phase, post],
-  )
-
-  const play = useCallback(
-    (raw: string) => {
-      if (!duel || !judge || !myTurn) return
-      if (inspectFor(duel, myIndex, raw, judge).kind !== 'accepted') return
-      void post({ seat: myIndex, kind: 'word', payload: raw })
-    },
-    [duel, judge, myIndex, myTurn, post],
-  )
-
-  const pass = useCallback(() => {
-    if (!duel || !myTurn) return
-    if (reserveSeconds(duel, myIndex, at) < passCost(duel, at)) return
-    void post({ seat: myIndex, kind: 'pass', payload: '' })
-  }, [at, duel, myIndex, myTurn, post])
-
-  const hold = useCallback((raw: string) => {
-    pending.current = raw
-  }, [])
 
   // Le raccourci de développement `#auto` (table locale) : la table s'ouvre
-  // avec les trois joueurs ordinateur, je me déclare prêt, je choisis et je valide
-  // comme un robot — de quoi regarder chaque écran sans jouer trois minutes.
+  // avec les trois joueurs ordinateur, je me déclare prêt, je vote et je joue
+  // comme un robot — de quoi regarder chaque écran sans jouer une minute.
   const auto = useMemo(() => mode === 'local' && typeof location !== 'undefined' && /auto/.test(location.hash), [mode])
+  const autoAt = useRef(0)
   useEffect(() => {
     if (!auto || !table) return
     if (table.status === 'lobby' && !me?.ready) {
@@ -1165,33 +1185,24 @@ export function useDuelTable({ lang, mode, join = null, onExit, onProfile, quick
       return
     }
     if (!duel || myIndex < 0) return
-    if (duel.phase === 'draft' && !draftComplete(duel) && draftPlayer(duel) === myIndex && !onlyChoice(duel) && at > duel.pickSince + 1.2) {
-      const choice = duel.categories.find((id) => !duel.picks.includes(id))
-      if (choice) pick(choice)
+    if (gamePhase === 'vote' && votes.length === 0 && at > duel.voteAt + 1.5) {
+      vote(duel.pool[myIndex % duel.pool.length]!)
       return
     }
-    const turn = duel.turn
-    if (judge && duel.phase === 'play' && turn?.player === myIndex && at >= turn.startedAt + 1.4) {
-      const word = judge.common?.(turn.prompt.categoryId, turn.prompt.letter, duel.players[myIndex]?.used ?? [])
-      if (word) play(word)
-      else pass()
+    if (gamePhase !== 'play' || !run || !judge || at < autoAt.current) return
+    autoAt.current = at + 1.6
+    const word = judge.common?.(run.prompt.categoryId, run.prompt.letter, run.used)
+    if (!word) {
+      skip()
+      return
     }
-  }, [at, auto, duel, invite, judge, leavers, me?.ready, myIndex, pass, pick, play, present, setMyReady, table])
+    type(word)
+    queueMicrotask(() => submitWord())
+  }, [at, auto, duel, gamePhase, invite, judge, leavers, me?.ready, myIndex, present, run, setMyReady, skip, submitWord, table, type, vote, votes.length])
 
   // ------------------------------------------------------ ce que l'écran lit --
 
   const lobbySeats: readonly Seat[] = table?.status === 'lobby' ? [...present, ...(table.invites ?? [])] : players
-  const drafting = duel && duel.phase === 'draft' && !draftComplete(duel)
-  const picker = drafting && phase === 'draft' ? (players[draftPlayer(duel)] ?? null) : null
-  // Le salon ne retient personne : dès que c'est à moi de choisir, le draft
-  // reprend l'écran — et un draft qui n'est plus là referme la vue.
-  useEffect(() => {
-  if (!draftLobby) return
-  if (phase !== 'draft' || (picker && picker.id === myId)) setDraftLobby(false)
-  }, [draftLobby, myId, phase, picker])
-  const showLobby = useCallback(() => setDraftLobby(true), [])
-  const hideLobby = useCallback(() => setDraftLobby(false), [])
-  const feed = facts.filter((fact) => fact.kind !== 'picked' && fact.kind !== 'cheered').slice(-FEED_SIZE).reverse()
   const ready: Record<string, boolean> = {}
   for (const seat of present) ready[seat.id] = seat.ready
   const takenIds = new Set([...present.map((seat) => seat.id), ...(table?.invites ?? []).map((seat) => seat.id)])
@@ -1199,8 +1210,6 @@ export function useDuelTable({ lang, mode, join = null, onExit, onProfile, quick
     mode === 'local'
       ? HOUSE_BOTS.filter((bot) => !takenIds.has(bot.id) && !leavers.includes(bot.id)).map((bot) => ({ id: bot.id, name: bot.name, avatar: bot.avatar, bot: true, trait: bot.trait }))
       : candidates.filter((candidate) => !takenIds.has(candidate.id))
-  const opensAt = duel ? openingAt(duel) : null
-  const drawnShown = duel ? drawnShownAt(duel, at) : 0
   const ratingChange = table?.ratings.find((change) => change.player === myId) ?? null
   const myRow = table?.seats.find((seat) => seat.id === myId)
   const rating: DuelRatingResult | null =
@@ -1218,6 +1227,17 @@ export function useDuelTable({ lang, mode, join = null, onExit, onProfile, quick
     mode === 'online' && table?.status === 'playing'
       ? players.flatMap((seat, index) => (!seat.bot && seat.id !== myId && (seat.gone || silenceOf(seat.seen, table.readAt, at) > AWAY_SECONDS) ? [index] : []))
       : []
+  const racers: readonly DuelRacer[] = duel
+    ? players.flatMap((seat, index) => {
+        const player = duel.players[index]
+        if (index === myIndex || !player) return []
+        return [{ id: seat.id, name: seat.name, avatar: seat.avatar, score: player.score, done: player.endedAt !== null || player.resigned || player.timedOut }]
+      })
+    : []
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const recap = useMemo(() => (duel && ended ? duelRecap(duel) : []), [ended, duel && ended ? duel : null])
+  const timing = useMemo(() => recapTiming(recap), [recap])
+  const opensAt = duel ? overAt(duel) : null
 
   return {
     mode,
@@ -1236,50 +1256,58 @@ export function useDuelTable({ lang, mode, join = null, onExit, onProfile, quick
     ranked: !!table?.ranked,
     rating,
     away,
-    echoes,
-    echoesLeft,
-    echo,
     ready,
     markReady: () => setMyReady(true),
     unready: () => setMyReady(false),
-    cancelStart,
-    draftLobby,
-    showLobby,
-    hideLobby,
+    cancelStart: () => gamePhase === 'vote' && cancelStart(),
     duel,
     judge,
     pool: table?.categories ?? mine,
-    prompt: (duel ? duelPrompt(duel) : null) ?? replayed?.lastPrompt ?? null,
-    picker,
-    pickLeft: picker && duel ? Math.max(0, Math.min(pickDeadline(duel) - at, tuningOf(duel)['duel.pickSeconds'])) : 0,
-    forced: drafting ? onlyChoice(duel) : null,
-    myTurn,
-    myPickTurn: !!picker && picker.id === myId,
-    watching: phase === 'play' && !!duel?.turn && duel.turn.player !== myIndex,
-    event: feed[0] ?? null,
-    feed,
-    facts,
-    cheers,
-    error: failed,
+    owned,
+    worn: myPowers,
+    slots: slotsOf(profile),
+    wear,
+    votes,
+    vote,
+    voteLeft: duel ? Math.max(0, voteEndsAt(duel) - at) : 0,
+    categories: duel && voted ? duelCategories(duel) : [],
+    countdown: duel ? Math.max(0, Math.min(DUEL_COUNTDOWN_SECONDS, runStart - at)) : 0,
+    mine: myRun,
+    type,
+    submit: submitWord,
+    skip,
+    freeLetter,
+    racers,
+    recap,
+    timing,
+    recapAt: opensAt === null ? 0 : at - opensAt,
+    ranking: duel ? duelRanking(duel) : [],
+    error: failed || outdated,
+    outdated,
     offline,
     joined: tableId !== null,
     embedded: !!onExit,
-    fallen: phase === 'deaths' && lastDeath ? lastDeath.player : null,
-    fallenAt: lastDeath?.at ?? 0,
-    openingAt: opensAt === null ? 0 : opensAt - DUEL_OPENING_SECONDS + DRAFT_HOLD_SECONDS,
-    drawnShown,
     rematchOpen: mode === 'local' ? table?.rematch === 'open' : !!table?.rematch,
     kept,
     leavers,
     openRematch,
     joinRematch,
     backToRecap,
-    inspect,
-    hold,
-    pick,
-    cheer,
-    play,
-    pass,
     leave,
   }
+}
+
+/**
+ * Ce qu'un geste de ma partie déclare à la table : un mot encaissé, un couple
+ * passé, Silence ou Magie lancés. Le score qui suit voyage avec chacun : c'est
+ * lui que la course des autres affiche.
+ */
+function declarationsOf(seat: number, before: Run, after: Run, at: number): DuelDeclaration[] {
+  const moves: DuelDeclaration[] = []
+  const found = after.found.length > before.found.length ? after.found.at(-1) : undefined
+  if (after.hush && !before.hush) moves.push(castMove(seat, roundOf(before), before.prompt, 'hush', at, after.score))
+  if (after.letterFreed && !before.letterFreed) moves.push(castMove(seat, roundOf(before), before.prompt, 'magic', at, after.score))
+  if (found) moves.push(wordMove(seat, duelWordOf(found, before, after), after.score))
+  else if (after.drawn > before.drawn) moves.push(skipMove(seat, roundOf(before), before.prompt, at, after.score))
+  return moves
 }

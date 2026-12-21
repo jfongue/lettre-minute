@@ -1,6 +1,5 @@
 import { useEffect, type CSSProperties } from 'react'
 import type { AvatarChoice } from '../domain/avatar'
-import { TUNING } from '../domain/tuning'
 import { useT } from '../i18n'
 import { armSound, sound } from '../lib/sound'
 import { Avatar } from './Avatar'
@@ -27,7 +26,7 @@ export function PlayTogether({
   rating = null,
 }: {
   challenge: boolean
-  /** Sans compte nommé : le duel se joue contre les joueurs ordinateur. */
+  /** Sans compte nommé : le duel demande de se connecter. */
   local?: boolean
   onDuel(): void
   /** Le matchmaking : un adversaire inconnu, trouvé par le serveur. */
@@ -76,8 +75,8 @@ export function PlayTogether({
           </svg>
           <span className="together-text">
             <b>{t.duel.duelCard}</b>
-            <small>{local ? t.duel.botsCardNote : t.duel.duelCardNote(TUNING['duel.reserve'])}</small>
-            <span className="together-chip">{t.duel.duelCardPlayers}</span>
+            <small>{local ? t.duelSync.cardGuest : t.duelSync.cardNote}</small>
+            <span className="together-chip">{t.duelSync.cardPlayers}</span>
           </span>
           <span className="together-go" aria-hidden="true">
             →

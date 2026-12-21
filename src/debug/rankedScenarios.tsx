@@ -4,14 +4,13 @@
  * hors ligne en pleine partie et la reprise d'un duel. Des données inventées,
  * des doublures pour chaque appel : rien n'atteint le serveur.
  */
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { AvatarChoice } from '../domain/avatar'
-import { createDuel, inspectFor, openDuel, pickCategory, type Duel } from '../domain/duel'
-import type { DuelFact } from '../domain/duelLog'
-import { NO_USAGE } from '../domain/rarity'
+import { DUEL_RUN_TUNING } from '../domain/duel'
+import { createRun } from '../domain/run'
+import { BOARD_JUDGE } from './boardJudge'
+import { boardTable, SyncOverScenario } from './duelScenarios'
 import { FAKE_GHOST_WORDS } from './fakePool'
-import type { Judge } from '../domain/run'
-import { buildWordPack, commonWord, findWord, lettersWithEnough, type WordPack } from '../domain/words'
 import type { DuelLadderRow, DuelLadderView, DuelOpponent, DuelRatingInfo, PoolResult, RankedGame } from '../lib/cloud'
 import { standing } from '../domain/ranked'
 import type { DuelTable, Seat } from '../state/duel'
@@ -65,7 +64,7 @@ export function MatchmakingScenario({ kind, onBack }: { kind: MatchmakingCase; o
     <>
       <DuelMatchmaking
         queue={queue}
-        onBots={onBack}
+       
         onPool={kind === 'pool' || kind === 'poolSoon' ? onBack : undefined}
         onPublic={onBack}
         onHome={onBack}
@@ -216,66 +215,6 @@ export function RankedOverScenario({ base, settle }: { base: DuelTable; settle: 
   return <Over table={{ ...base, ranked: true, rating }} />
 }
 
-// ------------------------------------------------ une place hors ligne --
-
-const PLAY_IDS = ['animaux', 'pays', 'couleurs', 'metiers', 'sports']
-
-function boardPack(id: string): WordPack {
-  return buildWordPack(
-    id,
-    'ABCDEFGHILMNOPRST'.split('').flatMap((letter) => Array.from({ length: 12 }, (_, i) => [`${letter}${id}${i}`, 50, 1] as const)),
-  )
-}
-
-const boardPacks = new Map(PLAY_IDS.map((id) => [id, boardPack(id)]))
-const BOARD_JUDGE: Judge = {
-  find: (id, word) => (boardPacks.get(id) ? findWord(boardPacks.get(id)!, word) : null),
-  usage: () => NO_USAGE,
-  known: () => 12,
-  letters: (id) => (boardPacks.get(id) ? lettersWithEnough(boardPacks.get(id)!, 12) : []),
-  common: (id, letter, played) => (boardPacks.get(id) ? commonWord(boardPacks.get(id)!, letter, played) : null),
-}
-
-/**
- * Une partie classée où Ondine a perdu sa connexion pendant son tour : sa place
- * pâlit et dit « Hors ligne », sa réserve continue de couler. Le joueur
- * attend son tour.
- */
-export function AwayScenario({ base }: { base: DuelTable }) {
-  const seats: readonly Seat[] = [
-    { id: 'me', name: 'Jérémy', avatar: { design: 5, ground: 'rose', shape: 'vert', accent: 'creme' }, bot: false, owned: 7, ready: true },
-    { id: 'ondine', name: 'Ondine', avatar: ONDINE, bot: false, owned: 9, ready: true },
-  ]
-  let duel: Duel = createDuel({ seed: 11, playerIds: ['me', 'ondine'], categories: PLAY_IDS, opener: 1, at: 0 })
-  for (const id of PLAY_IDS.slice(0, 4)) duel = pickCategory(duel, id, 1)
-  duel = openDuel(duel, BOARD_JUDGE, 2)
-  const at = duel.turn!.startedAt + 11.4
-  return (
-    <Play
-      table={{
-        ...base,
-        mode: 'online',
-        phase: 'play',
-        at,
-        seats,
-        myIndex: 0,
-        duel,
-        judge: BOARD_JUDGE,
-        prompt: duel.turn!.prompt,
-        picker: null,
-        myTurn: false,
-        watching: true,
-        ranked: true,
-        away: [1],
-        event: null,
-        feed: [],
-        facts: [],
-        fallen: null,
-      }}
-    />
-  )
-}
-
 export function ResumeScenario({ onBack }: { onBack(): void }) {
   return (
     <div className="stage stage--home">
@@ -311,7 +250,7 @@ export function FlowSearchScenario({ side, onBack }: { side: Side; onBack(): voi
     side === 'a'
       ? { kind: 'searching', since: 1000 - 21, info: waiting({ estimate: 25, searching: 0, playing: 4, me: JEREMY_RATING }), offline: false, bounced: false }
       : { kind: 'searching', since: 1000 - 2, info: waiting({ estimate: 25, searching: 1, playing: 4, me: ONDINE_RATING }), offline: false, bounced: false }
-  return <DuelMatchmaking queue={boardQueue(state, now)} onBots={onBack} onPublic={onBack} onHome={onBack} onLadder={noop} />
+  return <DuelMatchmaking queue={boardQueue(state, now)} onPublic={onBack} onHome={onBack} onLadder={noop} />
 }
 
 /** L'adversaire trouvé, de chaque côté : Jérémy a accepté et attend, Ondine décide. */
@@ -338,79 +277,36 @@ function flowSeats(): readonly Seat[] {
   ]
 }
 
-/**
- * La partie classée, vue de chaque place. `away` : Ondine a perdu sa connexion
- * — Jérémy voit sa place pâlir, Ondine voit « connexion perdue » chez elle.
- */
-export function FlowPlayScenario({ base, side, away = false, echo = false }: { base: DuelTable; side: Side; away?: boolean; echo?: boolean }) {
-  let duel: Duel = createDuel({ seed: 11, playerIds: ['jeremy', 'ondine'], categories: PLAY_IDS, opener: 1, at: 0 })
-  for (const id of PLAY_IDS.slice(0, 4)) duel = pickCategory(duel, id, 1)
-  duel = openDuel(duel, BOARD_JUDGE, 2)
+/** La partie classée, vue de chaque place : mon écran de partie seule, l'autre dans la course. */
+export function FlowPlayScenario({ side }: { side: Side }) {
   const myIndex = side === 'a' ? 0 : 1
-  const holder = duel.turn!.player
-  const at = duel.turn!.startedAt + (away ? 11.4 : 4.2)
-  const prompt = duel.turn!.prompt
-  // Jérémy a déjà trouvé un mot pendant le tour d'Ondine : le fil le dit chez elle.
-  const echoed: DuelFact[] = echo && side === 'b' ? [{ id: '6', kind: 'echoed', player: 0, at: at - 1, word: `${prompt.letter}${prompt.categoryId}1`, tier: 'courant', delta: 1 }] : []
-  if (echo && side === 'b') duel = { ...duel, players: duel.players.map((player, index) => (index === 0 ? { ...player, reserve: player.reserve + 1 } : player)), turn: { ...duel.turn!, echoes: [0] } }
+  const table = boardTable(2, 40)
+  const seats = flowSeats()
+  const run = useMemo(
+    () => ({ ...createRun({ seed: 11, categoryIds: table.categories, shared: true, tuning: DUEL_RUN_TUNING }, BOARD_JUDGE), score: side === 'a' ? 58 : 46 }),
+    [side, table.categories],
+  )
+  const other = seats[1 - myIndex]!
   return (
-    <>
-    {/* La réponse que le script des captures tape dans le champ : un mot du juge de planche. */}
-    <span hidden data-board-answer={`${prompt.letter}${prompt.categoryId}2`} />
     <Play
       table={{
-        ...base,
-        mode: 'online',
-        phase: 'play',
-        at,
-        seats: flowSeats(),
+        ...table,
+        seats,
         myIndex,
-        duel,
-        judge: BOARD_JUDGE,
-        prompt: duel.turn!.prompt,
-        picker: null,
-        myTurn: holder === myIndex,
-        watching: holder !== myIndex,
         ranked: true,
-        away: away && side === 'a' ? [1] : [],
-        offline: away && side === 'b',
-        joined: true,
-        event: echoed[0] ?? null,
-        feed: echoed,
-        facts: echoed,
-        fallen: null,
-        echoes: true,
-        echoesLeft: 3,
-        inspect: (raw) => inspectFor(duel, myIndex, raw, BOARD_JUDGE),
+        mine: { run, draft: '', live: null, cheer: null, remaining: 38, hushed: false, next: null },
+        racers: [{ id: other.id, name: other.name, avatar: other.avatar, score: side === 'a' ? 46 : 58, done: false }],
       }}
+      avatar={seats[myIndex]!.avatar}
     />
-    </>
   )
 }
 
-/** La fin, de chaque côté : la réserve d'Ondine est tombée, Jérémy gagne et monte en Or, Ondine perd des points. */
-export function FlowOverScenario({ base, side }: { base: DuelTable; side: Side }) {
-  const duel = base.duel!
-  const players = [
-    { ...duel.players[0]!, id: 'jeremy', alive: true },
-    { ...duel.players[1]!, id: 'ondine', alive: false },
-  ]
-  const twoPlayers: Duel = { ...duel, players, deaths: [1] }
+/** La fin, de chaque côté : Jérémy gagne et monte en Or, Ondine perd des points. */
+export function FlowOverScenario({ side }: { side: Side }) {
   const rating =
     side === 'a'
       ? { settled: true, voided: false, before: 1093, after: 1104, games: 24, rank: null }
       : { settled: true, voided: false, before: 1121, after: 1110, games: 42, rank: null }
-  return (
-    <Over
-      table={{
-        ...base,
-        seats: flowSeats(),
-        myIndex: side === 'a' ? 0 : 1,
-        duel: twoPlayers,
-        ranked: true,
-        rating,
-        payout: side === 'a' ? base.payout : null,
-      }}
-    />
-  )
+  return <SyncOverScenario count={2} podium overrides={{ seats: flowSeats(), myIndex: side === 'a' ? 0 : 1, ranked: true, rating, payout: side === 'a' ? undefined : null }} />
 }
