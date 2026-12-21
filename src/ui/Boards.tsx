@@ -4,7 +4,7 @@ import { formatNumber, useT } from '../i18n'
 import { fetchFriends } from '../lib/cloud'
 import { sound } from '../lib/sound'
 import { Avatar } from './Avatar'
-import { PlayerName } from './PlayerSheet'
+import { PlayerName, SpyPeriodContext } from './PlayerSheet'
 import { reducedMotion, useCountUp } from './useCountUp'
 
 // Discoveries live on the leaderboards page, which « Plus… » opens.
@@ -194,9 +194,11 @@ export function Boards({ boards, me, climbed = 0, onAll }: BoardsProps) {
                           {mine ? (
                             row.name
                           ) : (
-                            <PlayerName name={row.name} avatar={row.avatar}>
-                              {row.name}
-                            </PlayerName>
+                            <SpyPeriodContext value={board === 'discoveries' ? null : board}>
+                              <PlayerName name={row.name} avatar={row.avatar}>
+                                {row.name}
+                              </PlayerName>
+                            </SpyPeriodContext>
                           )}
                         </span>
                         <span className="points">

@@ -884,6 +884,11 @@ flawless: ['Foutloos', 'Elke zes goed gespelde woorden leveren meteen 30 bonuspu
     spyTitle: (name: string) => `Geschiedenis van ${name}`,
     spyMissing: 'Geschiedenis niet gevonden: alleen voor supermoderators, of de server is onbereikbaar.',
     spyEmpty: 'Geen potjes opgeslagen.',
+    spyRun: { day: 'Bekijk het potje van de dag', week: 'Bekijk het potje van de week', all: 'Bekijk het beste potje' },
+    spyRunAd: 'Na een korte advertentie',
+    spyRunTitle: (name: string) => `Het potje van ${name}`,
+    spyRunNoAd: 'Nu geen advertentie beschikbaar. Probeer het zo opnieuw.',
+    spyRunMissing: 'Potje niet gevonden, of de server is onbereikbaar.',
   },
 
   ideas: {

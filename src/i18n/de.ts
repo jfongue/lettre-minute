@@ -883,6 +883,11 @@ flawless: ['Fehlerfrei', 'Je sechs fehlerfrei eingegebene Wörter bringen sofort
     spyTitle: (name: string) => `Verlauf von ${name}`,
     spyMissing: 'Verlauf nicht gefunden: nur für Super-Moderatoren, oder der Server ist nicht erreichbar.',
     spyEmpty: 'Keine Runde gespeichert.',
+    spyRun: { day: 'Runde des Tages ausspionieren', week: 'Runde der Woche ausspionieren', all: 'Beste Runde ausspionieren' },
+    spyRunAd: 'Gegen eine kurze Werbung',
+    spyRunTitle: (name: string) => `Die Runde von ${name}`,
+    spyRunNoAd: 'Gerade keine Werbung verfügbar. Versuch es gleich noch mal.',
+    spyRunMissing: 'Runde nicht gefunden oder Server nicht erreichbar.',
   },
 
   ideas: {

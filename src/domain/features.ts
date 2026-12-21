@@ -50,6 +50,7 @@ export const FEATURES: readonly FeatureDef[] = [
   { id: 'reactions', label: 'Réactions', note: 'Les emojis sur les trophées et les mots d’un bilan de défi', defaults: open },
   // Progresser
   { id: 'leaderboards', label: 'Classements', note: 'La section de l’accueil et la page des classements', defaults: open },
+  { id: 'spyRun', label: 'Espionner une partie', note: 'Sur la fiche d’un joueur ouverte d’un classement de meilleure partie : la partie qui l’y place, contre une pub récompensée (Premium sans pub) ; rien sans pub ni Premium', defaults: open },
   { id: 'stats', label: 'Statistiques', note: 'La page des statistiques et les parties passées', defaults: open },
   { id: 'powers', label: 'Pouvoirs', note: 'Leur offre après une partie, le cadeau, leurs emplacements', defaults: open },
   { id: 'categoryBans', label: 'Filtrer une catégorie', note: 'Dans « Mes catégories »', defaults: open },

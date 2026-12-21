@@ -8,7 +8,7 @@ import { Avatar } from './Avatar'
 import { BoardSwitch, type BoardFamily } from './BoardSwitch'
 import { Shape } from './bauhaus'
 import { onTint, type ShapeKind, type Tint } from './motifs'
-import { PlayerName } from './PlayerSheet'
+import { PlayerName, SpyPeriodContext } from './PlayerSheet'
 import { RankBadge } from './League'
 import { useDuelBadges, type BadgeLoader } from './useDuelBadges'
 import type { DuelRatingInfo } from '../lib/cloud'
@@ -372,48 +372,50 @@ function BoardBody({
   const unit = t.leaderboards.stats[stat].unit
   const names = [...board.rows, ...(board.me ? [board.me] : [])].map((row) => row.name)
   return (
-    <WithBadges names={names}>
-      {named && me && me.place > 3 ? <MeJump place={me.place} /> : null}
-      <ol className="podium leaderboard-podium">
-        {podium.map((row, index) => (
-          <li key={`${row.name}-${index}`} className={`podium-step podium-step--${index + 1}${row.mine ? ' leaderboard-step--me' : ''}`}>
-            <Avatar choice={row.avatar} size="sm" />
-            <span className="podium-rank">{row.place}</span>
-            <span className={`podium-word${podiumNameClass(row.name)}`} title={row.name}>
-              <Name row={row} />
-            </span>
-            <BadgeSlot name={row.name} />
-            <span className="note">
-              {formatNumber(t, row.value)} {unit(row.value)}
-            </span>
-          </li>
-        ))}
-      </ol>
-
-      {rest.length > 0 && (
-        <div className="standings">
-          {rest.map((row, index) => (
-            <Line key={`${row.name}-${index}`} row={row} unit={unit} />
+    <SpyPeriodContext value={stat === 'best' ? period : null}>
+      <WithBadges names={names}>
+        {named && me && me.place > 3 ? <MeJump place={me.place} /> : null}
+        <ol className="podium leaderboard-podium">
+          {podium.map((row, index) => (
+            <li key={`${row.name}-${index}`} className={`podium-step podium-step--${index + 1}${row.mine ? ' leaderboard-step--me' : ''}`}>
+              <Avatar choice={row.avatar} size="sm" />
+              <span className="podium-rank">{row.place}</span>
+              <span className={`podium-word${podiumNameClass(row.name)}`} title={row.name}>
+                <Name row={row} />
+              </span>
+              <BadgeSlot name={row.name} />
+              <span className="note">
+                {formatNumber(t, row.value)} {unit(row.value)}
+              </span>
+            </li>
           ))}
-        </div>
-      )}
+        </ol>
 
-      {named && (
-        <div className="leaderboard-me">
-          {me ? (
-            board.me ? (
-              <Line row={board.me} unit={unit} />
+        {rest.length > 0 && (
+          <div className="standings">
+            {rest.map((row, index) => (
+              <Line key={`${row.name}-${index}`} row={row} unit={unit} />
+            ))}
+          </div>
+        )}
+
+        {named && (
+          <div className="leaderboard-me">
+            {me ? (
+              board.me ? (
+                <Line row={board.me} unit={unit} />
+              ) : (
+                <p className="note">
+                  {t.leaderboards.you} · <strong>{t.boards.ordinal(me.place)}</strong>
+                </p>
+              )
             ) : (
-              <p className="note">
-                {t.leaderboards.you} · <strong>{t.boards.ordinal(me.place)}</strong>
-              </p>
-            )
-          ) : (
-            <p className="note">{t.leaderboards.absent}</p>
-          )}
-        </div>
-      )}
-    </WithBadges>
+              <p className="note">{t.leaderboards.absent}</p>
+            )}
+          </div>
+        )}
+      </WithBadges>
+    </SpyPeriodContext>
   )
 }
 

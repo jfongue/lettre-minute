@@ -25,6 +25,7 @@ import {
   fetchModerationStatus,
   fetchMyRuns,
   fetchRunsBefore,
+  fetchSpiedRun,
   fetchSpiedRuns,
   fetchSpiedProfile,
   fetchPremiumOrigin,
@@ -2360,11 +2361,23 @@ setStartedAt((at) => at ?? Date.now())
     () => ({ ...statsRecap, budget: { ...statsRecap.budget, unlimited: true }, uncoveredFor: undefined, onPeek: () => {}, onAd: () => {} }),
     [statsRecap],
   )
+  const spyFree = isPlus(session.profile)
   const playerActions = useMemo<PlayerActions>(
     () => ({
       ...DEFAULT_PLAYER_ACTIONS,
       ...(on('challenges') && { challenge: (friendId: string) => openCreate([friendId]) }),
       ...(on('spyHistory') && { spy: { load: fetchSpiedRuns, recap: spyRecap, profile: fetchSpiedProfile, grantPremium, setModerator } }),
+      // Sans pub à montrer (le web, un téléphone sans bloc AdMob), seul Premium y entre.
+      ...(on('spyRun') &&
+        (rewardedAdsOpen || spyFree) && {
+          spyRun: {
+            load: fetchSpiedRun,
+            recap: spyRecap,
+            free: spyFree,
+            prepareAd: () => host.prepareRewarded(),
+            showAd: () => host.showRewarded(),
+          },
+        }),
       // Un invité du portail (CrazyGames) n'a pas de session : demander un ami
       // n'aurait que la réponse d'un serveur qui n'a rien reçu. Le geste ouvre la
       // connexion du portail, la seule qui donnerait un nom au compte.
@@ -2376,7 +2389,7 @@ setStartedAt((at) => at ?? Date.now())
         },
       }),
     }),
-    [on, openCreate, account, spyRecap],
+    [on, openCreate, account, spyRecap, spyFree],
   )
   // Le bilan de fin de partie signale un mot comme l'historique : même geste,
   // même carte, et la langue de la partie qui vient de finir.

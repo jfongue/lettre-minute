@@ -571,6 +571,28 @@ export function fetchSpiedRuns(player: string, before: number | null, limit: num
   }, null)
 }
 
+/** The run that puts a player on a best-run board, as anyone reads it (`spy_best_run`, 0167). */
+export interface SpiedRun {
+  name: string
+  avatar: AvatarChoice
+  run: RunRecord
+}
+
+/**
+ * A player's best run of the period, with its words — `player` is the name a
+ * board row carries. Null for a name nobody holds, a period without a run,
+ * and without a server.
+ */
+export function fetchSpiedRun(player: string, period: PeriodId): Promise<SpiedRun | null> {
+  return openGuard(async () => {
+    const { data, error } = await supabase!.rpc('spy_best_run', { p_player: player, p_period: period })
+    if (error || !data) return null
+    const found = data as { name: string; avatar: unknown; run: StoredRun }
+    const run = recordOfRow(found.run)
+    return run ? { name: found.name, avatar: parseAvatar(found.avatar), run } : null
+  }, null)
+}
+
 /** A player's whole account, as a super moderator reads it above their runs (`spy_profile`, 0092). */
 export interface SpiedProfile {
   id: string

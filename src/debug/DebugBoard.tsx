@@ -32,6 +32,7 @@ import { OverScreen, type RunProposal } from '../ui/OverScreen'
 import { RunScreen } from '../ui/RunScreen'
 import type { Cheer } from '../state/session'
 import { PlayerActionsContext, type PlayerActions } from '../ui/PlayerSheet'
+import { SpiedRunView, type SpyRunActions } from '../ui/SpiedRun'
 import { SpyHistory, type SpyActions } from '../ui/SpyHistory'
 import { GameModes } from '../ui/GameModes'
 import { ModeTutorial } from '../ui/ModeTutorial'
@@ -141,6 +142,9 @@ const PLAYER_ACTIONS: PlayerActions = {
   // Défini plus bas, avec l'historique inventé qu'il montre.
   get spy() {
     return SPY_ACTIONS
+  },
+  get spyRun() {
+    return SPY_RUN_ACTIONS
   },
 }
 
@@ -437,6 +441,25 @@ const SPY_ACTIONS: SpyActions = {
         : olderStatsRuns(before, limit).then((runs) => runs && { id: player, name: player, avatar: DEFAULT_AVATAR, runsCount: 95, best: 312, runs }),
   recap: { ...STATS_RECAP, budget: { ...STATS_RECAP.budget, unlimited: true } },
 }
+
+/**
+ * La partie qui place un nom sur un classement de meilleure partie : la
+ * meilleure de l'historique inventé, sauf pour « Anonyme ». La pub est une
+ * attente d'une seconde et demie, qui paie toujours.
+ */
+const SPY_RUN_ACTIONS: SpyRunActions = {
+  load: (player) => {
+    const best = STATS_HISTORY.reduce((top, run) => (run.score > top.score ? run : top))
+    return later(player === 'Anonyme' ? null : { name: player, avatar: DEFAULT_AVATAR, run: best })
+  },
+  recap: { ...STATS_RECAP, budget: { ...STATS_RECAP.budget, unlimited: true } },
+  free: false,
+  prepareAd: noop,
+  showAd: () => later('rewarded' as const, 1500),
+}
+
+/** Les mêmes, sans pub à montrer : la fiche le dit et garde son bouton. */
+const SPY_RUN_NO_AD: PlayerActions = { ...PLAYER_ACTIONS, spyRun: { ...SPY_RUN_ACTIONS, showAd: () => later('unavailable' as const, 600) } }
 
 /** The profile before and after the run: the gap is what the end screen celebrates. */
 function afterRun(before: Profile, run: Run, changes: Partial<Profile> = {}): Profile {
@@ -2880,6 +2903,26 @@ const SCENARIOS: readonly Scenario[] = [
     how: 'Huit mesures, jour / semaine / total : « Points » dépasse cinquante (ta place en bas), « Mots ajoutés » vide, « Série » semaine hors ligne, « Sessions de modération » en dernier (modérateur)',
     phase: 'home',
     render: () => <LeaderboardsScenario named moderator />,
+  },
+  {
+    id: 'spy-run',
+    group: 'Accueil',
+    title: 'Espionner une partie',
+    how: 'Une tape sur un nom d’un classement de meilleure partie (accueil, ou page des classements en « Meilleure partie ») : « Espionner sa partie du jour » contre une courte pub, puis la partie et ses mots, mots cachés compris',
+    phase: 'home',
+    render: () => <SpiedRunView player="Léa" period="day" actions={SPY_RUN_ACTIONS} onClose={noop} />,
+  },
+  {
+    id: 'spy-run-no-ad',
+    group: 'Accueil',
+    title: 'Espionner une partie : aucune pub',
+    how: 'Page des classements en « Meilleure partie » : une tape sur un nom, « Espionner sa partie du jour », et la régie n’a rien à montrer',
+    phase: 'home',
+    render: () => (
+      <PlayerActionsContext value={SPY_RUN_NO_AD}>
+        <LeaderboardsScenario named />
+      </PlayerActionsContext>
+    ),
   },
   {
     id: 'leaderboards-podium',

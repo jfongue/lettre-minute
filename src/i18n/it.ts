@@ -885,6 +885,11 @@ flawless: ['Senza errori', 'Ogni sei parole valide digitate senza errori danno s
     spyTitle: (name: string) => `Cronologia di ${name}`,
     spyMissing: 'Cronologia non trovata: riservata ai super moderatori, o server irraggiungibile.',
     spyEmpty: 'Nessuna partita registrata.',
+    spyRun: { day: 'Spia la sua partita del giorno', week: 'Spia la sua partita della settimana', all: 'Spia la sua partita migliore' },
+    spyRunAd: 'In cambio di una breve pubblicità',
+    spyRunTitle: (name: string) => `La partita di ${name}`,
+    spyRunNoAd: 'Nessuna pubblicità disponibile al momento. Riprova tra poco.',
+    spyRunMissing: 'Partita non trovata, o server irraggiungibile.',
   },
 
   ideas: {

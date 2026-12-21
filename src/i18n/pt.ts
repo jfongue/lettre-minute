@@ -885,6 +885,11 @@ flawless: ['Sem erros', 'A cada seis palavras válidas digitadas sem erros, ganh
     spyTitle: (name: string) => `Histórico de ${name}`,
     spyMissing: 'Histórico não encontrado: só para supermoderadores, ou o servidor não responde.',
     spyEmpty: 'Nenhuma partida registrada.',
+    spyRun: { day: 'Espiar a partida do dia', week: 'Espiar a partida da semana', all: 'Espiar a melhor partida' },
+    spyRunAd: 'Em troca de um anúncio curto',
+    spyRunTitle: (name: string) => `A partida de ${name}`,
+    spyRunNoAd: 'Nenhum anúncio disponível agora. Tente de novo daqui a pouco.',
+    spyRunMissing: 'Partida não encontrada, ou servidor inacessível.',
   },
 
   ideas: {

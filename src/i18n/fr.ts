@@ -3,7 +3,7 @@ import { PALETTE, type Milestone } from '../domain/avatar'
 import { announcedCategories } from '../domain/catalogue'
 import type { TrophyId } from '../domain/challenge'
 import type { FaceOff } from '../domain/rivalry'
-import type { StatId } from '../domain/leaderboards'
+import type { PeriodId, StatId } from '../domain/leaderboards'
 import type { PowerId, Spell } from '../domain/powers'
 import type { RarityTier } from '../domain/rarity'
 import type { BonusId } from '../domain/bonus'
@@ -934,6 +934,11 @@ latecomer: ['Retardataire', 'Valide un mot dans les 10 dernières secondes : +
     spyTitle: (name: string) => `Historique de ${name}`,
     spyMissing: 'Historique introuvable : réservé aux super modérateurs, ou serveur injoignable.',
     spyEmpty: 'Aucune partie enregistrée.',
+    spyRun: { day: 'Espionner sa partie du jour', week: 'Espionner sa partie de la semaine', all: 'Espionner sa meilleure partie' } satisfies Record<PeriodId, string>,
+    spyRunAd: 'Contre une courte pub',
+    spyRunTitle: (name: string) => `La partie de ${name}`,
+    spyRunNoAd: 'Pas de pub disponible pour l’instant. Réessaie dans un moment.',
+    spyRunMissing: 'Partie introuvable, ou serveur injoignable.',
   },
 
   ideas: {

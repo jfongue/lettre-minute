@@ -885,6 +885,11 @@ flawless: ['Impecable', 'Cada seis palabras válidas escritas sin errores te dan
     spyTitle: (name: string) => `Historial de ${name}`,
     spyMissing: 'Historial no encontrado: solo para supermoderadores, o el servidor no responde.',
     spyEmpty: 'Ninguna partida registrada.',
+    spyRun: { day: 'Espiar su partida del día', week: 'Espiar su partida de la semana', all: 'Espiar su mejor partida' },
+    spyRunAd: 'A cambio de un anuncio corto',
+    spyRunTitle: (name: string) => `La partida de ${name}`,
+    spyRunNoAd: 'No hay anuncios disponibles ahora. Vuelve a intentarlo en un momento.',
+    spyRunMissing: 'Partida no encontrada, o servidor inaccesible.',
   },
 
   ideas: {

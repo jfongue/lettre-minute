@@ -889,6 +889,11 @@ flawless: ['Flawless', 'Every six valid words typed without a mistake earn 30 bo
     spyTitle: (name: string) => `${name}’s history`,
     spyMissing: 'History not found: super moderators only, or the server is unreachable.',
     spyEmpty: 'No runs recorded.',
+    spyRun: { day: 'Spy on their run of the day', week: 'Spy on their run of the week', all: 'Spy on their best run' },
+    spyRunAd: 'Watch a short ad',
+    spyRunTitle: (name: string) => `${name}’s run`,
+    spyRunNoAd: 'No ad available right now. Try again in a moment.',
+    spyRunMissing: 'Run not found, or the server can’t be reached.',
   },
 
   ideas: {

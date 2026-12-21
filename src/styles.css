@@ -8891,6 +8891,19 @@ li:has(> .reactable--open),
   width: 100%;
 }
 
+/* « Espionner sa partie » : ce qu'il coûte, une pub, sous le libellé. */
+.player-spy-run {
+  display: grid;
+  justify-items: center;
+  gap: 0.1rem;
+}
+
+.player-spy-run-ad {
+  font-size: 0.75rem;
+  font-weight: 500;
+  opacity: 0.75;
+}
+
 /* L'historique d'un autre joueur, pour un super modérateur : plein écran,
    au-dessus du tableau de bord et du détail d'une de ses barres. */
 .spy-history {

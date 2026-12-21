@@ -400,7 +400,8 @@ function RunList({ runs, onOpen }: { runs: readonly RunRecord[]; onOpen(run: Run
 }
 
 /** A past run's summary: the words it found, then those its skipped prompts still had. */
-function RunRecap({ run, actions, onBack }: { run: RunRecord; actions: RecapActions; onBack(): void }) {
+/** A run's summary: its words, then those it could have taken. Without `onBack`, the view around it has its own way out. */
+export function RunRecap({ run, actions, onBack }: { run: RunRecord; actions: RecapActions; onBack?(): void }) {
   const t = useT()
   // Runs recorded before their prompts were kept have nothing to hide.
   const [hidden, setHidden] = useState<readonly HiddenAnswer[] | null>(run.prompts ? null : [])
@@ -427,9 +428,11 @@ function RunRecap({ run, actions, onBack }: { run: RunRecord; actions: RecapActi
 
   return (
     <div className="stack run-recap">
-      <button type="button" className="btn btn--quiet menu-start run-recap-back" onClick={onBack}>
-        ← {t.menu.back}
-      </button>
+      {onBack && (
+        <button type="button" className="btn btn--quiet menu-start run-recap-back" onClick={onBack}>
+          ← {t.menu.back}
+        </button>
+      )}
       <header className="run-recap-head">
         <span className="note">{formatDate(t, run.at)}</span>
         <strong className="run-recap-score">
