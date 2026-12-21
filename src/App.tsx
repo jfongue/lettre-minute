@@ -1268,9 +1268,12 @@ setStartedAt((at) => at ?? Date.now())
   // is spent, it is ready by the next offer. Never mid-run, where the consent
   // form would cover the clock.
   const adsWanted = on('ads') && adsDue(session.profile) && (session.phase === 'home' || session.phase === 'over')
+  // The break between runs too: consent and loading start on the home screen,
+  // so the first interstitial is not skipped for still loading at its break.
+  const breakAdWanted = on('adBreaks') && !isPlus(session.profile) && session.phase === 'home'
   useEffect(() => {
-    if (adsWanted) prepareInterstitial()
-  }, [adsWanted])
+    if (adsWanted || breakAdWanted) prepareInterstitial()
+  }, [adsWanted, breakAdWanted])
 
   const judgeFor = useCallback(
     async (categoryIds: readonly string[], packLang: string = lang, challenge = false, edge: 'first' | 'last' = 'first') => {

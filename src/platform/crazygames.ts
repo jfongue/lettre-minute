@@ -1,4 +1,5 @@
 import { fitHistory, HISTORY_KEY, SAVED_KEYS } from './saves'
+import { MIDGAME_BREAKS, nextBreak } from '../domain/adBreaks'
 import { APP_ONLY_FEATURES, SERVER_FEATURES, SUPER_MODERATOR_FEATURES, type AdBreak, type BannerScreen, type Host, type HostChallengeLinks, type HostRooms, type RewardedResult } from './host'
 
 /**
@@ -148,11 +149,14 @@ export function loadingStop(): void {
 }
 
 let inGameplay = false
+// Runs this session has ended, for the midgame's schedule (`MIDGAME_BREAKS`).
+let finishedRuns = 0
 
 /** In gameplay or not: only the changes reach the SDK. */
 function setGameplay(on: boolean): void {
   if (on === inGameplay) return
   inGameplay = on
+  if (!on) finishedRuns += 1
   safely((s) => (on ? s.game.gameplayStart() : s.game.gameplayStop()))
 }
 
@@ -352,19 +356,32 @@ function requestPortalAd(type: 'midgame' | 'rewarded'): Promise<boolean> {
 }
 
 /**
- * The midgame ad, asked by a button that leads to gameplay. The portal paces
- * its ads itself: the SDK keeps them three minutes apart and answers
- * `adError` to an early request, which just skips this one — so there is no
- * schedule here. Resolves once the ad is over, failed or skipped. A second
- * tap while the ad is pending joins it. The recap itself has no break on this
- * host.
+ * The midgame ad, asked by a button that leads to gameplay, on the session's
+ * schedule (`MIDGAME_BREAKS`): the start after the 2nd finished run, then
+ * after every 3rd. The portal also paces its ads itself (three minutes apart,
+ * an early request answers `adError`), so a refused ad stays due and is asked
+ * again at the next start. A rewarded ad watched since the last start spares
+ * this one — never two ads in a row — and the schedule moves on. Resolves once
+ * the ad is over, failed or skipped. A second tap while the ad is pending
+ * joins it. The recap itself has no break on this host.
  */
 let pendingBreak: Promise<AdBreak> | null = null
+let nextBreakRun = MIDGAME_BREAKS.first
+let rewardedSinceStart = false
 function midgame(adFree: boolean): Promise<AdBreak> {
   if (pendingBreak) return pendingBreak
-  if (!sdk || adFree) return Promise.resolve('none')
+  const afterReward = rewardedSinceStart
+  rewardedSinceStart = false
+  if (!sdk || adFree || finishedRuns < nextBreakRun) return Promise.resolve('none')
+  if (afterReward) {
+    nextBreakRun = nextBreak(finishedRuns, MIDGAME_BREAKS)
+    return Promise.resolve('none')
+  }
   const asked = requestPortalAd('midgame')
-    .then((shown): AdBreak => (shown ? 'shown' : 'unavailable'))
+    .then((shown): AdBreak => {
+      if (shown) nextBreakRun = nextBreak(finishedRuns, MIDGAME_BREAKS)
+      return shown ? 'shown' : 'unavailable'
+    })
     .finally(() => {
       pendingBreak = null
     })
@@ -379,7 +396,10 @@ function midgame(adFree: boolean): Promise<AdBreak> {
  */
 function showRewarded(): Promise<RewardedResult> {
   if (!sdk) return Promise.resolve('unavailable')
-  return requestPortalAd('rewarded').then((shown) => (shown ? 'rewarded' : 'unavailable'))
+  return requestPortalAd('rewarded').then((shown) => {
+    if (shown) rewardedSinceStart = true
+    return shown ? 'rewarded' : 'unavailable'
+  })
 }
 
 /**

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { breakDue, INTERSTITIAL_BREAKS, nextBreak } from './adBreaks'
+import { breakDue, INTERSTITIAL_BREAKS, MIDGAME_BREAKS, nextBreak } from './adBreaks'
 
 const dueAmong = (schedule: typeof INTERSTITIAL_BREAKS, runs: number) =>
   Array.from({ length: runs }, (_, i) => i + 1).filter((n) => breakDue(n, schedule))
@@ -7,6 +7,10 @@ const dueAmong = (schedule: typeof INTERSTITIAL_BREAKS, runs: number) =>
 describe('breakDue', () => {
   it('breaks the phone on the 3rd, 7th, 13th, 21st and 31st finished run, gaps growing by two', () => {
     expect(dueAmong(INTERSTITIAL_BREAKS, 60)).toEqual([3, 7, 13, 21, 31, 43, 57])
+  })
+
+  it('breaks CrazyGames on the 2nd finished run, then every 3rd', () => {
+    expect(dueAmong(MIDGAME_BREAKS, 20)).toEqual([2, 5, 8, 11, 14, 17, 20])
   })
 
   it('never interrupts the first run, nor counts garbage', () => {

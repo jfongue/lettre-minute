@@ -15,6 +15,13 @@ export interface BreakSchedule {
 /** The phone's interstitial: the 3rd, 7th, 13th, 21st, 31st… run (gaps 4, 6, 8, 10…). */
 export const INTERSTITIAL_BREAKS: BreakSchedule = { first: DEFAULT_TUNING['ads.first'], gap: DEFAULT_TUNING['ads.gap'], growth: DEFAULT_TUNING['ads.growth'] }
 
+/**
+ * CrazyGames' midgame: the 2nd finished run of the session, then every 3rd run
+ * (2nd, 5th, 8th, 11th…). The portal still keeps its own pace, three minutes
+ * apart, so a request it refuses is simply asked again at the next start.
+ */
+export const MIDGAME_BREAKS: BreakSchedule = { first: 2, gap: 3, growth: 0 }
+
 /** The phone's interstitial schedule as this device's settings have it. */
 export function interstitialBreaks(): BreakSchedule {
   return { first: TUNING['ads.first'], gap: TUNING['ads.gap'], growth: TUNING['ads.growth'] }

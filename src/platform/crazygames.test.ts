@@ -252,17 +252,92 @@ describe('la sauvegarde du portail', () => {
   })
 })
 
-/** The portal with nothing but its ads, answered by `requestAd`. */
+/** Ends `count` runs on the host: the midgame is due after the 2nd, then every 3rd. */
+function finishRuns(host: { setGameplay(on: boolean): void }, count: number): void {
+  for (let i = 0; i < count; i++) {
+    host.setGameplay(true)
+    host.setGameplay(false)
+  }
+}
+
+/** The portal with nothing but its ads, answered by `requestAd`; two runs are already over, so a midgame is due. */
 async function withAds(requestAd: (type: string, callbacks: Record<string, () => void>) => unknown) {
   vi.resetModules()
-  const SDK = { environment: 'local', init: () => Promise.resolve(), game: {}, ad: { requestAd } }
+  const SDK = { environment: 'local', init: () => Promise.resolve(), game: { gameplayStart() {}, gameplayStop() {} }, ad: { requestAd } }
   vi.stubGlobal('location', { hostname: 'localhost' })
   vi.stubGlobal('document', { referrer: '' })
   vi.stubGlobal('window', { location: {}, CrazyGames: { SDK } })
   const portal = await import('./crazygames')
   await portal.initCrazyGames()
+  finishRuns(portal.crazyGamesHost, 2)
   return portal.crazyGamesHost
 }
+
+describe('le rythme du midgame', () => {
+  const shown = (type: string, callbacks: Record<string, () => void>) => {
+    callbacks.adStarted?.()
+    callbacks.adFinished?.()
+    return type
+  }
+
+  it('attend la deuxième partie, puis passe toutes les trois', async () => {
+    const asked: string[] = []
+    const host = await withAds((type, callbacks) => {
+      asked.push(type)
+      shown(type, callbacks)
+    })
+    // withAds a déjà fini deux parties : la pause est due.
+    await expect(host.midgame?.(false)).resolves.toBe('shown')
+    for (const [runs, due] of [[1, false], [1, false], [1, true], [2, false], [1, true]] as const) {
+      finishRuns(host, runs)
+      await expect(host.midgame?.(false), `après ${runs}`).resolves.toBe(due ? 'shown' : 'none')
+    }
+    expect(asked).toHaveLength(3)
+  })
+
+  it('ne demande rien avant la deuxième partie', async () => {
+    vi.resetModules()
+    const requestAd = vi.fn()
+    vi.stubGlobal('location', { hostname: 'localhost' })
+    vi.stubGlobal('document', { referrer: '' })
+    vi.stubGlobal('window', {
+      location: {},
+      CrazyGames: { SDK: { environment: 'local', init: () => Promise.resolve(), game: { gameplayStart() {}, gameplayStop() {} }, ad: { requestAd } } },
+    })
+    const portal = await import('./crazygames')
+    await portal.initCrazyGames()
+    await expect(portal.crazyGamesHost.midgame?.(false)).resolves.toBe('none')
+    finishRuns(portal.crazyGamesHost, 1)
+    await expect(portal.crazyGamesHost.midgame?.(false)).resolves.toBe('none')
+    expect(requestAd).not.toHaveBeenCalled()
+  })
+
+  it('épargne la pause après une pub récompensée, puis reprend son rythme', async () => {
+    const asked: string[] = []
+    const host = await withAds((type, callbacks) => {
+      asked.push(type)
+      shown(type, callbacks)
+    })
+    await expect(host.showRewarded?.()).resolves.toBe('rewarded')
+    await expect(host.midgame?.(false)).resolves.toBe('none')
+    finishRuns(host, 2)
+    await expect(host.midgame?.(false)).resolves.toBe('none')
+    finishRuns(host, 1)
+    await expect(host.midgame?.(false)).resolves.toBe('shown')
+    expect(asked).toEqual(['rewarded', 'midgame'])
+  })
+
+  it('redemande à la partie suivante une pause que le portail a refusée', async () => {
+    let refuse = true
+    const host = await withAds((_, callbacks) => {
+      if (refuse) callbacks.adError?.()
+      else shown('midgame', callbacks)
+    })
+    await expect(host.midgame?.(false)).resolves.toBe('unavailable')
+    refuse = false
+    await expect(host.midgame?.(false)).resolves.toBe('shown')
+  })
+})
 
 describe('les pubs du portail', () => {
   it('rend la main tout de suite quand le SDK lève', async () => {
