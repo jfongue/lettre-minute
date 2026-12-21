@@ -98,11 +98,11 @@ language sql stable security definer set search_path = public as $$
 $$;
 
 select tests.login('rh');
-select tests.is(public.duel_move((select id from rt), 1, tests.seat_at((select id from rt), 'rh'), 'pick', 'animaux'), 'ok', 'the host picks');
+select tests.is(public.duel_move((select id from rt), 1, tests.seat_at((select id from rt), 'rh'), 'vote', 'animaux'), 'ok', 'the host votes');
 select tests.is(tests.last_ring((select duel from topics)), '{"event": "moves", "payload": {"seq": 1}, "private": true}'::jsonb, 'a move rings with its number alone');
 select tests.logout();
 select tests.login('rf');
-select tests.is(public.duel_move((select id from rt), 2, tests.seat_at((select id from rt), 'rf'), 'pick', 'pays'), 'ok', 'the friend picks');
+select tests.is(public.duel_move((select id from rt), 2, tests.seat_at((select id from rt), 'rf'), 'vote', 'pays'), 'ok', 'the friend votes');
 select tests.logout();
 select tests.is(tests.rings((select duel from topics), 'moves'), 2, 'one ring per move');
 

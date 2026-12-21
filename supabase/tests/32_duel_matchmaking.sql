@@ -85,10 +85,10 @@ select tests.ok(tests.queued('ma') and tests.queued('me'), 'both keep waiting');
 
 -- L'étiquette de plateforme vient de l'en-tête du client.
 select tests.login('mb');
-select set_config('request.headers', '{"x-client-info": "supabase-js/2.117.0; platform=crazygames"}', false);
+select set_config('request.headers', '{"x-client-info": "supabase-js/2.117.0; platform=crazygames; duel=5"}', false);
 create temp table tagged as select public.duel_create('fr', array['animaux'], 1) as id;
 select tests.is(tests.table_platform((select id from tagged)), 'crazygames', 'a duel table carries the client''s platform');
-select set_config('request.headers', '{"x-client-info": "supabase-js/2.117.0; runtime=web"}', false);
+select set_config('request.headers', '{"x-client-info": "supabase-js/2.117.0; runtime=web; duel=5"}', false);
 create temp table untagged as select public.duel_create('fr', array['animaux'], 1) as id;
-select tests.is(tests.table_platform((select id from untagged)), null::text, 'an older client leaves it null');
+select tests.is(tests.table_platform((select id from untagged)), null::text, 'a client that names no platform leaves it null');
 select tests.logout();

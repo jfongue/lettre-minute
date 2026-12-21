@@ -111,30 +111,31 @@ select tests.is(public.duel_kick((select id from duel), tests.uid('df')), 'close
 
 -- --------------------------------------------------------------- coups --
 
-select tests.is(public.duel_move((select id from duel), 1, 0, 'pick', 'animaux'), 'ok', 'the host picks his category');
-select tests.is(public.duel_move((select id from duel), 1, 1, 'pick', 'pays'), 'stale', 'a move at a number already taken is stale');
-select tests.is(public.duel_move((select id from duel), 3, 1, 'pick', 'pays'), 'stale', 'so is one that skips a number');
-select tests.is(public.duel_move((select id from duel), 2, 1, 'pick', 'pays'), 'ok', 'anyone seated may play the house player');
-select tests.is(public.duel_move((select id from duel), 3, 2, 'word', 'chat'), 'forbidden', 'but not a word for another player');
+-- Au duel synchro (0165), chacun déclare sa propre partie : le serveur numérote
+-- les coups lui-même, aucun appareil ne court après le numéro suivant.
+select tests.is(public.duel_move((select id from duel), 1, 0, 'vote', 'animaux,pays'), 'ok', 'the host votes');
+select tests.is(public.duel_move((select id from duel), 1, 0, 'powers', 'joker'), 'ok', 'a number already taken is renumbered, not refused');
+select tests.is(public.duel_move((select id from duel), 9, 0, 'skip', '{}'), 'ok', 'nor one that skips ahead');
+select tests.is(tests.duel_journal((select id from duel)), 3, 'three moves in the journal');
+select tests.is(public.duel_move((select id from duel), 4, 1, 'vote', 'pays'), 'forbidden', 'nobody votes for the house player');
+select tests.is(public.duel_move((select id from duel), 4, 2, 'word', 'chat'), 'forbidden', 'nor plays a word for another player');
+select tests.is(public.duel_move((select id from duel), 4, 2, 'end', '{}'), 'forbidden', 'nor ends another''s game');
+select tests.is(public.duel_move((select id from duel), 4, 0, 'pick', 'animaux'), 'forbidden', 'the turn-based draft is closed at a synchronised table');
+select tests.is(public.duel_move((select id from duel), 4, 0, 'cheer', 'animaux'), 'forbidden', 'and so are its cheers');
 -- Le temps écoulé d'un autre ne se déclare que pour un absent (0049) : le test
 -- vieillit la dernière lecture de sa place avant de le lui faire déclarer.
 select tests.age_seat((select id from duel), 2, 60);
-select tests.is(public.duel_move((select id from duel), 3, 2, 'timeout', ''), 'ok', 'a timeout for an absent player is fine');
-select tests.is(public.duel_move((select id from duel), 4, 2, 'dance', ''), 'forbidden', 'an unknown kind of move is refused');
+select tests.is(public.duel_move((select id from duel), 4, 2, 'timeout', ''), 'ok', 'a timeout for an absent player is fine');
+select tests.is(public.duel_move((select id from duel), 5, 2, 'dance', ''), 'forbidden', 'an unknown kind of move is refused');
+select tests.is(public.duel_move((select id from duel), 5, 0, 'word', repeat('x', 241)), 'forbidden', 'a payload past 240 characters is refused');
 select tests.is(
-  jsonb_array_length(public.duel_sync((select id from duel), 1) -> 'moves'), 2, 'the sync returns the moves after a number'
+  jsonb_array_length(public.duel_sync((select id from duel), 1) -> 'moves'), 3, 'the sync returns the moves after a number'
 );
 select tests.is(
-  (public.duel_sync((select id from duel), 0) -> 'moves' -> 0 ->> 'payload'), 'animaux', 'in order, with their payload'
+  (public.duel_sync((select id from duel), 0) -> 'moves' -> 0 ->> 'payload'), 'animaux,pays', 'in order, with their payload'
 );
 select tests.ok((public.duel_sync((select id from duel), 0) ->> 'now')::numeric > 0, 'with the server clock');
--- Le mot d'un joueur ordinateur, lui, est déclaré par le meneur (0049) : sans lui,
--- la table resterait à jamais sur son tour.
-select tests.is(public.duel_move((select id from duel), 4, 1, 'word', 'chat'), 'ok', 'a seated player plays the house player''s word');
-select tests.is(public.duel_move((select id from duel), 5, 1, 'pass', ''), 'ok', 'and his pass');
-select tests.is(public.duel_move((select id from duel), 6, 2, 'cheer', 'animaux'), 'forbidden', 'nobody cheers from another seat');
-select tests.is(public.duel_move((select id from duel), 6, 1, 'cheer', 'animaux'), 'forbidden', 'nor for a house player');
-select tests.is(public.duel_move((select id from duel), 6, 0, 'cheer', 'animaux'), 'ok', 'a player cheers from his own');
+select tests.is(public.duel_move((select id from duel), 6, 0, 'end', '{"s":0,"r":0}'), 'ok', 'a player ends his own game');
 select tests.age_seat((select id from duel), 2, 0);
 select tests.is(public.duel_move((select id from duel), 7, 2, 'timeout', ''), 'forbidden', 'a player still reading his table is not timed out by another');
 select tests.throws($$insert into public.duel_moves (table_id, seq, seat, kind) values ((select id from duel), 9, 0, 'pass')$$,
@@ -238,7 +239,7 @@ select tests.logout();
 
 select tests.login('dh');
 select tests.is(public.duel_ready((select id from erased), true), 'started', 'a table opens with a friend and a house player');
-select tests.is(public.duel_move((select id from erased), 1, 0, 'pick', 'animaux'), 'ok', 'the host opens the draft');
+select tests.is(public.duel_move((select id from erased), 1, 0, 'vote', 'animaux'), 'ok', 'the host votes');
 select tests.logout();
 
 select tests.login('df');
@@ -288,13 +289,13 @@ select tests.logout();
 select tests.login('dh');
 select tests.is(public.duel_ready((select id from aborted), true), 'started', 'the last ready launches the table');
 select tests.is(
-public.duel_move((select id from aborted), 1, tests.seat_of((select id from aborted), 'dh'), 'cheer', 'pays'),
-'ok', 'the host cheers while the draft waits'
+public.duel_move((select id from aborted), 1, tests.seat_of((select id from aborted), 'dh'), 'vote', 'pays'),
+'ok', 'the host votes while the start is announced'
 );
 select tests.is(public.duel_unstart((select id from aborted)), 'back', 'a seated player cancels the start');
 select tests.is(tests.duel_status((select id from aborted)), 'lobby', 'the table is back in the lobby');
 select tests.is(tests.duel_started((select id from aborted)), false, 'its start time is cleared');
-select tests.is(tests.duel_journal((select id from aborted)), 0, 'the aborted journal is wiped, cheers and all');
+select tests.is(tests.duel_journal((select id from aborted)), 0, 'the aborted journal is wiped, votes and all');
 select tests.is(tests.seats((select id from aborted)), 3, 'everybody is still seated');
 select tests.is(tests.seat_numbers((select id from aborted)), null::int[], 'and no seat number is left');
 select tests.logout();
@@ -306,10 +307,10 @@ select tests.logout();
 select tests.login('dh');
 select tests.is(public.duel_ready((select id from aborted), true), 'started', 'and the table launches again');
 select tests.is(
-public.duel_move((select id from aborted), 1, tests.seat_of((select id from aborted), 'dh'), 'pick', 'animaux'),
-'ok', 'a first choice is taken'
+public.duel_move((select id from aborted), 1, tests.seat_of((select id from aborted), 'dh'), 'word', '{}'),
+'ok', 'a first word is played'
 );
-select tests.is(public.duel_unstart((select id from aborted)), 'started', 'nobody cancels a start once a choice is made');
+select tests.is(public.duel_unstart((select id from aborted)), 'started', 'nobody cancels a start once a word is played');
 select tests.is(tests.duel_status((select id from aborted)), 'playing', 'the table stays playing');
-select tests.is(tests.duel_journal((select id from aborted)), 1, 'and its journal keeps the choice');
+select tests.is(tests.duel_journal((select id from aborted)), 1, 'and its journal keeps the word');
 select tests.logout();

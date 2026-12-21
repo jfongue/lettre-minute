@@ -86,7 +86,7 @@ select tests.logout();
 select tests.set_config_value('duel.reserve', 40);
 create temp table t3 as select tests.lobby('ga', 'gb') as id;
 grant select on t3 to authenticated;
-select tests.client(3);
+select tests.client(5);
 select tests.login('ga');
 select public.duel_ready((select id from t3), true);
 select tests.ok(tests.table_tuning((select id from t3)) is null, 'nothing is frozen in the lobby');
@@ -102,15 +102,15 @@ select tests.login('ga');
 select tests.is(public.duel_sync((select id from t3), 0) -> 'table' -> 'tuning' ->> 'duel.reserve', '40', 'the table tells its settings');
 select tests.logout();
 
--- Un client d'avant les règles 3 à la table : rien n'est figé, tous jouent les défauts.
+-- Un client d'avant le duel synchro à la table : elle ne part pas, rien n'est figé.
 create temp table t2 as select tests.lobby('ga', 'gc') as id;
 grant select on t2 to authenticated;
-select tests.client(3);
+select tests.client(5);
 select tests.login('ga');
 select public.duel_ready((select id from t2), true);
 select tests.logout();
 select tests.client(2);
 select tests.login('gc');
-select public.duel_ready((select id from t2), true);
+select tests.is(public.duel_ready((select id from t2), true), 'outdated', 'an older client keeps the table from starting');
 select tests.logout();
-select tests.ok(tests.table_tuning((select id from t2)) is null, 'an older client keeps the table on the shipped values');
+select tests.ok(tests.table_tuning((select id from t2)) is null, 'and nothing is frozen');

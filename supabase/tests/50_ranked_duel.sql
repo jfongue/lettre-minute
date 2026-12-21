@@ -389,39 +389,36 @@ begin
 end;
 $$;
 
--- Deux clients qui connaissent la règle : la table la joue.
+-- Deux clients du duel synchro : la table joue ses règles (0165).
 create temp table echoes as select tests.lobby('rc', 'rd') as id;
 grant select on echoes to authenticated;
-select tests.client(2);
+select tests.client(5);
 select tests.login('rc');
 select public.duel_ready((select id from echoes), true);
 select tests.logout();
 select tests.login('rd');
 select tests.is(public.duel_ready((select id from echoes), true), 'started', 'both ready, the table starts');
 select tests.logout();
-select tests.is((tests.table_of((select id from echoes))).rules, 2::smallint, 'two new clients play the echo rules');
+select tests.is((tests.table_of((select id from echoes))).rules, 5::smallint, 'two current clients play the synchronised rules');
 select tests.login('rd');
-select tests.is(public.duel_move((select id from echoes), 1, 1, 'echo', 'zèbre'), 'ok', 'a player echoes from their own seat');
-select tests.is(public.duel_move((select id from echoes), 2, 0, 'echo', 'zébu'), 'forbidden', 'never from another seat');
+select tests.is(public.duel_move((select id from echoes), 1, 1, 'skip', '{}'), 'ok', 'a player declares from their own seat');
+select tests.is(public.duel_move((select id from echoes), 2, 0, 'skip', '{}'), 'forbidden', 'never from another seat');
+select tests.is(public.duel_move((select id from echoes), 2, 1, 'echo', 'zèbre'), 'forbidden', 'and the turn-based echo is gone');
 select tests.logout();
 
--- Un client livré avant la règle à la table : elle ne la joue pas.
+-- Une app d'avant le duel synchro à la table : elle ne part pas.
 create temp table mixed as select tests.lobby('rc', 'rd') as id;
 grant select on mixed to authenticated;
-select tests.client(2);
+select tests.client(5);
 select tests.login('rc');
 select public.duel_ready((select id from mixed), true);
 select tests.logout();
-select tests.client(1);
+select tests.client(4);
 select tests.login('rd');
-select public.duel_ready((select id from mixed), true);
+select tests.is(public.duel_ready((select id from mixed), true), 'outdated', 'an older client keeps the table from starting');
 select tests.logout();
-select tests.is((tests.table_of((select id from mixed))).rules, 1::smallint, 'an older client keeps the table on the old rules');
-select tests.client(2);
-select tests.login('rc');
-select tests.is(public.duel_move((select id from mixed), 1, 0, 'echo', 'zèbre'), 'forbidden', 'and nobody can echo there');
-select tests.is((public.duel_sync((select id from mixed), 0) -> 'table' ->> 'rules')::int, 1, 'the table tells its rules');
-select tests.logout();
+select tests.is((tests.table_of((select id from mixed))).status, 'lobby', 'the table stays in the lobby');
+select tests.client(5);
 
 -- ------------------------------------------------ la file, l'app fermée --
 

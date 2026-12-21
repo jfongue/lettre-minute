@@ -119,7 +119,21 @@ select tests.logout();
 select tests.login('pb');
 select tests.is(public.duel_matchmake('fr', array['animaux'], 2) ->> 'table', (select id::text from second), 'the fourth seat is taken');
 select tests.logout();
-select tests.is(tests.seats((select id from second)), 4, 'the table is full');
+-- Une table entre amis tient huit places (0165).
+select tests.new_user(label) from unnest(array['p5', 'p6', 'p7', 'p8']) label;
+select tests.login('p5');
+select tests.is(public.duel_matchmake('fr', array['animaux'], 2) ->> 'table', (select id::text from second), 'a fifth seat is taken too');
+select tests.logout();
+select tests.login('p6');
+select public.duel_matchmake('fr', array['animaux'], 2);
+select tests.logout();
+select tests.login('p7');
+select public.duel_matchmake('fr', array['animaux'], 2);
+select tests.logout();
+select tests.login('p8');
+select tests.is(public.duel_matchmake('fr', array['animaux'], 2) ->> 'table', (select id::text from second), 'the eighth seat is taken');
+select tests.logout();
+select tests.is(tests.seats((select id from second)), 8, 'the table is full');
 
 select tests.login('ph');
 select tests.is(public.duel_set_public((select id from second), true), 'full', 'a full table cannot be opened');

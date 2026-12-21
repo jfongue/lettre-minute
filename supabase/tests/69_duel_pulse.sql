@@ -38,8 +38,8 @@ select tests.logout();
 select tests.login('ph');
 select tests.is(jsonb_array_length(public.duel_pulse((select id from pt), 0) -> 'seats'), 2, 'the pulse lists both seats');
 select tests.is(public.duel_ready((select id from pt), true), 'started', 'the host starts the table');
-select tests.is(public.duel_move((select id from pt), 1, 0, 'pick', 'animaux'), 'ok', 'and picks');
-select tests.is(public.duel_move((select id from pt), 2, 1, 'pick', 'pays'), 'ok', 'for the friend too');
+select tests.is(public.duel_move((select id from pt), 1, 0, 'vote', 'animaux'), 'ok', 'and votes');
+select tests.is(public.duel_move((select id from pt), 2, 0, 'powers', 'joker'), 'ok', 'then declares his powers');
 
 select tests.is(public.duel_pulse((select id from pt), 0) -> 'table' ->> 'status', 'playing', 'the table plays');
 select tests.is((public.duel_pulse((select id from pt), 0) ->> 'last_seq')::int, 2, 'the pulse names the last move');

@@ -102,6 +102,11 @@ language plpgsql as $$
 begin
   perform set_config('role', 'none', false);
   perform set_config('request.jwt.claims', tests.claims(tests.uid(p_label)), false);
+  -- A request comes from today's client, whose duel plays the synchronised
+  -- rules (0165), unless the test said otherwise.
+  if coalesce(current_setting('request.headers', true), '') = '' then
+    perform set_config('request.headers', '{"x-client-info": "supabase-js/2; runtime=web; platform=android; duel=5"}', false);
+  end if;
   perform set_config('role', 'authenticated', false);
 end;
 $$;
