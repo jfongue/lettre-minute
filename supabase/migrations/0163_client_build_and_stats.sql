@@ -133,12 +133,13 @@ select cron.schedule('refresh-retention', '10 4 * * *', 'select public.refresh_r
 
 -- ----------------------------------------------------------- Grafana (lecture) --
 
+-- `grant pg_read_all_stats to grafana_mon` (pour lm_slow_calls) demande
+-- supabase_admin, pas postgres : il se donne à part, sur le serveur.
 -- Le rôle de lecture n'existe que sur le serveur : les bases de test et un
 -- projet neuf n'ont rien à lui accorder.
 do $$
 begin
   if exists (select 1 from pg_roles where rolname = 'grafana_mon') then
     grant select on public.retention_daily to grafana_mon;
-    grant pg_read_all_stats to grafana_mon;
   end if;
 end $$;
