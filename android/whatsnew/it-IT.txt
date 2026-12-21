@@ -1,1 +1,3 @@
-• Il tuo miglior punteggio della sfida della settimana resta quando cambi lingua
+• Nuovo duello: fino a 8 amici iniziano la stessa partita nello stesso secondo, ognuno al suo ritmo, vince il punteggio migliore
+• Riepilogo parola per parola con classifica in diretta, poteri usati e reazioni sulle parole
+• Rivincita con un tocco, anche per i tuoi amici

@@ -1,1 +1,3 @@
-• Your best score in the weekly challenge is kept when you switch language
+• New duel: up to 8 friends start the same game at the same second, each at their own pace, best score wins
+• Word-by-word recap with a live ranking, the powers used and reactions on words
+• Rematch in one tap, for your friends too

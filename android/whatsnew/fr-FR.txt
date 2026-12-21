@@ -1,1 +1,3 @@
-• Ton meilleur score du défi du moment est conservé quand tu changes de langue
+• Nouveau duel : jusqu’à 8 amis lancent la même partie à la même seconde, chacun à son rythme, le meilleur score gagne
+• Récap mot par mot avec le classement en direct, les pouvoirs utilisés et des réactions sur les mots
+• Revanche en une touche, même chez tes amis

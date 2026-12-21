@@ -1,1 +1,3 @@
-• Sua melhor pontuação do desafio da semana é mantida ao trocar de idioma
+• Novo duelo: até 8 amigos começam a mesma partida no mesmo segundo, cada um no seu ritmo, a maior pontuação vence
+• Resumo palavra por palavra com ranking ao vivo, poderes usados e reações nas palavras
+• Revanche com um toque, também para seus amigos
