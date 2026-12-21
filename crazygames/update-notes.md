@@ -1,5 +1,26 @@
 # Update notes for CrazyGames review
 
+## 1.11.0
+
+Prepared on 21 December 2026. 1.11.0 is 1.10.10 with the following.
+
+- **A new duel, played all at once.** Signed-in players and up to eight
+  friends start the same game at the same second; everyone plays the same
+  letters and categories at their own pace, and the best score wins. A
+  table with enough categories votes on them for ten seconds; a smaller one
+  goes straight to the line-up and the 3, 2, 1.
+- **Powers in the duel.** The lobby shows the powers the player already
+  wears, in the same slots as a solo game; Swap stays closed because it
+  would change one player's game.
+- **The end of a duel.** A word-by-word recap with a live ranking and the
+  powers each word used, then the winner, a score-over-time chart and the
+  detail of every pair. Players can react to words with emojis, reveal a
+  word nobody found (same daily reveals and rewarded ad as a solo game),
+  and start a rematch that the others are invited to join from their
+  screen.
+- **Landscape frame.** The recap and the final screen sit in two columns;
+  every duel screen fits the frame without scrolling the page.
+
 ## 1.10.10
 
 Prepared on 21 December 2026. 1.10.10 is 1.10.9 with the following.
