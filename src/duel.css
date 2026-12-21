@@ -2611,6 +2611,7 @@ que là. Les autres se lisent à leur barre. */
 .duel-waiting {
   width: 100%;
   display: grid;
+  justify-items: stretch;
   gap: var(--step);
 }
 
@@ -2682,6 +2683,7 @@ que là. Les autres se lisent à leur barre. */
 .duel-recap {
   width: 100%;
   display: grid;
+  justify-items: stretch;
   gap: var(--step);
   cursor: pointer;
 }
@@ -2990,6 +2992,53 @@ que là. Les autres se lisent à leur barre. */
   grid-template-columns: auto auto minmax(0, 1fr);
   align-items: center;
   gap: 0.6rem;
+}
+
+/* Un cadre paysage — le portail, une tablette couchée — n'a pas la hauteur
+   d'une colonne de tuiles ni de huit réponses : deux colonnes. */
+@media (orientation: landscape) and (min-width: 700px) {
+  .duel-vote__pool {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .duel-card__answers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .stage.stage--duel > .sheet.duel-recap {
+    width: min(46rem, 100%);
+  }
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .stage.stage--duel > .sheet.duel-recap,
+  .stage.stage--duel > .sheet.duel-waiting {
+    row-gap: 0.5rem;
+  }
+
+  .duel-card {
+    gap: 0.4rem;
+    padding: 0.5rem 0.6rem;
+  }
+
+  /* La couleur de la place nomme déjà le joueur : l'avatar rend sa largeur
+     aux badges, qui ne passent plus à la ligne. */
+  .duel-answer__face {
+    display: none;
+  }
+
+  .duel-answer {
+    gap: 0.4rem;
+  }
+
+  .duel-answer {
+    padding: 0.25rem 0.45rem;
+  }
+
+  .duel-answer__word b {
+    font-size: 1rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
