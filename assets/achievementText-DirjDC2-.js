@@ -1,1 +1,0 @@
-import{Ti as e}from"./styles-CjXQrdK7.js";import{jn as t}from"./unlocks-SKXK-2hG.js";function n(n,r){return e(r.id)?n.ach[r.id]:{name:t(n.avatar.milestone(r.goal)),desc:``}}export{n as t};
