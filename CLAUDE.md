@@ -633,21 +633,25 @@ propre téléphone.
   `fetchChallenge` la tient pour jouée, pour qu'elle ne se rejoue pas, et
   `applyChallengeRun` ne touche ni au record ni à `lastPrompts`.
 
-- **Une partie de duel n'est qu'un journal de coups datés** (`src/domain/duelLog.ts`) :
-  choix de catégorie, mot, passe, temps écoulé, numérotés et horodatés par
-  l'horloge de la table. Chaque appareil rejoue ce journal par
-  `src/domain/duel.ts` et voit la même partie — toutes les pauses (annonce du
-  draft, choix d'office, ouverture, mise en scène d'une mort) sont des heures du
-  domaine, jamais des minuteries d'écran. Une règle de duel nouvelle s'écrit
-  donc en fonction de la graine, des coups et de leurs heures seules. Les
-  règles : une manche est un couple, la main avance à chaque fin de tour, le
-  couple est hérité jusqu'à ce qu'il soit validé ou refusé par tous les vivants,
-  chacun ne brûle sa réserve (60 s depuis 0139, `duel.reserve`) que pendant son tour, et la main n'arrive
-  jamais avec moins d'une seconde (`DUEL_FLOOR_SECONDS`). Un mot juste resté
-  dans le champ à zéro se joue tout seul et sauve son joueur (`hold`, puis
-  `DUEL_GRACE_SECONDS` de marge pour le réseau). Le temps est la seule monnaie :
-  un mot rend de 0 à 2 s selon son palier (`DUEL_TIME_BONUS`), les points du solo
-  ne s'affichent nulle part. L'ouvreur se tire de la graine (`Duel.opener`).
+- **Une partie de duel n'est qu'un journal de coups datés** (`src/domain/duelLog.ts`,
+  spec `docs/duel-synchro.md`, règles 5 depuis 0165) : chacun joue la **même
+  partie solo, à la même seconde** — même graine, mêmes catégories,
+  `DUEL_RUN_TUNING`, `createRun({ shared: true })`, donc le couple n° k est le
+  même pour tous —, et déclare sa propre partie : `vote`, `powers`, `word`,
+  `skip`, `cast` (Silence, Magie), `end`. Le serveur numérote les coups
+  lui-même, ne juge rien, et chaque appareil rejoue le journal sans
+  dictionnaire (`replay`) : un mot porte son couple, ses points, son palier et
+  ses marques de pouvoir (`wordMove`, 240 caractères au plus). Le juge du duel
+  n'a ni foule ni mots à soi (`createJudge(packs, {own:{},crowd:{}})`) : un mot
+  déjà joué ne donne ni bonus ni malus. Toutes les pauses sont des heures de la
+  table (`voteEndsAt`, `runStartsAt`, `absentAt`, `overAt`, `recapTiming`),
+  jamais des minuteries d'écran : le vote, le départ et le récapitulatif
+  tombent au même instant chez tous. Échange est fermé (`DUEL_CLOSED_POWERS`),
+  il changerait la suite de couples. Classement : partis en dernier, puis
+  score, puis nombre de mots, puis le dernier mot le plus tôt (`duelRanking`).
+  Les joueurs ordinateur ne s'invitent plus que sous `debugBoard` : leur partie
+  se rejoue de la graine sur chaque appareil (`botRuns`, `withBots`), rien
+  n'est écrit pour eux.
 - **Deux sources pour la même table** (`src/state/duel.ts`) : `online`, la
   table du serveur (0046), réveillée par Realtime quand la fonctionnalité
   `realtime` est ouverte (Broadcast privé `duel:<table>` et
@@ -668,15 +672,12 @@ propre téléphone.
   fait de `duel_sync` l'appel le plus fréquent du serveur, qui ne doit rien
   recompter par place (0126 : la population du classement, quatre fois par
   place, saturait l'instance le soir du 27 novembre 2026) —, et `local`,
-  contre les joueurs ordinateur sans serveur, celle de `duel.html` et du repli hors
-  ligne. Deux coups concurrents se départagent par leur numéro (`stale`, puis
-  relecture). Le serveur ne juge rien : il vérifie seulement qu'un mot ou un
-  passe vient du joueur lui-même. Le « meneur » — le premier joueur présent qui
-  relit encore la table — déclare ce que personne d'autre ne déclarerait : les
-  coups des joueurs ordinateur, les choix que le temps tranche, le temps écoulé
-  d'un absent (`driverMove`, fonction pure : n'importe quel appareil qui
-  reprend la main déclare les mêmes coups). Le joueur dont la réserve tombe à
-  zéro déclare lui-même son mot ou sa mort.
+  contre les joueurs ordinateur sans serveur, celle de `duel.html` et de la
+  planche debug — un joueur sans compte nommé n'y a plus accès, l'écran lui
+  propose la connexion. Le serveur ne juge rien : il vérifie seulement qu'un
+  coup vient du joueur de sa place. Le « meneur » — le premier joueur présent
+  qui relit encore la table — ne déclare plus que la clôture d'un absent
+  (`driverMove`, `timeout` une fois `absentAt` passé).
 - **Il n'y a qu'un défi** (0150, fonctionnalité `challenges`) : chacun a
   son code dès sa création (`challenges.code`, six caractères, ni 0, O, 1 ni
   I — `challenges.open` reste, toujours vrai, pour les versions livrées), le
@@ -724,14 +725,18 @@ propre téléphone.
   table attend sur l'accueil (`DuelInviteCard`, relue toutes les 15 s). L'hôte
   retire quelqu'un du salon par un appui long et une confirmation, jamais d'une
   touche ; l'expulsé rentre à l'accueil, qui le lui dit (`DuelBanner`). Les
-  joueurs ordinateur du serveur (`bots`) s'assoient dès qu'ils sont invités et
-  prennent le profil local de leur nom. Les styles vivent dans `src/duel.css`,
+  pouvoirs se choisissent au salon (`wear`, mêmes emplacements qu'en partie
+  seule). Huit places entre amis (`duel_max_seats`), un contre un en classé.
+  La partie est l'écran de la partie seule (`RunScreen`) avec la course des
+  scores des autres (`racers`), jamais leurs mots ; le récapitulatif, couple
+  par couple, révèle les réponses de la main vide au meilleur mot, badges de
+  pouvoir compris, puis le podium. Les styles vivent dans `src/duel.css`,
   chargé avec l'écran. `duel.html#auto` fait jouer une table locale toute seule.
   Ses règles s'expliquent d'elles-mêmes au premier lancement (`DuelTutorial`,
-  `lettre-minute.duel-rules.v1`, gardée par `clearLocalData`) : une partie
-  accélérée, jouée avec les vrais éléments de l'écran — les places, le draft, puis
-  la table jusqu'au gagnant — qui se rejoue en boucle, musique coupée le temps des
-  règles, et que le salon rouvre par « Revoir les règles ».
+  `lettre-minute.duel-rules.v1`, gardée par `clearLocalData`) : trois saynètes
+  en boucle — le vote, la même partie chez chacun, la course des scores —,
+  musique coupée le temps des règles, que le salon rouvre par « Revoir les
+  règles ».
   Sous 640 px de haut — le clavier ouvert, que l'app rétrécit
   (`resize: 'native'`) — la partie se resserre pour que le couple, le champ et
   ses deux boutons restent au-dessus des touches.
@@ -831,32 +836,27 @@ propre téléphone.
   `pushRun`, donc aux cinq classements solo, aux découvertes et à
   l'historique, et elle bat le record (`applyPoolRun`). Une grille rejouée,
   dont le bilan a montré les lettres, ne compte que pour son duel.
-- **Un mot trouvé pendant le tour d'un autre rend du temps** (`echo`,
-  `echoWord`) : +1 s au premier de la table, +0,5 s ensuite, trois par joueur
-  et par tour ; le mot reste caché à celui qui a la main. C'est une règle du
-  rejeu : une version qui ne la connaît pas divergerait. Chaque client dit
-  donc ses règles dans `X-Client-Info` (`duel=`, `DUEL_RULES`), chaque place
-  les garde au salon, et la table joue au lancement les plus anciennes de ses
-  joueurs humains (`duel_tables.rules`) — une règle de duel nouvelle monte
-  `DUEL_RULES` et passe par ce même verrou.
-- **Duels et défis plus faciles** (0139, règles 4) : une manche de duel tire
-  sa lettre parmi les `EASY_LETTERS` (cinq) de sa catégorie qui ont le plus de
-  mots connus, et le passe y est gratuit après `duel.freePassAfter` (15 s) de
-  tour (`passCost`) ; les trois premiers couples d'un défi aussi
+- **Chaque client dit ses règles de duel** dans `X-Client-Info` (`duel=`,
+  `DUEL_RULES`, 5 depuis le duel synchro), chaque place les garde au salon
+  (`duel_seats.rules`). Depuis 0165, une app d'avant les règles 5 ne prend plus
+  de place ni de file (`duel_outdated`) et une table où l'une reste assise ne
+  part pas (`duel_ready` rend `outdated`) : l'ancien duel tour par tour est
+  fermé. Ses règles (draft, réserves, échos, usure) ne vivent plus que dans
+  les migrations d'avant ; une règle nouvelle monte `DUEL_RULES` et passe par
+  ce même verrou. Les tests SQL jouent un client d'aujourd'hui par défaut
+  (`tests.login`).
+- **Défis plus faciles** (0139) : les trois premiers couples d'un défi — et
+  d'un duel, partie partagée — tirent leur lettre parmi les `EASY_LETTERS`
+  (cinq) de leur catégorie qui ont le plus de mots connus
   (`run.easyOpening`, figé dans `challenges.tuning`, 0 pour un défi d'avant,
   une partie seule, le défi du moment ou une file classée). Le dictionnaire
   seul en décide, jamais la foule : le tirage reste rejouable.
-- **Un duel qui s'éternise s'use, sans le dire** (`timeBonusFactor`) : passé
-  trois minutes de jeu, tout le temps rendu — palier d'un mot, mot bonus,
-  mort — baisse linéairement jusqu'à zéro trois minutes plus tard ; les
-  réserves ne font alors que fondre. Règle du rejeu, donc des tables aux
-  règles 2 seulement (`Duel.rules`, `DuelSetup.rules`).
 - **Les classements sont une page entière** (`LeaderboardsScreen`) : le
   tiroir du menu ne les montre plus, `Menu` passe la main à l'app par
   `onBoards`. Solo, Défi et — compte nommé et duel ouvert — Duel.
 - **Partir en pleine partie, c'est abandonner** (`resign`, `duel_resign`) :
-  un coup du journal que seul le serveur écrit, et qui tue tout de suite,
-  même au draft — l'adversaire n'attend plus qu'une réserve s'épuise. Une
+  un coup du journal que seul le serveur écrit, et qui clôt sa partie tout de
+  suite — il finit dernier, les autres n'attendent plus sa fin. Une
   app fermée sans quitter garde sa place : l'accueil propose de la reprendre
   quatre-vingt-dix secondes (`loadActiveDuel`, `duel_rejoin`). Les abandons
   classés et propositions manquées d'une journée coûtent une pause qui
