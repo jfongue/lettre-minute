@@ -3,8 +3,8 @@
 // the game's own scale (a duel deals four categories, plays the solo scale,
 // with no usage wear). Writes assets/race.js. npm run words
 import { readFileSync, writeFileSync } from 'node:fs'
-import { buildWordPack, findWord, type WordPack } from '../../../src/domain/words'
-import { bonusWeight, pointsFor, rarityScore, tierOf } from '../../../src/domain/rarity'
+import { buildWordPack, commonWord, findWord, type WordPack } from '../../../src/domain/words'
+import { bonusWeight, pointsFor, pointsForApproximate, rarityScore, tierOf } from '../../../src/domain/rarity'
 
 // The couples every player is dealt, in the same order.
 const COUPLES: [string, string][] = [
@@ -55,5 +55,18 @@ for (const [player, answers] of Object.entries(PLAYERS)) {
   if (failed) continue
   console.log(player.padEnd(4), String(score).padStart(4), (race[player] as { word?: string; tier?: string; points?: number }[]).map((e) => (e.word ? `${e.word}:${e.points}${e.tier === 'courant' ? '' : '*'.repeat(['peu commun', 'rare', 'très rare'].indexOf(e.tier!) + 1)}` : 'passe')).join(' '))
 }
+// The powers shown in the solo run, after Toi's first four words (combo 4):
+// Magie lets any first letter answer the J (Hugo), then Tricherie writes the
+// best-known word of the B, at the flat rate of a word handed over.
+const demo: Record<string, unknown> = {}
+{
+  const match = findWord(pack('prenoms'), 'Hugo', 0)
+  if (!match) { console.error('refused: Hugo (prenoms)'); failed = true }
+  else demo.magic = { word: match.entry.display, tier: tierOf(rarityScore(match.entry)), points: pointsFor(match.entry, undefined, 4, 1, weight) }
+  const joker = commonWord(pack('couleurs'), 'B', [])
+  if (!joker) { console.error('no joker word on B · couleurs'); failed = true }
+  else demo.joker = { word: joker, points: pointsForApproximate(5, weight) }
+  console.log('demo', JSON.stringify(demo))
+}
 if (failed) process.exit(1)
-writeFileSync('assets/race.js', `// Written by words.ts: do not edit.\nwindow.RACE = ${JSON.stringify(race)}\n`)
+writeFileSync('assets/race.js', `// Written by words.ts: do not edit.\nwindow.RACE = ${JSON.stringify(race)}\nwindow.DEMO = ${JSON.stringify(demo)}\n`)

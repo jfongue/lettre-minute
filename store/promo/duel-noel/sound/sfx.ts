@@ -1,9 +1,9 @@
 // Renders the game's own sound module offline, on a clock the score drives.
-import { armSound, configureSound, setMusic, setPulseStage, sound, type Timbre } from '../../../../src/lib/sound'
+import { armSound, configureSound, setHush, setMusic, setPulseStage, sound, type Timbre } from '../../../../src/lib/sound'
 import { categoryMotif } from '../../../../src/ui/motifs'
 
 const RATE = 48000
-const LENGTH = 22.4
+const LENGTH = 35.4
 type Cue = [number, string, ...unknown[]]
 declare global { interface Window { __t: number; __ctx: OfflineAudioContext; renderPromo(score: Cue[], music: number): Promise<string> } }
 
@@ -32,6 +32,7 @@ function play([, name, ...args]: Cue): void {
   const a = args as never[]
   if (name === 'music') return setMusic(a[0])
   if (name === 'stage') return setPulseStage(a[0])
+  if (name === 'hushed') return setHush(a[0])
   if (name === 'category') return sound.tile(timbreOf(categoryMotif(a[0]).kind), a[1], a[2])
   ;(sound as unknown as Record<string, (...x: unknown[]) => void>)[name](...a)
 }
