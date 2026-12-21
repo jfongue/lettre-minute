@@ -21,6 +21,7 @@ import { achievementText } from './achievementText'
 import { categoryMotif, motifAt, onTint, type Motif, type Tint } from './motifs'
 import { PowerBadge } from './PowerIcon'
 import { PowerSlots } from './PowerSlots'
+import { HiddenAnswers } from './HiddenAnswers'
 import type { PowerId } from '../domain/powers'
 import { RankShift } from './RankShift'
 import { RunScreen } from './RunScreen'
@@ -664,9 +665,14 @@ function Answer({ answer, round, table, index, shared }: { answer: RecapAnswer; 
   )
 }
 
+/** Les pouvoirs qui ont fait un mot, une fois chacun. */
+function markPowers(word: DuelWord): PowerId[] {
+  return [...new Set(word.marks.flatMap((mark) => (MARK_POWER[mark] ? [MARK_POWER[mark]!] : [])))]
+}
+
 function WordLine({ word, shared }: { word: DuelWord; shared: boolean }) {
   const t = useT()
-  const powers = [...new Set(word.marks.flatMap((mark) => (MARK_POWER[mark] ? [MARK_POWER[mark]!] : [])))]
+  const powers = markPowers(word)
   return (
     <span className="duel-answer__line">
       <span className="duel-answer__word">
@@ -937,6 +943,7 @@ export function Podium({ table }: { table: DuelTable }) {
                 me={String(table.myIndex)}
                 name={(id) => nameOf(table.seats[Number(id)], t.duel.you, Number(id) === table.myIndex)}
               />
+              {table.unfound.length > 0 ? <HiddenAnswers hidden={table.unfound} budget={table.reveals} onPeek={table.peek} onAd={table.revealAd} /> : null}
               <RoundDetail table={table} />
             </>
           ) : null}
@@ -992,8 +999,18 @@ function RoundDetail({ table }: { table: DuelTable }) {
                         {answer.words.length === 0 ? (
                           <em>{answer.skipped ? t.duelSync.passed : t.duelSync.nothing}</em>
                         ) : (
-                          answer.words.map((word) => <span key={`${word.word}-${word.at}`}>{capitalized(word.display)}</span>)
+                          answer.words.map((word) => (
+                            <span key={`${word.word}-${word.at}`} className="duel-detail__word">
+                              {capitalized(word.display)}
+                              {markPowers(word).map((power) => (
+                                <PowerBadge key={power} id={power} />
+                              ))}
+                            </span>
+                          ))
                         )}
+                        {[...answer.casts.filter((power) => power !== 'magic' || answer.words.length === 0), ...(answer.words.length === 0 ? answer.skipPowers : [])].map((power) => (
+                          <PowerBadge key={`used-${power}`} id={power} />
+                        ))}
                       </span>
                       <span className="duel-detail__points">{answer.words.length > 0 ? `+${formatNumber(t, points)}` : '–'}</span>
                     </li>

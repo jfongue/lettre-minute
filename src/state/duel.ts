@@ -7,6 +7,7 @@ import {
   duelPowerOpen,
   duelRanking,
   duelRecap,
+  unfoundAnswers,
   duelReward,
   duelWordOf,
   overAt,
@@ -49,7 +50,8 @@ import {
 } from '../domain/duelLog'
 import { createRng } from '../domain/rng'
 import { sharedCategoryIds } from '../domain/catalogue'
-import { playableCategoryIds } from '../domain/perks'
+import { countPlusReveal, grantRevealAd, isPlus, playableCategoryIds, revealBudget, spendReveal, type HiddenAnswer, type RevealBudget } from '../domain/perks'
+import { todayKey } from '../lib/today'
 import { equipPower, equippedPowers, ownedPowers, slotsOf, type PowerId, type Spell } from '../domain/powers'
 import { liveTransport, type LiveRing } from '../lib/live'
 import { onAppActive } from '../lib/native'
@@ -260,6 +262,14 @@ export interface DuelTable {
 
   /** Le récapitulatif : les couples, leur horaire, et le temps écoulé depuis son ouverture — le même sur chaque appareil. */
   recap: readonly RecapRound[]
+  /** Les couples que personne n'a trouvés, et le mot que le jeu y avait, sous sa bande. */
+  unfound: readonly HiddenAnswer[]
+  /** Les révélations du jour, les mêmes qu'en fin de partie seule. */
+  reveals: RevealBudget
+  /** Une bande arrachée : une révélation dépensée. */
+  peek(): void
+  /** Une pub regardée jusqu'au bout : des révélations de plus aujourd'hui. */
+  revealAd(): void
   timing: RecapTiming
   recapAt: number
   /** Les places dans l'ordre du classement. */
@@ -1245,6 +1255,18 @@ export function useDuelTable({ lang, mode, join = null, onExit, onProfile, quick
     : []
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const recap = useMemo(() => (duel && ended ? duelRecap(duel) : []), [ended, duel && ended ? duel : null])
+  const unfound = useMemo(() => (duel && judge && recap.length > 0 ? unfoundAnswers(recap, duel.players, judge) : []), [recap, judge])
+  const changeProfile = useCallback(
+    (change: (profile: Profile, day: string) => Profile) => {
+      const next = change(loadProfile(), todayKey())
+      saveProfile(next)
+      setProfile(next)
+      onProfile?.(next)
+    },
+    [onProfile],
+  )
+  const peek = useCallback(() => changeProfile((one, day) => (isPlus(one) ? countPlusReveal(one, day) : spendReveal(one, day))), [changeProfile])
+  const revealAd = useCallback(() => changeProfile(grantRevealAd), [changeProfile])
   const timing = useMemo(() => recapTiming(recap), [recap])
   const opensAt = duel ? overAt(duel) : null
 
@@ -1289,6 +1311,10 @@ export function useDuelTable({ lang, mode, join = null, onExit, onProfile, quick
     freeLetter,
     racers,
     recap,
+    unfound,
+    reveals: revealBudget(profile, todayKey(), host.unlimitedReveals),
+    peek,
+    revealAd,
     timing,
     recapAt: opensAt === null ? 0 : at - opensAt,
     ranking: duel ? duelRanking(duel) : [],

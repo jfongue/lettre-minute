@@ -3184,3 +3184,15 @@ que là. Les autres se lisent à leur barre. */
 .duel-launch__players .race-entry {
   border-left: 0.35rem solid var(--seat);
 }
+
+/* Le détail : les pouvoirs d'un mot en petits badges, juste après lui. */
+.duel-detail__word {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.duel-detail__words .power-badge {
+  width: 1.05rem;
+  height: 1.05rem;
+}

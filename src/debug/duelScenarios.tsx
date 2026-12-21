@@ -102,6 +102,14 @@ export const BOARD_TABLE: DuelTable = {
   slots: 2,
   loadout: { ...NEW_PROFILE, xp: xpForLevel(8), powers: ['joker', 'hush', 'permutation', 'magic', 'chatter'], equipped: ['joker', 'hush'], bonuses: ['slot'] },
   equip: noop,
+  // Deux couples que personne n'a trouvés : la bande à arracher du bilan.
+  unfound: [
+    { prompt: { categoryId: 'pays', letter: 'Z' }, display: 'Zambie' },
+    { prompt: { categoryId: 'animaux', letter: 'Y' }, display: 'Yack' },
+  ],
+  reveals: { left: 2, allowed: 3, adsLeft: 1, unlimited: false },
+  peek: noop,
+  revealAd: noop,
   votes: [],
   vote: noop,
   voteLeft: 0,

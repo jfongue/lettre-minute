@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { NO_USAGE } from './rarity'
 import { buildWordPack, commonWord, findWord, lettersWithEnough, type WordPack } from './words'
 import type { Judge } from './run'
-import { absentAt, duelCategories, duelPhase, duelRanking, duelRecap, runStartsAt, voteEndsAt, type DuelWord } from './duel'
+import { absentAt, duelCategories, duelPhase, duelRanking, duelRecap, runStartsAt, unfoundAnswers, voteEndsAt, type DuelWord } from './duel'
 import {
   botRuns,
   castMove,
@@ -207,6 +207,26 @@ describe('le récapitulatif', () => {
     expect(recap[1]!.answers.map((answer) => answer.player)).toEqual([2, 0, 1])
     expect(recap[1]!.answers[0]!.words).toEqual([])
     expect(recap[1]!.shared).toEqual(['chine'])
+  })
+})
+
+describe('les couples que personne n’a trouvés', () => {
+  it('gardent sous leur bande un mot que la table n’a pas joué', () => {
+    const at = { categoryId: 'animaux', letter: 'A' }
+    const duel = replay(setup, journal([
+      { ...wordMove(0, { ...word(0, 'Bhoutan', 24, 3), prompt: { categoryId: 'pays', letter: 'B' } }, 24), at: start + 3 },
+      { ...skipMove(1, 1, at, 5, 0), at: start + 5 },
+      { ...skipMove(2, 1, at, 6, 0), at: start + 6 },
+      { ...wordMove(0, { ...word(1, 'Aanimaux0', 10, 8), prompt: at, word: 'aanimaux0' }, 34), at: start + 8 },
+      { ...skipMove(0, 2, at, 9, 34), at: start + 9 },
+      { ...endMove(0, 34, 3), at: start + 60 },
+      { ...endMove(1, 0, 2), at: start + 60 },
+      { ...endMove(2, 0, 2), at: start + 60 },
+    ]))
+    const hidden = unfoundAnswers(duelRecap(duel), duel.players, judge)
+    expect(hidden.map((one) => one.prompt)).toEqual([at])
+    expect(hidden[0]!.display).not.toBe('Aanimaux0')
+    expect(hidden[0]!.display.startsWith('Aanimaux')).toBe(true)
   })
 })
 
