@@ -1,3 +1,2 @@
-• Nuevo duelo: hasta 8 amigos empiezan la misma partida en el mismo segundo, cada uno a su ritmo, gana el mejor puntaje
-• Resumen palabra por palabra con clasificación en vivo, poderes usados y reacciones a las palabras
-• Revancha con un toque, también para tus amigos
+• Espía la partida de un jugador del ranking: toca su nombre, mira un anuncio corto y descubre todas sus palabras
+• Revelaciones sin límite: cada anuncio te desbloquea tres más
