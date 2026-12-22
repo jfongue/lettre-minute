@@ -161,6 +161,8 @@ import {
   loadAccount,
   loadAvatar,
   loadBoardsMemory,
+  loadHomeChallenges,
+  saveHomeChallenges,
   loadHistory,
   loadMultiplayerNews,
   loadPremiereNewsSeen,
@@ -575,6 +577,10 @@ setMenuPage(null)
     [],
   )
   const [homeSettled, setHomeSettled] = useState(false)
+  // The challenges this device last read for this account: the home screen
+  // alone shows them, until the server answers. What pops up or clears a
+  // notification waits for the answer.
+  const [heldChallenges, setHeldChallenges] = useState<readonly ChallengeSummary[] | null>(null)
   // Les fonctionnalités ouvertes : la table lue au démarrage précédent — un
   // réglage ne change jamais un écran en cours de session —, et les rôles du
   // serveur dès qu'il répond, ceux du dernier lancement en attendant.
@@ -706,9 +712,20 @@ setMenuPage(null)
     setAvatar(loadAvatar())
     setHistory(loadHistory())
     setUncovered(loadUncovered())
-    setAccount(loadAccount())
+    const known = loadAccount()
+    setAccount(known)
     accountRead.current = true
     answer('profile')
+    // What this device last read fills the home screen at once, for each answer
+    // to replace in place. Only a full page: a block missing from it would push
+    // the others down as it lands.
+    const kept = loadBoardsMemory()
+    const memory = kept && boardsStillValid(kept.boards, kept.at, Date.now())
+    if (memory) setBoards((current) => current ?? memory)
+    const listed = known && !known.anonymous ? loadHomeChallenges(known.name) : null
+    setHeldChallenges(listed)
+    const newcomer = !host.account && !known && stored.runs === 0
+    if (newcomer || (memory && memory.day.length > 0 && (!known || known.anonymous || listed))) setHomeSettled(true)
   }, [answer])
 
   // Les parties du compte : un téléphone qui vient de se connecter n'en a
@@ -807,7 +824,7 @@ setMenuPage(null)
 
   useEffect(() => {
     if (session.profile !== NEW_PROFILE) saveProfile(session.profile)
-  }, [session.profile, crowd])
+  }, [session.profile])
 
   // Everything below is best-effort: the cloud calls answer with a fallback
   // rather than throwing, so a missing project simply leaves the game local.
@@ -895,7 +912,7 @@ setMenuPage(null)
   // 23 November that the history still holds.
   useEffect(() => {
     if (!hostAccountSettled || !answered.account) return
-    void catchUpLostRuns(loadHistory()).finally(() => void flushUnsentRuns())
+    void catchUpLostRuns(loadHistory).finally(() => void flushUnsentRuns())
     // A session that lapsed while the phone slept is renewed on the way back:
     // what it held back leaves then, without waiting for the next run.
     const back = () => {
@@ -908,8 +925,14 @@ setMenuPage(null)
   const refreshModeration = useCallback(() => {
     fetchModerationStatus(lang).then(setModeration)
   }, [lang])
+  // Who is playing, whatever else of the account was read again: a new copy of
+  // the same account asks for nothing twice. A portal may open another session
+  // under the account the device remembers, so its first live answer counts.
+  const accountKey = account && `${account.anonymous}:${account.name}${host.account ? `:${accountLive}` : ''}`
   // The account decides the role, the language which words wait for it.
-  useEffect(refreshModeration, [refreshModeration, account?.name, account?.anonymous])
+  useEffect(() => {
+    if (answered.profile) refreshModeration()
+  }, [refreshModeration, answered.profile, accountKey])
 
   const moderator = moderation?.moderator === true
   const [queueSeenOn, setQueueSeenOn] = useState(loadQueueSeenOn)
@@ -1475,13 +1498,19 @@ setStartedAt((at) => at ?? Date.now())
 
   // An anonymous player has challenges too, once a link seated them (0133).
   const refreshChallenges = useCallback(() => {
-    if (!account) return setChallenges(null)
+    if (accountKey === null) return setChallenges(null)
     fetchChallenges().then((next) => {
       setChallenges(next)
+      setHeldChallenges(null)
       answer('challenges')
+      const player = loadAccount()
+      if (next && player && !player.anonymous) saveHomeChallenges(player.name, next)
     })
-  }, [account, answer])
-  useEffect(refreshChallenges, [refreshChallenges])
+  }, [accountKey, answer])
+  // At home, the effect that watches the screen reads them.
+  useEffect(() => {
+    if (phase.current !== 'home') refreshChallenges()
+  }, [refreshChallenges])
   // A notification whose challenge was played or whose recap was read, here or
   // elsewhere, would only send the player to what they have already done.
   useEffect(() => {
@@ -1590,7 +1619,7 @@ setStartedAt((at) => at ?? Date.now())
   useEffect(() => {
     if (!atHome) return
     if (named) refreshFriends()
-    if (account) refreshChallenges()
+    refreshChallenges()
     const visible = () => document.visibilityState === 'visible'
     const tick = () => {
       if (!visible() || !named) return
@@ -1610,7 +1639,7 @@ setStartedAt((at) => at ?? Date.now())
       clearInterval(timer)
       clearInterval(boardsTimer)
     }
-  }, [atHome, account, named, refreshChallenges, refreshFriends])
+  }, [atHome, accountKey, named, refreshChallenges, refreshFriends])
 
   // Les invitations à une table de duel : relues à l'accueil, plus souvent que
   // les défis — une table attend ses joueurs, pas une journée.
@@ -2992,6 +3021,9 @@ setStartedAt((at) => at ?? Date.now())
           profile={session.profile}
           error={session.error}
           loading={launchBusy || session.phase === 'loading'}
+          // On a portal, a newcomer waits for the host to say who they are: a
+          // signed-in one has a second button, which would move « Jouer ».
+          playable={answered.profile && (homeSettled || hostAccountSettled || session.profile.runs > 0)}
           settled={homeSettled}
           boards={on('leaderboards') ? homeBoards : null}
           me={account && !account.anonymous ? account.name : null}
@@ -3008,7 +3040,7 @@ setStartedAt((at) => at ?? Date.now())
             // name: an anonymous one is sent to name themself on tapping it.
             (named || (challenges?.length ?? 0) > 0 || (duelSignIn !== undefined && session.profile.runs > 0)) && (on('challenges') || on('duel'))
               ? on('challenges')
-                ? (challenges ?? [])
+                ? (challenges ?? heldChallenges ?? [])
                 : (shownChallenges ?? [])
               : null
           }

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { NEW_PROFILE } from '../domain/progression'
 import type { RunRecord } from '../domain/history'
-import { clearLocalData, loadAvatar, loadHistory, loadMultiplayerNews, loadProfile, loadSubmissions, loadUncovered, loadUnsentChallengeRuns, saveHistory, saveHistorySoon, saveMultiplayerPlayed, saveProfile, saveUncovered, saveUnsentChallengeRuns } from './storage'
+import { clearLocalData, loadAvatar, loadHistory, loadHomeChallenges, loadMultiplayerNews, loadProfile, loadSubmissions, loadUncovered, loadUnsentChallengeRuns, saveHistory, saveHistorySoon, saveHomeChallenges, saveMultiplayerPlayed, saveProfile, saveUncovered, saveUnsentChallengeRuns } from './storage'
 
 const store = new Map<string, string>()
 const memory = {
@@ -173,6 +173,21 @@ describe('local storage', () => {
     expect(loadSubmissions()).toEqual([fine, old])
     put('submissions', '{"word":"licorne"}')
     expect(loadSubmissions()).toEqual([])
+  })
+
+  it('gives the home screen its last challenges, to the account they belong to only', () => {
+    const challenge = {
+      id: 'c1', ownerName: 'Lina', owned: false, lang: 'fr', categoryIds: ['animaux'], createdAt: 1, players: 2, played: 1, mePlayed: false, myScore: null,
+      finished: false, expiresAt: 2, seenInvite: true, seenRecap: false, nextId: null, name: null, hiddenStamp: null, open: false, code: null,
+    }
+    expect(loadHomeChallenges('Zoé')).toBeNull()
+    saveHomeChallenges('Zoé', [challenge])
+    expect(loadHomeChallenges('Zoé')).toEqual([challenge])
+    expect(loadHomeChallenges('Marc')).toBeNull()
+    put('home-challenges', JSON.stringify({ name: 'Zoé', list: [challenge, null, { id: 'c2' }] }))
+    expect(loadHomeChallenges('Zoé')).toEqual([challenge])
+    clearLocalData()
+    expect(loadHomeChallenges('Zoé')).toBeNull()
   })
 
   it('keeps the multiplayer badge until a first game is launched', () => {

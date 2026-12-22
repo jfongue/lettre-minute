@@ -422,7 +422,7 @@ const LOST_RUNS_MAX_AGE = 13 * 86_400_000
  * when the server said which runs it holds, so a busy server does not make
  * every run look lost.
  */
-export async function catchUpLostRuns(history: readonly RunRecord[]): Promise<number> {
+export async function catchUpLostRuns(readHistory: () => readonly RunRecord[]): Promise<number> {
   if (!supabase || loadRunsBackfilled()) return 0
   try {
     const identity = await connect()
@@ -443,7 +443,7 @@ export async function catchUpLostRuns(history: readonly RunRecord[]): Promise<nu
       }),
     )
     for (const record of loadUnsentRuns()) held.add(record.record.at)
-    const lost = unsentRecords(history, held, LOST_RUNS_SINCE, now, LOST_RUNS_MAX_AGE)
+    const lost = unsentRecords(readHistory(), held, LOST_RUNS_SINCE, now, LOST_RUNS_MAX_AGE)
     // The history does not keep a run's seed: a run caught up says 0, which no
     // board reads.
     for (const record of lost) keepUnsent({ player: identity.userId, seed: 0, powers: [], record })

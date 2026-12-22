@@ -29,10 +29,13 @@ interface HomeScreenProps {
   profile: Profile
   error: string | null
   loading: boolean
+  /** The device's own profile is read: « Jouer » needs nothing else, least of all the server. */
+  playable: boolean
   /**
-   * Whether what fills the page has answered (profile, account, boards, challenges).
-   * Until then only the poster and the title show: blocks swapped or pushed
-   * down as each answer lands would shuffle the page under the player's eyes.
+   * Whether what fills the page has answered (account, boards, challenges), or
+   * was kept from the last visit. Until then nothing shows under « Jouer »:
+   * blocks swapped or pushed down as each answer lands would shuffle the page
+   * under the player's eyes.
    */
   settled: boolean
   /** Null when the game runs without a server, which hides the section entirely. */
@@ -77,6 +80,7 @@ export function HomeScreen({
   profile,
   error,
   loading,
+  playable,
   settled,
   boards,
   me,
@@ -142,19 +146,9 @@ const alone =
         <p className="eyebrow">{t.home.tagline(secondsOf('solo'))}</p>
       </header>
 
-      {/* Only once the poster and the title have landed, and only while the
-          page still waits: a quick answer never shows it at all. */}
-      {introDone && !settled && (
-        <div className="home-loader" role="status" aria-label={t.loading}>
-          <span />
-          <span />
-          <span />
-        </div>
-      )}
-
       {/* « Jouer » et ce qui l'accompagne, à part du reste : le cadre paysage
           de CrazyGames le range sous le titre, le téléphone juste au-dessus. */}
-      {settled && (
+      {playable && (
         <div className="home-play cascade">
           <div className="stack">
             <button type="button" className="btn btn--play btn--block" onClick={onPlay} disabled={loading}>
@@ -181,6 +175,16 @@ const alone =
           )}
             {powers ? <PowerSlots profile={profile} disabled={loading} onEquip={onEquip} /> : null}
           </div>
+        </div>
+      )}
+
+      {/* Only once the poster and the title have landed, and only while the
+          page still waits: a quick answer never shows it at all. */}
+      {introDone && !settled && (
+        <div className="home-loader" role="status" aria-label={t.loading}>
+          <span />
+          <span />
+          <span />
         </div>
       )}
 
