@@ -320,15 +320,18 @@
 
 .duel-invite__list {
   list-style: none;
-  padding: 0 4px 4px 0;
+  padding: 0 4px 4px 0.8rem;
   display: grid;
   gap: 0.5rem;
   max-height: 14rem;
+  /* L'ombre d'une ligne et son glissement débordent à gauche de la liste. */
+  margin-left: -0.8rem;
   overflow-y: auto;
 }
 
 .duel-invite__list li {
-  animation: band-from-left 420ms var(--ease-out) both;
+  /* La liste coupe à son bord : la ligne y glisse, elle ne traverse pas l'écran. */
+  animation: slide-from-left 420ms var(--ease-out) both;
   animation-delay: calc(var(--i, 0) * 50ms);
 }
 

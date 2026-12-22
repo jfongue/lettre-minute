@@ -183,6 +183,18 @@ textarea {
     margin-right: -10px;
   }
 
+  /* The leaderboards' page opens inside the duel's scene: a second 100dvh
+     pushed its last rows under the edge. */
+  .stage .stage--boards {
+    height: 100%;
+    padding-block: 0;
+  }
+
+  /* A scene laid inside another one leaves the clipping to the outer one. */
+  .stage .stage {
+    overflow: visible;
+  }
+
   .sheet--home,
   .stage--over .reveal {
     width: min(60rem, 100%);
@@ -229,9 +241,9 @@ textarea {
      words: nothing from the left column may ever lie over « Play ». */
   /* Hidden is not enough: a focused button or a scrollIntoView still scrolls
      a hidden box, and the review saw the poster pushed up over a long empty
-     space. Clipped, only the right column ever moves. */
-  .stage--home,
-  .stage--home > .sheet--home {
+     space. Clipped, only the right column ever moves. The frame alone clips:
+     the sheet's own edge cut the menu tile that swells under the pointer. */
+  .stage--home {
     overflow: clip;
   }
 
@@ -533,6 +545,21 @@ textarea {
     letter-spacing: 0;
     overflow-wrap: normal;
     hyphens: none;
+  }
+
+  /* The label's size reads the whole tile, art included: beside its shape, a
+     narrow tile (four of them, a frame taller than 520 px) left
+     « STATISTIQUES » a column narrower than the word. The shape goes there,
+     as in a low frame, and the label takes the tile. */
+  @container (max-width: 7.5rem) {
+    .home-links .page-link-art {
+      display: none;
+    }
+
+    .home-links .page-link-label {
+      grid-column: 1 / -1;
+      text-align: center;
+    }
   }
 }
 
@@ -860,11 +887,13 @@ textarea {
 
   /* « Coming up » et le compte à rebours ne défilent jamais : le ressort des
   chiffres qui débordait de deux pixels allumait puis éteignait une barre à
-  chaque battement (revue). */
+  chaque battement (revue). Seule la scène coupe, au bord du cadre : la
+  feuille n'est pas plus haute que la forme, dont les coins tournent et
+  rebondissent au-delà à chaque battement, et la couper les rognait. */
   .stage.stage--countdown > .sheet {
     max-height: 100%;
     min-height: 0;
-    overflow: clip;
+    overflow: visible;
   }
 
   /* La colonne prend la largeur de la feuille, et la liste aussi : la feuille
@@ -1006,6 +1035,7 @@ textarea {
   .stage.stage--duel .duel-lobby__table,
   .stage.stage--duel .duel-lobby__side {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: min(var(--step), 3.4vh);
     min-height: 0;
     align-content: safe center;
@@ -1024,6 +1054,12 @@ textarea {
     font-size: min(2.6rem, 8.5vh);
   }
 
+  /* « FREUNDSCHAFTSDUELL », d'un seul mot, était plus large que sa colonne et
+     poussait les places hors du cadre : le titre allemand suit sa largeur. */
+  .stage.stage--duel .duel-lobby__table .duel-title--poster:lang(de) {
+    font-size: min(2.15rem, 8.5vh, 3.3vw);
+  }
+
   .stage.stage--duel .duel-seats {
     gap: min(0.75rem, 2vh);
   }
@@ -1033,6 +1069,11 @@ textarea {
      une colonne de quatre, nom, allure et état entiers. */
   @media (max-width: 900px) {
     .stage.stage--duel .duel-seats {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* Deux pouvoirs côte à côte y coupaient leur nom (« SCHU-MMEL-N »). */
+    .stage.stage--duel .duel-powers .power-slots-row {
       grid-template-columns: minmax(0, 1fr);
     }
   }
@@ -1775,8 +1816,15 @@ ligne d'ordre, le tour et la tuile elle-même — plutôt que de faire défiler.
     align-items: stretch;
   }
 
+  /* Un refus écrit sous « Jouer » allonge la colonne : elle défile plutôt que
+     de laisser « Retour » hors du cadre. La marge garde l'ombre des cartes. */
   .ranked-hub .together-head {
-    align-content: center;
+    align-content: safe center;
+    min-height: 0;
+    margin: -0.75rem;
+    padding: 0.75rem;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
   }
 
   .ranked-hub__history {
@@ -2284,5 +2332,50 @@ ligne d'ordre, le tour et la tuile elle-même — plutôt que de faire défiler.
   .challenge-invite .offer-pop-actions .btn {
     min-height: 2.75rem;
     padding-block: 0.5rem;
+  }
+}
+
+/* ------------------------------------------------------ nothing is cut - */
+
+/* A box that scrolls also clips, on all four sides: a card that springs past
+   its size, a title that slides in, a shadow or a tile that grows under the
+   pointer lost its edge there, and a button pressed two pixels down at the
+   foot of a run lit a scrollbar. Each such box therefore reaches past its
+   column by a bleed it pads back: the sheet up to the frame's edge, a column
+   up to its gutter. The column itself does not move. `:root:root` because the
+   duel's and the weekly challenge's sheets arrive after this one. */
+@media (orientation: landscape) {
+  :root:root .stage .sheet:not(.sheet--home) {
+    --bleed-x: 1.5rem;
+    --bleed-y: 0.75rem;
+    box-sizing: content-box;
+    padding: var(--bleed-y) var(--bleed-x);
+    margin: calc(var(--bleed-y) * -1) calc(var(--bleed-x) * -1);
+  }
+
+  :root:root .stage .sheet--home > .home-body,
+  :root:root .stage--over .sheet.over-sheet:has(> .over-pane--more > *) > .over-pane,
+  :root:root .stage .wk-intro > .wk-intro-rules,
+  :root:root .stage--duel .duel-lobby > .duel-lobby__table,
+  :root:root .stage--duel .duel-lobby > .duel-lobby__side,
+  :root:root .stage--duel .duel-over > .duel-over__side,
+  :root:root .ranked-hub__history {
+    padding: 0.75rem;
+    margin: -0.75rem;
+  }
+
+  /* The seats and the voted themes cross the whole
+     screen on a phone; inside a column that clips, they appeared cut in two at
+     its edge: here they slide in from beside their place. */
+  :root:root .stage--duel .duel-seatcard,
+  :root:root .stage--duel .duel-vote .dealt > li {
+    animation-name: slide-from-left;
+  }
+
+  /* A bar stuck to the sheet's foot covers its bleed too: a row of words
+     showed through under it. */
+  .stage .challenge-columns--split .challenge-foot,
+  .stage .challenge-columns--split .challenge-home {
+    bottom: -0.75rem;
   }
 }

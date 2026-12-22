@@ -112,7 +112,8 @@ export function PowerOfferScreen({ onChoose, onDone, ...dealt }: PowerOfferScree
                   onClick={() => pick(id)}
                 >
                   <span className="power-card-art" key={id === selected ? 'on' : 'off'}>
-                    <PowerIcon id={id} tint={onTint(POWER_TINTS[id])} className="offer-shape unlock-card-shape" />
+                    {/* À l'encre : la pastille est en papier, et l'encre de la carte (crème sur vert, rouge ou bleu) s'y perdait. */}
+                    <PowerIcon id={id} tint="ink" className="offer-shape unlock-card-shape" />
                   </span>
                   <strong>{name}</strong>
                   <span>{description}</span>
