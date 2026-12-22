@@ -1,6 +1,6 @@
 /**
  * One duel table as the façade serves it: `duel_sync` read once in a while,
- * the cheap `duel_pulse` (0160) in between, and every seated player's
+ * the cheap `duel_pulse` (0169) in between, and every seated player's
  * `duel_sync` answered from that copy. Pure — the clock and the calls to
  * Supabase are injected — so that `duelCache.test.ts` can play a table.
  *
