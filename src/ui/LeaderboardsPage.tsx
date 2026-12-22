@@ -36,12 +36,13 @@ type FamilyId = BoardFamily
 const WEEK_PANES = ['current', 'total'] as const
 type WeekPane = (typeof WEEK_PANES)[number]
 
-export type LoadLeaderboard = (stat: StatId, period: PeriodId) => Promise<Leaderboard | null>
+/** `lang` keeps the runs played in one language, null every run. */
+export type LoadLeaderboard = (stat: StatId, period: PeriodId, lang: string | null) => Promise<Leaderboard | null>
 
 /** A server that does not answer leaves the last board read for that period, never an earlier period's. */
-async function loadFromServer(stat: StatId, period: PeriodId): Promise<Leaderboard | null> {
-  const key = `${stat}:${period}`
-  const board = await fetchLeaderboard(stat, period)
+async function loadFromServer(stat: StatId, period: PeriodId, lang: string | null): Promise<Leaderboard | null> {
+  const key = lang ? `${stat}:${period}:${lang}` : `${stat}:${period}`
+  const board = await fetchLeaderboard(stat, period, lang)
   if (board) {
     const complete = completeLeaderboard(stat, period, board)
     saveLeaderboardMemory(key, complete, Date.now())
@@ -131,6 +132,7 @@ export function LeaderboardsPage({
   const weekId = weekOf(Date.now()).weekId
   const weekMetric = metricOf(weeklyMode(weekId))
   const [period, setPeriod] = useState<PeriodId>('day')
+  const [inLang, setInLang] = useState(false)
   const [active, setActive] = useState(0)
   // Nobody but the house player on the day's first board read: the page turns
   // to the week, once, unless the player has picked a period already.
@@ -142,7 +144,10 @@ export function LeaderboardsPage({
   const setFamily = onFamily ?? setOwnFamily
   const [pane, setPane] = useState<WeekPane>('current')
   const [boards, setBoards] = useState<Record<string, Loaded>>({})
-  const firstDay = boards[`${stats[active]}:day`]
+  // Un verdict de modération n'a pas de langue : son tableau reste celui de tous.
+  const langOf = (stat: StatId | undefined) => (inLang && stat !== 'moderation' ? lang : null)
+  const keyOf = (stat: StatId | undefined, of: PeriodId) => `${stat}:${of}:${langOf(stat) ?? ''}`
+  const firstDay = boards[keyOf(stats[active], 'day')]
   const [week, setWeek] = useState<WeeklyBoardRow[] | null | undefined>(undefined)
   const [winners, setWinners] = useState<WeeklyWinnerRow[] | null | undefined>(undefined)
   const track = useRef<HTMLDivElement>(null)
@@ -168,11 +173,11 @@ export function LeaderboardsPage({
   }, [firstDay, period])
 
   const ask = (stat: StatId, force = false) => {
-    const key = `${stat}:${period}`
+    const key = keyOf(stat, period)
     if (asked.current.has(key) && !force) return
     asked.current.add(key)
     setBoards((now) => ({ ...now, [key]: undefined }))
-    load(stat, period).then((board) => setBoards((now) => ({ ...now, [key]: board })))
+    load(stat, period, langOf(stat)).then((board) => setBoards((now) => ({ ...now, [key]: board })))
   }
 
   // Le défi se lit par volets et se garde pour la vie de la page, comme les autres.
@@ -207,9 +212,9 @@ export function LeaderboardsPage({
       const stat = stats[index]
       if (stat) ask(stat)
     }
-    // `ask` reads `period` and `load`, both among the dependencies.
+    // `ask` reads the period, the language and `load`, all among the dependencies.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active, period, load, moderator, named, guest])
+  }, [active, period, inLang, lang, load, moderator, named, guest])
 
   useEffect(() => {
     // Not `scrollIntoView`, which would also slide the drawer around it.
@@ -268,6 +273,23 @@ export function LeaderboardsPage({
             ))}
           </div>
 
+          <div className="layer-tabs leaderboards-periods leaderboards-scope" role="tablist" aria-label={t.leaderboards.scope.title}>
+            {[false, true].map((one) => (
+              <button
+                key={String(one)}
+                type="button"
+                role="tab"
+                aria-selected={(langOf(stats[active]) !== null) === one}
+                aria-label={one ? t.leaderboards.scope.mine : undefined}
+                className={`layer-tab${(langOf(stats[active]) !== null) === one ? ' layer-tab--on' : ''}`}
+                disabled={one && stats[active] === 'moderation'}
+                onClick={() => setInLang(one)}
+              >
+                {one ? lang.toUpperCase() : t.leaderboards.scope.all}
+              </button>
+            ))}
+          </div>
+
           <div className="leaderboards-chips" ref={chips}>
             {stats.map((stat, index) => {
               const look = LOOKS[stat]
@@ -302,7 +324,7 @@ export function LeaderboardsPage({
             {stats.map((stat) => (
               <section className="board leaderboard" key={stat} aria-label={t.leaderboards.stats[stat].label}>
                 <p className="note leaderboard-caption">{t.leaderboards.stats[stat].caption}</p>
-                <BoardBody stat={stat} period={period} board={boards[`${stat}:${period}`]} named={named || guest} onRetry={() => ask(stat, true)} />
+                <BoardBody stat={stat} period={period} board={boards[keyOf(stat, period)]} spy={langOf(stat) === null} named={named || guest} onRetry={() => ask(stat, true)} />
               </section>
             ))}
           </div>
@@ -347,11 +369,14 @@ function BoardBody({
   period,
   board,
   named,
+  spy,
   onRetry,
 }: {
   stat: StatId
   period: PeriodId
   board: Loaded
+  /** Le serveur ne montre que la meilleure partie toutes langues : un tableau d'une langue n'en propose pas. */
+  spy: boolean
   /** The player has a line of their own on the board, or is told they have none yet. */
   named: boolean
   onRetry(): void
@@ -369,41 +394,16 @@ function BoardBody({
     )
   if (board.rows.length === 0) return <p className="note board-empty">{t.leaderboards.empty[period]}</p>
 
-  const podium = board.rows.slice(0, 3)
-  const rest = board.rows.slice(3)
   const me = myPlace(board)
   const unit = t.leaderboards.stats[stat].unit
   const names = [...board.rows, ...(board.me ? [board.me] : [])].map((row) => row.name)
   return (
-    <SpyPeriodContext value={stat === 'best' ? period : null}>
+    <SpyPeriodContext value={spy && stat === 'best' ? period : null}>
       <WithBadges names={names}>
-        {named && me && me.place > 3 ? <MeJump place={me.place} /> : null}
-        <ol className="podium leaderboard-podium">
-          {podium.map((row, index) => (
-            <li key={`${row.name}-${index}`} className={`podium-step podium-step--${index + 1}${row.mine ? ' leaderboard-step--me' : ''}`}>
-              <Avatar choice={row.avatar} size="sm" />
-              <span className="podium-rank">{row.place}</span>
-              <span className={`podium-word${podiumNameClass(row.name)}`} title={row.name}>
-                <Name row={row} />
-              </span>
-              <BadgeSlot name={row.name} />
-              <span className="note">
-                {formatNumber(t, row.value)} {unit(row.value)}
-              </span>
-            </li>
-          ))}
-        </ol>
-
-        {rest.length > 0 && (
-          <div className="standings">
-            {rest.map((row, index) => (
-              <Line key={`${row.name}-${index}`} row={row} unit={unit} />
-            ))}
-          </div>
-        )}
+        <Ranking rows={board.rows} place={named && me ? me.place : 0} unit={unit} />
 
         {named && (
-          <div className="leaderboard-me">
+          <div className={`leaderboard-me${me && !board.me ? ' leaderboard-me--listed' : ''}`}>
             {me ? (
               board.me ? (
                 <Line row={board.me} unit={unit} />
@@ -419,6 +419,72 @@ function BoardBody({
         )}
       </WithBadges>
     </SpyPeriodContext>
+  )
+}
+
+/** Le top d'un tableau : au-delà de la dixième place, la suite va à côté. */
+const TOP = 10
+
+/**
+ * Les lignes d'un tableau. Sur un cadre large, le podium puis le reste du top
+ * sous lui, autant que la hauteur en laisse, et la suite à côté, qui défile ;
+ * ailleurs la case du top n'est pas affichée, ne mesure rien, et la liste suit
+ * le podium d'un seul tenant.
+ */
+function Ranking({
+  rows,
+  place,
+  unit,
+  format,
+}: {
+  rows: readonly PlacedRow[]
+  /** La place du joueur, 0 quand il n'a pas de ligne ici. */
+  place: number
+  unit(count: number): string
+  format?(value: number): string
+}) {
+  const t = useT()
+  const top = useRef<HTMLDivElement>(null)
+  const [fits, setFits] = useState(0)
+  useLayoutEffect(() => {
+    const box = top.current
+    if (!box) return
+    const measure = () => {
+      const line = box.parentElement?.querySelector<HTMLElement>('.standing')?.offsetHeight
+      setFits(line ? Math.min(TOP - 3, Math.floor(box.clientHeight / line)) : 0)
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(box)
+    return () => observer.disconnect()
+  }, [])
+  const near = rows.slice(3, 3 + fits)
+  const far = rows.slice(3 + fits)
+  const mine = rows.findIndex((row) => row.mine)
+  const lines = (some: readonly PlacedRow[]) => some.map((row, index) => <Line key={`${row.name}-${index}`} row={row} unit={unit} format={format} />)
+  return (
+    <>
+      {place > 3 && !(mine >= 0 && mine < 3 + fits) ? <MeJump place={place} /> : null}
+      <ol className="podium leaderboard-podium">
+        {rows.slice(0, 3).map((row, index) => (
+          <li key={`${row.name}-${index}`} className={`podium-step podium-step--${index + 1}${row.mine ? ' leaderboard-step--me' : ''}`}>
+            <Avatar choice={row.avatar} size="sm" />
+            <span className="podium-rank">{row.place}</span>
+            <span className={`podium-word${podiumNameClass(row.name)}`} title={row.name}>
+              <Name row={row} />
+            </span>
+            <BadgeSlot name={row.name} />
+            <span className="note">
+              {format ? format(row.value) : formatNumber(t, row.value)} {unit(row.value)}
+            </span>
+          </li>
+        ))}
+      </ol>
+      <div className="standings leaderboard-top" ref={top}>
+        {lines(near)}
+      </div>
+      {far.length > 0 && <div className="standings">{lines(far)}</div>}
+    </>
   )
 }
 
@@ -459,35 +525,10 @@ function WeeklyBoardBody({
   const unit = metric === 'score' ? t.leaderboards.weekly.score : t.leaderboards.weekly.survival
   const format = (value: number) => weeklyNumber(t, value, metric)
   const rows: PlacedRow[] = board.map((row) => ({ place: row.rank, name: row.name, avatar: row.avatar, value: row.value, mine: row.me }))
-  const podium = rows.slice(0, 3)
-  const rest = rows.slice(3)
   const mine = rows.find((row) => row.mine)
   return (
     <WithBadges names={rows.map((row) => row.name)}>
-      {mine && mine.place > 3 ? <MeJump place={mine.place} /> : null}
-      <ol className="podium leaderboard-podium">
-        {podium.map((row, index) => (
-          <li key={`${row.name}-${index}`} className={`podium-step podium-step--${index + 1}${row.mine ? ' leaderboard-step--me' : ''}`}>
-            <Avatar choice={row.avatar} size="sm" />
-            <span className="podium-rank">{row.place}</span>
-            <span className={`podium-word${podiumNameClass(row.name)}`} title={row.name}>
-              <Name row={row} />
-            </span>
-            <BadgeSlot name={row.name} />
-            <span className="note">
-              {format(row.value)} {unit}
-            </span>
-          </li>
-        ))}
-      </ol>
-
-      {rest.length > 0 && (
-        <div className="standings">
-          {rest.map((row, index) => (
-            <Line key={`${row.name}-${index}`} row={row} unit={() => unit} format={format} />
-          ))}
-        </div>
-      )}
+      <Ranking rows={rows} place={mine?.place ?? 0} unit={() => unit} format={format} />
     </WithBadges>
   )
 }

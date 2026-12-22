@@ -273,6 +273,7 @@ export const fr = {
 
   leaderboards: {
     periods: { day: 'Jour', week: 'Semaine', all: 'Total' },
+    scope: { title: 'Langue des parties', all: 'Tous', mine: 'Parties dans ta langue' },
     stats: {
       best: { label: 'Meilleure partie', caption: 'Le plus gros score en une partie', unit: () => 'pts' },
       points: { label: 'Points', caption: 'Tous les points marqués, partie après partie', unit: () => 'pts' },

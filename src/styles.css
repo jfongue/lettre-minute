@@ -1974,6 +1974,10 @@ animation: clock-bonus 500ms var(--ease-out);
   cursor: pointer;
 }
 
+.board-switch-tab[aria-selected='true'] {
+  color: var(--black);
+}
+
 .board-switch-thumb {
   position: absolute;
   top: 0;
@@ -2150,6 +2154,11 @@ animation: clock-bonus 500ms var(--ease-out);
 .leaderboard-step--me {
   border-color: var(--red);
   box-shadow: inset 0 0 0 3px var(--red);
+}
+
+/* Le reste du top n'a sa case que sur la page large (ranked.css). */
+.leaderboard-top {
+  display: none;
 }
 
 .leaderboard-me {

@@ -244,6 +244,7 @@ export const nl: Messages = {
 
   leaderboards: {
     periods: { day: 'Dag', week: 'Week', all: 'Totaal' },
+    scope: { title: 'Taal van de spellen', all: 'Alle', mine: 'Spellen in jouw taal' },
     stats: {
       best: { label: 'Beste spel', caption: 'De hoogste score in één spel', unit: () => 'ptn' },
       points: { label: 'Punten', caption: 'Alle punten, spel na spel', unit: () => 'ptn' },

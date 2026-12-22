@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { DEFAULT_AVATAR } from './avatar'
 import type { RunRecord } from './history'
 import type { Leaderboard, PlacedRow } from './leaderboards'
-import { guestFits, guestValue, localBoards, localLeaderboard, LOCAL_BOARD_SIZE, placeGuest, placeGuestRow, SERVER_BOARD_SIZE } from './localBoards'
+import { guestFits, guestValue, localBoards, localLeaderboard, LOCAL_BOARD_SIZE, placeGuest, placeGuestRow, SERVER_BOARD_SIZE, runsIn } from './localBoards'
 
 const run = (at: number, score: number, bestCombo = 0, words = 0): RunRecord => ({
   at,
@@ -111,5 +111,14 @@ describe('l’invité sur un classement du serveur', () => {
     expect(placeGuestRow(rows, { ...me, value: 50 }).map((row) => row.name)).toEqual(['a', 'Moi', 'b'])
     expect(placeGuestRow(rows, { ...me, value: 50 })[1]!.own).toBe(true)
     expect(placeGuestRow(rows, { ...me, value: 0 })).toEqual(rows)
+  })
+})
+
+describe('runsIn', () => {
+  it('keeps the runs of one language, and every run without one', () => {
+    const runs = [{ lang: 'fr' }, { lang: 'en' }, { lang: 'fr' }] as unknown as RunRecord[]
+    expect(runsIn('fr', runs)).toHaveLength(2)
+    expect(runsIn('de', runs)).toHaveLength(0)
+    expect(runsIn(null, runs)).toBe(runs)
   })
 })
