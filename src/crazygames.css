@@ -2018,6 +2018,63 @@ ligne d'ordre, le tour et la tuile elle-même — plutôt que de faire défiler.
   }
 }
 
+/* The portal's lowest frame (640 × 360): the run, a duel's four scores
+   included, holds without scrolling — « Skip » and « Enter » sat under the edge. */
+@media (orientation: landscape) and (max-height: 400px) {
+  .run {
+    gap: 0.35rem;
+  }
+
+  .run-head {
+    min-height: 2.3rem;
+  }
+
+  .run .combo {
+    min-width: 2.2rem;
+    height: 2.2rem;
+  }
+
+  .run .mark--lg {
+    width: 3.2rem;
+    height: 3.2rem;
+    font-size: 2rem;
+  }
+
+  .run .prompt {
+    padding-block: 0;
+  }
+
+  .run .answer input {
+    padding-block: 0.1rem;
+    font-size: 1.6rem;
+  }
+
+  .run .verdict {
+    --verdict-height: 1.6rem;
+  }
+}
+
+/* A duel's run carries the scores and « Leave the table » on top of a solo
+   one's: on a low frame the scores hold on one row and the letter shrinks, or
+   the two buttons slid onto that link. */
+@media (orientation: landscape) and (max-height: 460px) {
+  .stage--duel-sync .run .race {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+
+  .stage--duel-sync .run .mark--lg {
+    width: 3.2rem;
+    height: 3.2rem;
+    font-size: 2rem;
+  }
+
+  .stage--duel-sync .run .prompt {
+    padding-block: 0;
+  }
+}
+
 /* A phone-wide frame (390 px): the run's two buttons share the row whatever
    their length in German (the grid sized itself on their nowrap text and
    pushed « Bestätigen » off the edge), and the Premium sheet's longest title

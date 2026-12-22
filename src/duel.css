@@ -2702,6 +2702,15 @@ que là. Les autres se lisent à leur barre. */
   animation: duel-answer-in 420ms var(--ease-spring) both;
 }
 
+.duel-answer--waiting {
+  visibility: hidden;
+}
+
+.duel-answer--waiting,
+.duel-answer--waiting * {
+  animation: none !important;
+}
+
 .duel-answer--me {
   outline: 2px solid var(--ink);
   outline-offset: -2px;
@@ -3100,6 +3109,11 @@ que là. Les autres se lisent à leur barre. */
   font-weight: 800;
   color: var(--red);
   animation: pop-in 420ms var(--ease-spring) 300ms both;
+}
+
+.duel-winner__you--waiting {
+  visibility: hidden;
+  animation: none;
 }
 
 .duel-podium:not(.duel-podium--in) {

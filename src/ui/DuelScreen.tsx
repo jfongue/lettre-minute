@@ -614,7 +614,7 @@ function PowerTag({ id, label, detail }: { id: PowerId; label?: string; detail?:
 }
 
 /** Une réponse du récapitulatif : le joueur, ses mots, leurs points, les pouvoirs qui les ont faits. */
-function Answer({ answer, round, table, index, shared }: { answer: RecapAnswer; round: RecapRound; table: DuelTable; index: number; shared: ReadonlySet<string> }) {
+function Answer({ answer, round, table, index, shared, waiting }: { answer: RecapAnswer; round: RecapRound; table: DuelTable; index: number; shared: ReadonlySet<string>; waiting: boolean }) {
   const t = useT()
   const reactions = useDuelReactions(table)
   const seat = table.seats[answer.player]
@@ -636,7 +636,7 @@ function Answer({ answer, round, table, index, shared }: { answer: RecapAnswer; 
   ]
   return (
     <li
-      className={`duel-answer${answer.player === table.myIndex ? ' duel-answer--me' : ''}${answer.words.length === 0 ? ' duel-answer--empty' : ''}${best ? ' duel-answer--best' : ''}`}
+      className={`duel-answer${answer.player === table.myIndex ? ' duel-answer--me' : ''}${answer.words.length === 0 ? ' duel-answer--empty' : ''}${best ? ' duel-answer--best' : ''}${waiting ? ' duel-answer--waiting' : ''}`}
       style={{ '--i': index, ...seatStyle(answer.player) } as CSSProperties}
     >
       <span className="duel-answer__face">{seat ? <Avatar choice={seat.avatar} size="sm" /> : null}</span>
@@ -795,8 +795,9 @@ export function Recap({ table, onPodium }: { table: DuelTable; onPodium(): void 
             </span>
           </header>
           <ol className="duel-card__answers">
-            {round.answers.slice(0, revealed).map((answer, index) => (
-              <Answer key={answer.player} answer={answer} round={round} table={table} index={index} shared={seen} />
+            {/* Toutes à leur place dès que la carte tombe : la carte ne grandit pas à chaque réponse. */}
+            {round.answers.map((answer, index) => (
+              <Answer key={answer.player} answer={answer} round={round} table={table} index={index} shared={seen} waiting={index >= revealed} />
             ))}
           </ol>
         </section>
@@ -952,7 +953,8 @@ export function Podium({ table }: { table: DuelTable }) {
           <h1 className={`duel-winner${named ? ' duel-winner--named' : ' duel-winner--drum'}`} key={named ? 'named' : 'drum'}>
             {named ? t.duelSync.winnerName(champions) : t.duelSync.winnerDrum}
           </h1>
-          {named && win ? <p className="duel-winner__you">{t.duelSync.winnerYou}</p> : null}
+          {/* Sa ligne est là avant le nom : le podium et le classement ne descendent pas quand il tombe. */}
+          {win ? <p className={`duel-winner__you${named ? '' : ' duel-winner__you--waiting'}`}>{t.duelSync.winnerYou}</p> : null}
           <ol className={`duel-podium duel-podium--${steps.length}${named ? ' duel-podium--in' : ''}`}>
             {steps.map((index, place) => {
               const row = table.seats[index]

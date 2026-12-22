@@ -5270,14 +5270,22 @@ referment d'un coup : `--way` donne le sens de chacune. */
 }
 
 /* ---------------------------------------------------------------- reveal - */
+.reveal {
+  min-height: 80dvh;
+  align-content: start;
+  padding-top: 8dvh;
+  cursor: pointer;
+  user-select: none;
+}
+
 /* Un cadre fixe : le score, les mots qui défilent dans leur boîte, le bouton.
    Sous 26 rem il n'y a plus la place, et la page défile. */
-.reveal {
+.reveal--words {
   height: calc(100dvh - var(--stage-top) - var(--stage-bottom));
   min-height: 26rem;
   grid-template-rows: auto minmax(0, 1fr) auto;
-  cursor: pointer;
-  user-select: none;
+  align-content: normal;
+  padding-top: 0;
 }
 
 .reveal > .reveal-score {
@@ -8509,7 +8517,9 @@ rien d’autre — aucun point, aucune rareté ne bouge. */
    score à trois chiffres changeait le nombre de rangées. */
 .run .race {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(7.25rem, 1fr));
+  /* Sous les pastilles des pouvoirs et leurs points, pas dessus. */
+  margin-top: 0;
 }
 
 .run .race-entry {
@@ -12282,8 +12292,8 @@ ligne, et se referme par une seconde tape. */
 @media (max-height: 640px) {
   .stage--playing,
   .stage--lesson {
-    padding-top: max(0.5rem, env(safe-area-inset-top));
-    padding-bottom: 0.5rem;
+    --stage-top: max(0.5rem, env(safe-area-inset-top));
+    --stage-bottom: 0.5rem;
   }
 
   .run {
@@ -12351,6 +12361,14 @@ ligne, et se referme par une seconde tape. */
 
   .run .prompt-text {
     min-height: 0;
+  }
+
+  .run .race {
+    gap: 0.2rem 0.35rem;
+  }
+
+  .run .race-entry {
+    padding-block: 0;
   }
 
   .run .answer-actions {

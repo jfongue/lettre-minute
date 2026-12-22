@@ -102,7 +102,7 @@ export function Reveal({
 
   return (
     <div
-      className="sheet reveal"
+      className="sheet reveal reveal--words"
       // Un appui long ouvre la carte du mot : le tape qui suit ne doit pas
       // passer au bilan dans son dos, ni la refermer.
       onClick={() => {
