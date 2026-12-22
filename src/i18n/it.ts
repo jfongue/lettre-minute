@@ -192,7 +192,7 @@ export const it: Messages = {
     forgot: 'Password dimenticata?',
     resetLead: 'Inserisci l’indirizzo del tuo account: lì ti aspetta un codice.',
     sendCode: 'Ricevi un codice',
-    codeSent: (email) => `Codice inviato a ${email}. Resta valido per un’ora.`,
+    codeSent: (email) => `Codice inviato a ${email}. Resta valido per dieci minuti.`,
     code: 'Codice ricevuto per email',
     newPassword: 'Nuova password',
     submitReset: 'Cambia password',

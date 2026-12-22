@@ -7,7 +7,7 @@ select tests.new_user('ghost', true);
 select tests.new_user('m1');
 select tests.make_moderator('m1');
 select tests.new_user('s1');
-select tests.make_super_moderator('s1');
+select tests.make_admin('s1');
 
 insert into public.runs (id, player_id, seed, score, best_combo, skips, created_at)
 select ('00000000-0000-0000-0000-00000000000' || i)::uuid, tests.uid('lea'), i, 10 * i, i, 0, now() - make_interval(hours => i)

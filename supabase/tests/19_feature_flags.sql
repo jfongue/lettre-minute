@@ -1,9 +1,12 @@
+-- 0170 en livre une fermée : ce fichier part d'une table vide.
+delete from public.feature_flags;
+
 -- Les fonctionnalités paramétrables (0045) : lues par tous, réglées par les
 -- seuls super modérateurs, une case à la fois.
 
 select tests.new_user(n) from unnest(array['ga', 'gm', 'gs']) n;
 select tests.make_moderator('gm');
-select tests.make_super_moderator('gs');
+select tests.make_admin('gs');
 
 select tests.login('gs');
 select tests.is(public.set_feature_flag('duel', 'super_moderator', 'on'), 'saved', 'a super moderator opens the duel to super moderators');

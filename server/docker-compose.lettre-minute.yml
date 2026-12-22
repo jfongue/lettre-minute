@@ -13,10 +13,21 @@ services:
       GOTRUE_EXTERNAL_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
       GOTRUE_EXTERNAL_GOOGLE_SECRET: ${GOOGLE_SECRET}
       GOTRUE_EXTERNAL_GOOGLE_REDIRECT_URI: ${API_EXTERNAL_URL}/callback
-      # The app asks for the six-digit code, never follows a link: GoTrue
+      # The app asks for the code, never follows a link: GoTrue
       # fetches this template over HTTP, from Caddy's internal-only port.
       GOTRUE_MAILER_TEMPLATES_RECOVERY: http://caddy:8088/recovery.html
       GOTRUE_MAILER_SUBJECTS_RECOVERY: "Ton code Lettre Minute : {{ .Token }}"
+      # Six digits valid an hour, with no limit on tries, could be guessed: the
+      # app takes six to ten (`ResetPassword`).
+      GOTRUE_MAILER_OTP_LENGTH: "8"
+      GOTRUE_MAILER_OTP_EXP: "600"
+      # Without this header GoTrue applies none of its per-address limits.
+      # Caddy writes the player's own address in it. The limits are above the
+      # defaults because a school plays CrazyGames behind a single address.
+      GOTRUE_RATE_LIMIT_HEADER: X-Forwarded-For
+      GOTRUE_RATE_LIMIT_VERIFY: "120"
+      GOTRUE_RATE_LIMIT_ANONYMOUS_USERS: "120"
+      GOTRUE_RATE_LIMIT_TOKEN_REFRESH: "600"
 
   db:
     # Docker's 64 MB /dev/shm is too small for parallel queries once work_mem

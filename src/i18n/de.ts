@@ -191,7 +191,7 @@ export const de: Messages = {
     forgot: 'Passwort vergessen?',
     resetLead: 'Gib die Adresse deines Kontos ein: Dort wartet ein Code auf dich.',
     sendCode: 'Code anfordern',
-    codeSent: (email) => `Code an ${email} gesendet. Er gilt eine Stunde.`,
+    codeSent: (email) => `Code an ${email} gesendet. Er gilt zehn Minuten.`,
     code: 'Code aus der E-Mail',
     newPassword: 'Neues Passwort',
     submitReset: 'Passwort ändern',

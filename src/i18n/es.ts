@@ -192,7 +192,7 @@ export const es: Messages = {
     forgot: '¿Olvidaste tu contraseña?',
     resetLead: 'Escribe la dirección de tu cuenta: allí te espera un código.',
     sendCode: 'Recibir un código',
-    codeSent: (email) => `Código enviado a ${email}. Vale durante una hora.`,
+    codeSent: (email) => `Código enviado a ${email}. Vale durante diez minutos.`,
     code: 'Código del correo',
     newPassword: 'Nueva contraseña',
     submitReset: 'Cambiar la contraseña',

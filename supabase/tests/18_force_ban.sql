@@ -4,7 +4,7 @@
 
 select tests.new_user(n) from unnest(array['fa', 'fm', 'fs', 'fp']) n;
 -- Un super modérateur : cinq mots validés par lui, entrés sans « incorrect ».
-select tests.make_super_moderator('fs');
+select tests.make_admin('fs');
 select tests.make_moderator('fm');
 
 -- Un mot de la liste communautaire, et sa copie allemande préfixée.

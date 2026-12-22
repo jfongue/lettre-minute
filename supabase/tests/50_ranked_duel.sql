@@ -513,6 +513,9 @@ select tests.logout();
 
 -- ------------------------------------------- le bot de niveau, classé (0123) --
 
+-- Fermée depuis 0170 ; rouverte ici pour ce que la fonction fait encore.
+select tests.is((select everyone from public.feature_flags where feature = 'rankedBots'), 'off', 'the level bot of older versions is closed');
+update public.feature_flags set everyone = 'on' where feature = 'rankedBots';
 select tests.new_user('bq');
 select tests.login('bq');
 create temp table botwin as select public.duel_report_bot(true) as answer;

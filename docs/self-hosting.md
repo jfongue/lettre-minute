@@ -132,7 +132,7 @@ les valeurs sont dans `/root/cutover/` (lisible par root seul).
   Google (connexion par jeton d'identité, `GOOGLE_CLIENT_ID` et
   `GOOGLE_SECRET` dans `.env`, ceux du tableau de bord Supabase,
   Authentication, Providers, Google) et sert le mail de réinitialisation
-  (`server/mail/recovery.html`, le code à six chiffres, jamais de lien), que
+  (`server/mail/recovery.html`, le code à huit chiffres valable dix minutes, jamais de lien), que
   GoTrue lit sur un port de Caddy fermé à Internet (`http://caddy:8088`,
   dans `server/Caddyfile` et `server/Caddyfile.relay`). `.env` porte
   `SITE_URL=https://jfongue.github.io/lettre-minute/`, la confirmation
@@ -259,6 +259,16 @@ On corrige sur place plutôt.
   Le 18 décembre, le jeton a été changé pour la veille horaire, rangée dans
   son coffre ; la nouvelle URL se lit sur le serveur, jamais dans un journal :
   `ssh -i ~/.ssh/lettre-minute root@89.234.181.125 'echo https://db.fongue.net/ops/$(cat /etc/lm-ops-token)/status.txt'`.
+
+## Réglages posés à la main sur le serveur
+
+- **Le contrôle de santé de PostgREST** (`volumes/api/envoy/cds.yaml`, cluster
+  `rest`) : `http_health_check: path: /` faisait relire tout le schéma toutes
+  les cinq secondes, le premier poste de la base. Le remplacer par
+  `tcp_health_check: {}`, puis `docker compose restart api-gw`. Le fichier
+  vient de Supabase : `update.sh` peut le remettre, à revérifier après chaque
+  mise à jour. Ne pas fermer plutôt la description de PostgREST : le contrôle
+  sur `/` échouerait et Envoy couperait le jeu.
 
 ## Historique dans Grafana
 

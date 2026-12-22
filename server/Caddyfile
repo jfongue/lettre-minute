@@ -25,6 +25,15 @@
 
     @supabase_api path /auth/v1/* /rest/v1/* /realtime/v1/* /storage/v1/* /functions/v1/*
 
+    # Boards and settings are JSON, five times lighter once compressed.
+    encode zstd gzip
+
+    # The longest run on record weighs 32 KB: nothing the game sends comes near this.
+    @api_writes path /auth/v1/* /rest/v1/* /functions/v1/*
+    request_body @api_writes {
+        max_size 256KB
+    }
+
     handle @supabase_api {
         reverse_proxy api-gw:8000 {
             header_up X-Forwarded-For {client_ip}

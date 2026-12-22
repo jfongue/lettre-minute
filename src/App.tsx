@@ -2377,7 +2377,7 @@ setStartedAt((at) => at ?? Date.now())
     () => ({
       ...DEFAULT_PLAYER_ACTIONS,
       ...(on('challenges') && { challenge: (friendId: string) => openCreate([friendId]) }),
-      ...(on('spyHistory') && { spy: { load: fetchSpiedRuns, recap: spyRecap, profile: fetchSpiedProfile, grantPremium, setModerator } }),
+      ...(on('spyHistory') && moderation?.admin && { spy: { load: fetchSpiedRuns, recap: spyRecap, profile: fetchSpiedProfile, grantPremium, setModerator } }),
       // Sans pub à montrer (le web, un téléphone sans bloc AdMob), seul Premium y entre.
       ...(on('spyRun') &&
         (rewardedAdsOpen || spyFree) && {
@@ -3408,7 +3408,7 @@ avatarFocus={avatarFocus}
             onClaimModeration={() => void claimModeration()}
             lang={lang}
             onWordsBoard={on('wordsBoard') ? setWordsBoard : undefined}
-            onFeatures={moderation?.super ? () => setFeaturesBoard(true) : undefined}
+            onFeatures={moderation?.admin ? () => setFeaturesBoard(true) : undefined}
             banActions={banActions}
             onErase={async () => {
               // The device keeps its copy until the server has let go of its
@@ -3428,7 +3428,7 @@ avatarFocus={avatarFocus}
         </ScreenBoundary>
       )}
 
-      {featuresBoard && moderation?.super && (
+      {featuresBoard && moderation?.admin && (
         <ScreenBoundary>
           <FeaturesBoard roles={roles} onClose={() => setFeaturesBoard(false)} />
         </ScreenBoundary>

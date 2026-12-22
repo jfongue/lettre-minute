@@ -219,7 +219,7 @@ export const fr = {
     forgot: 'Mot de passe oublié ?',
     resetLead: 'Entre l’adresse de ton compte : un code t’y attend.',
     sendCode: 'Recevoir un code',
-    codeSent: (email: string) => `Code envoyé à ${email}. Il reste valable une heure.`,
+    codeSent: (email: string) => `Code envoyé à ${email}. Il reste valable dix minutes.`,
     code: 'Code reçu par mail',
     newPassword: 'Nouveau mot de passe',
     submitReset: 'Changer le mot de passe',

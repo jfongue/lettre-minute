@@ -891,6 +891,8 @@ export interface ModerationStatus {
   moderator: boolean
   /** Their « correct » is enough on its own, and they alone settle special cases. */
   super: boolean
+  /** The game's owner (0028): the only one whose changes reach every player (0170). */
+  admin: boolean
   /** Words they validated that entered without a single « incorrect ». */
   validated: number
   /** Words waiting for them in the interface's language. */
@@ -928,6 +930,7 @@ export function fetchModerationStatus(lang: string): Promise<ModerationStatus | 
     return {
       moderator: row.moderator === true,
       super: row.super === true,
+      admin: row.admin === true,
       validated: Number(row.validated) || 0,
       queue: Number(row.queue) || 0,
       sessions: Number(row.sessions) || 0,

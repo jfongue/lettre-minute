@@ -191,7 +191,7 @@ export const nl: Messages = {
     forgot: 'Wachtwoord vergeten?',
     resetLead: 'Vul het adres van je account in: daar wacht een code op je.',
     sendCode: 'Stuur me een code',
-    codeSent: (email) => `Code verstuurd naar ${email}. Hij blijft een uur geldig.`,
+    codeSent: (email) => `Code verstuurd naar ${email}. Hij blijft tien minuten geldig.`,
     code: 'Code uit de e-mail',
     newPassword: 'Nieuw wachtwoord',
     submitReset: 'Wachtwoord wijzigen',

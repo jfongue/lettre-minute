@@ -1456,6 +1456,7 @@ const PROFILE_QUEUE: readonly ProfileReview[] = [
 const GUARDED_STATUS: ModerationStatus = {
   moderator: true,
   super: true,
+  admin: false,
   validated: 12,
   queue: 7,
   sessions: 14,
