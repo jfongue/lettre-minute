@@ -63,4 +63,15 @@ describe('funnel', () => {
     expect(bodies[0].meta.sdk).toBeTruthy()
     expect(bodies[0].meta.session).toEqual({ id: 'abc', attributes: { platform: 'crazygames', lang: 'en' } })
   })
+
+  it('sends every note at once, without moving the step a leave names', () => {
+    const { funnel, names, bodies } = harness()
+    funnel.step('home')
+    funnel.note('offer', { what: 'spy' })
+    funnel.note('offer', { what: 'spy' })
+    funnel.step('leave')
+    expect(names()).toEqual(['home', 'offer', 'offer', 'leave'])
+    expect(bodies[1].events[0].attributes).toMatchObject({ what: 'spy' })
+    expect(bodies.at(-1)!.events[0].attributes.last).toBe('home')
+  })
 })

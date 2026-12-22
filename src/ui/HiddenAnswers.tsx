@@ -6,6 +6,7 @@ import { TUNING } from '../domain/tuning'
 import { capitalized, normalizeWord } from '../domain/text'
 import { categoryText, useT } from '../i18n'
 import { tapFeedback } from '../lib/native'
+import { funnel } from '../lib/funnel'
 import { host } from '../platform'
 import { sound } from '../lib/sound'
 import { LetterMark } from './bauhaus'
@@ -83,7 +84,7 @@ export function HiddenAnswers({
     if (watching) return
     setWatching(true)
     setNoAd(false)
-    const result = await host.showRewarded()
+    const result = await host.showRewarded('reveal')
     if (result !== 'unavailable') onAdShown?.()
     setWatching(false)
     if (result === 'rewarded') {
@@ -101,7 +102,10 @@ export function HiddenAnswers({
    */
   const ask = () => {
     tapFeedback('light')
-    if (adPossible) setOffer('ad')
+    if (adPossible) {
+      funnel.note('offer', { what: 'reveal' })
+      setOffer('ad')
+    }
     else if (door.storeOpen) setOffer('premium')
   }
 

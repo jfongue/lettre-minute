@@ -2,7 +2,8 @@ import { isNativeApp, rewardedAdsConfigured } from '../lib/native'
 import { appHost } from './app'
 import { crazyGamesHost } from './crazygames'
 import { countStat } from '../lib/clientStats'
-import type { AdBreak, Host, Platform } from './host'
+import { funnel } from '../lib/funnel'
+import type { AdBreak, AdPlacement, Host, Platform } from './host'
 import { playgamaHost } from './playgama'
 import { y8Host } from './y8'
 
@@ -54,14 +55,18 @@ export const host: Host = Object.assign(Object.create(portalHost) as Host, {
     countAd(done)
     return done
   },
-  showRewarded: async () => {
+  showRewarded: async (placement?: AdPlacement) => {
+    const ad = { kind: 'rewarded', place: placement ?? 'other' }
+    funnel.note('ad', { ...ad, result: 'asked' })
     const result = await portalHost.showRewarded()
+    funnel.note('ad', { ...ad, result })
     countStat(result === 'rewarded' ? 'r' : result === 'skipped' ? 'rs' : 'ru')
     return result
   },
 })
 
 function countAd(done: AdBreak): void {
+  if (done !== 'none') funnel.note('ad', { kind: 'midgame', result: done })
   if (done === 'shown') countStat('m')
   else if (done === 'unavailable') countStat('mu')
 }

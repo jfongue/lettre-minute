@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { ScreenBoundary } from './ui/ScreenBoundary'
 import { availableCategoryIds, loadPack, loadPacks } from './data/packs'
+import { funnel } from './lib/funnel'
 import {
   acceptInvite,
   cancelSubmission,
@@ -2384,8 +2385,12 @@ setStartedAt((at) => at ?? Date.now())
             load: fetchSpiedRun,
             recap: spyRecap,
             free: spyFree,
-            prepareAd: () => host.prepareRewarded(),
-            showAd: () => host.showRewarded(),
+            // Asked as a paid spy is offered, which is where the funnel counts it.
+            prepareAd: () => {
+              funnel.note('offer', { what: 'spy' })
+              host.prepareRewarded()
+            },
+            showAd: () => host.showRewarded('spy'),
           },
         }),
       // Un invité du portail (CrazyGames) n'a pas de session : demander un ami

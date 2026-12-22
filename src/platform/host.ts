@@ -11,6 +11,9 @@ export type Platform = 'android' | 'web' | 'crazygames' | 'playgama' | 'y8'
  * `cloud.ts` and `native.ts`, nothing here ever throws: a host that fails
  * costs its own service, never a run.
  */
+/** What a rewarded ad is watched for, as the funnel counts it. */
+export type AdPlacement = 'spy' | 'reveal' | 'weekly'
+
 export interface Host {
   /**
    * Closed whatever the feature table says (`enabledFeatures`): what this host
@@ -106,7 +109,7 @@ export interface Host {
   /** Loads a rewarded ad ahead of the offer that carries it: one shown late is skipped. */
   prepareRewarded(): void
   /** A rewarded ad: `rewarded` only once watched to the end, never on an error or a skip. */
-  showRewarded(): Promise<RewardedResult>
+  showRewarded(placement?: AdPlacement): Promise<RewardedResult>
   /**
    * The host's break once a run's word recap is read, before its summary (an
    * ad, when the session's schedule says so, `src/domain/adBreaks.ts`);

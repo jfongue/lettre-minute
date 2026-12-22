@@ -12,6 +12,7 @@ import type { DuelQueue } from '../state/duelQueue'
 import { LeagueChip, LeagueMark } from './League'
 import { capitalized } from '../domain/text'
 import { armSound, sound, tierSound } from '../lib/sound'
+import { funnel } from '../lib/funnel'
 import { host } from '../platform'
 import { Avatar } from './Avatar'
 import { useFeature } from './features'
@@ -859,6 +860,7 @@ function RematchCall({ table }: { table: DuelTable }) {
         onClick={() => {
           armSound()
           sound.go()
+          funnel.note('duel', { step: 'rematch_join' })
           void host.midgame(!adBreaks).then(() => table.joinRematch())
         }}
       >
@@ -882,6 +884,7 @@ function RematchButton({ table, disabled = false }: { table: DuelTable; disabled
       onClick={() => {
         armSound()
         sound.go()
+        funnel.note('duel', { step: someoneElse ? 'rematch_join' : 'rematch_open' })
         void host.midgame(!adBreaks).then(() => (someoneElse ? table.joinRematch() : table.openRematch()))
       }}
     >
@@ -1458,6 +1461,13 @@ export function DuelScreen({ lang, mode = 'online', join = null, quick = false, 
     host.setGameplay(playing)
     return () => host.setGameplay(false)
   }, [playing])
+  // How far an online duel goes: the funnel's only view of it.
+  useEffect(() => {
+    if (mode !== 'online' || (phase !== 'lobby' && phase !== 'vote' && phase !== 'play' && phase !== 'over')) return
+    funnel.note('duel', { step: phase, players: table.seats.length })
+    // The table's size is read as the step opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase, mode])
 
   const back = () => (onExit ? onExit(null) : table.leave())
   // Sans compte nommé, plus de table contre les joueurs ordinateur : ils ne

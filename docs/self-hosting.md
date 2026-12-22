@@ -214,8 +214,10 @@ On corrige sur place plutôt.
   envoie ses étapes (SDK, rendu, accueil, leçon, compte à rebours, chrono,
   premier mot, récap, départ) directement du navigateur à Grafana Cloud,
   Frontend Observability, app `lettre-minute` (id 24) — jamais par la base.
-  Quatre envois au plus par partie, une session tirée au hasard, aucun compte
-  ni mot. Le collecteur n'accepte que les origines listées dans l'app
+  Quatre envois au plus par partie, plus un par note : une pub proposée
+  (`offer`), demandée puis son issue (`ad`), le motif d'un refus CrazyGames
+  (`ad_refused`), l'avancée d'un duel en ligne (`duel`). Une session tirée au
+  hasard, aucun compte ni mot. Le collecteur n'accepte que les origines listées dans l'app
   (portails, `https://localhost` de l'app Android, la page web, les ports
   5199 et 5747) : une version servie ailleurs doit y être ajoutée. Les
   étapes se lisent dans Loki (`{app_id="24", kind="event"} | logfmt`,

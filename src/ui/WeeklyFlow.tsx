@@ -205,7 +205,7 @@ export function useWeeklyFlow({ enabled, lang, t, session, dispatch, judgeFor, p
   const watchAd = useCallback(async () => {
     setBusy('ad')
     setMessage(null)
-    const result = await host.showRewarded()
+    const result = await host.showRewarded('weekly')
     if (result === 'rewarded') {
       recordLocalAd(windowAt(Date.now()))
       setRefresh((count) => count + 1)

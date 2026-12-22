@@ -31,8 +31,18 @@ const FLUSH_AFTER: ReadonlySet<FunnelStep> = new Set(['home', 'playing', 'over',
 /** Every run counts these: the second run is what tells whether the first one kept the player. */
 const PER_RUN: ReadonlySet<FunnelStep> = new Set(['countdown', 'playing', 'over', 'leave'])
 
+/**
+ * What happens beside the steps, every time it happens: an ad offered to the
+ * player, one asked for and how it ended, why the portal refused one, and how
+ * far a duel went. An `ad` asked with no answer is a player who left during it.
+ */
+export type FunnelNote = 'offer' | 'ad' | 'ad_refused' | 'duel'
+
+/** A page stops noting past this: a loop must not turn into a flood. */
+const MAX_NOTES = 200
+
 export type FunnelEvent = {
-  name: FunnelStep
+  name: FunnelStep | FunnelNote
   domain: 'funnel'
   attributes: Record<string, string>
   timestamp: string
@@ -42,6 +52,7 @@ export type FunnelContext = Record<string, string>
 
 export type Funnel = {
   step(name: FunnelStep, attributes?: Record<string, string | number | boolean>): void
+  note(name: FunnelNote, attributes?: Record<string, string | number | boolean>): void
   setContext(values: FunnelContext): void
 }
 
@@ -63,6 +74,7 @@ export function createFunnel(options: {
   let last: FunnelStep | null = null
   let runs = 0
   let wordRun = -1
+  let notes = 0
 
   const flush = () => {
     if (pending.length === 0) return
@@ -82,7 +94,19 @@ export function createFunnel(options: {
     )
   }
 
+  const push = (name: FunnelEvent['name'], attrs: Record<string, string>, attributes: Record<string, string | number | boolean>) => {
+    for (const [key, value] of Object.entries(attributes)) attrs[key] = String(value)
+    pending.push({ name, domain: 'funnel', attributes: attrs, timestamp: options.clock().toISOString() })
+  }
+  const stamp = (): Record<string, string> => ({ ms: String(Math.round(options.now())), run: String(runs) })
+
   return {
+    note(name, attributes = {}) {
+      if (notes >= MAX_NOTES) return
+      notes += 1
+      push(name, stamp(), attributes)
+      flush()
+    },
     setContext(values) {
       Object.assign(context, values)
     },
@@ -91,17 +115,16 @@ export function createFunnel(options: {
       if (name === 'word' ? wordRun === runs : !PER_RUN.has(name) && seen.has(name)) return
       if (name === 'word') wordRun = runs
       seen.add(name)
-      const attrs: Record<string, string> = { ms: String(Math.round(options.now())), run: String(runs) }
+      const attrs = stamp()
       if (name === 'leave' && last) attrs.last = last
-      for (const [key, value] of Object.entries(attributes)) attrs[key] = String(value)
-      pending.push({ name, domain: 'funnel', attributes: attrs, timestamp: options.clock().toISOString() })
+      push(name, attrs, attributes)
       if (name !== 'leave') last = name
       if (FLUSH_AFTER.has(name)) flush()
     },
   }
 }
 
-const off: Funnel = { step() {}, setContext() {} }
+const off: Funnel = { step() {}, note() {}, setContext() {} }
 
 function randomId(): string {
   const bytes = new Uint8Array(8)

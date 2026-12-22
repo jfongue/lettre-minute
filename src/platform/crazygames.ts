@@ -1,5 +1,6 @@
 import { fitHistory, HISTORY_KEY, SAVED_KEYS } from './saves'
 import { MIDGAME_BREAKS, nextBreak } from '../domain/adBreaks'
+import { funnel } from '../lib/funnel'
 import { APP_ONLY_FEATURES, SERVER_FEATURES, SUPER_MODERATOR_FEATURES, type AdBreak, type BannerScreen, type Host, type HostChallengeLinks, type HostRooms, type RewardedResult } from './host'
 
 /**
@@ -326,31 +327,33 @@ function requestPortalAd(type: 'midgame' | 'rewarded'): Promise<boolean> {
     const stopPlaying = () => {
       setAdPlaying(false)
     }
-    const finish = (shown: boolean) => {
+    // `refusal` is the SDK's own error code (adCooldown, unfilled, adblock…), or what failed instead.
+    const finish = (shown: boolean, refusal?: string) => {
       stopPlaying()
       if (done) return
       done = true
       clearTimeout(timer)
+      if (!shown) funnel.note('ad_refused', { kind: type, reason: refusal ?? 'other' })
       resolve(shown)
     }
-    let timer = setTimeout(() => finish(false), AD_START_MS)
-    if (!sdk) return finish(false)
+    let timer = setTimeout(() => finish(false, 'no_start'), AD_START_MS)
+    if (!sdk) return finish(false, 'no_sdk')
     try {
       const answer: unknown = sdk.ad.requestAd(type, {
         adStarted: () => {
           setAdPlaying(true)
           if (done) return
           clearTimeout(timer)
-          timer = setTimeout(() => finish(false), AD_TIMEOUT_MS)
+          timer = setTimeout(() => finish(false, 'no_end'), AD_TIMEOUT_MS)
         },
         adFinished: () => finish(true),
-        adError: () => finish(false),
+        adError: (error) => finish(false, (error as { code?: string } | null)?.code),
       })
       if (answer && typeof (answer as Promise<void>).then === 'function') {
-        ;(answer as Promise<void>).then(undefined, () => finish(false))
+        ;(answer as Promise<void>).then(undefined, () => finish(false, 'rejected'))
       }
     } catch {
-      finish(false)
+      finish(false, 'exception')
     }
   })
 }
