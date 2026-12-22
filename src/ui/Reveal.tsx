@@ -102,7 +102,7 @@ export function Reveal({
 
   return (
     <div
-      className="sheet reveal"
+      className="sheet reveal reveal--words"
       // Un appui long ouvre la carte du mot : le tape qui suit ne doit pas
       // passer au bilan dans son dos, ni la refermer.
       onClick={() => {
@@ -117,6 +117,10 @@ export function Reveal({
     >
       {shown >= -1 && <RevealScore score={runScore(run)} previousBest={previousBest} mode={run.mode} race={raceSeconds(run)} landed={skipped} />}
 
+      {/* Score en haut, « Continuer » en bas, les mots défilent entre les deux :
+          l'écran a sa taille dès le premier instant, chaque mot s'y pose sans
+          pousser ni le score ni la page. */}
+      <div className="reveal-body">
       {shown >= 0 && (
         <ol className="reveal-words">
           {run.found.slice(0, Math.max(0, shown)).map((found, index) => {
@@ -165,19 +169,23 @@ export function Reveal({
         </ol>
       )}
 
-
-      {done && hidden.length > 0 && (
-        <HiddenAnswers
-          hidden={hidden}
-          budget={budget}
-          uncovered={uncovered}
-          onPeek={onPeek}
-          onAd={onAd}
-          onAdShown={onAdShown}
-          onFlag={onFlag && ((word) => setFlagged(word))}
-        />
+      {/* Sa place est prise avant qu'il se montre : le dernier mot ne passe pas dessous. */}
+      {hidden.length > 0 && (
+        <div className={`reveal-hidden${done ? '' : ' reveal-hidden--waiting'}`} inert={!done}>
+          <HiddenAnswers
+            hidden={hidden}
+            budget={budget}
+            uncovered={uncovered}
+            onPeek={onPeek}
+            onAd={onAd}
+            onAdShown={onAdShown}
+            onFlag={onFlag && ((word) => setFlagged(word))}
+          />
+        </div>
       )}
+      </div>
 
+      <div className="reveal-foot">
       {done && (
         <button
           type="button"
@@ -196,6 +204,7 @@ export function Reveal({
           </span>
         </button>
       )}
+      </div>
 
       {flagged && onFlag && flagCard?.(flagged, () => setFlagged(null))}
     </div>

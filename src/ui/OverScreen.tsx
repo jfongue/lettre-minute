@@ -504,7 +504,7 @@ function ChallengeSummary({
   }, [])
 
   return (
-    <div className="sheet cascade">
+    <div className="sheet cascade over-sheet--growing">
       <XpGain from={profileBefore.xp} to={profile.xp} />
       <p className="note challenge-xp-note">{t.challenge.xpBonus(Math.round(TUNING['xp.challengeBonus'] * 100))}</p>
       <Earned profileBefore={profileBefore} profile={profile} avatar={avatar} onAvatar={onAvatar} />
@@ -540,7 +540,6 @@ function XpGain({ from, to }: { from: number; to: number }) {
   const t = useT()
   const xp = useTween(to, XP_MS, from, XP_DELAY_MS)
   const progress = levelProgress(xp)
-  const levelledUp = progress.level > levelFor(from)
 
   useEffect(() => {
     if (to > from && !reducedMotion()) sound.xp(XP_MS / 1000, XP_DELAY_MS / 1000)
@@ -558,13 +557,6 @@ function XpGain({ from, to }: { from: number; to: number }) {
       <p className="note">
         {t.over.towards(Math.floor(progress.into), progress.span, progress.level + 1)}
       </p>
-      {levelledUp && (
-        <div className="unlock" key={progress.level}>
-          <Shape kind="sun" tint="yellow" className="unlock-sun" />
-          <p className="eyebrow">{t.over.levelUp}</p>
-          <p className="unlock-text">{t.over.levelReached(progress.level)}</p>
-        </div>
-      )}
     </section>
   )
 }

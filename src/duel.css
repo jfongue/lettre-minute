@@ -2101,7 +2101,7 @@
   }
 
   .duel-run .verdict {
-    min-height: 1.2rem;
+    --verdict-height: 1.2rem;
     font-size: 0.8rem;
   }
 
@@ -2619,8 +2619,13 @@ que là. Les autres se lisent à leur barre. */
 
 /* Le récapitulatif : une carte par couple, la lettre et la catégorie en tête,
    puis les réponses qui tombent une à une. */
+/* Un cadre de hauteur fixe : d'une carte à l'autre, seules les réponses
+   changent ; le titre, le classement et les boutons gardent leur place. */
 .duel-recap {
   width: 100%;
+  min-height: min(calc(100dvh - var(--stage-top) - var(--stage-bottom)), 52rem);
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  align-items: start;
   display: grid;
   justify-items: stretch;
   gap: var(--step);
@@ -2700,6 +2705,15 @@ que là. Les autres se lisent à leur barre. */
   border-left: 0.45rem solid var(--seat);
   background: var(--paper-2);
   animation: duel-answer-in 420ms var(--ease-spring) both;
+}
+
+.duel-answer--waiting {
+  visibility: hidden;
+}
+
+.duel-answer--waiting,
+.duel-answer--waiting * {
+  animation: none !important;
 }
 
 .duel-answer--me {
@@ -3072,6 +3086,19 @@ que là. Les autres se lisent à leur barre. */
   margin: 0;
 }
 
+/* Des colonnes égales, comme en partie : le nombre de rangées ne suit pas les scores. */
+@media (orientation: portrait), (max-width: 699px) {
+  .duel-recap > .duel-live {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  }
+
+  .duel-recap > .duel-live .race-name {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
 .duel-live .race-entry {
   border-left: 0.35rem solid var(--seat);
 }
@@ -3100,6 +3127,11 @@ que là. Les autres se lisent à leur barre. */
   font-weight: 800;
   color: var(--red);
   animation: pop-in 420ms var(--ease-spring) 300ms both;
+}
+
+.duel-winner__you--waiting {
+  visibility: hidden;
+  animation: none;
 }
 
 .duel-podium:not(.duel-podium--in) {

@@ -1137,6 +1137,26 @@ propre téléphone.
   le téléphone baisse le volume sur des échantillons 16 bits, et un mixage
   discret y devenait robotique. Ne pas rabaisser le bus maître pour « calmer »
   le jeu : c'est le volume du téléphone qui doit le faire.
+- **Rien ne bouge sous les doigts du joueur.** En partie, en duel et dans un
+  récap, un état qui apparaît ou disparaît (verdict, trouvaille, combo,
+  pouvoir, chargement, bouton tardif) ne déplace ni ne redimensionne ce qui
+  l'entoure :
+  - sa place est réservée dès le premier affichage (hauteur fixe, comme
+    `--verdict-height`, ou `visibility: hidden` ; jamais un `{x && <p>}` posé
+    dans le flux), ou il remplace le contenu d'une place existante, ou il se
+    pose par-dessus en `position: absolute` ;
+  - un écran dont le contenu change a un cadre fixe : titre et boutons tenus,
+    le milieu seul défile (`.reveal--words`, `.duel-recap`) ; une feuille qui
+    grandit s'ancre en haut, jamais centrée (`.over-sheet--growing`) ;
+  - des colonnes égales (`minmax(0, 1fr)`) plutôt que des largeurs tirées du
+    texte ou du score, une ellipse plutôt qu'un retour à la ligne ;
+  - une animation passe par `transform` et `opacity`, jamais par `height`,
+    `margin` ou `top`.
+
+  Se vérifie sur la planche `run-steady` (« La partie ne bouge pas ») à
+  375×667, 360×400 (clavier ouvert), 640×360 et 926×476, en français et en
+  allemand : le champ, la lettre et les boutons gardent leur position. Un
+  nouvel état de partie s'ajoute à cette planche.
 - Contenu du jeu (catégories, textes d'interface) en français, avec apostrophe
   typographique (’) ; identifiants et code en anglais.
 - Commentaires réservés au *pourquoi* non évident (contrainte cachée, invariant,

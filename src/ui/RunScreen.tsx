@@ -35,6 +35,9 @@ const HESITATION_MS = 4000
 // for the next prompt to open it again: the page would jump on every tap.
 const keepFocus = (event: PointerEvent) => event.preventDefault()
 
+/** Les lettres du mot le plus long d'un thème : la taille du titre s'y règle. */
+const longestWord = (label: string) => Math.max(...label.split(/[\s/-]+/).map((word) => word.length))
+
 /** The key that answers a button, drawn on it; hidden off a desktop pointer (`.keycap`, styles.css). */
 function KeyCap({ name }: { name: 'tab' | 'enter' }) {
   return (
@@ -345,10 +348,12 @@ else if (doubleSkip) sound.power('double-skip')
               ))}
             </span>
           )}
+          {/* Silence parle par-dessus cette ligne : en poser une de plus
+              descendait la lettre et le champ, puis les remontait. */}
+          {hushed && <HushVoice lines={t.powers.hushLines} label={t.powers.hushed} />}
         </div>
       )}
       {rivals && rivals.length > 0 && avatar && <Race rivals={rivals} avatar={avatar} score={run.score} veiled={raceVeiled} />}
-      {hushed && <HushVoice lines={t.powers.hushLines} label={t.powers.hushed} />}
 
       <section className={`prompt${edge === 'last' ? ' prompt--last' : ''}`} key={`${run.drawn}`}>
         {run.letterFreed ? (
@@ -370,16 +375,21 @@ else if (doubleSkip) sound.power('double-skip')
           <LetterMark letter={run.prompt.letter} motif={motifAt(run.drawn)} size="lg" />
         )}
         <div className="prompt-text">
-          <h2 className="prompt-label">{category.label}</h2>
-          <p className="note">{run.letterFreed ? t.powers.freed : category.hint}</p>
+          <h2 className="prompt-label" style={{ '--longest': longestWord(category.label) } as CSSProperties}>
+            {category.label}
+          </h2>
+          {/* Bavardage prend la place de l'indice, déjà lu : une ligne de plus
+              poussait le champ. */}
+          {run.chatter > 0 ? (
+            <p className="prompt-chatter" key={`chatter-${run.chatter}`}>
+              <PowerBadge id="chatter" />
+              {t.powers.chatterLeft(run.chatter)}
+            </p>
+          ) : (
+            <p className="note">{run.letterFreed ? t.powers.freed : category.hint}</p>
+          )}
         </div>
       </section>
-      {run.chatter > 0 && (
-        <p className="prompt-chatter" key={`chatter-${run.chatter}`}>
-          <PowerBadge id="chatter" />
-          {t.powers.chatterLeft(run.chatter)}
-        </p>
-      )}
       {next && (
         <p className="prompt-next" key={`next-${run.drawn}`}>
           <span className="prompt-next-eye" aria-hidden="true" />
@@ -389,7 +399,7 @@ else if (doubleSkip) sound.power('double-skip')
         </p>
       )}
       {run.mode === 'delayed' && (
-        <p className="prompt-next" key={`answer-${run.drawn}`}>
+        <p className="prompt-next prompt-next--delayed" key={`answer-${run.drawn}`}>
           {!run.armed ? (
             <span className="note">{t.modes.armNote}</span>
           ) : showsAnswer ? (
@@ -477,8 +487,11 @@ else if (doubleSkip) sound.power('double-skip')
             className={`btn btn--ghost${dodge ? ' btn--dodge' : ''}${hesitating ? ' btn--nudge' : ''}`}
             onPointerDown={keepFocus}
             onClick={skip}
+            aria-label={run.chatter === 0 && run.freeSkipReady ? t.powers.doubleSkipFree : undefined}
           >
-            {run.chatter > 0 ? t.powers.chatterLeave : run.freeSkipReady ? t.powers.doubleSkipFree : t.run.skip(skipPenalty(run))}
+            {/* Le passage gratuit se lit « −0 s » : son nom entier prenait
+                trois lignes et étirait la rangée. */}
+            {run.chatter > 0 ? t.powers.chatterLeave : t.run.skip(skipPenalty(run))}
             <KeyCap name="tab" />
           </button>
           <button
