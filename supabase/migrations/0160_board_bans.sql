@@ -25,9 +25,13 @@ create table public.board_bans (
 );
 alter table public.board_bans enable row level security;
 
-insert into public.board_bans (player_id, reason) values
-  ('e1ca5ad9-6347-483b-8b3a-823892064235', 'Mayau_: scripted typing, up to 151 words in a 60 s run, 2026-12-17'),
-  ('79d43a6a-39e4-4c89-9568-5b97bb2b06fa', 'mastodont: score rewritten before sending, 1608 for 481 points of words, 2026-12-17');
+-- Seulement s'ils existent : une base neuve (les tests) ne les connaît pas.
+insert into public.board_bans (player_id, reason)
+select b.player_id, b.reason from (values
+  ('e1ca5ad9-6347-483b-8b3a-823892064235'::uuid, 'Mayau_: scripted typing, up to 151 words in a 60 s run, 2026-12-17'),
+  ('79d43a6a-39e4-4c89-9568-5b97bb2b06fa'::uuid, 'mastodont: score rewritten before sending, 1608 for 481 points of words, 2026-12-17')
+) b (player_id, reason)
+where exists (select 1 from auth.users u where u.id = b.player_id);
 
 -- Corps de 0143 ; chaque mesure écarte en plus les joueurs de `board_bans`.
 create or replace function public.leaderboard_values(p_stat text, p_since timestamptz)
