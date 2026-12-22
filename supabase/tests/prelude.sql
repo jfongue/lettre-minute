@@ -42,6 +42,22 @@ create table auth.users (
   email_change varchar(255)
 );
 
+create table auth.identities (
+  id uuid primary key default gen_random_uuid(),
+  provider_id text not null,
+  user_id uuid not null references auth.users on delete cascade,
+  identity_data jsonb not null,
+  provider text not null,
+  created_at timestamptz default now(),
+  unique (provider_id, provider)
+);
+
+create table auth.sessions (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users on delete cascade,
+  created_at timestamptz default now()
+);
+
 create function auth.jwt() returns jsonb
 language sql stable as $$
   select coalesce(

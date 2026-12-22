@@ -144,6 +144,11 @@ les valeurs sont dans `/root/cutover/` (lisible par root seul).
   Brevo reste coupé pour les clés SMTP tant que Supabase hébergé envoie ;
   une fois sur le serveur, il peut se rallumer en n'autorisant que
   89.234.181.125 et son IPv6. Sans SMTP, la réinitialisation ne part plus.
+- **Une adresse non vérifiée ne vaut rien face à Google** (0173) : la
+  confirmation étant automatique, GoTrue garderait le mot de passe et les
+  sessions de qui aurait ouvert un compte sous l'adresse d'un autre ; le
+  déclencheur `on_auth_identity_proven` les efface quand Google s'y rattache.
+  À rejouer après une montée de version de GoTrue.
 - **Les secrets des fonctions** attendent dans `/root/cutover/functions.env`,
   **pas** dans `/opt/supabase/functions.env`, qui reste vide jusqu'au jour J :
   la copie de répétition enverrait sinon de vrais pushs et de vrais mails

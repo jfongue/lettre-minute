@@ -42,10 +42,12 @@ Play Console (compte `/u/1/`), app 4975182793225983707 :
 
 ## 2. Compte de service pour la vérification serveur (à faire)
 
-Sans lui, un achat est enregistré `unverified` (il compte quand même), et
-`record_purchase` croit le jeton que l'app lui rapporte : **rien ne vérifie un
-achat aujourd'hui**. Le secret `PLAY_SERVICE_ACCOUNT` n'est pas posé sur le
-projet lié.
+**À faire avant de vendre.** Sans lui, un achat est enregistré `unverified` et
+ne compte que trois jours sur les autres appareils du joueur (`premium_bought`,
+0173) ; le téléphone qui a acheté, lui, garde Premium, qu'il lit du store. Avec
+lui, chaque achat est vérifié tout de suite, puis relu chaque nuit tant qu'il
+attend et chaque semaine ensuite, ce qui retire un achat remboursé du serveur
+(`premium-recheck`).
 
 1. Google Cloud, projet « LettreMinute » (222920504485) : activer l'API
    **Google Play Android Developer API**.
@@ -55,8 +57,9 @@ projet lié.
    de service, avec la permission **Afficher les informations financières** et
    **Gérer les commandes et abonnements** sur l'app. Compte plusieurs heures de
    propagation.
-4. Le secret : `supabase secrets set --project-ref <ref> PLAY_SERVICE_ACCOUNT="$(cat clé.json)"`
-   (avec `SUPABASE_HOME="$PWD/.cache/supabase-home"`, voir `CLAUDE.local.md`).
+4. Le secret : `PLAY_SERVICE_ACCOUNT=<la clé JSON sur une ligne>` dans
+   `/opt/supabase/functions.env`, puis `docker compose up -d functions`
+   (`docs/self-hosting.md`).
 
 ## 3. Côté Supabase (fait)
 
