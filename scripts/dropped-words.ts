@@ -8,6 +8,7 @@
 export const DROPPED_WORDS: Readonly<Record<string, Readonly<Record<string, readonly string[]>>>> = {
   // Aliases that read as their country's plural, or misspell it.
   pays: {
+    fr: ['Afrance'],
     en: ['Greenlandia', 'Nepall', 'Ugandah'],
     de: ['Kap Verden'],
     nl: ['Nederlanden'],
@@ -307,6 +308,10 @@ export const DROPPED_WORDS: Readonly<Record<string, Readonly<Record<string, read
  * chemical formulas and oil crises. Read as if the Wiktionary filed them.
  */
 export const ADDED_WORDS: Readonly<Record<string, Readonly<Record<string, readonly string[]>>>> = {
+  // The Italian pull leaves the DR Congo out, label and aliases alike.
+  pays: {
+    it: ['Repubblica Democratica del Congo'],
+  },
   // Wikidata labels salt « sel alimentaire » and stainless steel « acier
   // inoxydable », and files a wood under its tree: no pull reaches « sel »,
   // « inox » or « chêne ».
@@ -807,11 +812,140 @@ export const ADDED_ALIASES: Readonly<Record<string, Readonly<Record<string, Read
     it: { Versace: 'Gianni Versace', Vespa: 'Piaggio Vespa' },
     pt: { Toyota: 'Toyota Motor', Santander: 'Banco Santander', Dior: 'Christian Dior' },
   },
+  // Abbreviations and short names everyone writes, which Wikidata keeps
+  // under its labels in another language or not at all.
   pays: {
-    de: { USA: 'Vereinigte Staaten' },
+    fr: {
+      USA: 'États-Unis',
+      UK: 'Royaume-Uni',
+      EAU: 'Émirats arabes unis',
+      'Émirats arabes': 'Émirats arabes unis',
+      Congo: 'République du Congo',
+      'Congo-Brazzaville': 'République du Congo',
+      'Saint-Siège': 'Vatican',
+      'Timor-Leste': 'Timor oriental',
+      Trinité: 'Trinité-et-Tobago',
+      Trinidad: 'Trinité-et-Tobago',
+      Antigua: 'Antigua-et-Barbuda',
+      'Saint-Kitts': 'Saint-Christophe-et-Niévès',
+      'Sao Tomé': 'Sao Tomé-et-Principe',
+      Arabie: 'Arabie saoudite',
+    },
+    en: {
+      US: 'United States',
+      America: 'United States',
+      Britain: 'United Kingdom',
+      UAE: 'United Arab Emirates',
+      Burma: 'Myanmar',
+      'Cabo Verde': 'Cape Verde',
+      Türkiye: 'Turkey',
+      Trinidad: 'Trinidad and Tobago',
+      Antigua: 'Antigua and Barbuda',
+      'Saint Kitts': 'Saint Kitts and Nevis',
+      'Sao Tome': 'São Tomé and Príncipe',
+      'The Philippines': 'Philippines',
+      'The Netherlands': 'Netherlands',
+    },
+    de: {
+      USA: 'Vereinigte Staaten',
+      UK: 'Vereinigtes Königreich',
+      VAE: 'Vereinigte Arabische Emirate',
+      Emirate: 'Vereinigte Arabische Emirate',
+      'DR Kongo': 'Demokratische Republik Kongo',
+      'Kongo-Kinshasa': 'Demokratische Republik Kongo',
+      Burma: 'Myanmar',
+      Birma: 'Myanmar',
+      'Timor-Leste': 'Osttimor',
+      'Heiliger Stuhl': 'Vatikanstadt',
+      'Cabo Verde': 'Kap Verde',
+      Trinidad: 'Trinidad und Tobago',
+      'Côte d’Ivoire': 'Elfenbeinküste',
+      Antigua: 'Antigua und Barbuda',
+      'São Tomé': 'São Tomé und Príncipe',
+    },
+    es: {
+      USA: 'Estados Unidos',
+      EUA: 'Estados Unidos',
+      'Gran Bretaña': 'Reino Unido',
+      EAU: 'Emiratos Árabes Unidos',
+      Emiratos: 'Emiratos Árabes Unidos',
+      RDC: 'Congo Kinshasa',
+      Myanmar: 'Birmania',
+      Macedonia: 'Macedonia del Norte',
+      Trinidad: 'Trinidad y Tobago',
+      Arabia: 'Arabia Saudí',
+      Antigua: 'Antigua y Barbuda',
+      'Santo Tomé': 'Santo Tomé y Príncipe',
+    },
+    it: {
+      USA: 'Stati Uniti',
+      America: 'Stati Uniti',
+      UK: 'Regno Unito',
+      EAU: 'Emirati Arabi Uniti',
+      Emirati: 'Emirati Arabi Uniti',
+      Olanda: 'Paesi Bassi',
+      Birmania: 'Myanmar',
+      Macedonia: 'Macedonia del Nord',
+      'Santa Sede': 'Città del Vaticano',
+      Trinidad: 'Trinidad e Tobago',
+      Arabia: 'Arabia Saudita',
+      Antigua: 'Antigua e Barbuda',
+      'São Tomé': 'São Tomé e Príncipe',
+      RDC: 'Repubblica Democratica del Congo',
+      'Congo-Kinshasa': 'Repubblica Democratica del Congo',
+    },
+    nl: {
+      USA: 'Verenigde Staten',
+      VS: 'Verenigde Staten',
+      UK: 'Verenigd Koninkrijk',
+      'Groot-Brittannië': 'Verenigd Koninkrijk',
+      VAE: 'Verenigde Arabische Emiraten',
+      Emiraten: 'Verenigde Arabische Emiraten',
+      DRC: 'Congo-Kinshasa',
+      Birma: 'Myanmar',
+      Belarus: 'Wit-Rusland',
+      Vaticaan: 'Vaticaanstad',
+      Trinidad: 'Trinidad en Tobago',
+      Antigua: 'Antigua en Barbuda',
+    },
+    pt: {
+      EUA: 'Estados Unidos',
+      USA: 'Estados Unidos',
+      EAU: 'Emirados Árabes Unidos',
+      RDC: 'RD Congo',
+      'Santa Sé': 'Vaticano',
+      Trinidad: 'Trindade e Tobago',
+      Arábia: 'Arábia Saudita',
+      Antígua: 'Antígua e Barbuda',
+    },
   },
   capitales: {
-    en: { Kiev: 'Kyiv' },
+    fr: {
+      NYC: 'New York',
+      LA: 'Los Angeles',
+      Rio: 'Rio de Janeiro',
+      Vegas: 'Las Vegas',
+      Mumbai: 'Bombay',
+      Beijing: 'Pékin',
+      Guangzhou: 'Canton',
+      Yangon: 'Rangoun',
+      'Ho Chi Minh': 'Hô Chi Minh-Ville',
+      Saïgon: 'Hô Chi Minh-Ville',
+    },
+    en: {
+      Kiev: 'Kyiv',
+      NYC: 'New York City',
+      LA: 'Los Angeles',
+      Rio: 'Rio de Janeiro',
+      Vegas: 'Las Vegas',
+      Bombay: 'Mumbai',
+      Calcutta: 'Kolkata',
+      Madras: 'Chennai',
+      Peking: 'Beijing',
+      Canton: 'Guangzhou',
+      Rangoon: 'Yangon',
+      Saigon: 'Ho Chi Minh City',
+    },
     de: { Frankfurt: 'Frankfurt am Main' },
   },
   geographie: {
@@ -831,7 +965,7 @@ export const ADDED_ALIASES: Readonly<Record<string, Readonly<Record<string, Read
  * Codes that are also the name everyone uses, let through the shortest-alias
  * guard (`shortestAlias`, sources.ts), as normalized keys.
  */
-export const SHORT_NAMES: readonly string[] = ['usa', 'uk']
+export const SHORT_NAMES: readonly string[] = ['usa', 'uk', 'us', 'vs', 'eua', 'eau', 'uae', 'vae']
 
 /**
  * The placeholder an element bears until it is named — "unbinilium", element

@@ -152,8 +152,10 @@ describe('shipped dictionaries', () => {
   })
 
   it('score no country on a code: two letters are an ISO code, three capitals an IOC one', () => {
-    // Save the two codes that are the name everyone says (SHORT_NAMES).
-    const names = new Set(['usa', 'uk'])
+    // Save the codes that are the name everyone says (SHORT_NAMES), and the
+    // DR Congo's, added by hand: let through the guard, it would head the
+    // orphan group Wikidata's long label leaves, with none of its visits.
+    const names = new Set(['usa', 'uk', 'us', 'vs', 'eua', 'eau', 'uae', 'vae', 'rdc', 'drc'])
     for (const lang of LANGS) {
       const codes = rowsOf
         .get(`${lang}/pays`)!
