@@ -158,7 +158,8 @@ textarea {
    must. */
 @media (orientation: landscape) {
   .stage {
-    padding-block: max(0.75rem, env(safe-area-inset-top)) max(0.75rem, env(safe-area-inset-bottom));
+    --stage-top: max(0.75rem, env(safe-area-inset-top));
+    --stage-bottom: max(0.75rem, env(safe-area-inset-bottom));
   }
 
   /* Le cadre est la fenêtre : le document ne défile pas, et un écran plus haut
@@ -325,15 +326,12 @@ textarea {
     display: none;
   }
 
-  /* The reveal: the score on the left with « Continue » under it, the words on the right. */
+  /* The reveal: the score on the left with « Continue » under it, the words on
+     the right, scrolling in their own box (styles.css). */
   .stage--over .reveal {
-    padding-top: 0;
     grid-template-rows: minmax(0, 1fr) auto;
   }
 
-  /* Centred over both rows, not the first alone: the unfolded panel grows the
-     second row and shrank the first, so the score slid up as it opened. The
-     frame's height is fixed, so the middle of both rows never moves. */
   .reveal > .reveal-score {
     grid-column: 1;
     grid-row: 1 / span 2;
@@ -344,39 +342,24 @@ textarea {
     font-size: min(7rem, 24vh);
   }
 
-  /* Le panneau des révélations déplié ne l'étire plus : la barre garde sa
-  hauteur et se pose au bas de la colonne, sous le score. */
-  .reveal > .reveal-next {
+  .reveal > .reveal-foot {
     grid-column: 1;
     grid-row: 2;
-    align-self: end;
   }
 
-  .reveal > .reveal-words {
+  .reveal > .reveal-body {
     grid-column: 2;
-    grid-row: 1;
-    min-height: 0;
-    overflow-y: auto;
-    overflow-x: hidden;
+    grid-row: 1 / span 2;
     align-content: start;
   }
 
   /* No word to list: the line sits level with the score, not alone in the corner. */
-  .reveal > .reveal-words:has(> .reveal-empty) {
-    align-content: center;
+  .reveal-words:has(> .reveal-empty) {
+    margin-top: 38vh;
   }
 
   .reveal-empty {
     font-size: 1.1rem;
-  }
-
-  /* Un panneau déplié peut lister plus de mots que le cadre n'en tient : il
-  défile pour lui-même, et la barre qui le replie reste en tête. */
-  .reveal > .hidden-answers {
-    grid-column: 2;
-    grid-row: 2;
-    min-height: 0;
-    align-content: start;
   }
 
   /* Le bilan : la partie et « Rejouer » à gauche, ce qu'elle a rapporté en
@@ -388,6 +371,10 @@ textarea {
     align-content: start;
     overflow-y: auto;
     overflow-x: hidden;
+  }
+
+  .stage--over .over-sheet--growing {
+    height: 100%;
   }
 
   .stage--over .sheet.over-sheet {
@@ -927,22 +914,6 @@ textarea {
   }
 }
 
-/* Un panneau déplié plus long que son cadre défile pour lui-même : la barre
-qui le replie reste en tête, et « Continuer » reste dans le cadre au lieu
-d'être poussé dessous. Vaut dans les deux sens — cadre paysage comme
-téléphone en portrait, où la page poussait sinon le bouton sous l'écran. */
-.reveal > .hidden-answers {
-  max-height: 45vh;
-  overflow-y: auto;
-  overflow-x: hidden;
-}
-
-.reveal > .hidden-answers > .hidden-answers-toggle {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-}
-
 /* Le duel, dans le même cadre : chaque écran garde son bouton dans le cadre,
    sans défiler. duel.css arrive avec l'écran, après cette feuille : chaque
    règle passe donc par `.stage.stage--duel`, plus précis que les siennes. La
@@ -1294,7 +1265,7 @@ téléphone en portrait, où la page poussait sinon le bouton sous l'écran. */
 }
 
 .stage--duel-play .duel-run .verdict {
-  min-height: 0.9rem;
+  --verdict-height: 0.9rem;
 }
 
 /* Le draft : huit tuiles sur deux colonnes, dans un cadre de 360 px de haut,
@@ -1462,8 +1433,17 @@ ligne d'ordre, le tour et la tuile elle-même — plutôt que de faire défiler.
 
 :root[data-typing] .run .verdict,
 :root[data-typing] .tutorial .verdict {
-  min-height: 1.1rem;
+  --verdict-height: 2rem;
   font-size: 0.8rem;
+  line-height: 1.15;
+}
+
+:root[data-typing] .run-head {
+  min-height: 2.6rem;
+}
+
+:root[data-typing] .run .prompt-text {
+  min-height: 0;
 }
 
 :root[data-typing] .run .answer-actions {
@@ -1474,7 +1454,9 @@ ligne d'ordre, le tour et la tuile elle-même — plutôt que de faire défiler.
 :root[data-typing] .run .answer-actions .btn,
 :root[data-typing] .tutorial-answer .btn {
   min-height: 2.5rem;
-  padding-block: 0.4rem;
+  padding-block: 0;
+  font-size: 0.85rem;
+  line-height: 1.1;
 }
 
 :root[data-typing] .tutorial {
@@ -1582,7 +1564,7 @@ ligne d'ordre, le tour et la tuile elle-même — plutôt que de faire défiler.
 }
 
 :root[data-typing] .duel-run .verdict {
-  min-height: 1.2rem;
+  --verdict-height: 1.2rem;
   font-size: 0.8rem;
 }
 
@@ -1971,6 +1953,15 @@ ligne d'ordre, le tour et la tuile elle-même — plutôt que de faire défiler.
 /* Dans une colonne étroite, l'étiquette de rareté passe sous le mot plutôt
    que d'être rognée au bord (« SEHR S… »). */
 @media (orientation: landscape) and (max-width: 700px) {
+  /* Le titre de la barre des mots cachés y prend trois lignes. */
+  .reveal > .reveal-body {
+    scroll-padding-bottom: 5.8rem;
+  }
+
+  .reveal-hidden .hidden-answers-toggle + * {
+    scroll-margin-top: 5.4rem;
+  }
+
   .reveal-word {
     grid-template-columns: 1.75rem minmax(min-content, 1fr) auto;
   }
@@ -2056,7 +2047,8 @@ ligne d'ordre, le tour et la tuile elle-même — plutôt que de faire défiler.
    (`data-portal-banner`, set by src/platform/playgama.ts and crazygames.ts),
    every screen keeps that band free, so it never covers a button. */
 :root[data-portal-banner] .stage {
-  padding-bottom: calc(var(--portal-banner, 12vh) + 0.75rem);
+  --stage-bottom: calc(var(--portal-banner, 12vh) + 0.75rem);
+  padding-bottom: var(--stage-bottom);
 }
 
 :root[data-portal-banner] .mute {

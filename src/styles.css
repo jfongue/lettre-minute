@@ -195,13 +195,15 @@ a.chat-app {
 
 /* ---------------------------------------------------------------- layout - */
 .stage {
+  --stage-top: max(clamp(1.25rem, 5vw, 3rem), env(safe-area-inset-top));
+  --stage-bottom: max(clamp(1.25rem, 5vw, 3rem), env(safe-area-inset-bottom));
   min-height: 100dvh;
   display: grid;
   grid-template-rows: 1fr;
   place-items: center;
-  padding: max(clamp(1.25rem, 5vw, 3rem), env(safe-area-inset-top))
+  padding: var(--stage-top)
     max(var(--gutter), env(safe-area-inset-right))
-    max(clamp(1.25rem, 5vw, 3rem), env(safe-area-inset-bottom))
+    var(--stage-bottom)
     max(var(--gutter), env(safe-area-inset-left));
   overflow-x: clip;
 }
@@ -1267,6 +1269,8 @@ sont donc posées sur la pièce, pas sur la tuile. */
 
 /* ------------------------------------------------------------------ run - */
 .run {
+  /* Une trouvaille plus large que l'écran n'élargit pas la page avec elle. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
   animation: fade 300ms ease both;
 }
@@ -1339,6 +1343,11 @@ animation: clock-bonus 500ms var(--ease-out);
   gap: 0.45rem;
 }
 
+/* À gauche du score : à droite, chaque combo gagné ou perdu décalait le chiffre. */
+.score .combo {
+  order: -1;
+}
+
 .score-value {
   display: inline-block;
   font-size: clamp(2rem, 10vw, 2.6rem);
@@ -1396,6 +1405,21 @@ animation: clock-bonus 500ms var(--ease-out);
   text-transform: uppercase;
 }
 
+/* La partie se joue sans que rien ne bouge sous les doigts : l'en-tête, la
+   question et la ligne de verdict tiennent une hauteur fixe, qu'ils soient
+   pleins ou vides. Un état de plus se loge dans l'une de ces places, il n'en
+   ajoute pas (planche `run-steady`). */
+.run-head {
+  min-height: 3.3rem;
+}
+
+/* Trois lignes de thème (« Appareils électroniques » à 360 px) et l'indice :
+   plus haut que la lettre de cinq pixels, qui poussaient le champ. */
+.run .prompt-text {
+  min-height: 6.65rem;
+  align-content: center;
+}
+
 .prompt {
   display: grid;
   grid-template-columns: auto 1fr;
@@ -1433,6 +1457,7 @@ animation: clock-bonus 500ms var(--ease-out);
 
 .answer {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.25rem;
 }
 
@@ -1500,21 +1525,79 @@ animation: clock-bonus 500ms var(--ease-out);
 }
 
 .answer-actions .btn {
-  padding-inline: 0.75rem;
+  /* « Überspringen −5 s » tient sur deux lignes dans la hauteur d'une seule. */
+  padding: 0.2rem 0.75rem;
   letter-spacing: 0.08em;
   text-wrap: balance;
   line-height: 1.15;
 }
 
 .verdict {
-  min-height: 2.4rem;
+  /* Une hauteur, pas un minimum : « le proposer » et les étiquettes d'une
+     trouvaille, plus hauts que la ligne vide, poussaient les boutons. Deux
+     lignes de refus y tiennent. */
+  height: var(--verdict-height, 2.75rem);
   font-size: 0.9rem;
+  line-height: 1.2;
   color: var(--ink-faint);
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 0.2rem 0.5rem;
+  gap: 0.5rem;
   animation: fade 200ms ease both;
+}
+
+.verdict > * {
+  flex: none;
+}
+
+/* Un mot trop long s'abrège plutôt que de passer sur une seconde ligne. */
+@media (max-width: 480px) {
+  .cheer {
+    gap: 0.35rem;
+  }
+
+  .cheer > .cheer-word {
+    font-size: 1rem;
+  }
+
+  /* La marque reste, ses deux mots laissent la place à la trouvaille. */
+  .cheer > .mine {
+    gap: 0;
+    font-size: 0;
+  }
+
+  .run-meta {
+    letter-spacing: 0.04em;
+  }
+
+  .run .answer-actions .keycap {
+    display: none;
+  }
+}
+
+.cheer > .cheer-word {
+  flex: 0 1 auto;
+  min-width: 3ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Le bouton tient dans la ligne, sa cible garde les 44 px du doigt. */
+.verdict .btn--quiet,
+.prompt-next .btn--quiet {
+  position: relative;
+  min-height: 0;
+  padding-block: 0.2rem;
+}
+
+.verdict .btn--quiet::after,
+.prompt-next .btn--quiet::after {
+  content: '';
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 2.75rem;
+  transform: translateY(-50%);
 }
 
 .verdict--valid {
@@ -1693,40 +1776,6 @@ animation: clock-bonus 500ms var(--ease-out);
   font-weight: 700;
   letter-spacing: 0.24em;
   text-transform: uppercase;
-}
-
-.unlock {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
-  column-gap: 1rem;
-  row-gap: 0.35rem;
-  padding: 1.1rem 1.25rem;
-  background: var(--red);
-  /* Comme .btn--red : le crème sur le rouge passait sous le seuil de lisibilité. */
-  color: var(--black);
-}
-
-.unlock .eyebrow {
-  color: inherit;
-}
-
-/* Beside the text, never under it. */
-.unlock-sun {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-  width: 3.4rem;
-  height: 3.4rem;
-  animation: spin 18s linear infinite;
-}
-
-.unlock-text {
-  position: relative;
-  font-size: 1.3rem;
-  font-weight: 800;
-  line-height: 1.1;
-  text-transform: uppercase;
-  max-width: 80%;
 }
 
 .best {
@@ -3481,25 +3530,6 @@ animation: clock-bonus 500ms var(--ease-out);
   }
 }
 
-.hush-note {
-  min-height: 2.1rem;
-  display: grid;
-  place-items: center;
-  text-transform: none;
-  letter-spacing: 0.01em;
-  font-size: 0.95rem;
-}
-
-.hush-caret {
-  display: inline-block;
-  width: 2px;
-  height: 1em;
-  margin-left: 2px;
-  vertical-align: -0.12em;
-  background: var(--paper);
-  animation: caret 1s steps(1) infinite;
-}
-
 @keyframes breathe-soft {
   to {
     transform: scale(0.8);
@@ -4693,6 +4723,13 @@ referment d'un coup : `--way` donne le sens de chacune. */
   order: 4;
 }
 
+/* Le classement d'un défi arrive après l'écran : ancré en haut, il s'allonge
+   vers le bas au lieu de tout déplacer dans les deux sens. */
+.over-sheet--growing {
+  min-height: calc(100dvh - var(--stage-top) - var(--stage-bottom));
+  align-content: start;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -5233,12 +5270,66 @@ referment d'un coup : `--way` donne le sens de chacune. */
 }
 
 /* ---------------------------------------------------------------- reveal - */
+/* Un cadre fixe : le score, les mots qui défilent dans leur boîte, le bouton.
+   Sous 26 rem il n'y a plus la place, et la page défile. */
 .reveal {
-  min-height: 80dvh;
-  align-content: start;
-  padding-top: 8dvh;
+  height: calc(100dvh - var(--stage-top) - var(--stage-bottom));
+  min-height: 26rem;
+  grid-template-rows: auto minmax(0, 1fr) auto;
   cursor: pointer;
   user-select: none;
+}
+
+.reveal > .reveal-score {
+  grid-row: 1;
+}
+
+.reveal > .reveal-body {
+  grid-row: 2;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* La meilleure ligne et l'étiquette d'un mot rare dépassent la colonne. */
+  margin-inline: -0.5rem;
+  padding-inline: 0.5rem;
+  /* Le mot qui tombe s'arrête au-dessus de la barre des mots cachés. */
+  scroll-padding-bottom: 4.6rem;
+  /* La barre de défilement qui naît en cours de route ne resserre pas les lignes. */
+  scrollbar-gutter: stable;
+}
+
+/* Sa hauteur est celle du bouton, qui n'y paraît qu'à la fin. */
+.reveal > .reveal-foot {
+  grid-row: 3;
+  min-height: 4.25rem;
+}
+
+/* Sans boîte à eux, la barre se colle aux bords de la liste entière : en bas
+   tant qu'on lit ses mots, en tête une fois dépliée. */
+.reveal-hidden,
+.reveal-hidden > .hidden-answers {
+  display: contents;
+}
+
+.reveal-hidden--waiting {
+  visibility: hidden;
+}
+
+.reveal-hidden .hidden-answers-toggle {
+  position: sticky;
+  top: 0;
+  bottom: 0;
+  z-index: 2;
+  margin-top: 0.8rem;
+}
+
+.reveal-hidden .hidden-answers-toggle + * {
+  scroll-margin-top: 3.6rem;
+}
+
+.reveal-hidden .reveal-budget {
+  margin-top: 0.5rem;
 }
 
 .reveal-score {
@@ -5268,6 +5359,9 @@ referment d'un coup : `--way` donne le sens de chacune. */
 }
 
 .reveal-record {
+  /* Les marges du tampon « Nouveau record », prises avant qu'il tombe. */
+  margin-top: 0.4rem;
+  padding: 0.3rem 0.7rem;
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.18em;
@@ -5276,8 +5370,6 @@ referment d'un coup : `--way` donne le sens de chacune. */
 }
 
 .reveal-score--record .reveal-record {
-  margin-top: 0.4rem;
-  padding: 0.3rem 0.7rem;
   background: var(--red);
   color: var(--cream);
   opacity: 1;
@@ -5396,10 +5488,6 @@ referment d'un coup : `--way` donne le sens de chacune. */
   font-weight: 800;
   color: var(--green);
   font-variant-numeric: tabular-nums;
-}
-
-.xp-gain .unlock {
-  animation: pop-in 480ms var(--ease-spring) both;
 }
 
 .figures--three {
@@ -7372,13 +7460,23 @@ referment d'un coup : `--way` donne le sens de chacune. */
 }
 
 .run-meta {
+  position: relative;
+  min-height: 1.9rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.6rem;
 }
 
+.run-meta > .note {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .run-powers {
+  flex: none;
   display: flex;
   gap: 0.4rem;
 }
@@ -7449,6 +7547,23 @@ referment d'un coup : `--way` donne le sens de chacune. */
   font-weight: 600;
 }
 
+.prompt-next > * {
+  flex: none;
+}
+
+.prompt-next > :last-child:not(.btn) {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* La question à remplir et le bouton qui la rachète se relaient sur cette ligne. */
+.prompt-next--delayed {
+  height: 1.9rem;
+}
+
 .prompt-next-eye {
   width: 1.2rem;
   height: 0.7rem;
@@ -7489,6 +7604,10 @@ referment d'un coup : `--way` donne le sens de chacune. */
   transition: filter 600ms ease;
 }
 
+.run--hushed .run-powers {
+  visibility: hidden;
+}
+
 .run--hushed .clock {
   color: var(--ink-faint);
   animation: breathe-in 3.2s ease-in-out infinite;
@@ -7507,25 +7626,21 @@ referment d'un coup : `--way` donne le sens de chacune. */
 }
 
 .hush-note {
-  margin-top: -0.5rem;
-  padding: 0.35rem 0.6rem;
-  background: var(--ink);
-  color: var(--paper);
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  text-align: center;
-  animation: fade 500ms ease both;
-}
-
-.hush-note {
-  min-height: 2.1rem;
+  position: absolute;
+  inset: -0.1rem 0;
+  z-index: 1;
   display: grid;
   place-items: center;
-  text-transform: none;
-  letter-spacing: 0.01em;
+  padding: 0 0.6rem;
+  background: var(--ink);
+  color: var(--paper);
   font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  text-align: center;
+  animation: fade 500ms ease both;
 }
 
 .hush-caret {
@@ -8388,6 +8503,22 @@ rien d’autre — aucun point, aucune rareté ne bouge. */
   flex-wrap: wrap;
   gap: 0.35rem;
   margin-top: calc(var(--step) * -0.5);
+}
+
+/* En partie, des colonnes égales : à la largeur de chacun, un dépassement ou un
+   score à trois chiffres changeait le nombre de rangées. */
+.run .race {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+}
+
+.run .race-entry {
+  min-width: 0;
+}
+
+.run .race-name {
+  flex: 1;
+  max-width: none;
 }
 
 /* Les dernières secondes d'un duel : la course s'efface sans rendre sa place. */
@@ -9629,13 +9760,17 @@ button.challenge-word[aria-expanded='true'] {
 .prompt-chatter {
   display: flex;
   align-items: center;
-  gap: 0.45rem;
-  margin: -0.4rem 0 0;
+  gap: 0.35rem;
   font-size: 0.8rem;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-weight: 700;
+  line-height: 1.3;
   animation: pop-in 420ms var(--ease-spring) both;
+}
+
+.prompt-chatter .power-badge {
+  width: 1.1rem;
+  height: 1.1rem;
+  padding: 0.12rem;
 }
 
 /* ------------------------------------------------------ tableau de bord - */
@@ -12205,8 +12340,17 @@ ligne, et se referme par une seconde tape. */
 
   .run .verdict,
   .tutorial .verdict {
-    min-height: 1.1rem;
+    --verdict-height: 2rem;
     font-size: 0.8rem;
+    line-height: 1.15;
+  }
+
+  .run-head {
+    min-height: 2.6rem;
+  }
+
+  .run .prompt-text {
+    min-height: 0;
   }
 
   .run .answer-actions {
@@ -12217,7 +12361,9 @@ ligne, et se referme par une seconde tape. */
   .run .answer-actions .btn,
   .tutorial-answer .btn {
     min-height: 2.5rem;
-    padding-block: 0.4rem;
+    padding-block: 0;
+    font-size: 0.85rem;
+    line-height: 1.1;
   }
 
   .tutorial {

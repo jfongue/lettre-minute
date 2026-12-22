@@ -2101,7 +2101,7 @@
   }
 
   .duel-run .verdict {
-    min-height: 1.2rem;
+    --verdict-height: 1.2rem;
     font-size: 0.8rem;
   }
 

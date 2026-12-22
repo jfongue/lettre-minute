@@ -116,9 +116,13 @@ export function HiddenAnswers({
         type="button"
         className={`hidden-answers-toggle${unfolded ? ' hidden-answers-toggle--open' : ''}`}
         aria-expanded={unfolded}
-        onClick={() => {
+        onClick={(event) => {
           setUnfolded(!unfolded)
           sound.click()
+          // La barre collée en bas du récap cacherait les mots qu'elle déplie :
+          // elle remonte en tête, ses mots sous elle.
+          const bar = event.currentTarget
+          if (!unfolded) requestAnimationFrame(() => bar.nextElementSibling?.scrollIntoView({ block: 'start', behavior: 'smooth' }))
         }}
       >
         <span className="section-title">{t.peek.title}</span>

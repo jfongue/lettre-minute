@@ -7,7 +7,7 @@ import { chooseBonus } from '../domain/bonus'
 import { NEW_PROFILE, xpForLevel, type Profile } from '../domain/progression'
 import type { PlayedWord, RunRecord } from '../domain/history'
 import type { RarityTier } from '../domain/rarity'
-import type { KeptWord, Run, Verdict } from '../domain/run'
+import type { FoundWord, KeptWord, Prompt, Run, Verdict } from '../domain/run'
 import { chooseCategory } from '../domain/unlocks'
 import type { Account, ChallengeBoardRow, ChallengeDetail, ChallengePlayer, ChallengePreview, ChallengeSummary, ModerationImpact, ModerationRewards, ModerationStatus, PoolResult, ProfileReview, ReviewCard, SpiedProfile, Submission, SubmissionStatus } from '../lib/cloud'
 import type { ModeratorOfferReason } from '../domain/moderation'
@@ -1714,6 +1714,68 @@ function MagicFreedScenario() {
   }
   const found = { ...run.found[0]!, prompt: run.prompt, word: 'bresil', display: 'Brésil' }
   return <RunEffets run={run} draft="Brésil" live={{ kind: 'accepted', found }} cheer={null} />
+}
+
+/**
+ * Tout ce qu'une partie fait paraître et disparaître, un état par seconde : la
+ * lettre, le champ et les boutons doivent rester exactement où ils sont.
+ */
+function SteadyRunScenario() {
+  const [step, setStep] = useState(0)
+  useEffect(() => {
+    const timer = setInterval(() => setStep((current) => current + 1), 1000)
+    return () => clearInterval(timer)
+  }, [])
+  const base: Run = {
+    ...makeRun(64, WORDS.slice(0, 2)),
+    combo: 0,
+    powers: ['magic', 'divination'],
+    charges: { magic: 2 },
+    prompt: { categoryId: 'animaux', letter: 'H' },
+  }
+  const found: FoundWord = { ...base.found[1]!, display: 'hippopotame nain', word: 'hippopotame nain' }
+  const cheer: Cheer = { display: found.display, points: 48, tier: 'très rare', approximate: false, edits: 0, joker: false, taught: false, boost: 1, auto: false }
+  const next: Prompt = { categoryId: 'pays', letter: 'B' }
+  const states: readonly { run?: Partial<Run>; draft?: string; live?: Verdict; cheer?: Cheer; hushed?: boolean; proposed?: string[] }[] = [
+    {},
+    { draft: 'Hé' },
+    { draft: 'Hérisso', live: { kind: 'accepted', found: { ...found, approximate: true, edits: 1 } } },
+    { draft: 'Hériso', live: { kind: 'accepted', found: { ...found, approximate: true, edits: 2 } } },
+    { draft: 'Hzzz', live: { kind: 'unknown', found: null } },
+    { draft: 'Hzzz', live: { kind: 'unknown', found: null }, proposed: ['hzzz'] },
+    { draft: 'Zèbre', live: { kind: 'wrong-letter', found: null } },
+    { draft: 'Hippopotame nain', live: { kind: 'accepted', found } },
+    { run: { combo: 4, drawn: 5 }, cheer },
+    { run: { combo: 4, drawn: 5 }, cheer: { ...cheer, display: 'ornithorynque', auto: true, boost: 3 } },
+    { run: { drawn: 6, prompt: { categoryId: 'animaux-marins', letter: 'M' } } },
+    { run: { drawn: 7, prompt: { categoryId: 'fruits-legumes', letter: 'Q' } } },
+    { run: { drawn: 7, chatter: 2, prompt: { categoryId: 'fruits-legumes', letter: 'Q' } } },
+    { hushed: true },
+    { run: { letterFreed: true } },
+    { run: { freeSkipReady: true } },
+  ]
+  const state = states[step % states.length]!
+  return (
+    <div data-steady={step % states.length} style={{ display: 'contents' }}>
+      <RunScreen
+        run={{ ...base, ...state.run }}
+        draft={state.draft ?? ''}
+        live={state.live ?? { kind: 'empty', found: null }}
+        cheer={state.cheer ?? null}
+        remaining={32}
+        hushed={state.hushed ?? false}
+        next={next}
+        proposed={state.proposed ?? []}
+        mine={new Set(['hippopotamenain'])}
+        onType={noop}
+        onSubmit={noop}
+        onSkip={noop}
+        onFreeLetter={noop}
+        onRecall={noop}
+        onPropose={noop}
+      />
+    </div>
+  )
 }
 
 /** L'offre de modérateur : un seul rendu pour les trois raisons qui l'amènent. */
@@ -3890,6 +3952,14 @@ const SCENARIOS: readonly Scenario[] = [
     how: '« Joker » reconnu à la frappe : le mot s’écrit d’un coup dans le champ, la carte se retourne',
     phase: 'playing',
     render: () => <JokerWriteScenario />,
+  },
+  {
+    id: 'run-steady',
+    group: 'Partie',
+    title: 'La partie ne bouge pas',
+    how: 'Un état par seconde — à une lettre près, mot inconnu, trouvaille chargée, combo, thème long, Bavardage, Silence, Magie — : la lettre, le champ et les boutons ne bougent pas d’un pixel',
+    phase: 'playing',
+    render: () => <SteadyRunScenario />,
   },
   {
     id: 'run-magic-freed',
