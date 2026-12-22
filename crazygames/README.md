@@ -82,7 +82,11 @@ super modérateur, qui est aussi celui qui téléverse.
   page : sans jeton, la session restée sur l'appareil est oubliée. Les jetons
   du mode local du SDK (`gameId` « yourGameId ») sont signés par la vraie clé
   et rejouables par n'importe qui : la fonction les refuse, sauf secret
-  `CRAZYGAMES_ALLOW_MOCK=true` posé le temps d'un test. Déploiement :
+  `CRAZYGAMES_ALLOW_MOCK=true` posé le temps d'un test. La même clé signe les
+  jetons de tous les jeux du portail : `CRAZYGAMES_GAME_ID` (135272, lu sur la
+  page publique du jeu) ferme la porte à ceux d'un autre jeu ; vide, la
+  fonction laisse passer et note l'identifiant reçu dans son journal, à lire
+  avant de poser le secret. Déploiement :
   `supabase functions deploy crazygames-auth --no-verify-jwt --use-api`. Ces
   données personnelles hors SDK expliquent le lien « Confidentialité » du menu
   (paragraphe CrazyGames dans les sept `public/confidentialite*.html`).

@@ -8,7 +8,8 @@ select tests.is((select count(*)::int from pg_constraint
                   where contype = 'f' and confrelid = 'public.profiles'::regclass and confdeltype not in ('c', 'n')), 0,
                 'every reference to a profile cascades or nulls on delete');
 select tests.is((select string_agg(conrelid::regclass::text, ',') from pg_constraint
-                  where contype = 'f' and confrelid = 'auth.users'::regclass), 'profiles',
+                  where contype = 'f' and confrelid = 'auth.users'::regclass
+                    and connamespace <> 'auth'::regnamespace), 'profiles',
                 'only profiles references auth.users: the rest hangs from profiles');
 
 -- ------------------------------------------------------------ deletion --

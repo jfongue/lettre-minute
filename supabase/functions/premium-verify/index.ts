@@ -6,8 +6,11 @@
 //
 // PLAY_SERVICE_ACCOUNT is the service account's JSON key (see
 // store/android/premium.md). Without it the row becomes `unverified`, which
-// still counts as Premium: the store, not this function, took the payment.
-import { createClient } from 'npm:@supabase/supabase-js@2'
+// counts as Premium for three days (`premium_bought`, 0173).
+//
+// The database also calls it at night, with the `x-premium-secret` it drew
+// itself, to look again at what waits and at what may have been refunded.
+import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2'
 
 const PACKAGE = 'fr.lettreminute.app'
 
@@ -47,8 +50,63 @@ async function accessToken(account: { client_email: string; private_key: string 
   return (await response.json()).access_token as string
 }
 
+type State = 'pending' | 'verified' | 'refused'
+
+/** What Google says of a token; null when it could not be asked, or answered neither way. */
+async function ask(bearer: string, product: string, token: string): Promise<State | null> {
+  const url =
+    `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${PACKAGE}` +
+    `/purchases/products/${encodeURIComponent(product)}/tokens/${encodeURIComponent(token)}`
+  const response = await fetch(url, { headers: { authorization: `Bearer ${bearer}` } })
+  // Google does not know this token: forged. Any other failure is ours or Google's, left for a retry.
+  if (response.status === 404 || response.status === 410 || response.status === 400) return 'refused'
+  if (!response.ok) return null
+  const purchase = await response.json()
+  // purchaseState: 0 purchased, 1 canceled or refunded, 2 pending.
+  return purchase.purchaseState === 0 ? 'verified' : purchase.purchaseState === 2 ? 'pending' : 'refused'
+}
+
+function marked(state: State) {
+  const now = new Date().toISOString()
+  return { state, checked_at: now, verified_at: state === 'verified' ? now : null }
+}
+
+/**
+ * The night's second look (`kick_premium`, 0173): refunds, and purchases left
+ * without an answer. Claimed only once Google's door is open, so that a
+ * missing or broken key costs no turn.
+ */
+async function recheck(supabase: SupabaseClient, secret: string | undefined): Promise<Response> {
+  if (!secret) return Response.json({ checked: 0, reason: 'PLAY_SERVICE_ACCOUNT missing' })
+  const bearer = await accessToken(JSON.parse(secret))
+  const { data, error } = await supabase.rpc('claim_premium_checks')
+  if (error) return new Response(error.message, { status: 500 })
+  const rows = (data ?? []) as { id: string; product: string; token: string; state: string }[]
+  let changed = 0
+  for (const row of rows) {
+    const state = await ask(bearer, row.product, row.token).catch(() => null)
+    if (!state || state === row.state) continue
+    await supabase.from('purchases').update(marked(state)).eq('id', row.id)
+    changed += 1
+  }
+  return Response.json({ checked: rows.length, changed })
+}
+
 Deno.serve(async (request) => {
-  const supabase = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
+  const url = Deno.env.get('SUPABASE_URL')!
+  const supabase = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
+  const secret = Deno.env.get('PLAY_SERVICE_ACCOUNT')
+
+  const knock = request.headers.get('x-premium-secret')
+  if (knock !== null) {
+    const { data: expected } = await supabase.rpc('premium_config', { p_url: `${url}/functions/v1/premium-verify` })
+    if (typeof expected !== 'string' || knock !== expected) return new Response('forbidden', { status: 403 })
+    return recheck(supabase, secret).catch((failure) => {
+      console.warn(failure instanceof Error ? failure.message : failure)
+      return Response.json({ checked: 0 }, { status: 502 })
+    })
+  }
+
   const jwt = (request.headers.get('authorization') ?? '').replace(/^Bearer /i, '')
   const { data: user } = await supabase.auth.getUser(jwt)
   if (!user.user) return new Response('forbidden', { status: 403 })
@@ -62,35 +120,22 @@ Deno.serve(async (request) => {
     .eq('account', user.user.id)
     .eq('token', token)
     .eq('product', product)
+    .eq('provider', 'play')
     .maybeSingle()
   if (!row) return new Response('unknown purchase', { status: 404 })
   if (row.state === 'verified') return Response.json({ state: 'verified' })
 
-  const secret = Deno.env.get('PLAY_SERVICE_ACCOUNT')
   if (!secret) {
+    // A purchase Google refused stays refused, key or no key.
+    if (row.state === 'refused') return Response.json({ state: 'refused' })
     await supabase.from('purchases').update({ state: 'unverified' }).eq('id', row.id)
     return Response.json({ state: 'unverified' })
   }
 
   try {
-    const bearer = await accessToken(JSON.parse(secret))
-    const url =
-      `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${PACKAGE}` +
-      `/purchases/products/${encodeURIComponent(product)}/tokens/${encodeURIComponent(token)}`
-    const response = await fetch(url, { headers: { authorization: `Bearer ${bearer}` } })
-    // Google does not know this token: forged. Any other failure is ours or Google's, left for a retry.
-    if (response.status === 404 || response.status === 410 || response.status === 400) {
-      await supabase.from('purchases').update({ state: 'refused' }).eq('id', row.id)
-      return Response.json({ state: 'refused' })
-    }
-    if (!response.ok) return Response.json({ state: row.state }, { status: 502 })
-    const purchase = await response.json()
-    // purchaseState: 0 purchased, 1 canceled, 2 pending.
-    const state = purchase.purchaseState === 0 ? 'verified' : purchase.purchaseState === 2 ? 'pending' : 'refused'
-    await supabase
-      .from('purchases')
-      .update({ state, verified_at: state === 'verified' ? new Date().toISOString() : null })
-      .eq('id', row.id)
+    const state = await ask(await accessToken(JSON.parse(secret)), product, token)
+    if (!state) return Response.json({ state: row.state }, { status: 502 })
+    await supabase.from('purchases').update(marked(state)).eq('id', row.id)
     return Response.json({ state })
   } catch (failure) {
     console.warn(failure instanceof Error ? failure.message : failure)

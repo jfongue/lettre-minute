@@ -87,13 +87,13 @@ pris par `feature_flags` : cette migration-là a été renumérotée, jamais rej
 | `challenges` | Un défi entre amis : langue, graine, catégories, chef, et la revanche qui lui fait suite. |
 | `challenge_players` | Un invité par ligne, puis sa partie : score, passes, série, mots en JSON ; ce qu'il a vu (invitation, bilan). |
 | `push_tokens` | Le jeton FCM de chaque téléphone, le compte qui s'y est connecté en dernier, et la langue de ses messages. |
-| `push_outbox` | Les pushs à envoyer (invitation, bilan), vidés par la fonction Edge `push`. |
+| `push_outbox` | Les pushs à envoyer (invitation, bilan), vidés par la fonction Edge `push`. Au plus 60 par heure et 200 par jour pour un même joueur (0173). |
 | `account_merges` | Jetons à usage unique : versent un compte anonyme dans le compte auquel il se connecte. |
 | `blocks` | Qui a bloqué qui. Bloquer efface l'amitié ; les demandes du bloqué ne sont plus écrites. |
 | `challenge_reactions` | Une réaction (emoji) par joueur et par trophée ou mot du bilan d'un défi. |
 | `ideas` | Une idée envoyée en texte libre par un joueur, vidée une fois par jour par la fonction Edge `ideas` ; sa provenance (`box` ou `prompt`, la question du retour de partie) et son archivage (`archived_at`). |
 | `admins` | Les comptes qui lisent les idées dans l'app (`admin_ideas`, `archive_idea`, `delete_idea`). Aucune politique : seul `is_admin()` la lit. |
-| `tester_invites` | Une adresse e-mail invitée depuis « Ajouter un ami » : la fonction Edge `invite` l'écrit aussitôt (0034), et le compte qui la prend devient ami de l'inviteur (`joined_by`). Aucune politique : jamais relue par un joueur. |
+| `tester_invites` | Une adresse e-mail invitée depuis « Ajouter un ami » : la fonction Edge `invite` l'écrit aussitôt (0034), et le compte qui la prend devient ami de l'inviteur (`joined_by`). Cinquante mails par jour pour tout le jeu (0173), le reste attend. Aucune politique : jamais relue par un joueur. |
 | `prompt_stats` | Par langue, ce que les parties ont dit de chaque couple lettre + catégorie : combien l'ont tiré, combien l'ont laissé vide, ce qu'il a rapporté en points et en mots. Lu par le tirage du client et par les classements avancés, écrit par la seule fonction `report_prompts`. |
 | `prompt_reports` | Les graines qui ont déjà parlé, pour qu'une partie ne compte qu'une fois. Aucune politique : jamais relu. |
 | `game_config` | Une valeur par réglage du jeu, avec sa plage et une note (0125). Lisible par tous ; s'écrit par migration seulement. Le jeu l'applique au lancement suivant, le serveur en lit les `ranked.*` (`game_config_value`). `challenges.tuning` et `duel_tables.tuning` en figent un instantané. |
@@ -109,6 +109,7 @@ pris par `feature_flags` : cette migration-là a été renumérotée, jamais rej
 | `duel_pools` | Une file classée en différé (0130) : langue, graine, catégories, Elo de référence de son ouvreur. Dix joueurs au plus, vingt-quatre heures. Aucune politique. |
 | `duel_pool_entries` | Une place prise dans une file : la partie envoyée (score, mots horodatés), ou un forfait à 0 point passé cinq minutes. Aucune politique. |
 | `duel_pool_pairs` | Chaque paire réglée d'une file, une fois pour toutes : scores réglés et Elo avant et après des deux joueurs. Aucune politique. |
+| `purchases` | Les achats Premium (0063, 0069). Seul un achat `verified` compte pour de bon ; un achat qui attend compte trois jours (`premium_bought`, 0173), et `premium-verify` relit la nuit ce qui attend et ce qui a pu être remboursé (`premium_due`, `kick_premium`). Chacun lit les siens. |
 | `premium_grants` | Premium offert par l'administrateur depuis la page d'espionnage (`grant_premium`, 0091) : à part de `purchases`, pour que le revenu ne le compte pas et qu'il se reprenne sans toucher à un achat. Le client le lit par `my_premium_origin`. Aucune politique. |
 
 Fonctions d'écriture : `report_prompts(graine, langue, couples)` — le rapport

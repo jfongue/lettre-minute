@@ -18,6 +18,14 @@ const PUBLIC_KEY_URL = 'https://sdk.crazygames.com/publicKey.json'
  * this placeholder for a game id, which no real token does.
  */
 const MOCK_GAME_ID = 'yourGameId'
+/**
+ * The game ids whose tokens open an account, comma-separated. The portal
+ * signs every game's tokens with one key: without this, another game's
+ * developer could replay here the tokens of its own players. Unset, every id
+ * passes and is logged, so that the one real tokens carry can be read before
+ * the door closes (crazygames/README.md).
+ */
+const GAME_IDS = (Deno.env.get('CRAZYGAMES_GAME_ID') ?? '').split(',').map((id) => id.trim()).filter(Boolean)
 
 const CORS = {
   'access-control-allow-origin': '*',
@@ -68,7 +76,12 @@ async function verify(token: string): Promise<{ userId: string; username: string
     const claims = decodePart(token.split('.')[1]!)
     if (header.alg !== 'RS256') return null
     if (typeof claims.exp !== 'number' || claims.exp * 1000 < Date.now()) return null
-    if (claims.gameId === MOCK_GAME_ID && Deno.env.get('CRAZYGAMES_ALLOW_MOCK') !== 'true') return null
+    if (claims.gameId === MOCK_GAME_ID) {
+      if (Deno.env.get('CRAZYGAMES_ALLOW_MOCK') !== 'true') return null
+    } else if (!GAME_IDS.includes(String(claims.gameId))) {
+      console.warn(`crazygames game id ${JSON.stringify(claims.gameId ?? null).slice(0, 80)}${GAME_IDS.length > 0 ? ' refused' : ''}`)
+      if (GAME_IDS.length > 0) return null
+    }
     if (typeof claims.userId !== 'string' || claims.userId === '') return null
     return { userId: claims.userId, username: typeof claims.username === 'string' ? claims.username : '' }
   } catch {
