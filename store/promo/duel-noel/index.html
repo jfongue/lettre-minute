@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Duel de Noël, 35 s en 1080 × 1920, en boucle : npm run render. Tout est
+<!-- Duel de Noël, 42 s en 1080 × 1920, en boucle : npm run render. Tout est
      dessiné ici ; les mots et leurs points viennent de words.ts (assets/race.js),
      le son de sound/render.mjs (assets/sfx.wav). Voir README.md. -->
 <html lang="fr" data-resolution="portrait">
@@ -49,9 +49,9 @@
       #ph .moon { position: absolute; right: 230px; top: 36px; width: 60px; height: 60px; }
       #ph .bar { position: absolute; left: 40px; right: 40px; top: 128px; height: 24px; border: 5px solid var(--ink); }
       #ph .bar i { position: absolute; inset: 0; background: var(--ink); transform-origin: left center; }
-      #ph .next { position: absolute; left: 40px; right: 40px; top: 180px; height: 96px; border: 6px solid var(--ink); display: flex; align-items: center; gap: 18px; padding: 0 20px; font-weight: 700; font-size: 28px; letter-spacing: .14em; text-transform: uppercase; }
-      #ph .next .mk { position: relative; width: 62px; height: 62px; font-size: 42px; flex: none; }
-      #ph .next .cn { font-weight: 800; font-size: 36px; letter-spacing: .02em; }
+      #ph .pslot { position: absolute; left: 40px; top: 184px; width: 108px; height: 108px; background: var(--yellow); border: 7px solid var(--ink); box-shadow: 8px 8px 0 var(--ink); }
+      .finger { position: absolute; width: 96px; height: 340px; border: 8px solid var(--ink); border-radius: 48px; background: var(--pink); box-shadow: 12px 12px 0 var(--ink); transform-origin: 50% 0; z-index: 5; }
+      .finger i { position: absolute; left: 16px; top: 14px; width: 48px; height: 60px; border: 6px solid var(--ink); border-radius: 24px 24px 10px 10px; background: var(--paper); }
       #ph .stage { position: absolute; left: 0; right: 0; top: 304px; height: 400px; overflow: hidden; }
       .pr { position: absolute; inset: 0; }
       .pr .mk { position: absolute; left: 138px; top: 0; width: 300px; height: 300px; font-size: 210px; }
@@ -123,8 +123,8 @@
     </style>
   </head>
   <body>
-    <div id="root" class="grid" data-composition-id="main" data-start="0" data-duration="35.5" data-width="1080" data-height="1920">
-      <audio id="sfx" src="assets/sfx.wav" data-start="0" data-duration="35.5" data-volume="1" data-track-index="9"></audio>
+    <div id="root" class="grid" data-composition-id="main" data-start="0" data-duration="42.2" data-width="1080" data-height="1920">
+      <audio id="sfx" src="assets/sfx.wav" data-start="0" data-duration="42.2" data-volume="1" data-track-index="9"></audio>
       <div id="s1" class="scene grid"></div>
       <div id="s2" class="scene grid"></div>
       <div id="s3" class="scene grid"></div>
@@ -240,7 +240,7 @@
       }
 
       // Les débuts de plan : la partie seule, les pouvoirs, la table, la même seconde, la course, la gagnante, le logo.
-      const S2 = 2.6, S3 = 9.6, S4 = 17.2, S5 = 19.9, S6 = 24.9, S7 = 30.3, S8 = 32.9, END = 35.5
+      const S2 = 2.6, S3 = 10.6, S4 = 20.2, S5 = 23.0, S6 = 30.0, S7 = 36.6, S8 = 39.4, END = 42.2
       const tierTag = (tier) => (TIER[tier] ? tag(tier) : '')
       // Une ligne de texte qui sort vers le haut, pour laisser la suivante monter.
       const leave = (sel, at) => tl.to(sel, { y: -90, opacity: 0, duration: 0.28, ease: 'power2.in', stagger: 0.03 }, at)
@@ -273,153 +273,154 @@
         el(s, 'title', { top: '168px', fontSize: '104px', whiteSpace: 'nowrap' }, words('Une lettre.') + '<br><span class="w b">Une</span> <span class="w b">catégorie.</span><br><span class="w"><em>60</em></span> ' + words('secondes.'))
         tl.from('#s1 .kicker', { opacity: 0, x: -60, duration: 0.3, ease: OUT }, 0.15)
         tl.from('#s1 .title .w', { y: 110, opacity: 0, duration: 0.42, ease: OUT, stagger: 0.14 }, 0.3)
-        const mk = el(s, 'abs fz', { left: '330px', top: '600px', width: '420px', height: '420px', fontSize: '290px' }, mark('Z', 'pays'))
+        const mk = el(s, 'abs fz', { left: '330px', top: '600px', width: '420px', height: '420px', fontSize: '290px' }, mark('A', 'pays'))
         tl.from(mk, { scale: 0, rotation: -120, duration: 0.5, ease: 'back.out(1.6)' }, 1.3)
         const cat = el(s, 'hook-cat', { top: '1080px' }, `${icon('pays', 'red')}<span>Pays</span>`)
         tl.from(cat, { y: 80, opacity: 0, duration: 0.32, ease: OUT }, 1.6)
       }
 
       // ============================================ 2 · la partie, puis les pouvoirs
-      // Le même téléphone d'un plan à l'autre : on joue, puis il se range pour montrer les pouvoirs.
-      const SOLO = [['Z', 'pays'], ['R', 'plantes'], ['F', 'couleurs'], ['E', 'pays'], ['J', 'prenoms'], ['B', 'couleurs'], ['M', 'pays']]
+      // Un seul téléphone : trois mots qui montent, puis deux couples durs que les pouvoirs débloquent.
       {
         const s = $('#s2')
         show(s, S2, S4)
         wipe('yellow', S2)
-        const k1 = el(s, 'kicker', {}, 'Une partie')
-        const c1 = el(s, 'title', { top: '168px', fontSize: '84px' }, words('Trouve un mot') + '<br><span class="w b">avec</span> <span class="w b">cette</span> <span class="w b">lettre.</span>')
-        const c2 = el(s, 'title', { top: '168px', fontSize: '84px' }, words('Plus il est rare,') + '<br><span class="w"><em>plus</em></span> <span class="w"><em>il</em></span> <span class="w"><em>rapporte.</em></span>')
-        const k2 = el(s, 'kicker', {}, 'Les pouvoirs')
-        const c3 = el(s, 'title', { top: '168px', fontSize: '84px' }, words('Des pouvoirs') + '<br><span class="w b">pour</span> <span class="w b">tout</span> <span class="w b">changer.</span>')
-        tl.from(k1, { opacity: 0, x: -60, duration: 0.3, ease: OUT }, S2 + 0.05)
-        rise(c1.querySelectorAll('.w'), S2 + 0.1, 0.08)
-        tl.set(c2.querySelectorAll('.w'), { opacity: 0 }, 0)
-        leave(c1.querySelectorAll('.w'), 5.0)
-        tl.fromTo(c2.querySelectorAll('.w'), { y: 110, opacity: 0 }, { y: 0, opacity: 1, duration: 0.42, ease: OUT, stagger: 0.08, immediateRender: false }, 5.3)
-        tl.set([k2, ...c3.querySelectorAll('.w')], { opacity: 0 }, 0)
-        leave(c2.querySelectorAll('.w'), S3)
-        tl.to(k1, { opacity: 0, duration: 0.2 }, S3)
-        tl.fromTo(k2, { opacity: 0, x: -60 }, { opacity: 1, x: 0, duration: 0.3, ease: OUT, immediateRender: false }, S3 + 0.2)
-        tl.fromTo(c3.querySelectorAll('.w'), { y: 110, opacity: 0 }, { y: 0, opacity: 1, duration: 0.42, ease: OUT, stagger: 0.08, immediateRender: false }, S3 + 0.25)
+        const kickers = [el(s, 'kicker', {}, 'Une partie'), el(s, 'kicker', {}, 'Les pouvoirs')]
+        const cap = (a, b) => el(s, 'title', { top: '168px', fontSize: '84px', whiteSpace: 'nowrap' }, words(a) + '<br>' + b)
+        const blue = (t) => t.split(' ').map((w) => `<span class="w b">${w}</span>`).join(' ')
+        const red = (t) => t.split(' ').map((w) => `<span class="w"><em>${w}</em></span>`).join(' ')
+        // Les légendes, l'une après l'autre : [nœud, entrée, sortie, rubrique].
+        const CAPS = [
+          [cap('Trouve un mot', blue('avec cette lettre.')), S2 + 0.1, 5.9, 0],
+          [cap('Plus il est rare,', red('plus il rapporte.')), 6.1, S3, 0],
+          [cap('Pays en O ?', blue('Pas facile…')), S3 + 0.2, 12.7, 1],
+          [cap('Magie :', blue('touche la lettre.')), 12.9, 15.9, 1],
+          [cap('Coincé ?', blue('Écris « joker ».')), 16.1, S4, 1],
+        ]
+        CAPS.forEach(([node, from, to], i) => {
+          const ws = node.querySelectorAll('.w')
+          if (i === 0) rise(ws, from, 0.08)
+          else {
+            tl.set(ws, { opacity: 0 }, 0)
+            tl.fromTo(ws, { y: 110, opacity: 0 }, { y: 0, opacity: 1, duration: 0.42, ease: OUT, stagger: 0.08, immediateRender: false }, from)
+          }
+          if (to < S4) leave(ws, to - 0.25)
+        })
+        tl.from(kickers[0], { opacity: 0, x: -60, duration: 0.3, ease: OUT }, S2 + 0.05)
+        tl.set(kickers[1], { opacity: 0 }, 0)
+        tl.to(kickers[0], { opacity: 0, duration: 0.2 }, S3 - 0.2)
+        tl.fromTo(kickers[1], { opacity: 0, x: -60 }, { opacity: 1, x: 0, duration: 0.3, ease: OUT, immediateRender: false }, S3)
 
-        const ph = el(s, '', {}, `<div class="pts"><b>0</b><small>pts</small></div><div class="clk">1:00</div><div class="moon">${powerIcon('hush', 'ink')}</div><div class="bar"><i></i></div><div class="next"><span>Ensuite</span><div class="mk fz"></div><span class="cn"></span></div><div class="stage"></div><div class="field"><span class="t"></span><i class="caret"></i></div>`)
+        const ph = el(s, '', {}, `<div class="pts"><b>0</b><small>pts</small></div><div class="clk">1:00</div><div class="bar"><i></i></div><div class="pslot"></div><div class="stage"></div><div class="field"><span class="t"></span><i class="caret"></i></div>`)
         ph.id = 'ph'
         tl.from(ph, { y: 1300, duration: 0.5, ease: 'back.out(1.2)' }, S2 + 0.15)
         const num = $('.pts b', ph), clk = $('.clk', ph), field = $('.field', ph), text = $('.t', field), caret = $('.caret', field)
-        const prompts = SOLO.map(([letter, cat]) => el($('.stage', ph), 'pr', {}, `<div class="mk fz">${mark(letter, cat)}</div><div class="cn">${icon(cat, CAT[cat].tint === 'yellow' ? 'ink' : CAT[cat].tint)}<span>${CAT[cat].label}</span></div>`))
+        const prompts = SOLO.map(({ letter, category: cat }) => el($('.stage', ph), 'pr', {}, `<div class="mk fz">${mark(letter, cat)}</div><div class="cn">${icon(cat, CAT[cat].tint === 'yellow' ? 'ink' : CAT[cat].tint)}<span>${CAT[cat].label}</span></div>`))
         prompts.slice(1).forEach((pr) => tl.set(pr, { xPercent: 110 }, 0))
         tl.from(prompts[0].firstChild, { scale: 0, rotation: -90, duration: 0.4, ease: 'back.out(1.8)' }, 3.0)
         tl.from(prompts[0].lastChild, { y: 60, opacity: 0, duration: 0.3, ease: OUT }, 3.15)
         let current = 0
         const slide = (at) => {
-          tl.to(prompts[current], { xPercent: -110, duration: 0.3, ease: 'power3.inOut' }, at)
-          tl.to(prompts[current + 1], { xPercent: 0, duration: 0.3, ease: 'power3.inOut' }, at)
+          tl.to(prompts[current], { xPercent: -110, duration: 0.34, ease: 'power3.inOut' }, at)
+          tl.to(prompts[current + 1], { xPercent: 0, duration: 0.34, ease: 'power3.inOut' }, at)
           tl.set(field, { background: C.paper, color: C.ink }, at)
           tl.set(text, { textContent: '' }, at)
           tl.set(caret, { opacity: 1 }, at)
           current++
         }
-        // Le chrono : les secondes de jeu, posées sur la vidéo ; Silence le tient.
-        const CLOCK = [[2.9, 0], [4.6, 9], [7.0, 13], [9.0, 18], [12.25, 19.5], [13.45, 19.5], [15.05, 23], [16.5, 25], [S4, 26]]
+        // Le chrono : les secondes de jeu, posées sur la vidéo ; il court aussi pendant qu'on hésite.
+        const CLOCK = [[2.9, 0], [5.0, 7], [7.3, 12], [9.6, 17], [S3, 19], [12.7, 27], [15.1, 31], [16.1, 33], [18.9, 41], [S4, 43]]
         for (let i = 0; i + 1 < CLOCK.length; i++) {
           const [t0, g0] = CLOCK[i], [t1, g1] = CLOCK[i + 1]
           tl.fromTo($('.bar i', ph), { scaleX: 1 - g0 / 60 }, { scaleX: 1 - g1 / 60, duration: t1 - t0, ease: 'none', immediateRender: false }, t0)
           for (let g = Math.floor(g0) + 1; g <= g1; g++) tl.set(clk, { textContent: pad(g) }, t0 + ((g - g0) / (g1 - g0)) * (t1 - t0))
         }
         const type = (word, from, step) => [...word].forEach((_, i) => tl.set(text, { textContent: word.slice(0, i + 1) }, from + i * step))
-        let score = 0
-        const fbs = []
-        const ok = (at, points, tier) => {
+        // On hésite : deux lettres, on efface, le curseur clignote.
+        const hesitate = (word, from, to) => {
+          tl.set(text, { textContent: word.slice(0, 1) }, from + 0.15)
+          tl.set(text, { textContent: word.slice(0, 2) }, from + 0.4)
+          tl.set(text, { textContent: word.slice(0, 1) }, from + 0.85)
+          tl.set(text, { textContent: '' }, from + 1.0)
+          for (let t = from, on = false; t < to; t += 0.3, on = !on) tl.set(caret, { opacity: on ? 1 : 0 }, t)
+          tl.set(caret, { opacity: 1 }, to)
+        }
+        const fx = el(s, 'fx')
+        const ok = (at, e, tier, rare = false) => {
+          const { points, score } = e
           tl.set(field, { background: C.green, color: C.paper }, at)
           tl.set(caret, { opacity: 0 }, at)
           tl.fromTo(field, { scale: 1.06 }, { scale: 1, duration: 0.25, ease: 'back.out(3)', immediateRender: false }, at)
-          score += points
           tl.set(num, { textContent: String(score) }, at)
           tl.fromTo(num, { color: C.green }, { color: C.ink, duration: 0.5, ease: 'none', immediateRender: false }, at)
           const fb = el(ph, 'fb', {}, `<span class="p" style="color:${C.blue}">+${points}</span>${tierTag(tier)}`)
           tl.set(fb, { opacity: 0 }, 0)
           tl.set(fb, { opacity: 1 }, at)
           tl.fromTo(fb, { scale: 0.3 }, { scale: 1, duration: 0.3, ease: 'back.out(2.4)', immediateRender: false }, at)
-          tl.to(fb, { opacity: 0, duration: 0.15 }, at + 0.85)
-          fbs.push(fb)
+          tl.to(fb, { opacity: 0, duration: 0.15 }, at + 1.0)
+          if (rare) burst(fx, 540, 1420, at, 1.5)
         }
-        const toi = RACE.Toi
-        type('Zambie', 3.5, 0.17); ok(4.6, toi[0].points, toi[0].tier)
-        slide(5.6)
-        type('Ronce', 5.95, 0.17); ok(7.0, toi[1].points, toi[1].tier)
-        slide(7.6)
-        type('Fuchsia', 7.95, 0.14); ok(9.0, toi[2].points, toi[2].tier)
+        const [de, radis, fuchsia, belgique, joker] = SOLO
+        type(de.word, 3.5, 0.14); ok(5.0, de, null)
+        slide(5.9)
+        type(radis.word, 6.25, 0.17); ok(7.3, radis, radis.tier)
+        slide(8.1)
+        // Fuchsia s'affiche « rare » : un choix de la promo, le dictionnaire le dit peu commun.
+        type(fuchsia.word, 8.45, 0.15); ok(9.6, fuchsia, 'rare', true)
 
-        // Le téléphone se range à droite ; les pouvoirs arrivent à gauche, un par un, chacun montré sur l'écran.
-        tl.to(ph, { scale: 0.7, x: 270, y: 40, duration: 0.5, ease: 'power3.inOut' }, S3 + 0.1)
-        slide(S3 + 0.35)
-        const CARDS = [
-          ['divination', 'Divination', 'Tu vois la question suivante.', 10.15],
-          ['hush', 'Silence', 'Écris « chut » : le chrono s’arrête.', 11.4],
-          ['magic', 'Magie', 'N’importe quelle initiale répond.', 13.75],
-          ['joker', 'Tricherie', 'Écris « joker » : le jeu répond pour toi.', 15.35],
-        ]
-        const cards = {}
-        CARDS.forEach(([id, name, desc, at], i) => {
-          const tint = POWER_TINT[id]
-          const card = el(s, 'pw', { top: `${440 + i * 222}px`, background: C[tint], color: C[ON[tint]] }, `<div class="ic">${powerIcon(id, ON[tint])}</div><div class="nm">${name}</div><div class="ds">${desc}</div>`)
-          tl.from(card, { x: -560, duration: 0.36, ease: 'back.out(1.4)' }, at)
-          tl.from($('.ic', card), { scale: 0, rotation: -90, duration: 0.3, ease: 'back.out(2.4)' }, at + 0.2)
-          cards[id] = card
-        })
-        const pulse = (id, at) => tl.fromTo(cards[id], { scale: 1 }, { scale: 1.05, duration: 0.1, yoyo: true, repeat: 1, ease: 'power2.out', immediateRender: false }, at)
+        // Magie : on bloque sur le O, l'icône apparaît, un doigt touche la lettre, Belgique passe.
+        slide(S3 + 0.3)
+        hesitate('Ou', 11.2, 12.7)
+        const slot = $('.pslot', ph)
+        el(slot, 'abs', { inset: '14px' }, powerIcon('magic', 'ink'))
+        tl.set(slot, { opacity: 0 }, 0)
+        tl.set(slot, { opacity: 1 }, 12.7)
+        tl.fromTo(slot, { scale: 0, rotation: -120 }, { scale: 1, rotation: 0, duration: 0.4, ease: 'back.out(2.2)', immediateRender: false }, 12.7)
+        const finger = el(s, 'finger', { left: '492px', top: '896px', rotate: '-26deg' }, '<i></i>')
+        tl.set(finger, { opacity: 0 }, 0)
+        tl.set(finger, { opacity: 1 }, 13.0)
+        tl.fromTo(finger, { x: 700, y: 1100 }, { x: 0, y: 0, duration: 0.42, ease: 'power3.out', immediateRender: false }, 13.0)
+        tl.to(finger, { scale: 0.9, duration: 0.08, ease: 'power2.in' }, 13.5)
+        tl.to(finger, { scale: 1, duration: 0.12, ease: 'power2.out' }, 13.58)
+        tl.to(finger, { x: 700, y: 1100, duration: 0.4, ease: 'power3.in' }, 13.85)
+        tl.set(finger, { opacity: 0 }, 14.3)
+        const mk = $('.mk', prompts[3])
+        const slash = el(prompts[3], 'abs', { left: '118px', top: '138px', width: '340px', height: '24px', background: C.ink, rotate: '-40deg' })
+        tl.set(slash, { scaleX: 0 }, 0)
+        tl.fromTo(mk, { scale: 1 }, { scale: 0.9, duration: 0.08, yoyo: true, repeat: 1, ease: 'power2.out', immediateRender: false }, 13.5)
+        tl.set(mk, { opacity: 0.22 }, 13.58)
+        tl.to(slash, { scaleX: 1, duration: 0.18, ease: OUT }, 13.58)
+        type(belgique.word, 14.0, 0.13); ok(15.1, belgique, belgique.tier)
+        // La charge servie : l'emplacement se grise.
+        tl.to(slot, { scale: 0.86, duration: 0.12, ease: 'power2.in' }, 15.6)
+        tl.set(slot, { background: C.paper, boxShadow: 'none' }, 15.72)
+        tl.set($('svg', slot), { color: 'rgba(21,21,21,.25)' }, 15.72)
+        tl.to(slot, { scale: 1, duration: 0.2, ease: 'back.out(2)' }, 15.72)
 
-        // Divination : la question suivante s'affiche au-dessus.
-        const next = $('.next', ph)
-        const setNext = (k, at) => {
-          const [letter, cat] = SOLO[k]
-          tl.set($('.mk', next), { innerHTML: mark(letter, cat) }, at)
-          tl.set($('.cn', next), { textContent: CAT[cat].label }, at)
-        }
-        setNext(4, 0)
-        tl.set(next, { opacity: 0 }, 0)
-        tl.set(next, { opacity: 1 }, 10.45)
-        tl.fromTo(next, { scaleY: 0 }, { scaleY: 1, duration: 0.25, ease: 'back.out(2)', immediateRender: false }, 10.45)
-        pulse('divination', 10.45)
-
-        // Silence : « chut », le chrono s'arrête jusqu'au mot suivant.
-        const moon = $('.moon', ph)
-        tl.set(moon, { opacity: 0 }, 0)
-        type('Chut', 11.75, 0.12)
-        tl.set(field, { background: C.ink, color: C.paper }, 12.25)
-        tl.set(caret, { opacity: 0 }, 12.25)
-        tl.set(moon, { opacity: 1 }, 12.25)
-        tl.fromTo(moon, { scale: 0, rotation: -90 }, { scale: 1, rotation: 0, duration: 0.3, ease: 'back.out(2.4)', immediateRender: false }, 12.25)
-        tl.set([clk, $('.bar', ph)], { opacity: 0.35 }, 12.25)
-        pulse('hush', 12.25)
-        tl.set(field, { background: C.paper, color: C.ink }, 12.6)
-        tl.set(text, { textContent: '' }, 12.6)
-        tl.set(caret, { opacity: 1 }, 12.6)
-        type('Espagne', 12.7, 0.1)
-        tl.set([clk, $('.bar', ph)], { opacity: 1 }, 13.45)
-        tl.to(moon, { scale: 0, duration: 0.15, ease: 'power2.in' }, 13.45)
-        ok(13.45, toi[3].points, toi[3].tier)
-
-        // Magie : on touche la lettre, elle cède ; Hugo répond au J.
-        slide(13.95)
-        setNext(5, 13.95)
-        const freed = el(prompts[4], 'abs', { left: '138px', top: 0, width: '300px', height: '300px', borderRadius: '50%', background: C.yellow, padding: '60px' }, powerIcon('magic', 'ink'))
-        tl.set(freed, { opacity: 0 }, 0)
-        tl.to($('.mk', prompts[4]), { scaleX: 0, duration: 0.1, ease: 'power2.in' }, 14.25)
-        tl.set(freed, { opacity: 1, scaleX: 0 }, 14.35)
-        tl.to(freed, { scaleX: 1, duration: 0.16, ease: 'back.out(2)' }, 14.35)
-        pulse('magic', 14.35)
-        type(DEMO.magic.word, 14.55, 0.11)
-        ok(15.05, DEMO.magic.points, DEMO.magic.tier)
-
-        // Tricherie : « joker », et le jeu écrit le mot le plus connu du B.
-        slide(15.4)
-        setNext(6, 15.4)
-        type('Joker', 15.6, 0.1)
-        tl.set(text, { textContent: DEMO.joker.word }, 16.15)
-        tl.fromTo(field, { scaleY: 0.2 }, { scaleY: 1, duration: 0.2, ease: 'back.out(2.4)', immediateRender: false }, 16.15)
-        pulse('joker', 16.15)
-        ok(16.55, DEMO.joker.points, 'courant')
+        // Tricherie : on bloque sur le W, on écrit « joker », le champ se retourne sur la réponse.
+        slide(16.1)
+        hesitate('Wa', 16.5, 17.3)
+        type('Joker', 17.4, 0.14)
+        tl.to(field, { scaleY: 0, duration: 0.1, ease: 'power2.in' }, 18.1)
+        tl.set(field, { background: C.red, color: C.paper }, 18.2)
+        tl.set(caret, { opacity: 0 }, 18.2)
+        tl.set(text, { innerHTML: `<span style="display:inline-block;width:100px;height:100px;vertical-align:middle">${powerIcon('joker', 'paper')}</span>` }, 18.2)
+        tl.to(field, { scaleY: 1, duration: 0.14, ease: 'back.out(2.4)' }, 18.2)
+        tl.to(field, { scaleY: 0, duration: 0.1, ease: 'power2.in' }, 18.5)
+        tl.set(field, { background: C.paper, color: C.ink }, 18.6)
+        tl.set(text, { innerHTML: joker.word }, 18.6)
+        tl.to(field, { scaleY: 1, duration: 0.16, ease: 'back.out(2.4)' }, 18.6)
+        ok(19.0, joker, null)
+        // Le pouvoir servi apparaît dans son emplacement, puis se grise à son tour.
+        const jslot = el(ph, 'pslot', { left: '166px', background: C.red })
+        el(jslot, 'abs', { inset: '14px' }, powerIcon('joker', 'paper'))
+        tl.set(jslot, { opacity: 0 }, 0)
+        tl.set(jslot, { opacity: 1 }, 18.2)
+        tl.fromTo(jslot, { scale: 0, rotation: -120 }, { scale: 1, rotation: 0, duration: 0.4, ease: 'back.out(2.2)', immediateRender: false }, 18.2)
+        tl.to(jslot, { scale: 0.86, duration: 0.12, ease: 'power2.in' }, 19.5)
+        tl.set(jslot, { background: C.paper, boxShadow: 'none' }, 19.62)
+        tl.set($('svg', jslot), { color: 'rgba(21,21,21,.25)' }, 19.62)
+        tl.to(jslot, { scale: 1, duration: 0.2, ease: 'back.out(2)' }, 19.62)
       }
 
       // =========================================================== 3 · la table
@@ -467,7 +468,7 @@
 
       // ===================================================== 4 · même seconde
       const FOUR = ['M', 'T', 'L', 'Toi']
-      const G5 = (g) => S5 + 0.45 + (g - 3) * 0.27
+      const G5 = (g) => S5 + 0.6 + (g - 3) * 0.38
       const G5_END = 19
       {
         const s = $('#s4')
@@ -477,7 +478,7 @@
         el(s, 'title', { top: '168px', fontSize: '72px', whiteSpace: 'nowrap' }, words('Même lettre') + '<br>' + words('pour tous.') + '<br><span class="w b">Chacun</span> <span class="w b">son</span> <span class="w b">rythme.</span>')
         tl.from('#s4 .kicker', { opacity: 0, x: -60, duration: 0.3, ease: OUT }, S5 + 0.05)
         rise('#s4 .title .w', S5 + 0.1, 0.05)
-        const SUITE = SOLO.slice(0, 4)
+        const SUITE = [['Z', 'pays'], ['R', 'plantes'], ['F', 'couleurs'], ['E', 'pays']]
         const screens = FOUR.map((id, i) => {
           const p = P[id]
           const sc = el(s, 'screen', { left: `${90 + (i % 2) * 440}px`, top: `${470 + Math.floor(i / 2) * 570}px` }, `<div class="hd" style="background:${C[p.tint]};color:${C[ON[p.tint]]}">${svg(p.shape, ON[p.tint])}<span class="nm">${p.name}</span><span class="sc">0</span></div><div class="ck"><span>0:57</span><i></i></div><div class="prompts"></div><div class="field"></div>`)
@@ -498,16 +499,16 @@
               tl.set(field, { textContent: 'passé', fontStyle: 'italic', color: 'rgba(21,21,21,.5)' }, t)
             } else {
               const w = e.word
-              ;[0.45, 0.6, 0.8].forEach((f, k) => tl.set(field, { textContent: w.slice(0, Math.max(1, Math.round(w.length * f))), fontStyle: 'normal', color: C.ink, background: C.paper }, t - 0.36 + k * 0.1))
-              tl.set(field, { textContent: w }, t - 0.06)
+              ;[0.45, 0.6, 0.8].forEach((f, k) => tl.set(field, { textContent: w.slice(0, Math.max(1, Math.round(w.length * f))), fontStyle: 'normal', color: C.ink, background: C.paper }, t - 0.62 + k * 0.17))
+              tl.set(field, { textContent: w }, t - 0.1)
               tl.set(field, { background: C.green, color: C.paper }, t)
               tl.set($('.hd .sc', sc), { textContent: String(e.score) }, t)
               tl.fromTo($('.hd .sc', sc), { scale: 1.4 }, { scale: 1, duration: 0.3, ease: 'back.out(2)', immediateRender: false }, t)
             }
             if (couple + 1 < prompts.length) {
-              tl.to(prompts[couple], { xPercent: -110, duration: 0.2, ease: 'power3.inOut' }, t + 0.24)
-              tl.to(prompts[couple + 1], { xPercent: 0, duration: 0.2, ease: 'power3.inOut' }, t + 0.24)
-              tl.set(field, { textContent: '', background: C.paper, color: C.ink, fontStyle: 'normal' }, t + 0.26)
+              tl.to(prompts[couple], { xPercent: -110, duration: 0.3, ease: 'power3.inOut' }, t + 0.4)
+              tl.to(prompts[couple + 1], { xPercent: 0, duration: 0.3, ease: 'power3.inOut' }, t + 0.4)
+              tl.set(field, { textContent: '', background: C.paper, color: C.ink, fontStyle: 'normal' }, t + 0.42)
             }
             couple++
           }
@@ -515,7 +516,7 @@
       }
 
       // ================================================= 5 · la course des scores
-      const T0 = S6 + 0.5, T1 = S6 + 4.9
+      const T0 = S6 + 0.5, T1 = S6 + 6.1
       const T5 = (g) => T0 + (g / 60) * (T1 - T0)
       const X = (g) => 150 + g * 12.5
       const Y = (score) => 1500 - score * 2.6
@@ -566,7 +567,7 @@
         tl.fromTo(Object.values(heads), { scale: 0, xPercent: -50, yPercent: -50 }, { scale: 1, xPercent: -50, yPercent: -50, duration: 0.25, ease: 'back.out(2)', stagger: 0.05 }, S6 + 0.25)
 
         // Trois mots qui comptent : le rare du début, le dépassement, la reprise.
-        const SHOWN = [['M', 'Zimbabwe', 'r', 0.75], ['Toi', 'Brique', 'l', 0.9], ['M', 'Lilas', 'l', 0.9]]
+        const SHOWN = [['M', 'Zimbabwe', 'r', 1.1], ['Toi', 'Brique', 'l', 1.2], ['M', 'Lilas', 'l', 1.2]]
         for (const [id, word, side, hold] of SHOWN) {
           const e = RACE[id].find((x) => x.word === word)
           const t = T5(e.at)
@@ -620,7 +621,7 @@
         const name = el(s, 'big', { top: '330px', fontSize: '200px', color: C.red, whiteSpace: 'nowrap' }, 'Mamie&nbsp;!')
         // Le podium, en blocs de couleur : du quatrième au premier.
         const PODIUM = [['Toi', 2, 300, 90], ['M', 1, 420, 300], ['L', 3, 220, 510], ['T', 4, 130, 720]]
-        const RISE = { 4: S7 + 0.5, 3: S7 + 0.8, 2: S7 + 1.1, 1: S7 + 1.5 }
+        const RISE = { 4: S7 + 0.5, 3: S7 + 0.85, 2: S7 + 1.2, 1: S7 + 1.65 }
         PODIUM.forEach(([id, rank, h, x]) => {
           const p = P[id]
           const final = RACE[id][RACE[id].length - 1].score
@@ -629,10 +630,10 @@
           tl.from(block, { scaleY: 0, duration: 0.34, ease: 'back.out(1.3)' }, RISE[rank])
           tl.from(label, { y: 60, opacity: 0, duration: 0.25, ease: OUT }, RISE[rank] + 0.16)
         })
-        tl.from(name, { scale: 2, opacity: 0, transformOrigin: '30% 50%', duration: 0.26, ease: 'power4.out' }, S7 + 1.5)
-        burst(s, 400, 420, S7 + 1.5, 2)
+        tl.from(name, { scale: 2, opacity: 0, transformOrigin: '30% 50%', duration: 0.26, ease: 'power4.out' }, S7 + 1.65)
+        burst(s, 400, 420, S7 + 1.65, 2)
         const star = el(s, 'abs', { left: `${300 + 98 - 44}px`, top: `${1560 - 420 - 96}px`, width: '88px', height: '88px' }, svg('star', 'yellow'))
-        tl.from(star, { scale: 0, rotation: -216, duration: 0.4, ease: 'back.out(2.2)' }, S7 + 1.85)
+        tl.from(star, { scale: 0, rotation: -216, duration: 0.4, ease: 'back.out(2.2)' }, S7 + 2.0)
       }
 
       // ============================================================ 7 · le logo

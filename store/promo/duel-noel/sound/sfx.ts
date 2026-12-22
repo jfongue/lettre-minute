@@ -3,7 +3,7 @@ import { armSound, configureSound, setHush, setMusic, setPulseStage, sound, type
 import { categoryMotif } from '../../../../src/ui/motifs'
 
 const RATE = 48000
-const LENGTH = 35.4
+const LENGTH = 42.6
 type Cue = [number, string, ...unknown[]]
 declare global { interface Window { __t: number; __ctx: OfflineAudioContext; renderPromo(score: Cue[], music: number): Promise<string> } }
 
@@ -38,7 +38,7 @@ function play([, name, ...args]: Cue): void {
 }
 
 window.renderPromo = async (score, music) => {
-  configureSound({ master: 1, effects: 0.7, keys: 0.5, music, muted: false })
+  configureSound({ master: 0.8, effects: 0.45, keys: 0.22, music: music * 0.85, muted: false })
   armSound()
   window.dispatchEvent(new Event('pointerdown'))
   const cues = [...score].sort((a, b) => a[0] - b[0])

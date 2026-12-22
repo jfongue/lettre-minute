@@ -55,18 +55,32 @@ for (const [player, answers] of Object.entries(PLAYERS)) {
   if (failed) continue
   console.log(player.padEnd(4), String(score).padStart(4), (race[player] as { word?: string; tier?: string; points?: number }[]).map((e) => (e.word ? `${e.word}:${e.points}${e.tier === 'courant' ? '' : '*'.repeat(['peu commun', 'rare', 'très rare'].indexOf(e.tier!) + 1)}` : 'passe')).join(' '))
 }
-// The powers shown in the solo run, after Toi's first four words (combo 4):
-// Magie lets any first letter answer the J (Hugo), then Tricherie writes the
-// best-known word of the B, at the flat rate of a word handed over.
-const demo: Record<string, unknown> = {}
+// The solo run before the duel: three words that climb, then two hard
+// couples. Magie frees the O, so Belgique answers it; Tricherie writes the
+// best-known word of the W, at the flat rate of a word handed over.
+// Fuchsia is shown RARE on purpose (it is peu commun): the owner's call.
+const SOLO: [string, string, string | null, string][] = [
+  ['A', 'pays', 'Allemagne', 'word'], ['R', 'plantes', 'Radis', 'word'], ['F', 'couleurs', 'Fuchsia', 'word'],
+  ['O', 'pays', 'Belgique', 'magic'], ['W', 'animaux', null, 'joker'],
+]
+const solo: unknown[] = []
 {
-  const match = findWord(pack('prenoms'), 'Hugo', 0)
-  if (!match) { console.error('refused: Hugo (prenoms)'); failed = true }
-  else demo.magic = { word: match.entry.display, tier: tierOf(rarityScore(match.entry)), points: pointsFor(match.entry, undefined, 4, 1, weight) }
-  const joker = commonWord(pack('couleurs'), 'B', [])
-  if (!joker) { console.error('no joker word on B · couleurs'); failed = true }
-  else demo.joker = { word: joker, points: pointsForApproximate(5, weight) }
-  console.log('demo', JSON.stringify(demo))
+  let score = 0
+  SOLO.forEach(([letter, category, word, how], combo) => {
+    if (how === 'joker') {
+      const given = commonWord(pack(category), letter, [])
+      if (!given) { console.error(`no joker word on ${letter} · ${category}`); failed = true; return }
+      const points = pointsForApproximate(combo, weight)
+      score += points
+      return solo.push({ letter, category, word: given, how, points, score })
+    }
+    const match = findWord(pack(category), word!, 0)
+    if (!match || (how === 'word' && initial(match.entry.display) !== letter)) { console.error(`refused: ${word} (${letter} · ${category})`); failed = true; return }
+    const points = pointsFor(match.entry, undefined, combo, 1, weight)
+    score += points
+    solo.push({ letter, category, word: match.entry.display, how, tier: tierOf(rarityScore(match.entry)), points, score })
+  })
+  console.log('solo', JSON.stringify(solo))
 }
 if (failed) process.exit(1)
-writeFileSync('assets/race.js', `// Written by words.ts: do not edit.\nwindow.RACE = ${JSON.stringify(race)}\nwindow.DEMO = ${JSON.stringify(demo)}\n`)
+writeFileSync('assets/race.js', `// Written by words.ts: do not edit.\nwindow.RACE = ${JSON.stringify(race)}\nwindow.SOLO = ${JSON.stringify(solo)}\n`)
