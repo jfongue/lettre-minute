@@ -144,5 +144,5 @@ export default defineConfig(({ mode, command }) => ({
   ...(mode in PORTAL_BLANKS ? { base: './', publicDir: mode === 'playgama' ? 'playgama/public' : (false as const) } : {}),
   // Agent worktrees and scratch checkouts live inside the repo: without this,
   // `vitest run` also runs their copies of the suite (267 of 307 test files).
-  test: { exclude: [...configDefaults.exclude, '.claude/**', '.cache/**'] },
+  test: { setupFiles: ['src/i18n/test-setup.ts'], exclude: [...configDefaults.exclude, '.claude/**', '.cache/**'] },
 }))

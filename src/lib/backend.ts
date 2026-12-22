@@ -13,6 +13,9 @@ export const BACKEND_CONFIG_URL = 'https://jfongue.github.io/lettre-minute/backe
 
 const BACKEND_KEY = 'lettre-minute.backend.v1'
 const ASK_TIMEOUT_MS = 8000
+// The game's own domain, wherever the machine behind it goes: whoever could
+// write the page alone must not be handed every player's session.
+const SERVER_DOMAIN = 'fongue.net'
 
 export interface Backend {
   url: string
@@ -26,8 +29,10 @@ export function parseBackend(value: unknown): Backend | null | undefined {
   if (url === undefined && anonKey === undefined) return null
   if (typeof url !== 'string' || typeof anonKey !== 'string' || anonKey.length < 20) return undefined
   try {
+    const { protocol, hostname } = new URL(url)
     // Never a plain-http server: the session's tokens ride on every call.
-    if (new URL(url).protocol !== 'https:') return undefined
+    if (protocol !== 'https:') return undefined
+    if (hostname !== SERVER_DOMAIN && !hostname.endsWith(`.${SERVER_DOMAIN}`)) return undefined
   } catch {
     return undefined
   }

@@ -4,7 +4,7 @@ import { createRoot } from 'react-dom/client'
 // must not fall back to Georgia.
 import '@fontsource-variable/jost/index.css'
 import { App } from './App'
-import { loadMessages, MessagesContext, messagesFor } from './i18n'
+import { loadFirstMessages, MessagesContext, messagesFor } from './i18n'
 import { startNativeShell } from './lib/native'
 import { armSound } from './lib/sound'
 import { funnel } from './lib/funnel'
@@ -19,8 +19,7 @@ applyTheme(loadTheme())
 // render, or the home screen would paint in French and switch.
 const root = createRoot(document.getElementById('root')!)
 const locale = loadLocale() ?? 'fr'
-void loadMessages(locale)
-  .catch(() => undefined)
+void loadFirstMessages(locale)
   .then(() => {
     // A screen that throws outside its own boundary still leaves a way back.
     root.render(

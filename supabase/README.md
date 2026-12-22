@@ -403,7 +403,8 @@ de ce déménagement, chaque lancement lit l'adresse que le précédent a reçue
 (`src/lib/backend.ts`), puis demande l'actuelle à
 `https://jfongue.github.io/lettre-minute/backend.json`
 (`public/backend.json`, publié par `npm run web:publish`), qui ne vaut qu'au
-lancement suivant. `{}` : le serveur du build. Pour déménager :
+lancement suivant. `{}` : le serveur du build. Une adresse hors de `fongue.net`
+est ignorée : le nouveau serveur prend un nom de ce domaine. Pour déménager :
 
 1. Le nouveau serveur reprend la base entière, schéma `auth` compris
    (`pg_dump`), **avec le même secret JWT** : les sessions et les jetons de

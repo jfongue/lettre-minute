@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client'
 // The fonts ship with the bundle: Playgama refuses a game that loads anything from outside its archive.
 import '@fontsource-variable/jost/index.css'
 import { App } from './App'
-import { loadMessages } from './i18n'
+import { loadFirstMessages } from './i18n'
 import { host } from './platform'
 import { gameReady, initPlaygama, restoreSavedProgress } from './platform/playgama'
 import { armSound } from './lib/sound'
@@ -35,7 +35,7 @@ void (async () => {
   await restoreSavedProgress()
   // Before the first paint, so a dark-theme player never sees a light flash.
   applyTheme(loadTheme())
-  await loadMessages(loadLocale(host.languages()) ?? host.fallbackLocale ?? 'en').catch(() => undefined)
+  await loadFirstMessages(loadLocale(host.languages()) ?? host.fallbackLocale ?? 'en')
   root.render(
     <StrictMode>
       <App />

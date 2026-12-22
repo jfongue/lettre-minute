@@ -1,5 +1,5 @@
 import { Component, Suspense, type ContextType, type ErrorInfo, type ReactNode } from 'react'
-import { MessagesContext } from '../i18n'
+import { MessagesContext, messagesFor } from '../i18n'
 import { Shape } from './bauhaus'
 
 /**
@@ -7,7 +7,7 @@ import { Shape } from './bauhaus'
  * arrive (an update swapped the hashes, the network dropped) or a screen that
  * throws used to unmount the whole app and leave a blank page. `React.lazy`
  * keeps a rejected load for good, so the only way back is a reload, offered in
- * the game's own popup. Outside any provider the texts fall back to French.
+ * the game's own popup. Outside any provider the texts are those already loaded.
  */
 export class ScreenBoundary extends Component<{ children: ReactNode }, { broken: boolean }> {
   static contextType = MessagesContext
@@ -24,7 +24,7 @@ export class ScreenBoundary extends Component<{ children: ReactNode }, { broken:
 
   render(): ReactNode {
     if (!this.state.broken) return <Suspense fallback={null}>{this.props.children}</Suspense>
-    const t = this.context.broken
+    const t = (this.context ?? messagesFor('fr')).broken
     return (
       <div className="offer-pop-layer" role="alertdialog" aria-modal="true" aria-labelledby="screen-broken-title">
         <div className="offer-pop-scrim" />
