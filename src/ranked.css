@@ -878,7 +878,8 @@
 .pool-news--digest .pool-duels {
   max-height: min(16rem, 40vh);
   overflow-y: auto;
-  padding-right: 2px;
+  margin-inline: -4px;
+  padding: 2px 4px;
 }
 
 .pool-news--digest .pool-duel__words .reveal-words {

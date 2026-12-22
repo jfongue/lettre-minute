@@ -101,13 +101,16 @@ const inGame = (selector) => `!!${game}?.querySelector(${JSON.stringify(selector
 const click = (selector) => evaluate(`(() => { const e = ${game}.querySelector(${JSON.stringify(selector)}); if (!e) return false; e.click(); return true })()`)
 const clickText = (selector, pattern) => evaluate(`(() => { const e = [...${game}.querySelectorAll(${JSON.stringify(selector)})].find((n) => ${pattern}.test(n.textContent)); if (!e) return false; e.click(); return true })()`)
 const resize = (width, height) => send('Emulation.setDeviceMetricsOverride', { width: width + 80, height: height + 80, deviceScaleFactor: 1, mobile: false })
-/** Seeds a returning player (or nobody) and loads the frame. `at` goes to the iframe's own address. */
-async function open({ width = 926, height = 476, seed = true, keep = false, at = '' } = {}) {
+/**
+ * Seeds a returning player (or nobody) and loads the frame. `at` goes to the
+ * iframe's own address; `developer` gives the role that opens the debug tools.
+ */
+async function open({ width = 926, height = 476, seed = true, keep = false, developer = false, at = '' } = {}) {
   await resize(width, height)
   if (!keep) {
     await send('Page.navigate', { url: `${base}/index.html` })
     await sleep(600)
-    await evaluate(`localStorage.clear(); localStorage.setItem('lettre-minute.locale.v1', 'en'); localStorage.setItem('lettre-minute.duel-rules.v1', 'true'); ${seed ? `localStorage.setItem('lettre-minute.tutorial.v1', 'true'); localStorage.setItem('lettre-minute.profile.v1', ${JSON.stringify(JSON.stringify(REGULAR))});` : ''} true`)
+    await evaluate(`localStorage.clear(); localStorage.setItem('lettre-minute.locale.v1', 'en'); localStorage.setItem('lettre-minute.duel-rules.v1', 'true'); ${developer ? `localStorage.setItem('lettre-minute.features.v1', JSON.stringify({ flags: {}, roles: { moderator: true, superModerator: true } }));` : ''} ${seed ? `localStorage.setItem('lettre-minute.tutorial.v1', 'true'); localStorage.setItem('lettre-minute.profile.v1', ${JSON.stringify(JSON.stringify(REGULAR))});` : ''} true`)
   }
   await send('Page.navigate', { url: `${base}/frame.html?w=${width}&h=${height}${at ? `&at=${encodeURIComponent(at)}` : ''}` })
   await sleep(1500)
@@ -147,32 +150,46 @@ if (run(1)) {
   check(starts() - before.start === 1, 'solo: exactly one gameplayStart once the field is on screen', `${starts() - before.start}`)
   await shot('1-solo-run')
 
-  // --- Duel at the house players' table (the local SDK's instant multiplayer).
+  // --- Duel, a guest brought in by the portal (the local SDK's instant
+  // multiplayer): a real table wants an account, so the sign-in shows instead.
   await open({ at: '?instantJoin=true' })
-  check(await until(inGame('.duel-lobby'), 15), 'duel: the table opens (instant multiplayer, house players)')
+  const door = starts()
+  check(await until(inGame('.duel-notice .btn--blue, .duel-notice .btn--play'), 15), 'duel, guest: the sign-in shows instead of a table')
+  await sleep(1500)
+  check(!(await evaluate(inGame('.duel-lobby'))) && starts() === door, 'duel, guest: no table, no gameplayStart', `${starts() - door} start(s)`)
+  await shot('1-duel-guest')
+
+  // --- Duel played through at the house players' table, which only the
+  // developer's role still opens: the same screens as online, without a server.
+  await open({ at: '?instantJoin=true', developer: true })
+  check(await until(inGame('.duel-lobby'), 15), 'duel: the table opens (developer, house players)')
   await shot('1-duel-lobby')
   const base = { start: starts(), stop: stops() }
-  await clickText('button', /ready/i)
-  const seenPhases = new Set()
-  let early = 0
-  let playing = false
-  let over = false
-  for (let i = 0; i < 600 && !over; i++) {
-    const phase = await evaluate(`(() => { const d = ${game}; if (d.querySelector('.duel-ranking')) return 'over'; if (d.querySelector('.duel-run input')) return 'play'; if (d.querySelector('.duel-opening')) return 'opening'; if (d.querySelector('.duel-draft')) return 'draft'; if (d.querySelector('.duel-lobby')) return 'lobby'; return 'other' })()`)
-    seenPhases.add(phase)
-    if (phase === 'play' && !playing) { playing = true; await shot('1-duel-play') }
-    if (phase === 'draft' && !seenPhases.has('shot-draft')) { seenPhases.add('shot-draft'); await shot('1-duel-draft') }
-    if (!playing && starts() > base.start) early++
-    if (phase === 'over') over = true
+  await clickText('.duel-lobby button', /ready/i)
+  // The screens in the order a table shows them, each counted once.
+  const phases = []
+  const atPhase = {}
+  const deadline = Date.now() + 180_000
+  while (Date.now() < deadline && !phases.includes('over')) {
+    // Counted before the screen is read: a start heard meanwhile belongs to the next sample.
+    const count = { start: starts() - base.start, stop: stops() - base.stop }
+    const phase = await evaluate(`(() => { const d = ${game}; for (const [name, selector] of [['over', '.duel-over'], ['recap', '.duel-recap'], ['waiting', '.duel-waiting'], ['play', '.stage--duel-sync .answer-field input'], ['launch', '.stage--countdown'], ['vote', '.duel-vote'], ['lobby', '.duel-lobby']]) if (d.querySelector(selector)) return name; return 'other' })()`)
+    if (phases.at(-1) !== phase) {
+      phases.push(phase)
+      await shot(`1-duel-${phase}`)
+    }
+    atPhase[phase] = count
+    // The recap tells every pair in turn: its own button goes to the podium.
+    if (phase === 'recap') await click('.duel-recap__foot .btn--quiet')
     await sleep(250)
   }
-  check(seenPhases.has('draft') && seenPhases.has('opening'), 'duel: the draft and the opening were both seen', [...seenPhases].filter((p) => !p.startsWith('shot')).join(' → '))
-  check(early === 0, 'duel: no gameplayStart while the categories are announced, picked or the opening runs', `${early} samples with a start before the play screen`)
-  check(playing, 'duel: the play screen (answer field) shows')
-  check(starts() - base.start === 1, 'duel: exactly one gameplayStart for the table', `${starts() - base.start}`)
+  const early = ['lobby', 'vote', 'launch'].filter((phase) => atPhase[phase]?.start > 0)
+  check(phases.includes('launch') && phases.includes('play'), 'duel: the countdown, then the run (answer field) show', phases.join(' → '))
+  check(early.length === 0, 'duel: no gameplayStart in the lobby, the vote or the countdown', early.join(', '))
+  check(atPhase.play?.start === 1 && starts() - base.start === 1, 'duel: exactly one gameplayStart for the table', `${starts() - base.start}`)
+  check(atPhase.play?.stop === 0, 'duel: no gameplayStop while the run is played', `${atPhase.play?.stop}`)
   await sleep(800)
-  check(over && stops() - base.stop >= 1, 'duel: a gameplayStop follows the end of the duel', over ? `${stops() - base.stop} stop(s)` : 'the duel never ended')
-  await shot('1-duel-over')
+  check(phases.includes('over') && stops() - base.stop >= 1, 'duel: a gameplayStop follows the end of the run', phases.includes('over') ? `${stops() - base.stop} stop(s)` : 'the duel never ended')
 }
 
 if (run(2)) {

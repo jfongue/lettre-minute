@@ -502,30 +502,33 @@ function ChallengeSummary({
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [])
+  const board = typeof challenge === 'object' ? challenge : null
+  const home = (
+    <button type="button" className="btn btn--play btn--block" onClick={onHome}>
+      <span>{t.challenge.home}</span>
+      <span className="play-glyph" aria-hidden="true">
+        <Shape kind="circle" tint="yellow" />
+        <span className="motion play-triangle">
+          <Shape kind="triangle" tint="red" />
+        </span>
+      </span>
+    </button>
+  )
 
   return (
-    <div className="sheet cascade over-sheet--growing">
-      <XpGain from={profileBefore.xp} to={profile.xp} />
-      <p className="note challenge-xp-note">{t.challenge.xpBonus(Math.round(TUNING['xp.challengeBonus'] * 100))}</p>
+    <div className={`sheet cascade over-sheet--growing${board ? ' challenge-over' : ''}`}>
+      <XpGain from={profileBefore.xp} to={profile.xp} bonus={t.challenge.xpBonus(Math.round(TUNING['xp.challengeBonus'] * 100))} />
       <Earned profileBefore={profileBefore} profile={profile} avatar={avatar} onAvatar={onAvatar} />
 
       {pool ? <PoolSummary result={pool} /> : null}
       {challenge === 'sending' && <p className="note">{t.challenge.sending}</p>}
       {challenge === 'waiting' && <p className="note">{t.challenge.pushWaiting}</p>}
       {challenge === 'failed' && <p className="note note--warn">{t.challenge.pushFailed}</p>}
-      {typeof challenge === 'object' && <ChallengeBoard detail={challenge} onChanged={() => onChallengeChanged?.()} />}
+      {board && <ChallengeBoard detail={board} onChanged={() => onChallengeChanged?.()} home={home} />}
 
       <RunRequests proposals={proposals ?? []} onCorrect={onCorrectProposal} onWithdraw={onWithdrawProposal} />
 
-      <button type="button" className="btn btn--play btn--block" onClick={onHome}>
-        <span>{t.challenge.home}</span>
-        <span className="play-glyph" aria-hidden="true">
-          <Shape kind="circle" tint="yellow" />
-          <span className="motion play-triangle">
-            <Shape kind="triangle" tint="red" />
-          </span>
-        </span>
-      </button>
+      {!board && home}
     </div>
   )
 }
@@ -536,7 +539,7 @@ const AD_NOTICE_MS = 1000
 const XP_MS = 1600
 const XP_DELAY_MS = 450
 
-function XpGain({ from, to }: { from: number; to: number }) {
+function XpGain({ from, to, bonus }: { from: number; to: number; bonus?: string }) {
   const t = useT()
   const xp = useTween(to, XP_MS, from, XP_DELAY_MS)
   const progress = levelProgress(xp)
@@ -556,6 +559,7 @@ function XpGain({ from, to }: { from: number; to: number }) {
       </div>
       <p className="note">
         {t.over.towards(Math.floor(progress.into), progress.span, progress.level + 1)}
+        {bonus && ` · ${bonus}`}
       </p>
     </section>
   )

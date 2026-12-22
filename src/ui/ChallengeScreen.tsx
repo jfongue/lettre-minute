@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import {
   answersTo,
   awardTrophies,
@@ -275,6 +275,8 @@ interface ChallengeBoardProps {
   onPlay?(): void
   /** The sheet opens at once, on a challenge just made from a run's summary. */
   sharing?: boolean
+  /** The way home, on a run's summary: under the standings on a wide screen, after the words on a phone. */
+  home?: ReactNode
 }
 
 /**
@@ -283,7 +285,7 @@ interface ChallengeBoardProps {
  * to play — who is playing right now, who has only sat down —, with the way
  * to bring players in, and the player's own run, always at hand.
  */
-export function ChallengeBoard({ detail, onChanged, onOpenFinal, onPlay, sharing = false }: ChallengeBoardProps) {
+export function ChallengeBoard({ detail, onChanged, onOpenFinal, onPlay, sharing = false, home }: ChallengeBoardProps) {
   const t = useT()
   const { guestPending } = useOpenChallenge()
   const open = useFeature('challenges') && !host.challengeLinksOff
@@ -316,6 +318,7 @@ export function ChallengeBoard({ detail, onChanged, onOpenFinal, onPlay, sharing
             {t.challenge.overPop.open}
           </button>
         )}
+        {home && <div className="challenge-home">{home}</div>}
       </div>
       <div className="challenge-column">
         {mine && <MyWords detail={detail} standing={mine} />}

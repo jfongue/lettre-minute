@@ -629,7 +629,6 @@ button.challenge-past::after {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   aspect-ratio: 5 / 2;
-  overflow: hidden;
 }
 
 .poster-cell {
@@ -5302,8 +5301,8 @@ referment d'un coup : `--way` donne le sens de chacune. */
   overflow-y: auto;
   overscroll-behavior: contain;
   /* La meilleure ligne et l'étiquette d'un mot rare dépassent la colonne. */
-  margin-inline: -0.5rem;
-  padding-inline: 0.5rem;
+  margin: -0.4rem -0.9rem 0;
+  padding: 0.4rem 0.9rem 0;
   /* Le mot qui tombe s'arrête au-dessus de la barre des mots cachés. */
   scroll-padding-bottom: 4.6rem;
   /* La barre de défilement qui naît en cours de route ne resserre pas les lignes. */
@@ -5867,8 +5866,9 @@ referment d'un coup : `--way` donne le sens de chacune. */
   gap: 0.35rem;
   width: 100%;
   max-height: min(16.5rem, 38dvh);
-  margin: 0;
-  padding: 0.2rem 0.35rem 0.35rem 0;
+  /* Une ligne qui saute dépasse sa largeur : la liste lui laisse de la marge. */
+  margin: 0 0 0 -0.35rem;
+  padding: 0.35rem;
   overflow-y: auto;
   overscroll-behavior: contain;
   list-style: none;
@@ -7941,8 +7941,9 @@ rien d’autre — aucun point, aucune rareté ne bouge. */
 
 .power-card-art {
   display: block;
-  width: 2.6rem;
-  height: 2.6rem;
+  width: 3.2rem;
+  height: 3.2rem;
+  padding: 0.6rem;
 }
 
 .power-card .unlock-card-shape {
@@ -8274,10 +8275,6 @@ rien d’autre — aucun point, aucune rareté ne bouge. */
   font-weight: 700;
   color: var(--green);
   text-align: right;
-}
-
-.challenge-xp-note {
-  margin-top: calc(var(--step) * -0.6);
 }
 
 /* Les amis à cocher : la liste défile dans la carte, les boutons restent. */
@@ -13345,6 +13342,11 @@ ligne, et se referme par une seconde tape. */
   display: contents;
 }
 
+/* Le retour à l'accueil vient après les mots, au téléphone comme à la lecture. */
+.challenge-home {
+  order: 1;
+}
+
 @media (min-width: 900px) {
   .sheet.challenge-screen--wide {
     width: min(62rem, 100%);
@@ -13361,6 +13363,66 @@ ligne, et se referme par une seconde tape. */
     display: grid;
     gap: var(--step);
     min-width: 0;
+  }
+
+  /* La fin d'une partie de défi prend la même largeur : dans la colonne du
+     téléphone, ses deux moitiés coupaient chaque ligne en deux. */
+  .sheet.challenge-over {
+    width: min(62rem, 100%);
+  }
+
+  .challenge-over .xp-gain {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.4rem 1.2rem;
+  }
+
+  .challenge-over .xp-gain > .spread {
+    display: contents;
+  }
+
+  .challenge-over .xp-gain > .progress {
+    grid-area: 1 / 2;
+  }
+
+  .challenge-over .xp-gain-amount {
+    grid-column: 3;
+  }
+
+  .challenge-over .xp-gain > .note {
+    grid-column: 2 / -1;
+  }
+
+  /* Sur une ligne : ce qui est débloqué, et le bouton à côté. */
+  .challenge-over .earned {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 1.2rem;
+  }
+
+  .challenge-over .challenge-foot .btn {
+    min-height: 4.25rem;
+  }
+
+  .challenge-over .challenge-columns--split {
+    align-items: stretch;
+  }
+
+  .challenge-over .challenge-column {
+    align-content: start;
+  }
+
+  .challenge-over .challenge-columns--split > .challenge-column:first-child {
+    grid-template-rows: auto 1fr;
+  }
+
+  .challenge-over .challenge-columns--split .challenge-home {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    align-self: end;
+    padding-block: 0.8rem max(0.8rem, env(safe-area-inset-bottom));
+    background: var(--paper);
   }
 
   /* Dans sa colonne, le pied reste collé en bas, sans déborder jusqu'aux

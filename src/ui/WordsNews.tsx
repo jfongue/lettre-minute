@@ -6,7 +6,7 @@ import { categoryText, useT } from '../i18n'
 import { sound } from '../lib/sound'
 import type { Submission } from '../lib/cloud'
 import { Burst, Shape } from './bauhaus'
-import { onTint, POWER_TINTS, powerGround } from './motifs'
+import { powerGround } from './motifs'
 import { PowerIcon } from './PowerIcon'
 import { useBackDismiss } from './useBackDismiss'
 
@@ -84,7 +84,7 @@ export function PowerGiftPop({ powerId, onClose }: { powerId: PowerId; onClose()
         <p className="note">{t.powers.giftLead}</p>
         <div className={`offer-card unlock-card power-card power--${powerId} power-gift-card`} style={powerGround(powerId)}>
           <span className="power-card-art">
-            <PowerIcon id={powerId} tint={onTint(POWER_TINTS[powerId])} className="offer-shape unlock-card-shape" />
+            <PowerIcon id={powerId} tint="ink" className="offer-shape unlock-card-shape" />
           </span>
           <strong>{name}</strong>
           <span>{description}</span>
