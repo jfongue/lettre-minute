@@ -4,7 +4,7 @@
 
 select tests.new_user(n) from unnest(array['aa', 'am', 'as', 'ap']) n;
 select tests.make_moderator('am');
-select tests.make_super_moderator('as');
+select tests.make_admin('as');
 insert into public.admins (id) values (tests.uid('aa'));
 
 -- --------------------------------------------------------------- accès --

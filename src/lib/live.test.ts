@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { channelOf, liveTransport, pollingTransport, realtimeTransport, ringOf, type LiveRing, type LiveSocket, type PollClock } from './live'
+import { channelOf, liveTransport, pollingTransport, realtimeTransport, retryDelay, ringOf, type LiveRing, type LiveSocket, type PollClock } from './live'
 
 /** Une horloge à la main : les battements partent quand le test le dit. */
 function fakeClock() {
@@ -213,5 +213,15 @@ describe('ringOf', () => {
     expect(ringOf({ seq: 1.5 })).toEqual({})
     expect(ringOf(null)).toEqual({})
     expect(ringOf({})).toEqual({})
+  })
+})
+
+describe('retryDelay', () => {
+  it('waits twice as long at each silence, up to five seconds', () => {
+    expect([0, 1, 2, 3, 4, 5, 60].map((failures) => retryDelay(failures, 0.5))).toEqual([0, 500, 1000, 2000, 4000, 5000, 5000])
+  })
+  it('spreads the tables around that wait', () => {
+    expect(retryDelay(2, 0)).toBe(750)
+    expect(retryDelay(2, 1)).toBe(1250)
   })
 })

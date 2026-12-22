@@ -1456,6 +1456,7 @@ const PROFILE_QUEUE: readonly ProfileReview[] = [
 const GUARDED_STATUS: ModerationStatus = {
   moderator: true,
   super: true,
+  admin: false,
   validated: 12,
   queue: 7,
   sessions: 14,
@@ -4056,7 +4057,7 @@ function DebugHome({
   multiplayerNews = false,
 }: {
   back(): void
-  /** Ce que le serveur n'a pas encore rendu : l'accueil s'arrête sous son titre. */
+  /** Ce que le serveur n'a pas encore rendu : l'accueil s'arrête sous « Jouer ». */
   waiting?: boolean
   error?: boolean
   newcomer?: boolean
@@ -4078,6 +4079,7 @@ function DebugHome({
       profile={newcomer ? NEW_PROFILE : { ...PROFILE, powers: ['joker', 'hush'], equipped: ['joker'], unlocked: [...PROFILE.unlocked, 'sports'] }}
       error={error ? 'Le dictionnaire n’a pas pu être chargé.' : null}
       loading={false}
+      playable
       settled={!waiting}
       boards={boards}
       me={newcomer ? null : 'Testeur'}

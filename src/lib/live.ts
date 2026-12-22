@@ -54,6 +54,20 @@ export interface LiveTransport {
   watch(topic: LiveTopic, wake: (ring?: LiveRing) => void, options: WatchOptions): () => void
 }
 
+const RETRY_FIRST_MS = 500
+const RETRY_MOST_MS = 5000
+
+/**
+ * Combien de temps un relevé se tait après `failures` lectures sans réponse de
+ * suite : le double à chaque fois, avec un écart au hasard pour que toutes les
+ * tables ne reviennent pas ensemble sur un serveur qui se relève. Plafonné bas,
+ * une réserve coule pendant ce temps.
+ */
+export function retryDelay(failures: number, random: number): number {
+  if (failures <= 0) return 0
+  return Math.min(RETRY_MOST_MS, RETRY_FIRST_MS * 2 ** (failures - 1)) * (0.75 + random / 2)
+}
+
 /** Ce que le relevé lit du navigateur, remplacé par une doublure dans les tests. */
 export interface PollClock {
   hidden(): boolean

@@ -192,7 +192,7 @@ export const pt: Messages = {
     forgot: 'Esqueceu a senha?',
     resetLead: 'Digite o e-mail da sua conta: um código vai chegar lá.',
     sendCode: 'Receber um código',
-    codeSent: (email) => `Código enviado para ${email}. Ele vale por uma hora.`,
+    codeSent: (email) => `Código enviado para ${email}. Ele vale por dez minutos.`,
     code: 'Código do e-mail',
     newPassword: 'Nova senha',
     submitReset: 'Trocar a senha',

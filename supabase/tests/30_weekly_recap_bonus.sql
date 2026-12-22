@@ -10,7 +10,7 @@ select tests.new_user('ran', true);
 create function tests.rplay(p_label text, p_day date, p_n integer, p_value numeric) returns void
 language sql security definer set search_path = public as $$
   insert into public.weekly_attempts (player_id, week_id, lang, day, n, finished_at, metric, value, words)
-  values (tests.uid(p_label), date '2026-10-04', 'fr', p_day, p_n, now(), 'score', p_value, '[]'::jsonb)
+  values (tests.uid(p_label), date '2026-10-04', 'fr', p_day, p_n, now(), 'score', p_value, (select jsonb_agg(jsonb_build_object('points', 10)) from generate_series(1, ceil(p_value / 74)::int)))
 $$;
 -- ra : 10 le lundi, 50 le mardi, 20 le mardi encore (la meilleure tient).
 select tests.rplay('ra', date '2026-10-05', 1, 10);

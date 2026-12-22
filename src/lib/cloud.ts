@@ -422,7 +422,7 @@ const LOST_RUNS_MAX_AGE = 13 * 86_400_000
  * when the server said which runs it holds, so a busy server does not make
  * every run look lost.
  */
-export async function catchUpLostRuns(history: readonly RunRecord[]): Promise<number> {
+export async function catchUpLostRuns(readHistory: () => readonly RunRecord[]): Promise<number> {
   if (!supabase || loadRunsBackfilled()) return 0
   try {
     const identity = await connect()
@@ -443,7 +443,7 @@ export async function catchUpLostRuns(history: readonly RunRecord[]): Promise<nu
       }),
     )
     for (const record of loadUnsentRuns()) held.add(record.record.at)
-    const lost = unsentRecords(history, held, LOST_RUNS_SINCE, now, LOST_RUNS_MAX_AGE)
+    const lost = unsentRecords(readHistory(), held, LOST_RUNS_SINCE, now, LOST_RUNS_MAX_AGE)
     // The history does not keep a run's seed: a run caught up says 0, which no
     // board reads.
     for (const record of lost) keepUnsent({ player: identity.userId, seed: 0, powers: [], record })
@@ -891,6 +891,8 @@ export interface ModerationStatus {
   moderator: boolean
   /** Their « correct » is enough on its own, and they alone settle special cases. */
   super: boolean
+  /** The game's owner (0028): the only one whose changes reach every player (0170). */
+  admin: boolean
   /** Words they validated that entered without a single « incorrect ». */
   validated: number
   /** Words waiting for them in the interface's language. */
@@ -928,6 +930,7 @@ export function fetchModerationStatus(lang: string): Promise<ModerationStatus | 
     return {
       moderator: row.moderator === true,
       super: row.super === true,
+      admin: row.admin === true,
       validated: Number(row.validated) || 0,
       queue: Number(row.queue) || 0,
       sessions: Number(row.sessions) || 0,

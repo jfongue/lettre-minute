@@ -49,7 +49,7 @@ pour renflouer la file dès la visite qui la trouve courte, et
 [`0038_word_bans.sql`](migrations/0038_word_bans.sql) pour qu'un modérateur
 signale un mot à retirer, jugé par les autres comme un ajout, et
 [`0045_feature_flags.sql`](migrations/0045_feature_flags.sql) pour les
-fonctionnalités que les super modérateurs ouvrent ou ferment à chaque public,
+fonctionnalités que l'administrateur ouvre ou ferme à chaque public (0170),
 et [`0046_duels.sql`](migrations/0046_duels.sql) pour le duel en direct en
 ligne : tables, places, invitations et journal de coups, et
 [`0047_super_moderator_role.sql`](migrations/0047_super_moderator_role.sql) pour
@@ -70,7 +70,7 @@ pris par `feature_flags` : cette migration-là a été renumérotée, jamais rej
 | `run_words` | Les mots d'une partie, forme normalisée — la matière du bonus de rareté, et `approximate` quand le dictionnaire a corrigé l'orthographe (0043). |
 | `daily_challenges` | La graine du jour, la même pour tous : base du classement quotidien. |
 | `dictionary_words` | Le dictionnaire vivant, en complément des fichiers embarqués. |
-| `word_amendments` | Les corrections d'orthographe d'un super modérateur (0102), sans politique de lecture : l'import les applique aux dictionnaires livrés. |
+| `word_amendments` | Les corrections d'orthographe de l'administrateur (0102), sans politique de lecture : l'import les applique aux dictionnaires livrés. |
 | `word_submissions` | Les mots proposés par les joueurs, avec leur statut ; `seen_at` éteint la pastille de « Mes demandes ». |
 | `word_reviews` | Un mot en cours de jugement (catégorie + mot) : un ajout, que rejoignent tous ceux qui l'ont réclamé, ou un ban (`kind`), signalé par un modérateur. |
 | `moderation_votes` | Un vote par modérateur et par mot : `correct`, `unsure`, `incorrect` ou `special`. |
@@ -97,7 +97,7 @@ pris par `feature_flags` : cette migration-là a été renumérotée, jamais rej
 | `prompt_stats` | Par langue, ce que les parties ont dit de chaque couple lettre + catégorie : combien l'ont tiré, combien l'ont laissé vide, ce qu'il a rapporté en points et en mots. Lu par le tirage du client et par les classements avancés, écrit par la seule fonction `report_prompts`. |
 | `prompt_reports` | Les graines qui ont déjà parlé, pour qu'une partie ne compte qu'une fois. Aucune politique : jamais relu. |
 | `game_config` | Une valeur par réglage du jeu, avec sa plage et une note (0125). Lisible par tous ; s'écrit par migration seulement. Le jeu l'applique au lancement suivant, le serveur en lit les `ranked.*` (`game_config_value`). `challenges.tuning` et `duel_tables.tuning` en figent un instantané. |
-| `feature_flags` | Une ligne par fonctionnalité : `on`, `off` ou `neutral` pour tout le monde, les modérateurs, Premium et les super modérateurs. Lue par tous au démarrage, écrite par le seul `set_feature_flag`, réservé aux super modérateurs (0045). |
+| `feature_flags` | Une ligne par fonctionnalité : `on`, `off` ou `neutral` pour tout le monde, les modérateurs, Premium et les super modérateurs. Lue par tous au démarrage, écrite par le seul `set_feature_flag`, réservé à l'administrateur (0045, 0170). |
 | `duel_tables` | Une table de duel : hôte, langue, graine, vivier du draft, statut (`lobby`, `playing`, `over`, `closed`), heure de lancement, revanche, et `listed` : le salon ouvert au public, où la file du matchmaking assoit ses joueurs avant de les apparier (0097). Une invitation vaut un quart d'heure. |
 | `duel_seats` | Une place par joueur (ou joueur ordinateur) : prêt, place numérotée au lancement, parti, expulsé, dernière lecture — c'est elle qui désigne le meneur. |
 | `duel_invites` | Qui l'hôte a invité, et quand l'invité a répondu. Un blocage tait l'invitation, comme une demande d'ami. |
@@ -109,7 +109,7 @@ pris par `feature_flags` : cette migration-là a été renumérotée, jamais rej
 | `duel_pools` | Une file classée en différé (0130) : langue, graine, catégories, Elo de référence de son ouvreur. Dix joueurs au plus, vingt-quatre heures. Aucune politique. |
 | `duel_pool_entries` | Une place prise dans une file : la partie envoyée (score, mots horodatés), ou un forfait à 0 point passé cinq minutes. Aucune politique. |
 | `duel_pool_pairs` | Chaque paire réglée d'une file, une fois pour toutes : scores réglés et Elo avant et après des deux joueurs. Aucune politique. |
-| `premium_grants` | Premium offert par un super modérateur depuis la page d'espionnage (`grant_premium`, 0091) : à part de `purchases`, pour que le revenu ne le compte pas et qu'il se reprenne sans toucher à un achat. Le client le lit par `my_premium_origin`. Aucune politique. |
+| `premium_grants` | Premium offert par l'administrateur depuis la page d'espionnage (`grant_premium`, 0091) : à part de `purchases`, pour que le revenu ne le compte pas et qu'il se reprenne sans toucher à un achat. Le client le lit par `my_premium_origin`. Aucune politique. |
 
 Fonctions d'écriture : `report_prompts(graine, langue, couples)` — le rapport
 d'une partie terminée, une seule fois par graine, borné à trente couples et
@@ -126,11 +126,11 @@ débug, agrégés et sans un nom de joueur ; `admin_words(langue, catégorie?)` 
 dictionnaire vivant de l'écran des mots : couples lettre + catégorie, usages de
 chaque mot, ajouts, retraits et file de modération, réservé à l'administrateur
 (0043) ; `force_ban(catégorie, mot, libellé, motif)`
-— le retrait d'office d'un super modérateur : sa voix règle le signalement seule et la copie
+— le retrait d'office de l'administrateur (0170) : sa voix règle le signalement seule et la copie
 communautaire du mot quitte le serveur aussitôt, le dictionnaire livré ne le perdant qu'au
 prochain import (0044). `admin_words` compte désormais les parties de la langue une fois
 pour toutes (0103) : sa sous-requête par mot dépassait les 8 s de `authenticated`, et l'écran
-ne chargeait jamais. Deux autres portes du super modérateur (0102) : `add_word_direct(catégorie,
+ne chargeait jamais. Deux autres portes de l'administrateur (0102, 0170) : `add_word_direct(catégorie,
 mot)`, qui écrit la revue acceptée et le mot au dictionnaire vivant sans vote, et
 `amend_word(catégorie, clé, ancienne graphie, nouvelle)`, qui note la correction dans
 `word_amendments` — relue par `scripts/amended-words.ts` à l'import, qui remplace la ligne et
@@ -403,7 +403,8 @@ de ce déménagement, chaque lancement lit l'adresse que le précédent a reçue
 (`src/lib/backend.ts`), puis demande l'actuelle à
 `https://jfongue.github.io/lettre-minute/backend.json`
 (`public/backend.json`, publié par `npm run web:publish`), qui ne vaut qu'au
-lancement suivant. `{}` : le serveur du build. Pour déménager :
+lancement suivant. `{}` : le serveur du build. Une adresse hors de `fongue.net`
+est ignorée : le nouveau serveur prend un nom de ce domaine. Pour déménager :
 
 1. Le nouveau serveur reprend la base entière, schéma `auth` compris
    (`pg_dump`), **avec le même secret JWT** : les sessions et les jetons de

@@ -2,7 +2,7 @@ import { StrictMode, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 // The fonts ship with the bundle: a page opened offline must not fall back to Georgia.
 import '@fontsource-variable/jost/index.css'
-import { detectLocale, loadMessages, MessagesContext, messagesFor, type Locale } from './i18n'
+import { detectLocale, loadFirstMessages, loadMessages, MessagesContext, messagesFor, type Locale } from './i18n'
 import { armSound } from './lib/sound'
 import { loadLocale } from './state/locale'
 import { applyTheme, loadTheme } from './state/theme'
@@ -46,8 +46,7 @@ function Duel({ locale }: { locale: Locale }) {
 }
 
 const root = createRoot(document.getElementById('root')!)
-void loadMessages(loadLocale() ?? detectLocale(navigator.languages) ?? 'fr')
-  .catch(() => undefined)
+void loadFirstMessages(loadLocale() ?? detectLocale(navigator.languages) ?? 'fr')
   .then(() => {
     document.documentElement.lang = loadLocale() ?? detectLocale(navigator.languages) ?? 'fr'
     root.render(

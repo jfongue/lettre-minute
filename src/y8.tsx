@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client'
 // The fonts ship with the bundle: Y8's frame must not wait on Google Fonts.
 import '@fontsource-variable/jost/index.css'
 import { App } from './App'
-import { loadMessages } from './i18n'
+import { loadFirstMessages, loadMessages } from './i18n'
 import { host } from './platform'
 import { initY8, restoreSavedProgress } from './platform/y8'
 import { armSound } from './lib/sound'
@@ -37,7 +37,7 @@ void (async () => {
   await restoreSavedProgress()
   // Before the first paint, so a dark-theme player never sees a light flash.
   applyTheme(loadTheme())
-  await loadMessages(loadLocale(host.languages()) ?? host.fallbackLocale ?? 'en').catch(() => undefined)
+  await loadFirstMessages(loadLocale(host.languages()) ?? host.fallbackLocale ?? 'en')
   root.render(
     <StrictMode>
       <App />

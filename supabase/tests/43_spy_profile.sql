@@ -7,7 +7,7 @@ select tests.new_user('max');
 select tests.new_user('m1');
 select tests.make_moderator('m1');
 select tests.new_user('s1');
-select tests.make_super_moderator('s1');
+select tests.make_admin('s1');
 select tests.befriend('lea', 'max');
 
 insert into public.runs (player_id, seed, score, powers, platform, created_at)

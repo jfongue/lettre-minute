@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12 et suivants : la même règle que xml-v28/backup_rules.xml. Sans
+     section `include`, tout part ; la sauvegarde en ligne, chiffrée seulement. -->
+<data-extraction-rules>
+    <cloud-backup disableIfNoEncryptionCapabilities="true" />
+    <device-transfer />
+</data-extraction-rules>

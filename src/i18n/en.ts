@@ -197,7 +197,7 @@ export const en: Messages = {
     forgot: 'Forgot your password?',
     resetLead: 'Enter your account’s address: a code will be waiting there.',
     sendCode: 'Send me a code',
-    codeSent: (email) => `Code sent to ${email}. It stays valid for an hour.`,
+    codeSent: (email) => `Code sent to ${email}. It stays valid for ten minutes.`,
     code: 'Code from the email',
     newPassword: 'New password',
     submitReset: 'Change password',

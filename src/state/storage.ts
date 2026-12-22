@@ -6,7 +6,7 @@ import type { FlagRow, FlagValue, Roles } from '../domain/features'
 import type { Leaderboard, PlacedRow } from '../domain/leaderboards'
 import { catchUpPerks } from '../domain/bonus'
 import { NEW_PROFILE, type Profile } from '../domain/progression'
-import type { Account } from '../lib/cloud'
+import type { Account, ChallengeSummary } from '../lib/cloud'
 
 const PROFILE_KEY = 'lettre-minute.profile.v1'
 const SUBMISSIONS_KEY = 'lettre-minute.submissions.v1'
@@ -534,6 +534,34 @@ export function saveBoardsMemory(boards: Boards, at: number): void {
   write(BOARDS_KEY, { at, boards })
 }
 
+// La dernière liste de défis lue, au nom du compte à qui elle est : l'accueil la
+// montre dès le lancement, et la réponse du serveur la remplace sur place.
+const HOME_CHALLENGES_KEY = 'lettre-minute.home-challenges.v1'
+
+export function loadHomeChallenges(name: string): ChallengeSummary[] | null {
+  const raw = parsed(HOME_CHALLENGES_KEY)
+  if (!isRecord(raw) || raw.name !== name || !Array.isArray(raw.list)) return null
+  // Written by this device from `fetchChallenges`; a version that changed the
+  // shape must not break the first screen.
+  return raw.list.filter(
+    (entry): entry is ChallengeSummary =>
+      isRecord(entry) &&
+      isText(entry.id) &&
+      isText(entry.ownerName) &&
+      Array.isArray(entry.categoryIds) &&
+      isCount(entry.createdAt) &&
+      isCount(entry.expiresAt) &&
+      isCount(entry.players) &&
+      isCount(entry.played) &&
+      typeof entry.mePlayed === 'boolean' &&
+      typeof entry.finished === 'boolean',
+  )
+}
+
+export function saveHomeChallenges(name: string, list: readonly ChallengeSummary[]): void {
+  write(HOME_CHALLENGES_KEY, { name, list })
+}
+
 // Le dernier état de chaque tableau de la page des classements, mesure et
 // période, avec son heure : ce que la page montre quand le serveur se tait.
 const LEADERBOARDS_KEY = 'lettre-minute.leaderboards.v1'
@@ -569,6 +597,7 @@ export function clearLocalData(): void {
     localStorage.removeItem(UNSENT_RUNS_KEY)
     localStorage.removeItem(UNSENT_CHALLENGE_RUNS_KEY)
     localStorage.removeItem(BOARDS_KEY)
+    localStorage.removeItem(HOME_CHALLENGES_KEY)
     localStorage.removeItem(LEADERBOARDS_KEY)
     localStorage.removeItem(SUBMISSIONS_KEY)
     localStorage.removeItem(AVATAR_KEY)

@@ -15,7 +15,7 @@ create function tests.win(
 ) returns void
 language sql security definer set search_path = public as $$
   insert into public.weekly_attempts (player_id, week_id, lang, day, n, finished_at, metric, value, words)
-  values (tests.uid(p_player), p_week, p_lang, p_week + 1, p_n, p_finished, p_metric, p_value, '[]'::jsonb)
+  values (tests.uid(p_player), p_week, p_lang, p_week + 1, p_n, p_finished, p_metric, p_value, (select jsonb_agg(jsonb_build_object('points', 10)) from generate_series(1, ceil(p_value / 74)::int)))
 $$;
 
 -- ------------------------------------------------------------ gagnants --
@@ -33,7 +33,7 @@ select tests.win('wx', tests.week() - 7, 'fr', 1, 9999, now() - interval '9 hour
 create function tests.bot_wins() returns void
 language sql security definer set search_path = public as $$
   insert into public.weekly_attempts (player_id, week_id, lang, day, n, finished_at, metric, value, words)
-  values (tests.bot(), tests.week() - 7, 'fr', tests.week() - 6, 1, now() - interval '8 hours', 'score', 9999, '[]'::jsonb)
+  values (tests.bot(), tests.week() - 7, 'fr', tests.week() - 6, 1, now() - interval '8 hours', 'score', 9999, (select jsonb_agg(jsonb_build_object('points', 10)) from generate_series(1, 200)))
 $$;
 select tests.bot_wins();
 -- La semaine en cours ne compte pas ; une autre langue joue la même semaine.

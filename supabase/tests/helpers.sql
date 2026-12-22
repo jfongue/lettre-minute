@@ -170,6 +170,16 @@ begin
 end;
 $$;
 
+-- An administrator is named by hand (0028) and is a super moderator too, as in
+-- production; since 0170 the doors that reach beyond moderation want this role.
+create function tests.make_admin(p_label text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  perform tests.make_super_moderator(p_label);
+  insert into public.admins (id) values (tests.uid(p_label)) on conflict do nothing;
+end;
+$$;
+
 -- Ten more French moderators, for the files that test something other than the
 -- threshold: since 0077 a language under ten moderators settles a word on two
 -- « correct », and those files still expect the five voices of an ordinary

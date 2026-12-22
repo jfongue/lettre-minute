@@ -395,106 +395,6 @@
   font-weight: 800;
 }
 
-/* L'ouverture au public : une ligne qui se touche, l'interrupteur à droite.
-   Ouverte, elle passe au vert et le dit en toutes lettres. */
-.duel-public {
-  appearance: none;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0.8rem;
-  width: 100%;
-  padding: 0.7rem 0.75rem;
-  border: var(--line) solid var(--ink);
-  background: var(--paper);
-  box-shadow: 3px 3px 0 var(--ink);
-  color: var(--ink);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  animation: fade 300ms ease both;
-  transition:
-    background 220ms ease,
-    color 220ms ease,
-    transform 160ms var(--ease-out),
-    box-shadow 160ms var(--ease-out);
-}
-
-.duel-public:active {
-  transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0 var(--ink);
-}
-
-.duel-public:focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: 3px;
-}
-
-.duel-public__text {
-  display: grid;
-  gap: 0.15rem;
-  min-width: 0;
-}
-
-.duel-public__text b {
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.duel-public__text small {
-  font-size: 0.75rem;
-  line-height: 1.25;
-  opacity: 0.8;
-}
-
-.duel-public__state {
-  display: grid;
-  justify-items: center;
-  gap: 0.2rem;
-}
-
-.duel-public__state small {
-  font-size: var(--font-micro);
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.duel-public__track {
-  position: relative;
-  display: block;
-  width: 3.1rem;
-  height: 1.6rem;
-  border: var(--line) solid var(--ink);
-  background: var(--paper-2);
-}
-
-.duel-public__track i {
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: calc(1.6rem - 8px);
-  aspect-ratio: 1;
-  background: var(--ink);
-  transition: transform 260ms var(--ease-spring);
-}
-
-.duel-public--on {
-  background: var(--green);
-  color: var(--cream);
-}
-
-.duel-public--on .duel-public__track {
-  border-color: var(--cream);
-  background: var(--black);
-}
-
-.duel-public--on .duel-public__track i {
-  background: var(--yellow);
-  transform: translateX(1.5rem);
-}
-
 /* Sans compte nommé : la table des joueurs ordinateur, et la porte vers les vrais. */
 .duel-signin {
   display: grid;
@@ -576,97 +476,7 @@
   animation: none;
 }
 
-/* La mèche de l'annonce : le draft arrive quand elle est consumée. */
-.duel-fuse--announce i {
-  animation: fuse 3.2s linear both;
-}
-
 /* -------------------------------------------------------------- le draft - */
-
-.duel-order {
-  list-style: none;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-}
-
-.duel-order__slot {
-  display: grid;
-  place-items: center;
-  width: 2.2rem;
-  height: 2.2rem;
-  border: var(--line) solid var(--rule);
-  background: var(--paper-2);
-  color: var(--ink-faint);
-  font-weight: 800;
-  transition:
-    transform 220ms var(--ease-spring),
-    border-color 200ms ease;
-}
-
-.duel-order__slot .avatar {
-  width: 1.6rem;
-}
-
-.duel-order__slot--now {
-  border-color: var(--ink);
-  transform: translateY(-3px);
-}
-
-.duel-order__slot--done {
-  border-color: transparent;
-  animation: pop-in 360ms var(--ease-spring) both;
-}
-
-.duel-order__slot--luck:not(.duel-order__slot--done) {
-  border-style: dashed;
-}
-
-.duel-order__icon {
-  width: 1.1rem;
-  height: 1.1rem;
-  animation: tile-bob 3.4s ease-in-out infinite;
-  animation-delay: calc(var(--i, 0) * -0.85s);
-}
-
-.duel-turn {
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  margin: 0;
-  min-height: 2rem;
-  min-width: 0;
-  font-size: clamp(1.05rem, 4.8vw, 1.3rem);
-  animation: slide-from-left 320ms var(--ease-out) both;
-}
-
-.duel-turn .avatar,
-.duel-turn .duel-turn__icon {
-  width: 1.6rem;
-  height: 1.6rem;
-  flex: none;
-}
-
-.duel-turn b {
-  min-width: 0;
-  overflow: hidden;
-  font-weight: 700;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.duel-turn--mine b {
-  font-weight: 800;
-}
-
-.duel-turn__left {
-  margin-left: auto;
-  color: var(--ink-soft);
-  font-size: 0.8rem;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
 
 .duel-fuse {
   display: block;
@@ -720,454 +530,14 @@
   animation-delay: calc(var(--i, 0) * -0.4s);
 }
 
-.dealt-tile--taken {
-  opacity: 0.45;
-}
-
-.dealt--chosen .dealt-tile--taken {
-  animation: duel-taken 420ms var(--ease-spring);
-}
-
-/* Le choix d'office se signale avant de tomber — sur la tuile, pas sur sa
-   ligne, dont l'entrée rejouerait sinon quand la classe tombe. */
-.dealt--offered .dealt-tile {
-  animation: duel-offered 520ms var(--ease-out) infinite alternate;
-}
-
-/* Le conseil d'un spectateur : la tuile s'entoure, et son icône frémit chez
-   toute la table jusqu'à ce que le conseil ait refroidi. Chaque conseil frémit
-   à son heure : quatre tuiles qui tremblent ensemble font un seul tremblement. */
-.dealt-tile--cheer {
-  cursor: pointer;
-}
-
-.dealt-tile--cheered {
-  box-shadow: inset 0 0 0 3px var(--ink);
-}
-
-.dealt-tile--cheered .dealt-shape {
-  animation: duel-cheer 420ms var(--ease-out) infinite;
-  animation-delay: calc(var(--i, 0) * -0.13s);
-}
-
-.duel-cheer {
-  margin: -0.45rem 0 0;
-  font-size: 0.8rem;
-  animation: fade 300ms ease both;
-}
-
-@keyframes duel-cheer {
-  0% {
-    transform: rotate(0deg) scale(1);
-  }
-
-  20% {
-    transform: rotate(-14deg) scale(1.22);
-  }
-
-  40% {
-    transform: rotate(12deg) scale(1.16);
-  }
-
-  60% {
-    transform: rotate(-8deg) scale(1.12);
-  }
-
-  80% {
-    transform: rotate(5deg) scale(1.06);
-  }
-
-  100% {
-    transform: rotate(0deg) scale(1);
-  }
-}
-
-.dealt-taken {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  margin-left: auto;
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  animation: duel-stamp 360ms var(--ease-spring) both;
-}
-
-.dealt-taken .avatar {
-  width: 1.3rem;
-}
-
-.dealt--luck .dealt-taken {
-  padding: 0.12rem 0.4rem;
-  border: 1px dashed currentColor;
-}
-
-@keyframes duel-taken {
-  40% {
-    transform: scale(0.96);
-  }
-}
-
-@keyframes duel-offered {
-  to {
-    filter: brightness(1.12);
-    transform: translateX(4px);
-  }
-}
-
 /* --------------------------------------------------------- le tirage - */
 
-.duel-opening {
-  min-height: 70dvh;
-  align-content: center;
-}
-
-.duel-pool {
-  list-style: none;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.3rem;
-}
-
-.duel-pool li {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.3rem 0.55rem;
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  animation: pop-in 360ms var(--ease-spring) both;
-  animation-delay: calc(var(--i, 0) * 70ms);
-}
-
-.duel-pool__icon {
-  width: 0.9rem;
-  height: 0.9rem;
-}
-
-.duel-wheel {
-  list-style: none;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
-  gap: 0.45rem;
-}
-
-.duel-wheel__seat {
-  display: grid;
-  justify-items: center;
-  gap: 0.35rem;
-  padding: 0.6rem 0.2rem;
-  border: var(--line) solid var(--rule);
-  background: var(--paper-2);
-  transition:
-    transform 140ms var(--ease-spring),
-    opacity 300ms ease,
-    background 120ms ease,
-    border-color 120ms ease;
-}
-
-.duel-wheel__seat .avatar {
-  width: min(3.4rem, 100%);
-}
-
-.duel-wheel__seat b {
-  max-width: 100%;
-  overflow: hidden;
-  font-size: 0.74rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.duel-wheel__seat--lit {
-  border-color: var(--ink);
-  background: var(--yellow);
-  color: var(--black);
-  transform: translateY(-4px);
-}
-
-.duel-wheel__seat--chosen {
-  animation: duel-chosen 620ms var(--ease-spring) both;
-}
-
-.duel-wheel__seat--rest {
-  opacity: 0.4;
-}
-
-@keyframes duel-chosen {
-  0% {
-    transform: translateY(-4px) scale(1);
-  }
-  40% {
-    transform: translateY(-8px) scale(1.1) rotate(-3deg);
-  }
-  100% {
-    transform: translateY(-4px) scale(1.04);
-  }
-}
-
-/* Le nom de l'ouvreur et le compte à rebours se relaient au même endroit. */
-.duel-opening__stage {
-  display: grid;
-  place-items: center;
-  min-height: min(52vw, 13rem);
-}
-
-.duel-opening__name {
-  display: grid;
-  gap: 0.4rem;
-  text-align: center;
-}
-
-.duel-beat {
-  width: min(48vw, 12rem);
-}
-
-.duel-beat .countdown-number {
-  font-size: clamp(5rem, 28vw, 8rem);
-}
-
 /* --------------------------------------------------------- la partie - */
-
-.duel-run {
-  gap: 0.8rem;
-}
-
-/* Mes trois dernières secondes : le chiffre bat en rouge. */
-.clock--late {
-  color: var(--red);
-}
-
-/* La table en tête d'écran : ma place d'abord, plus large, qui porte ma
-   réserve en grand ; les autres n'ont que leur barre. */
-.duel-strip {
-  list-style: none;
-  padding: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1.8fr);
-  grid-auto-columns: minmax(0, 1fr);
-  grid-auto-flow: column;
-  gap: 0.35rem;
-}
-
-.duel-seat {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  gap: 0.2rem;
-  padding: 0.45rem 0.25rem 0.4rem;
-  border: var(--line) solid transparent;
-  background: var(--paper-2);
-  color: var(--ink);
-  transition:
-    transform 260ms var(--ease-spring),
-    background 220ms ease,
-    border-color 220ms ease;
-}
-
-.duel-seat--me {
-  grid-template-columns: auto minmax(0, 1fr);
-  justify-items: start;
-  align-items: center;
-  column-gap: 0.55rem;
-  padding-inline: 0.5rem;
-  border-color: var(--rule);
-}
-
-.duel-seat--me .duel-seat__bar,
-.duel-seat--me .duel-seat__clock {
-  grid-column: 1 / -1;
-}
-
-.duel-seat__mine {
-  min-width: 2ch;
-  font-size: clamp(2.1rem, 10vw, 2.6rem);
-  font-weight: 800;
-  line-height: 1;
-}
-
-/* Le « s » des secondes : petit, collé au chiffre, jamais plus gros que lui. */
-.duel-seat__mine .duel-seat__unit {
-  margin-left: 0.08em;
-  font-size: 0.42em;
-}
-
-.duel-seat__secs .duel-seat__unit {
-  margin-left: 0.15em;
-  font-size: 0.85em;
-}
-
-.run--critical .duel-seat__mine {
-  animation: duel-blink 460ms steps(1, end) infinite;
-}
-
-/* Qui a la main : un jaune franc, et un texte toujours noir dessus, en clair
-   comme en sombre. */
-.duel-seat--active {
-  border-color: var(--ink);
-  background: var(--yellow);
-  color: var(--black);
-  transform: translateY(-3px);
-}
-
-.duel-seat--active .duel-seat__clock {
-  color: var(--black);
-  font-weight: 800;
-}
-
-.duel-seat--active .duel-seat__bar {
-  background: rgb(21 21 21 / 18%);
-}
-
-/* La place qui prend la main ne change pas de taille : elle s'allume. Un siège
-   qui grossit ferait bouger la largeur du bandeau à chaque tour. */
-.duel-seat--me .duel-seat__name {
-  font-weight: 800;
-}
-
-.duel-seat--dead {
-  opacity: 0.45;
-  filter: grayscale(1);
-}
-
-.duel-seat--late .duel-seat__bar i {
-  background: var(--red);
-  animation: duel-blink 460ms steps(1, end) infinite;
-}
-
-.duel-seat--late .duel-seat__clock,
-.duel-seat--late .duel-seat__name {
-  color: var(--red);
-  font-weight: 800;
-}
-
-.duel-seat--active.duel-seat--late {
-  background: var(--black);
-  color: var(--cream);
-  border-color: var(--red);
-}
-
-/* Le tombé se marque sur place, d'un liseré rouge : le bandeau garde ses
-   largeurs pendant la mise en scène. */
-.duel-seat--fallen {
-  box-shadow: inset 0 0 0 3px var(--red);
-}
 
 @keyframes duel-blink {
   50% {
     opacity: 0.15;
   }
-}
-
-.duel-seat__face {
-  position: relative;
-  display: block;
-}
-
-.duel-seat__face .avatar {
-  width: 2.3rem;
-}
-
-.duel-seat__cross {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  color: var(--red);
-  font-size: 1.7rem;
-  font-weight: 800;
-}
-
-.duel-seat__name {
-  max-width: 100%;
-  overflow: hidden;
-  font-size: var(--font-micro);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.duel-seat__bar {
-  display: block;
-  width: 100%;
-  height: 5px;
-  background: var(--rule);
-  overflow: hidden;
-}
-
-.duel-seat__bar i {
-  display: block;
-  height: 100%;
-  background: currentColor;
-  transform-origin: left center;
-  transition: transform 100ms linear;
-}
-
-/* Les secondes des autres, en tout petit au-dessus de leur barre. */
-.duel-seat__secs {
-  margin-bottom: -0.15rem;
-  font-size: var(--font-micro);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-  opacity: 0.7;
-}
-
-.duel-seat--me .duel-seat__secs {
-  display: none;
-}
-
-.duel-seat__clock {
-  font-size: 0.78rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: var(--ink-soft);
-}
-
-/* Ce qu'un fait vient de rendre ou de coûter : un chiffre qui s'envole du siège. */
-.duel-seat__delta {
-  position: absolute;
-  top: -0.2rem;
-  left: 50%;
-  padding: 0.05rem 0.4rem;
-  background: var(--green);
-  color: var(--cream);
-  font-size: 0.72rem;
-  font-weight: 800;
-  white-space: nowrap;
-  pointer-events: none;
-  animation: duel-delta 1300ms var(--ease-out) both;
-}
-
-.duel-seat__delta--loss {
-  background: var(--red);
-}
-
-@keyframes duel-delta {
-  0% {
-    transform: translate(-50%, 0.6rem) scale(0.6);
-    opacity: 0;
-  }
-  18% {
-    transform: translate(-50%, -0.5rem) scale(1.1);
-    opacity: 1;
-  }
-  70% {
-    transform: translate(-50%, -0.9rem) scale(1);
-    opacity: 1;
-  }
-  100% {
-    transform: translate(-50%, -1.4rem) scale(1);
-    opacity: 0;
-  }
-}
-
-/* La main reprise après une mort : la place s'allume d'un anneau, sans grossir. */
-.duel-seat--resume {
-  box-shadow: 0 0 0 3px var(--blue);
 }
 
 /* Posée sur le fil, jamais sur le couple : la main qui m'arrive ne me cache pas ma lettre. */
@@ -1216,96 +586,6 @@
   }
 }
 
-/* Le fil de la table : trois lignes réservées, le plus récent en tête, pour
-   que rien ne pousse le couple pendant qu'on tape. */
-.duel-feed {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: grid;
-  grid-auto-rows: 1.55rem;
-  height: calc(3 * 1.55rem + 2 * 0.15rem);
-  gap: 0.15rem;
-  overflow: hidden;
-}
-
-.duel-feed__line {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  min-width: 0;
-  font-size: 0.86rem;
-  opacity: calc(1 - var(--rank, 0) * 0.3);
-  transition: opacity 300ms ease;
-}
-
-.duel-feed__line:first-child {
-  font-weight: 700;
-  animation: slide-from-left 360ms var(--ease-spring) both;
-}
-
-.duel-feed__line .avatar {
-  width: 1.25rem;
-}
-
-.duel-feed__line .tag {
-  flex: none;
-  font-size: var(--font-micro);
-  padding: 0.05rem 0.35rem;
-}
-
-.duel-feed__text {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.duel-feed__mark {
-  display: grid;
-  place-items: center;
-  width: 1.25rem;
-  flex: none;
-  color: var(--red);
-  font-weight: 800;
-}
-
-.duel-feed__saved {
-  flex: none;
-  padding: 0.05rem 0.35rem;
-  background: var(--green);
-  color: var(--cream);
-  font-size: var(--font-micro);
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  animation: duel-stamp 360ms var(--ease-spring) both;
-}
-
-.duel-feed__delta {
-  flex: none;
-  margin-left: auto;
-  color: var(--green);
-  font-size: 0.8rem;
-  font-style: normal;
-  font-weight: 800;
-}
-
-.duel-feed__delta--loss {
-  color: var(--red);
-}
-
-.duel-feed__line--dead .duel-feed__text {
-  color: var(--red);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-.duel-board {
-  display: grid;
-  gap: 0.4rem;
-}
-
 /* Le tour d'un autre : un voile assombrit tout l'écran, le couple et le champ
    passent en retrait — on peut encore y chercher un mot en bonus. La main qui
    revient lève le voile d'un coup d'œil. */
@@ -1325,7 +605,6 @@
   transition-duration: 520ms;
 }
 
-.stage--duel-watching .duel-prompt,
 .stage--duel-watching .answer {
   opacity: 0.62;
   filter: saturate(0.55);
@@ -1380,7 +659,6 @@
   }
 }
 
-.stage--duel-play .duel-prompt,
 .stage--duel-play .answer {
   transition:
     opacity 260ms var(--ease-out),
@@ -1389,118 +667,14 @@
 
 @media (prefers-reduced-motion: reduce) {
   .stage--duel-play::before,
-  .stage--duel-play .duel-prompt,
   .stage--duel-play .answer {
     transition: none;
-  }
-}
-
-/* Qui a la main : une ligne au-dessus du couple. */
-.duel-face {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  min-height: 1.6rem;
-  margin: 0;
-  font-size: 0.9rem;
-  color: var(--ink-soft);
-  animation: slide-from-left 300ms var(--ease-out) both;
-}
-
-.duel-face .avatar {
-  width: 1.4rem;
-}
-
-.duel-face--mine {
-  color: var(--ink);
-  font-size: 1rem;
-}
-
-.duel-face--mine b {
-  font-weight: 800;
-}
-
-.duel-face__dot {
-  width: 0.6rem;
-  height: 0.6rem;
-  flex: none;
-  border-radius: 50%;
-  background: var(--blue);
-  animation: throb 1.2s var(--ease-out) infinite;
-}
-
-.duel-face--watching b {
-  font-weight: 600;
-}
-
-/* Un couple hérité le dit : quelqu'un l'a déjà eu entre les mains. */
-.duel-inherited {
-  margin-left: auto;
-  padding: 0.1rem 0.45rem;
-  border: 1px solid currentColor;
-  color: var(--ink-soft);
-  font-size: var(--font-micro);
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  animation: duel-stamp 360ms var(--ease-spring) both;
-}
-
-.duel-prompt__mark {
-  display: block;
-}
-
-/* La grande lettre du duel laisse moins de place au thème : il rapetisse avec
-   l'écran plutôt que de couper « MAMMIFÈRES » avant son S. */
-.duel-prompt .prompt-label {
-  font-size: clamp(1.2rem, 6vw, 2.1rem);
-}
-
-/* La main passe sans couple neuf : la lettre glisse d'un cran, elle a changé de joueur. */
-.duel-prompt--inherited .duel-prompt__mark {
-  animation: duel-handoff 460ms var(--ease-spring);
-}
-
-@keyframes duel-handoff {
-  0% {
-    transform: translateX(-0.8rem) rotate(-6deg);
-  }
-  60% {
-    transform: translateX(0.25rem) rotate(2deg);
   }
 }
 
 /* Ce que j'écris n'est que de l'avance : le champ est plus discret. */
 .answer--ahead input {
   opacity: 0.75;
-}
-
-.duel-ahead {
-  margin-right: 0.4rem;
-  padding: 0.05rem 0.4rem;
-  border: 1px solid var(--ink-faint);
-  color: var(--ink-faint);
-  font-size: var(--font-micro);
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  animation: fade 200ms ease both;
-}
-
-/* La main m'arrive avec un mot déjà juste : le bouton appelle le doigt. */
-.duel-armed {
-  animation: duel-armed 900ms var(--ease-out) infinite;
-}
-
-@keyframes duel-armed {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 rgb(31 72 199 / 45%);
-  }
-  50% {
-    box-shadow: 0 0 0 6px rgb(31 72 199 / 0%);
-  }
 }
 
 @keyframes duel-stamp {
@@ -1515,142 +689,6 @@
 }
 
 /* ------------------------------------------------- la mort d'un joueur - */
-
-/* La partie reste à l'écran, assombrie : la mort se joue par-dessus, jamais à
-   la place. Le tombé se barre, trois temps passent, la main revient. */
-/* La mise en scène d'une mort se pose en bas : la table reste entière derrière
-   (frise, couple, champ), la carte occupe la bande libre sous les boutons. */
-.duel-death {
-  position: fixed;
-  inset: 0;
-  z-index: 40;
-  display: grid;
-  place-items: end center;
-  padding: var(--gutter) var(--gutter) max(var(--gutter), env(safe-area-inset-bottom));
-  background: rgb(0 0 0 / 42%);
-  backdrop-filter: blur(1.5px);
-  pointer-events: none;
-  animation: fade 240ms ease both;
-}
-
-.duel-death__card {
-  display: grid;
-  justify-items: center;
-  gap: 0.5rem;
-  width: min(22rem, 100%);
-  padding: 1.4rem 1.2rem 1.2rem;
-  color: var(--cream);
-  background: var(--black);
-  border: var(--line) solid var(--red);
-  text-align: center;
-  animation: pop-in 460ms var(--ease-spring) both;
-}
-
-.duel-death__face {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 6rem;
-  animation: death-fall 700ms var(--ease-snap) both;
-}
-
-.duel-death__face .avatar {
-  width: 6rem;
-  filter: grayscale(1) contrast(1.15);
-}
-
-.duel-death__cross {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  color: var(--red);
-  font-size: 5rem;
-  font-weight: 800;
-  line-height: 1;
-  animation: death-cross 520ms var(--ease-spring) 240ms both;
-}
-
-.duel-death__word {
-  margin: 0;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--red);
-  animation: duel-stamp 460ms var(--ease-spring) both;
-}
-
-.duel-death__name {
-  font-size: clamp(1.5rem, 8vw, 2.1rem);
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: -0.01em;
-}
-
-.duel-death__card .note {
-  color: var(--cream);
-  opacity: 0.75;
-}
-
-/* La dernière mort nomme le gagnant, au lieu de rendre la main. */
-.duel-death__winner {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin: 0.4rem 0 0;
-  padding: 0.45rem 0.7rem;
-  background: var(--yellow);
-  color: var(--black);
-  font-weight: 800;
-  animation: pop-in 520ms var(--ease-spring) 900ms both;
-}
-
-.duel-death__winner .avatar {
-  width: 1.6rem;
-}
-
-@keyframes duel-death-beat {
-  from {
-    transform: scale(0.5);
-    opacity: 0;
-  }
-  40% {
-    transform: scale(1.08);
-    opacity: 1;
-  }
-  to {
-    transform: none;
-    opacity: 1;
-  }
-}
-
-@keyframes death-fall {
-  0% {
-    transform: rotate(0deg) scale(1);
-  }
-  35% {
-    transform: rotate(-7deg) scale(1.05);
-  }
-  100% {
-    transform: rotate(9deg) translateY(0.3rem) scale(0.92);
-    opacity: 0.85;
-  }
-}
-
-@keyframes death-cross {
-  from {
-    transform: scale(2.4);
-    opacity: 0;
-  }
-  60% {
-    opacity: 1;
-  }
-  to {
-    transform: none;
-    opacity: 1;
-  }
-}
 
 /* ---------------------------------------------------- le récapitulatif - */
 
@@ -1683,15 +721,6 @@
 
 .duel-poster .burst {
   z-index: -1;
-}
-
-.duel-poster__face {
-  display: block;
-  animation: duel-chosen 720ms var(--ease-spring) 200ms both;
-}
-
-.duel-poster__face .avatar {
-  width: 5.5rem;
 }
 
 .duel-winner {
@@ -1794,38 +823,10 @@
   opacity: 0.75;
 }
 
-.duel-rank__words {
-  grid-column: 3 / -1;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem;
-}
-
-.duel-rank__words:empty {
-  display: none;
-}
-
 /* Le bilan n'a pas de pictogramme dans ses boutons : le libellé se centre. */
 .duel-over .btn--play {
   justify-content: center;
   padding-inline: 1.5rem;
-}
-
-.duel-rank__words em {
-  padding: 0.1rem 0.4rem;
-  background: var(--paper-2);
-  color: var(--ink);
-  font-size: 0.7rem;
-  font-style: normal;
-}
-
-.duel-rank--first .duel-rank__words em {
-  background: var(--paper);
-}
-
-.duel-rank__words em.duel-rank__word--rare {
-  background: var(--blue);
-  color: var(--cream);
 }
 
 .duel-actions {
@@ -2020,100 +1021,10 @@
     padding-bottom: 0.6rem;
   }
 
-  .duel-run {
-    gap: 0.45rem;
-  }
-
-  /* Les sièges se resserrent : les autres perdent leur nom, ma réserve rapetisse. */
-  .duel-seat {
-    padding: 0.3rem 0.35rem;
-    row-gap: 0.2rem;
-  }
-
-  .duel-seat--active {
-    transform: none;
-  }
-
-  .duel-seat__face .avatar {
-    width: 1.6rem;
-  }
-
-  .duel-seat__name {
-    display: none;
-  }
-
-  .duel-seat__mine {
-    font-size: 1.9rem;
-  }
-
-  .duel-seat__bar {
-    height: 4px;
-  }
-
-  .duel-seat__cross {
-    font-size: 1.2rem;
-  }
-
   .duel-resume {
     top: calc(max(0.6rem, env(safe-area-inset-top)) + 3.4rem);
     font-size: 1.15rem;
     padding: 0.45rem 0.8rem;
-  }
-
-  /* Le fil ne garde que ses deux derniers faits. */
-  .duel-feed {
-    height: calc(2 * 1.35rem + 0.15rem);
-    grid-auto-rows: 1.35rem;
-  }
-
-  .duel-feed__line:nth-child(n + 3) {
-    visibility: hidden;
-  }
-
-  .duel-board {
-    gap: 0.2rem;
-  }
-
-  .duel-face {
-    min-height: 1.3rem;
-    font-size: 0.82rem;
-  }
-
-  .duel-prompt {
-    gap: 0.8rem;
-    padding: 0;
-  }
-
-  .duel-prompt .mark--lg {
-    width: 3.6rem;
-    height: 3.6rem;
-    font-size: 2.2rem;
-  }
-
-  .duel-prompt .prompt-label {
-    font-size: 1.45rem;
-  }
-
-  .duel-prompt .note {
-    display: none;
-  }
-
-  .duel-run .answer input {
-    padding-block: 0.25rem;
-    font-size: 1.7rem;
-  }
-
-  .duel-run .verdict {
-    --verdict-height: 1.2rem;
-    font-size: 0.8rem;
-  }
-
-  .duel-run .answer-actions {
-    margin-top: 0.1rem;
-  }
-
-  .duel-run .answer-actions .btn {
-    min-height: 2.9rem;
   }
 }
 
@@ -2128,32 +1039,16 @@
   .duel-seatcard__face,
   .duel-seatcard__stamp,
   .duel-chip,
-  .duel-public,
-  .duel-public__track i,
   .duel-xp,
   .duel-xp__level,
   .duel-versus__shape,
   .duel-versus__dots i,
   .duel-rank,
-  .duel-seat,
-  .duel-seat__face,
-  .duel-seat__delta,
-  .duel-feed__line,
-  .duel-face,
-  .duel-wheel__seat,
-  .duel-order__slot,
-  .duel-prompt__mark,
   .duel-poster,
-  .duel-poster__face,
   .duel-winner,
-  .duel-armed,
-  .dealt--offered,
-  .duel-order__icon,
   .dealt--pick .dealt-shape,
-  .demo-seat__tick,
   .demo-pool__tile--taken,
   .demo-slot--win .avatar,
-  .demo-slot__delta,
   .demo-caret {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
@@ -2180,53 +1075,6 @@ jamais défiler la page, et rien n'y est cliquable — le bouton du bas avance. 
   padding: 0.9rem 0.6rem;
   border: var(--line) solid var(--rule);
   overflow: hidden;
-}
-
-/* 1 — les places se remplissent, puis se cochent. Que des avatars : les noms et
-les profils attendent dans le salon. */
-.demo-seats {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.7rem;
-  min-width: 0;
-  padding: 0;
-  margin: 0;
-  list-style: none;
-}
-
-.demo-seat {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 3.2rem;
-  height: 3.2rem;
-}
-
-.demo-seat--empty {
-  border: var(--line) dashed var(--rule);
-  border-radius: 50%;
-}
-
-.demo-seat .avatar {
-  width: 2.6rem;
-}
-
-/* Prêt : un point vert, aucun mot à lire. */
-.demo-seat__tick {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  display: grid;
-  place-items: center;
-  width: 1.1rem;
-  height: 1.1rem;
-  border-radius: 50%;
-  background: var(--green);
-  color: var(--cream);
-  font-size: var(--font-micro);
-  font-weight: 800;
-  animation: demo-pop 320ms var(--ease-spring) both;
 }
 
 /* 2 — les thèmes tombent un à un, les dernières au sort : des tuiles nues, puis
@@ -2262,32 +1110,6 @@ rangée de places qui disait qui ouvrait. */
   height: 1.7rem;
 }
 
-/* Une tuile pas encore prise, et la dernière, que le sort tient encore. */
-.demo-pool__dot {
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-  background: var(--rule);
-}
-
-.demo-pool__dot--luck {
-  width: auto;
-  height: auto;
-  border-radius: 0;
-  background: none;
-  color: var(--ink-faint);
-  font-size: 1.3rem;
-  font-weight: 800;
-  line-height: 1;
-}
-
-/* 3 — la partie : la table et ses réserves, puis la lettre et le mot. */
-.demo-play {
-  display: grid;
-  gap: 1rem;
-  min-width: 0;
-}
-
 .demo-strip {
   display: grid;
   grid-auto-flow: column;
@@ -2307,14 +1129,6 @@ rangée de places qui disait qui ouvrait. */
   min-width: 0;
   opacity: 0.4;
   transition: opacity 220ms ease;
-}
-
-.demo-slot--active {
-  opacity: 1;
-}
-
-.demo-slot--dead {
-  opacity: 0.22;
 }
 
 /* Le gagnant : sa réserve tient, son anneau vert se pose et la place revient. */
@@ -2351,10 +1165,6 @@ rangée de places qui disait qui ouvrait. */
   transition: transform 400ms linear;
 }
 
-.demo-slot--active .demo-slot__bar i {
-  background: var(--red);
-}
-
 /* Le temps ne s'écrit que sur la place dont c'est le tour : la réserve ne coule
 que là. Les autres se lisent à leur barre. */
 .demo-slot__clock {
@@ -2362,26 +1172,6 @@ que là. Les autres se lisent à leur barre. */
   font-size: var(--font-micro);
   font-weight: 800;
   font-variant-numeric: tabular-nums;
-}
-
-.demo-slot__delta {
-  position: absolute;
-  top: 1.5rem;
-  font-size: var(--font-micro);
-  font-style: normal;
-  font-weight: 800;
-  color: var(--green);
-  animation: demo-float 1000ms var(--ease-out) both;
-}
-
-.demo-slot__delta--loss {
-  color: var(--red);
-}
-
-.demo-prompt {
-  display: grid;
-  place-items: center;
-  min-height: 3.5rem;
 }
 
 /* Le mot s'écrit tout seul : pas de champ, pas de clavier. */
@@ -2436,20 +1226,6 @@ que là. Les autres se lisent à leur barre. */
   }
   to {
     transform: none;
-  }
-}
-
-@keyframes demo-float {
-  from {
-    opacity: 0;
-    transform: translateY(0.3rem);
-  }
-  60% {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-    transform: translateY(-0.6rem);
   }
 }
 
@@ -2572,17 +1348,6 @@ que là. Les autres se lisent à leur barre. */
   background: var(--seat);
   border: 2px solid var(--ink);
   animation: pop-in 260ms var(--ease-spring) both;
-}
-
-/* Le départ : toute la table d'un coup, en petit. */
-.duel-wheel--all {
-  flex-wrap: wrap;
-  justify-content: center;
-}
-
-.duel-wheel--all .duel-wheel__seat {
-  animation: pop-in 320ms var(--ease-spring) both;
-  animation-delay: calc(var(--i, 0) * 60ms);
 }
 
 /* La partie, l'écran de la partie seule : le bouton quitter sous sa feuille. */
@@ -2786,7 +1551,6 @@ que là. Les autres se lisent à leur barre. */
   border-radius: 999px;
 }
 
-.duel-answer__power.power-badge,
 .duel-answer__cast .power-badge {
   width: 1.4rem;
   height: 1.4rem;
@@ -3078,7 +1842,6 @@ que là. Les autres se lisent à leur barre. */
   .duel-answer,
   .duel-card,
   .duel-podium__step,
-  .duel-board__row,
   .duel-vote__count i {
     animation: none;
   }

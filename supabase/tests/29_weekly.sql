@@ -257,7 +257,7 @@ create temp table races as select tests.attempt_in('wc', '2026-11-29') as race, 
 grant select on races to public;
 select tests.login('wc');
 select tests.is(public.weekly_finish((select race from races), 133.7, '[]'::jsonb, 'race'), false, 'a race result is refused in a week that is not a race');
-select tests.is(public.weekly_finish((select race from races), 40, '[]'::jsonb, 'score'), true, 'the delayed week of 29 November takes points');
+select tests.is(public.weekly_finish((select race from races), 40, '[{"categoryId":"animaux","key":"chat","points":40}]'::jsonb, 'score'), true, 'the delayed week of 29 November takes points');
 select tests.is(public.weekly_finish((select other from races), 40, '[]'::jsonb, 'survival'), true, 'an endurance week takes seconds');
 select tests.logout();
 
@@ -280,6 +280,6 @@ create temp table specialist as select tests.attempt_in('wc', '2026-12-20') as o
 grant select on specialist to public;
 select tests.login('wc');
 select tests.is(public.weekly_finish((select old from specialist), 40, '[]'::jsonb, 'score'), false, 'an older client''s points are refused that week');
-select tests.is(public.weekly_finish((select fresh from specialist), 40, '[]'::jsonb, 'score', 3, 'specialist'), true, 'a specialist''s points are taken');
+select tests.is(public.weekly_finish((select fresh from specialist), 40, '[{"categoryId":"animaux","key":"chat","points":40}]'::jsonb, 'score', 3, 'specialist'), true, 'a specialist''s points are taken');
 select tests.is(public.weekly_finish((select other from specialist), 40, '[]'::jsonb, 'score', 3, 'specialist'), false, 'a specialist is refused outside its weeks');
 select tests.logout();

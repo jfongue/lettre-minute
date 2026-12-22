@@ -1,6 +1,5 @@
 import { useEffect, useState, type CSSProperties } from 'react'
-import { LOCALES, loadMessages, type Locale, type Messages } from '../i18n'
-import { fr } from '../i18n/fr'
+import { LOCALES, loadMessages, useT, type Locale, type Messages } from '../i18n'
 import { Shape } from './bauhaus'
 import { host } from '../platform'
 
@@ -15,7 +14,8 @@ import { host } from '../platform'
  */
 export function LanguagePicker({ onPick }: { onPick(locale: Locale): void }) {
   const [draft, setDraft] = useState<Locale | null>(null)
-  const [preview, setPreview] = useState<Messages>(fr)
+  const shown = useT()
+  const [preview, setPreview] = useState<Messages>(shown)
 
   useEffect(() => {
     if (!draft) return

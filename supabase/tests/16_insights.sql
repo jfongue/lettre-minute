@@ -38,6 +38,14 @@ select tests.logout();
 -- ----------------------------------------------------------- the powers --
 
 select tests.login('ia');
+select tests.throws($$select * from public.debug_powers()$$, 'nor does an account (0172)', '42501');
+select tests.throws($$select * from public.debug_activity('day')$$, 'no rhythm either', '42501');
+select tests.throws($$select * from public.debug_pairs('fr')$$, 'no pair either', '42501');
+select tests.logout();
+
+-- Rouvertes ici : elles restent en base, et ce qu'elles comptent reste juste.
+grant execute on function public.debug_activity(text), public.debug_powers(), public.debug_pairs(text) to authenticated;
+
 select tests.is((select runs from public.debug_powers() where power = 'joker'), 2, 'a power counts every run that carried it');
 select tests.is((select points from public.debug_powers() where power = 'joker'), 150, 'and sums what those runs scored');
 select tests.is((select best from public.debug_powers() where power = 'joker'), 100, 'with the best of them');

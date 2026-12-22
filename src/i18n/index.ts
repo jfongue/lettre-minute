@@ -1,6 +1,6 @@
 import { createContext, useContext } from 'react'
 import { categoryMeta } from '../domain/catalogue'
-import { fr, type Messages } from './fr'
+import type { Messages } from './fr'
 
 export type { Messages } from './fr'
 
@@ -17,11 +17,10 @@ export const LOCALES: readonly { id: Locale; name: string }[] = [
   { id: 'pt', name: 'Português' },
 ]
 
-// Only French ships in the first bundle — it is the typed reference and every
-// fallback. A player reads one language: the six others would be parsed at
-// each launch for nothing.
+// A player reads one language: the six others, French included, would be
+// downloaded and parsed at each launch for nothing.
 const LOADERS: Record<Locale, () => Promise<Messages>> = {
-  fr: () => Promise.resolve(fr),
+  fr: () => import('./fr').then((module) => module.fr),
   en: () => import('./en').then((module) => module.en),
   es: () => import('./es').then((module) => module.es),
   de: () => import('./de').then((module) => module.de),
@@ -30,7 +29,7 @@ const LOADERS: Record<Locale, () => Promise<Messages>> = {
   pt: () => import('./pt').then((module) => module.pt),
 }
 
-const loaded: Partial<Record<Locale, Messages>> = { fr }
+const loaded: Partial<Record<Locale, Messages>> = {}
 
 /** Fetches a language's texts once; `messagesFor` answers with them afterwards. */
 export async function loadMessages(locale: Locale): Promise<Messages> {
@@ -45,9 +44,26 @@ export function isLocale(value: unknown): value is Locale {
   return LOCALES.some((locale) => locale.id === value)
 }
 
-/** A language loaded by `loadMessages`; French until then. */
+/**
+ * A language loaded by `loadMessages`, which every entry awaits before its
+ * first render; until another one arrives, whichever is there.
+ */
 export function messagesFor(locale: Locale): Messages {
-  return loaded[locale] ?? fr
+  const messages = loaded[locale] ?? loaded.fr ?? Object.values(loaded)[0]
+  if (!messages) throw new Error('no messages loaded')
+  return messages
+}
+
+/** For an entry's first render: the player's language, or any that loads. */
+export async function loadFirstMessages(locale: Locale): Promise<void> {
+  for (const next of [locale, 'fr', 'en'] as const) {
+    try {
+      await loadMessages(next)
+      return
+    } catch {
+      /* its chunk did not arrive: the next one may */
+    }
+  }
 }
 
 /**
@@ -63,10 +79,10 @@ export function detectLocale(languages: readonly string[]): Locale | null {
   return null
 }
 
-export const MessagesContext = createContext<Messages>(fr)
+export const MessagesContext = createContext<Messages | null>(null)
 
 export function useT(): Messages {
-  return useContext(MessagesContext)
+  return useContext(MessagesContext) ?? messagesFor('fr')
 }
 
 /** A category's name and hint in the player's language, the French catalogue as a fallback. */

@@ -499,7 +499,11 @@ propre téléphone.
   Super modérateur est un rôle donné à la main
   (`moderators.super`, 0047), plus un rang gagné : son vote compte double, sans
   faire entrer un mot à lui seul — deux personnes sont toujours nécessaires,
-  même à deux voix —, et il règle les fonctionnalités de tous.
+  même à deux voix. Il s'obtient aussi seul, par un score excellent (0116) :
+  **ce qui touche tous les joueurs demande donc `is_admin()`, jamais ce rôle**
+  (0170) — fonctionnalités, Premium offert, nomination, espionnage, ajouts,
+  retraits et corrections d'office. Un joueur promu avait changé
+  trente-cinq fonctionnalités en huit minutes (18 décembre 2026).
   `src/domain/moderation.ts` ne garde que ce que l'interface doit
   savoir (taille de session, lecture d'un glissement). La modération suit la
   langue de l'interface : un modérateur ne voit que les mots préfixés de la
@@ -899,7 +903,7 @@ propre téléphone.
   0045) : quatre publics — tout le monde, modérateur, Premium, super
   modérateur —, une case dispo, bloquée ou neutre. Une case dispo parmi les
   publics du joueur suffit, sinon une case bloquée ferme, sinon le code
-  décide. Un super modérateur règle la table depuis ses options
+  décide. L'administrateur (0170) règle la table depuis ses options
   (`FeaturesBoard`) ; chaque appareil la lit au démarrage et ne l'applique
   qu'au suivant (`loadFeatures`), rôles compris tant que le serveur n'a pas
   répondu. Un écran lit ce qui lui est ouvert par `useFeature` ; sans
@@ -1198,7 +1202,7 @@ propre téléphone.
   écran ne l'appelle ; le dictionnaire livré perd le mot au prochain import, comme
   pour tout ban. Un
   mot s'y ajoute par un bouton, par la file des propositions : rien ne se
-  décide sans cette file — sauf pour le super modérateur, qui voit aussi
+  décide sans cette file — sauf pour l'administrateur (0170), qui voit aussi
   « Ajouter d'office » (`add_word_direct`) et « Corriger » (`amend_word`, 0102) :
   une correction d'orthographe vit dans `word_amendments` et ne touche les
   dictionnaires livrés qu'à l'import (`scripts/amended-words.ts`, instantané

@@ -55,7 +55,7 @@ import { sharedCategoryIds } from '../domain/catalogue'
 import { countPlusReveal, grantRevealAd, isPlus, playableCategoryIds, revealBudget, spendReveal, type HiddenAnswer, type RevealBudget } from '../domain/perks'
 import { todayKey } from '../lib/today'
 import { equipPower, equippedPowers, ownedPowers, slotsOf, type PowerId, type Spell } from '../domain/powers'
-import { liveTransport, type LiveRing } from '../lib/live'
+import { liveTransport, retryDelay, type LiveRing } from '../lib/live'
 import { onAppActive } from '../lib/native'
 import { host } from '../platform'
 import { applyDuel, type Profile } from '../domain/progression'
@@ -494,6 +494,8 @@ export function useDuelTable({ lang, mode, join = null, onExit, onProfile, quick
   const [rematchId, setRematchId] = useState<string | null>(null)
   const kept = !!tableId && (rematchId === tableId || quick)
   const syncing = useRef(false)
+  /** Un serveur qui ne répond plus se relit de moins en moins souvent (`retryDelay`). */
+  const silence = useRef({ failures: 0, until: 0 })
   /** Un renoncement au départ périme la relecture en vol : sa réponse décrit une table qui n'existe plus. */
   const epoch = useRef(0)
   // Le journal que l'appareil connaît, lisible hors du rendu : un coup renvoyé
@@ -524,9 +526,12 @@ export function useDuelTable({ lang, mode, join = null, onExit, onProfile, quick
     if (seen !== epoch.current) return
     if (again.current && snapshot !== 'unreachable' && snapshot !== null) queueMicrotask(() => void sync())
     if (snapshot === 'unreachable') {
+      const failures = silence.current.failures + 1
+      silence.current = { failures, until: back + retryDelay(failures, Math.random()) }
       setOffline(true)
       return
     }
+    silence.current = { failures: 0, until: 0 }
     setOffline(false)
     if (snapshot === null) {
       exit.current?.('closed')
@@ -665,6 +670,8 @@ export function useDuelTable({ lang, mode, join = null, onExit, onProfile, quick
     // while the net stretches to 3 s; without the beat, only a read does.
     const net = status !== 'playing' ? 2500 : beatless ? 1000 : 3000
     const wake = (ring?: LiveRing) => {
+      // A ring comes from a server that is back: only the plain poll waits.
+      if (ring?.seq === undefined && wall() < silence.current.until) return
       // A ring for a move this device has already read costs nothing.
       if (ring?.seq && journal.current.id === tableId && ring.seq <= (journal.current.moves.at(-1)?.seq ?? 0)) return
       void sync()
