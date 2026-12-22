@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Avant Android 9 une sauvegarde ne sait pas exiger le chiffrement : la
+     session du joueur vit dans la WebView, qui n'y part donc pas. -->
+<full-backup-content>
+    <exclude domain="root" path="app_webview" />
+</full-backup-content>

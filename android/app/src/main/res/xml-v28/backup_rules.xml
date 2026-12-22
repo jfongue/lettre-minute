@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 9 à 11. La session d'un joueur sans compte est tout ce qui le relie
+     à ses parties : elle suit son changement de téléphone, mais seulement dans
+     une sauvegarde chiffrée par son code de verrouillage, ou d'un appareil à
+     l'autre. -->
+<full-backup-content>
+    <include domain="root" path="app_webview" requireFlags="clientSideEncryption" />
+    <include domain="root" path="app_webview" requireFlags="deviceToDeviceTransfer" />
+    <include domain="sharedpref" path="." />
+    <include domain="file" path="." />
+</full-backup-content>
