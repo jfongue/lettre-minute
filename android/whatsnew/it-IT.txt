@@ -1,3 +1,2 @@
-• Nuovo duello: fino a 8 amici iniziano la stessa partita nello stesso secondo, ognuno al suo ritmo, vince il punteggio migliore
-• Riepilogo parola per parola con classifica in diretta, poteri usati e reazioni sulle parole
-• Rivincita con un tocco, anche per i tuoi amici
+• Spia la partita di un giocatore in classifica: tocca il suo nome, guarda una breve pubblicità e scopri tutte le sue parole
+• Rivelazioni senza limiti: ogni pubblicità te ne sblocca altre tre
