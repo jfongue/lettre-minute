@@ -1,7 +1,7 @@
 import { createContext, use, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
 import { hasPlayers } from '../domain/boards'
 import { completeLeaderboard, myPlace, OPEN_STATS, periodStillCurrent, PERIODS, STATS, type Leaderboard, type PeriodId, type PlacedRow, type StatId } from '../domain/leaderboards'
-import { inWeeklyHall, metricOf, raceTime, weekOf, weeklyMode, type WeeklyMetric } from '../domain/weekly'
+import { inWeeklyHall, metricOf, raceTime, weekOf, weeklyMode, weeklySpecialty, type WeeklyMetric } from '../domain/weekly'
 import { formatNumber, useT, type Messages } from '../i18n'
 import { fetchLeaderboard, fetchWeeklyBoard, fetchWeeklyWinners, type WeeklyBoardRow, type WeeklyWinnerRow } from '../lib/cloud'
 import { Avatar } from './Avatar'
@@ -11,6 +11,7 @@ import { onTint, type ShapeKind, type Tint } from './motifs'
 import { PlayerName, SpyPeriodContext } from './PlayerSheet'
 import { RankBadge } from './League'
 import { useDuelBadges, type BadgeLoader } from './useDuelBadges'
+import { ModeName } from './WeeklyParts'
 import type { DuelRatingInfo } from '../lib/cloud'
 import { loadLeaderboardMemory, saveLeaderboardMemory } from '../state/storage'
 
@@ -67,6 +68,7 @@ interface LeaderboardsPageProps {
   onFamily?(next: FamilyId): void
   /** The debug board passes its own made-up boards. */
   load?: LoadLeaderboard
+  loadWinners?: typeof fetchWeeklyWinners
   /** Et ses rangs de duel inventés. */
   badges?: BadgeLoader
 }
@@ -117,6 +119,7 @@ export function LeaderboardsPage({
   family: familyProp,
   onFamily,
   load = loadFromServer,
+  loadWinners = fetchWeeklyWinners,
   badges,
 }: LeaderboardsPageProps) {
   const t = useT()
@@ -181,7 +184,7 @@ export function LeaderboardsPage({
       fetchWeeklyBoard(weekId, lang).then(setWeek)
     } else {
       setWinners(undefined)
-      fetchWeeklyWinners(lang).then(setWinners)
+      loadWinners(lang).then(setWinners)
     }
   }
 
@@ -535,7 +538,9 @@ function WinnersList({ rows }: { rows: WeeklyWinnerRow[] }) {
               <Name row={row} />
             </span>
             <BadgeSlot name={row.name} />
-            <span className="points">{t.modes[weeklyMode(row.weekId)]}</span>
+            <span className="points">
+              <ModeName t={t} mode={weeklyMode(row.weekId)} specialty={weeklySpecialty(row.weekId)} />
+            </span>
           </div>
         )
       })}

@@ -9,7 +9,7 @@ import type { PlayedWord, RunRecord } from '../domain/history'
 import type { RarityTier } from '../domain/rarity'
 import type { KeptWord, Run, Verdict } from '../domain/run'
 import { chooseCategory } from '../domain/unlocks'
-import type { Account, ChallengeBoardRow, ChallengeDetail, ChallengePlayer, ChallengePreview, ChallengeSummary, ModerationImpact, ModerationRewards, ModerationStatus, PoolResult, ProfileReview, ReviewCard, SpiedProfile, Submission, SubmissionStatus } from '../lib/cloud'
+import type { Account, ChallengeBoardRow, ChallengeDetail, ChallengePlayer, ChallengePreview, ChallengeSummary, ModerationImpact, ModerationRewards, ModerationStatus, PoolResult, ProfileReview, ReviewCard, SpiedProfile, Submission, SubmissionStatus, WeeklyWinnerRow } from '../lib/cloud'
 import type { ModeratorOfferReason } from '../domain/moderation'
 import type { AccountActions } from '../ui/AccountPanel'
 import { AchievementsPanel } from '../ui/AchievementsPanel'
@@ -55,9 +55,11 @@ import { NamePrompt } from '../ui/NamePrompt'
 import { WordsBoardView } from './WordsBoard'
 import type { WordsReport } from './words'
 import { PLAY_ACHIEVEMENTS_ONLY, achievementIcon } from '../domain/achievements'
+import { metricOf, weeklyMode } from '../domain/weekly'
 import { completeLeaderboard, type Leaderboard, type PeriodId, type StatId } from '../domain/leaderboards'
 import { guestFits, placeGuest } from '../domain/localBoards'
 import { LeaderboardsPage } from '../ui/LeaderboardsPage'
+import type { BoardFamily } from '../ui/BoardSwitch'
 import { ModeIntro } from '../ui/ModeIntro'
 import { WeeklyCardScenario, WeeklyDoneScenario, WeeklyRecapScenario, WeeklyResultsScenario, WeeklyRunScenario, WeeklyScreenScenario } from './weeklyScenarios'
 import { NEW_SCENARIOS, NEW_SINCE, RECENT_SCENARIOS } from './recent'
@@ -893,6 +895,24 @@ function LeaderboardsScenario({ named, moderator = false, mineAt }: { named: boo
   return (
     <div className="sheet">
       <LeaderboardsPage named={named} moderator={moderator} load={(stat, period) => fakeLeaderboard(stat, period, mineAt)} badges={mixedBadges} />
+    </div>
+  )
+}
+
+/** Les gagnants des défis passés : chaque mode de la boucle, la course, un focus à thème et un focus à catégorie. */
+const PAST_WINNERS: WeeklyWinnerRow[] = ['2026-12-20', '2026-12-13', '2026-12-06', '2026-11-29', '2026-11-22', '2026-10-11'].map((weekId, index) => ({
+  weekId,
+  name: ['Léa', 'Barbe-Rousse de Saint-Malo', 'Ionwil', 'AFlu_1', 'Mamaoland', 'FroggyTurtle'][index]!,
+  avatar: DEFAULT_AVATAR,
+  metric: metricOf(weeklyMode(weekId)),
+  value: 100,
+}))
+
+function PastWinnersScenario() {
+  const [family, setFamily] = useState<BoardFamily>('weekly')
+  return (
+    <div className="sheet">
+      <LeaderboardsPage named family={family} onFamily={setFamily} load={fakeLeaderboard} loadWinners={() => later(PAST_WINNERS, 300)} badges={mixedBadges} />
     </div>
   )
 }
@@ -2931,6 +2951,14 @@ const SCENARIOS: readonly Scenario[] = [
     how: 'Le joueur est deuxième : sa marche du podium est cerclée de rouge',
     phase: 'home',
     render: () => <LeaderboardsScenario named mineAt={1} />,
+  },
+  {
+    id: 'leaderboards-past-winners',
+    group: 'Accueil',
+    title: 'Page des classements, gagnants des défis passés',
+    how: 'Classements, « Défi », volet « Total » : le mode de chaque défi clos, le thème d’un focus compris (« Focus Nature »)',
+    phase: 'home',
+    render: () => <PastWinnersScenario />,
   },
   {
     id: 'leaderboards-anonymous',
