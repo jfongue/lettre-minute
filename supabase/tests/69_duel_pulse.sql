@@ -1,4 +1,4 @@
--- Le pouls d'une table (0161) : ce que la façade Cloudflare relit entre deux
+-- Le pouls d'une table (0169) : ce que la façade Cloudflare relit entre deux
 -- `duel_sync`. Il dit la même table que la relecture complète, n'écrit rien,
 -- et ne se lit que d'une place.
 
