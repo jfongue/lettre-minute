@@ -394,41 +394,16 @@ function BoardBody({
     )
   if (board.rows.length === 0) return <p className="note board-empty">{t.leaderboards.empty[period]}</p>
 
-  const podium = board.rows.slice(0, 3)
-  const rest = board.rows.slice(3)
   const me = myPlace(board)
   const unit = t.leaderboards.stats[stat].unit
   const names = [...board.rows, ...(board.me ? [board.me] : [])].map((row) => row.name)
   return (
     <SpyPeriodContext value={spy && stat === 'best' ? period : null}>
       <WithBadges names={names}>
-        {named && me && me.place > 3 ? <MeJump place={me.place} /> : null}
-        <ol className="podium leaderboard-podium">
-          {podium.map((row, index) => (
-            <li key={`${row.name}-${index}`} className={`podium-step podium-step--${index + 1}${row.mine ? ' leaderboard-step--me' : ''}`}>
-              <Avatar choice={row.avatar} size="sm" />
-              <span className="podium-rank">{row.place}</span>
-              <span className={`podium-word${podiumNameClass(row.name)}`} title={row.name}>
-                <Name row={row} />
-              </span>
-              <BadgeSlot name={row.name} />
-              <span className="note">
-                {formatNumber(t, row.value)} {unit(row.value)}
-              </span>
-            </li>
-          ))}
-        </ol>
-
-        {rest.length > 0 && (
-          <div className="standings">
-            {rest.map((row, index) => (
-              <Line key={`${row.name}-${index}`} row={row} unit={unit} />
-            ))}
-          </div>
-        )}
+        <Ranking rows={board.rows} place={named && me ? me.place : 0} unit={unit} />
 
         {named && (
-          <div className="leaderboard-me">
+          <div className={`leaderboard-me${me && !board.me ? ' leaderboard-me--listed' : ''}`}>
             {me ? (
               board.me ? (
                 <Line row={board.me} unit={unit} />
@@ -444,6 +419,72 @@ function BoardBody({
         )}
       </WithBadges>
     </SpyPeriodContext>
+  )
+}
+
+/** Le top d'un tableau : au-delà de la dixième place, la suite va à côté. */
+const TOP = 10
+
+/**
+ * Les lignes d'un tableau. Sur un cadre large, le podium puis le reste du top
+ * sous lui, autant que la hauteur en laisse, et la suite à côté, qui défile ;
+ * ailleurs la case du top n'est pas affichée, ne mesure rien, et la liste suit
+ * le podium d'un seul tenant.
+ */
+function Ranking({
+  rows,
+  place,
+  unit,
+  format,
+}: {
+  rows: readonly PlacedRow[]
+  /** La place du joueur, 0 quand il n'a pas de ligne ici. */
+  place: number
+  unit(count: number): string
+  format?(value: number): string
+}) {
+  const t = useT()
+  const top = useRef<HTMLDivElement>(null)
+  const [fits, setFits] = useState(0)
+  useLayoutEffect(() => {
+    const box = top.current
+    if (!box) return
+    const measure = () => {
+      const line = box.parentElement?.querySelector<HTMLElement>('.standing')?.offsetHeight
+      setFits(line ? Math.min(TOP - 3, Math.floor(box.clientHeight / line)) : 0)
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(box)
+    return () => observer.disconnect()
+  }, [])
+  const near = rows.slice(3, 3 + fits)
+  const far = rows.slice(3 + fits)
+  const mine = rows.findIndex((row) => row.mine)
+  const lines = (some: readonly PlacedRow[]) => some.map((row, index) => <Line key={`${row.name}-${index}`} row={row} unit={unit} format={format} />)
+  return (
+    <>
+      {place > 3 && !(mine >= 0 && mine < 3 + fits) ? <MeJump place={place} /> : null}
+      <ol className="podium leaderboard-podium">
+        {rows.slice(0, 3).map((row, index) => (
+          <li key={`${row.name}-${index}`} className={`podium-step podium-step--${index + 1}${row.mine ? ' leaderboard-step--me' : ''}`}>
+            <Avatar choice={row.avatar} size="sm" />
+            <span className="podium-rank">{row.place}</span>
+            <span className={`podium-word${podiumNameClass(row.name)}`} title={row.name}>
+              <Name row={row} />
+            </span>
+            <BadgeSlot name={row.name} />
+            <span className="note">
+              {format ? format(row.value) : formatNumber(t, row.value)} {unit(row.value)}
+            </span>
+          </li>
+        ))}
+      </ol>
+      <div className="standings leaderboard-top" ref={top}>
+        {lines(near)}
+      </div>
+      {far.length > 0 && <div className="standings">{lines(far)}</div>}
+    </>
   )
 }
 
@@ -484,35 +525,10 @@ function WeeklyBoardBody({
   const unit = metric === 'score' ? t.leaderboards.weekly.score : t.leaderboards.weekly.survival
   const format = (value: number) => weeklyNumber(t, value, metric)
   const rows: PlacedRow[] = board.map((row) => ({ place: row.rank, name: row.name, avatar: row.avatar, value: row.value, mine: row.me }))
-  const podium = rows.slice(0, 3)
-  const rest = rows.slice(3)
   const mine = rows.find((row) => row.mine)
   return (
     <WithBadges names={rows.map((row) => row.name)}>
-      {mine && mine.place > 3 ? <MeJump place={mine.place} /> : null}
-      <ol className="podium leaderboard-podium">
-        {podium.map((row, index) => (
-          <li key={`${row.name}-${index}`} className={`podium-step podium-step--${index + 1}${row.mine ? ' leaderboard-step--me' : ''}`}>
-            <Avatar choice={row.avatar} size="sm" />
-            <span className="podium-rank">{row.place}</span>
-            <span className={`podium-word${podiumNameClass(row.name)}`} title={row.name}>
-              <Name row={row} />
-            </span>
-            <BadgeSlot name={row.name} />
-            <span className="note">
-              {format(row.value)} {unit}
-            </span>
-          </li>
-        ))}
-      </ol>
-
-      {rest.length > 0 && (
-        <div className="standings">
-          {rest.map((row, index) => (
-            <Line key={`${row.name}-${index}`} row={row} unit={() => unit} format={format} />
-          ))}
-        </div>
-      )}
+      <Ranking rows={rows} place={mine?.place ?? 0} unit={() => unit} format={format} />
     </WithBadges>
   )
 }
