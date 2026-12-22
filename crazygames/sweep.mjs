@@ -32,8 +32,8 @@ const banner = args.includes('--banner') ? 56 : Number(option('banner') ?? 0)
 const SIZES = [[926, 476], [800, 450], [1280, 720], [640, 360], [854, 410], [1100, 575], [1920, 1080], [478, 510], [390, 844]]
 
 // What the portal's build never opens (`closedFeatures`), and the developer's
-// own tools: their scenes are another version's.
-const CLOSED = /^(premium|social-invite|push-offer|update$|feedback-pop|rating-pop|ideas-admin|invite-art|share-news|name-prompt|leaderboards-advanced|features-board|words-board|spy-|game-modes|mode-|categories-premieres|categories-filter|over-hidden-premium|weekly-screen-plus|duel-invite$|achievement-icons)/
+// own tools: their scenes are another version's, or leave the board on purpose.
+const CLOSED = /^(premium|social-invite|push-offer|update$|feedback-pop|rating-pop|ideas-admin|invite-art|share-news|name-prompt|leaderboards-advanced|features-board|words-board|spy-|game-modes|mode-|categories-premieres|categories-filter|over-hidden-premium|weekly-screen-plus|duel-invite$|achievement-icons|ranked-pool-fake-run$)/
 
 if (!option('size')) {
   // One Chrome per frame, a few at a time: a laptop runs out of breath past that.
