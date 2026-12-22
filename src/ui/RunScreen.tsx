@@ -35,6 +35,9 @@ const HESITATION_MS = 4000
 // for the next prompt to open it again: the page would jump on every tap.
 const keepFocus = (event: PointerEvent) => event.preventDefault()
 
+/** Les lettres du mot le plus long d'un thème : la taille du titre s'y règle. */
+const longestWord = (label: string) => Math.max(...label.split(/[\s/-]+/).map((word) => word.length))
+
 /** The key that answers a button, drawn on it; hidden off a desktop pointer (`.keycap`, styles.css). */
 function KeyCap({ name }: { name: 'tab' | 'enter' }) {
   return (
@@ -372,7 +375,9 @@ else if (doubleSkip) sound.power('double-skip')
           <LetterMark letter={run.prompt.letter} motif={motifAt(run.drawn)} size="lg" />
         )}
         <div className="prompt-text">
-          <h2 className="prompt-label">{category.label}</h2>
+          <h2 className="prompt-label" style={{ '--longest': longestWord(category.label) } as CSSProperties}>
+            {category.label}
+          </h2>
           {/* Bavardage prend la place de l'indice, déjà lu : une ligne de plus
               poussait le champ. */}
           {run.chatter > 0 ? (

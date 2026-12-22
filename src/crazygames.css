@@ -1119,8 +1119,25 @@ textarea {
     overflow-y: auto;
     overflow-x: hidden;
     overscroll-behavior: contain;
-    align-content: safe center;
+    /* Du haut : centré, le classement remontait quand la revanche arrivait. */
+    align-content: start;
+    grid-template-columns: minmax(0, 1fr);
     padding: 0 6px 6px 0;
+  }
+
+  /* À 640 de large, « Im Aufwind » passe sous « Wertung » plutôt que hors de la carte. */
+  .stage.stage--duel .duel-over .duel-elo {
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+  }
+
+  .stage.stage--duel .duel-over .duel-elo > .spread {
+    flex-wrap: wrap;
+  }
+
+  /* La colonne de gauche porte déjà la revanche, à toute largeur couchée. */
+  .duel-over .duel-over__rematch {
+    display: none;
   }
 
   .stage.stage--duel .duel-over .duel-winner {
@@ -1422,7 +1439,7 @@ ligne d'ordre, le tour et la tuile elle-même — plutôt que de faire défiler.
 }
 
 :root[data-typing] .prompt-label {
-  font-size: clamp(1.25rem, 6vw, 1.7rem);
+  --label-size: clamp(1.25rem, 6vw, 1.7rem);
 }
 
 :root[data-typing] .run .answer input,

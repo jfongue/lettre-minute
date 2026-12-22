@@ -1446,8 +1446,11 @@ animation: clock-bonus 500ms var(--ease-out);
   order: -1;
 }
 
+/* Le mot le plus long du thème (`--longest`, ses lettres) tient sur sa ligne à
+   côté de la lettre : « Säugetiere » se coupait avant sa dernière. */
 .prompt-label {
-  font-size: clamp(1.5rem, 7.5vw, 2.1rem);
+  --label-size: clamp(1.5rem, 7.5vw, 2.1rem);
+  font-size: min(var(--label-size), max(1.1rem, calc((100vw - 14rem) / (var(--longest, 1) * 0.66))));
   font-weight: 800;
   line-height: 0.95;
   letter-spacing: -0.015em;
@@ -12339,7 +12342,7 @@ ligne, et se referme par une seconde tape. */
   }
 
   .prompt-label {
-    font-size: clamp(1.25rem, 6vw, 1.7rem);
+    --label-size: clamp(1.25rem, 6vw, 1.7rem);
   }
 
   .run .answer input,

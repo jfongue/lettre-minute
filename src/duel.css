@@ -2619,8 +2619,13 @@ que là. Les autres se lisent à leur barre. */
 
 /* Le récapitulatif : une carte par couple, la lettre et la catégorie en tête,
    puis les réponses qui tombent une à une. */
+/* Un cadre de hauteur fixe : d'une carte à l'autre, seules les réponses
+   changent ; le titre, le classement et les boutons gardent leur place. */
 .duel-recap {
   width: 100%;
+  min-height: min(calc(100dvh - var(--stage-top) - var(--stage-bottom)), 52rem);
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  align-items: start;
   display: grid;
   justify-items: stretch;
   gap: var(--step);
@@ -3079,6 +3084,19 @@ que là. Les autres se lisent à leur barre. */
 /* Le classement du récap : la course de la partie, rejouée mot par mot. */
 .duel-live {
   margin: 0;
+}
+
+/* Des colonnes égales, comme en partie : le nombre de rangées ne suit pas les scores. */
+@media (orientation: portrait), (max-width: 699px) {
+  .duel-recap > .duel-live {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  }
+
+  .duel-recap > .duel-live .race-name {
+    flex: 1;
+    min-width: 0;
+  }
 }
 
 .duel-live .race-entry {
