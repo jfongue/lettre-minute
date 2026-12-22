@@ -2,7 +2,7 @@ import type { AvatarChoice } from '../domain/avatar'
 import type { Boards } from '../domain/boards'
 import type { RunRecord } from '../domain/history'
 import type { PeriodId } from '../domain/leaderboards'
-import { localBoards as boardsOf, localLeaderboard } from '../domain/localBoards'
+import { localBoards as boardsOf, localLeaderboard, runsIn } from '../domain/localBoards'
 import type { LoadLeaderboard } from './LeaderboardsPage'
 
 /** The device's midnight, or the Monday midnight that opened the week; 0 for all time. */
@@ -29,9 +29,9 @@ export function runLabel(tag: string, period: PeriodId): (at: number) => string 
 
 /** The leaderboards page's loader on a device with no server: the player's own runs, never null. */
 export function localLoader(history: readonly RunRecord[], avatar: AvatarChoice, tag: string): LoadLeaderboard {
-  return async (stat, period) => {
+  return async (stat, period, lang) => {
     const now = Date.now()
-    return localLeaderboard(stat, periodStart(period, now), history, now, avatar, runLabel(tag, period))
+    return localLeaderboard(stat, periodStart(period, now), runsIn(lang, history), now, avatar, runLabel(tag, period))
   }
 }
 

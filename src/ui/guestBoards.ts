@@ -2,7 +2,7 @@ import type { AvatarChoice } from '../domain/avatar'
 import type { Boards } from '../domain/boards'
 import type { RunRecord } from '../domain/history'
 import { completeLeaderboard, type PeriodId } from '../domain/leaderboards'
-import { guestFits, guestValue, LOCAL_STATS, placeGuest, placeGuestRow } from '../domain/localBoards'
+import { guestFits, guestValue, LOCAL_STATS, placeGuest, placeGuestRow, runsIn } from '../domain/localBoards'
 import { parisPeriodStart } from '../domain/weekly'
 import { fetchLeaderboard, fetchLeaderboardRank } from '../lib/cloud'
 import type { LoadLeaderboard } from './LeaderboardsPage'
@@ -29,12 +29,12 @@ export interface Guest {
  */
 export function guestLoader(guest: Guest): LoadLeaderboard {
   const offline = localLoader(guest.history, guest.avatar, guest.tag)
-  return async (stat, period) => {
-    const board = await fetchLeaderboard(stat, period)
-    if (!board) return LOCAL_STATS.includes(stat) ? offline(stat, period) : null
+  return async (stat, period, lang) => {
+    const board = await fetchLeaderboard(stat, period, lang)
+    if (!board) return LOCAL_STATS.includes(stat) ? offline(stat, period, lang) : null
     const now = Date.now()
-    const value = guestValue(stat, guest.history, serverPeriodStart(period, now), now)
-    const rank = value > 0 && !guestFits(board, value) ? await fetchLeaderboardRank(stat, period, value) : null
+    const value = guestValue(stat, runsIn(lang, guest.history), serverPeriodStart(period, now), now)
+    const rank = value > 0 && !guestFits(board, value) ? await fetchLeaderboardRank(stat, period, value, lang) : null
     return completeLeaderboard(stat, period, placeGuest(board, { name: guest.name, avatar: guest.avatar, value }, rank))
   }
 }

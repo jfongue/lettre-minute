@@ -1382,10 +1382,15 @@ export function fetchBoards(): Promise<Boards | null> {
   }, null)
 }
 
-/** Null without a server or when it does not answer: the page says so rather than showing it empty. */
-export function fetchLeaderboard(stat: StatId, period: PeriodId): Promise<Leaderboard | null> {
+/**
+ * Null without a server or when it does not answer: the page says so rather than
+ * showing it empty. With a language, only the runs played in it count (0168).
+ */
+export function fetchLeaderboard(stat: StatId, period: PeriodId, lang: string | null = null): Promise<Leaderboard | null> {
   return openGuard(async () => {
-    const { data, error } = await supabase!.rpc('leaderboard_stat', { p_stat: stat, p_period: period })
+    const { data, error } = lang
+      ? await supabase!.rpc('leaderboard_lang_stat', { p_stat: stat, p_period: period, p_lang: lang })
+      : await supabase!.rpc('leaderboard_stat', { p_stat: stat, p_period: period })
     if (error) return null
     const rows = ((data ?? []) as Record<string, unknown>[]).map((row) => ({
       extra: row.extra === true,
@@ -1409,9 +1414,11 @@ export function fetchLeaderboard(stat: StatId, period: PeriodId): Promise<Leader
  * (`leaderboard_rank`, 0073): a guest's best, past the rows of the board.
  * Null when the server does not answer, or for a measure it does not place.
  */
-export function fetchLeaderboardRank(stat: StatId, period: PeriodId, value: number): Promise<number | null> {
+export function fetchLeaderboardRank(stat: StatId, period: PeriodId, value: number, lang: string | null = null): Promise<number | null> {
   return openGuard(async () => {
-    const { data, error } = await supabase!.rpc('leaderboard_rank', { p_stat: stat, p_period: period, p_value: value })
+    const { data, error } = lang
+      ? await supabase!.rpc('leaderboard_lang_rank', { p_stat: stat, p_period: period, p_lang: lang, p_value: value })
+      : await supabase!.rpc('leaderboard_rank', { p_stat: stat, p_period: period, p_value: value })
     return error || typeof data !== 'number' ? null : data
   }, null)
 }

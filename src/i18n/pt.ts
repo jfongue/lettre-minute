@@ -245,6 +245,7 @@ export const pt: Messages = {
 
   leaderboards: {
     periods: { day: 'Dia', week: 'Semana', all: 'Total' },
+    scope: { title: 'Língua das partidas', all: 'Todos', mine: 'Partidas na tua língua' },
     stats: {
       best: { label: 'Melhor partida', caption: 'A maior pontuação numa partida', unit: () => 'pts' },
       points: { label: 'Pontos', caption: 'Todos os pontos, partida após partida', unit: () => 'pts' },

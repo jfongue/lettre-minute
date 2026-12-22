@@ -250,6 +250,7 @@ export const en: Messages = {
 
   leaderboards: {
     periods: { day: 'Day', week: 'Week', all: 'All time' },
+    scope: { title: 'Language of the runs', all: 'All', mine: 'Runs in your language' },
     stats: {
       best: { label: 'Best run', caption: 'The biggest score in a single run', unit: () => 'pts' },
       points: { label: 'Points', caption: 'Every point scored, run after run', unit: () => 'pts' },

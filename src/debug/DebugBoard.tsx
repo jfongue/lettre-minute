@@ -649,7 +649,7 @@ const LONG_LINE_PLAYER = 'Anne-Charlotte-Évangéline'
 /** Duel ranks for two names in three: the boards mix ranked players and players who never played a ranked duel. */
 const mixedBadges: typeof badgesStub = (names) => badgesStub(names.filter((_, index) => index % 3 !== 2))
 
-function fakeLeaderboard(stat: StatId, period: PeriodId, mineAt = 14): Promise<Leaderboard | null> {
+function fakeLeaderboard(stat: StatId, period: PeriodId, lang: string | null = null, mineAt = lang ? 5 : 14): Promise<Leaderboard | null> {
   if (stat === 'combo' && period === 'week') return later(null, 700)
   const scale = period === 'day' ? 1 : period === 'week' ? 4 : 20
   const top = stat === 'best' ? 400 : stat === 'runs' ? 9 : stat === 'discoveries' ? 6 : 120
@@ -894,7 +894,7 @@ function AvatarScenario() {
 function LeaderboardsScenario({ named, moderator = false, mineAt }: { named: boolean; moderator?: boolean; mineAt?: number }) {
   return (
     <div className="sheet">
-      <LeaderboardsPage named={named} moderator={moderator} load={(stat, period) => fakeLeaderboard(stat, period, mineAt)} badges={mixedBadges} />
+      <LeaderboardsPage named={named} moderator={moderator} load={(stat, period, lang) => fakeLeaderboard(stat, period, lang, lang ? 5 : mineAt)} badges={mixedBadges} />
     </div>
   )
 }
@@ -920,8 +920,8 @@ function PastWinnersScenario() {
 /** Un invité de CrazyGames : sa meilleure valeur glissée sur le tableau, ou sous lui à la 63e place. */
 const GUEST_VALUES: Partial<Record<StatId, number>> = { best: 250, points: 20, runs: 3, words: 40, combo: 9 }
 
-async function fakeGuestLeaderboard(stat: StatId, period: PeriodId): Promise<Leaderboard | null> {
-  const board = await fakeLeaderboard(stat, period, -1)
+async function fakeGuestLeaderboard(stat: StatId, period: PeriodId, lang: string | null): Promise<Leaderboard | null> {
+  const board = await fakeLeaderboard(stat, period, lang, -1)
   if (!board) return null
   const value = (GUEST_VALUES[stat] ?? 0) * (period === 'day' ? 1 : period === 'week' ? 4 : 20)
   const open = { rows: board.rows, me: null }
@@ -2982,7 +2982,7 @@ const SCENARIOS: readonly Scenario[] = [
     id: 'leaderboards',
     group: 'Accueil',
     title: 'Page des classements',
-    how: 'Huit mesures, jour / semaine / total : « Points » dépasse cinquante (ta place en bas), « Mots ajoutés » vide, « Série » semaine hors ligne, « Sessions de modération » en dernier (modérateur)',
+    how: 'Huit mesures, jour / semaine / total : « Points » dépasse cinquante (ta place en bas), « Mots ajoutés » vide, « Série » semaine hors ligne, « Sessions de modération » en dernier (modérateur) ; « Tous / FR » : ta place y passe 6e',
     phase: 'home',
     render: () => <LeaderboardsScenario named moderator />,
   },
@@ -3254,7 +3254,7 @@ const SCENARIOS: readonly Scenario[] = [
     title: 'Classements en pleine page : le duel classé',
     how: 'Tous les classements sortent du tiroir : Solo, Défi et Duel ; le duel montre les rangs — Maître pour le top 10 —, jamais l’Elo, et ma place en bas',
     phase: 'duel',
-    render: (back) => <LadderScenario onBack={back} load={(stat, period) => fakeLeaderboard(stat, period)} />,
+    render: (back) => <LadderScenario onBack={back} load={fakeLeaderboard} />,
   },
   {
     id: 'boards-page',
@@ -3262,7 +3262,7 @@ const SCENARIOS: readonly Scenario[] = [
     title: 'Classements en pleine page : le solo',
     how: 'Depuis l’accueil ou les statistiques, les classements s’ouvrent sur une page entière, hors du tiroir, avec Solo, Défi et Duel',
     phase: 'duel',
-    render: (back) => <LadderScenario onBack={back} initial="runs" load={(stat, period) => fakeLeaderboard(stat, period)} />,
+    render: (back) => <LadderScenario onBack={back} initial="runs" load={fakeLeaderboard} />,
   },
   {
     id: 'duel-over-ranked',

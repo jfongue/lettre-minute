@@ -9,6 +9,11 @@ import { placed, type Leaderboard, type PeriodId, type PlacedRow, type StatId } 
  */
 export const LOCAL_STATS: readonly StatId[] = ['best', 'combo', 'words']
 
+/** The runs a board of one language counts; every run without one. */
+export function runsIn(lang: string | null, history: readonly RunRecord[]): readonly RunRecord[] {
+  return lang === null ? history : history.filter((run) => run.lang === lang)
+}
+
 /** Runs a local board lists. */
 export const LOCAL_BOARD_SIZE = 10
 

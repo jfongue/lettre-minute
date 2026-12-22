@@ -1974,6 +1974,10 @@ animation: clock-bonus 500ms var(--ease-out);
   cursor: pointer;
 }
 
+.board-switch-tab[aria-selected='true'] {
+  color: var(--black);
+}
+
 .board-switch-thumb {
   position: absolute;
   top: 0;

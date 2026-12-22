@@ -578,6 +578,176 @@
   border-color: var(--black);
 }
 
+/* Sur un cadre large, trois colonnes : ce qu'on choisit à gauche, les mesures
+   toutes visibles l'une sous l'autre ; le podium et ma place au milieu ; la
+   suite à droite, qui défile seule. Les enveloppes s'effacent pour que chaque
+   bloc prenne sa colonne : le même balisage tient en une colonne au téléphone. */
+@media (min-width: 900px) and (min-height: 400px) {
+  .stage--boards {
+    height: 100dvh;
+    min-height: 0;
+    justify-items: center;
+  }
+
+  .stage.stage--boards > .sheet.boards-page {
+    grid-template-columns: clamp(12.5rem, 22vw, 18rem) minmax(0, 1fr);
+    grid-template-rows: repeat(5, auto) minmax(0, 1fr);
+    gap: clamp(0.55rem, 2vh, 1.1rem) clamp(1.2rem, 3vw, 2.5rem);
+    width: min(76rem, 100%);
+    height: 100%;
+    min-height: 0;
+  }
+
+  .boards-page > *,
+  .boards-page .leaderboards > *,
+  .boards-page .board-swap > * {
+    grid-column: 1;
+    min-width: 0;
+  }
+
+  .boards-page .leaderboards,
+  .boards-page .board-swap,
+  .boards-page > .duel-ladder {
+    display: contents;
+  }
+
+  .boards-page__title {
+    font-size: clamp(1.2rem, 2.5vw, 1.9rem);
+  }
+
+  .boards-page .board-switch-tab,
+  .boards-page .leaderboards-periods .layer-tab {
+    padding-inline: 0.15rem;
+    letter-spacing: 0.02em;
+  }
+
+  .boards-page .leaderboards-chips,
+  .boards-page .duel-ladder__views {
+    flex-direction: column;
+    align-self: start;
+    gap: clamp(0.25rem, 0.9vh, 0.45rem);
+    max-height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden auto;
+  }
+
+  .boards-page .leaderboards-chip,
+  .boards-page .duel-ladder__view {
+    justify-content: flex-start;
+    width: 100%;
+    min-height: clamp(1.85rem, 5.6vh, 2.75rem);
+    padding-block: 0.15rem;
+    text-align: left;
+    white-space: normal;
+  }
+
+  .boards-page .leaderboards-track,
+  .boards-page .board-swap > .leaderboard {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    /* La hauteur mesurée sert la piste d'une colonne : ici elle prend le cadre. */
+    height: 100% !important;
+    min-height: 0;
+    animation: fade 300ms ease both;
+  }
+
+  .boards-page .leaderboard {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    grid-template-rows: repeat(3, auto) minmax(0, 1fr);
+    column-gap: clamp(1.2rem, 3vw, 2.5rem);
+    height: 100%;
+    min-height: 0;
+  }
+
+  .boards-page .leaderboard > * {
+    grid-column: 1;
+  }
+
+  .boards-page .leaderboard > .board-empty {
+    grid-column: 1 / -1;
+  }
+
+  .boards-page .leaderboard > .podium {
+    grid-row: 2;
+  }
+
+  .boards-page .leaderboard > .board-me-jump {
+    grid-row: 3;
+    justify-self: stretch;
+    justify-content: center;
+    margin-right: 3px;
+  }
+
+  .boards-page .leaderboard > .leaderboard-me {
+    grid-row: 4;
+    align-self: start;
+  }
+
+  /* Le bouton dit déjà la place. */
+  .boards-page .board-me-jump ~ .leaderboard-me:has(> .note) {
+    display: none;
+  }
+
+  .boards-page .leaderboard > .standings {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    align-content: start;
+    min-height: 0;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+  }
+
+  /* Les vainqueurs passés n'ont pas de podium : leur liste prend la place. */
+  .boards-page .leaderboard > .standings:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .boards-page .leaderboard-podium .podium-step {
+    align-content: end;
+    padding-inline: 0.3rem;
+  }
+
+  .boards-page .leaderboard-podium .podium-step--1 {
+    min-height: clamp(9.5rem, 38vh, 19rem);
+  }
+
+  .boards-page .leaderboard-podium .podium-step--2 {
+    min-height: clamp(8.5rem, 31vh, 15.5rem);
+  }
+
+  .boards-page .leaderboard-podium .podium-step--3 {
+    min-height: clamp(8rem, 26vh, 13rem);
+  }
+
+  /* Le duel n'a pas de podium : ses rangs se lisent deux par ligne. */
+  .boards-page > .duel-ladder > * {
+    grid-column: 2;
+    grid-row: 1 / span 5;
+    align-self: start;
+  }
+
+  .boards-page > .duel-ladder > .duel-ladder__views {
+    grid-column: 1;
+    grid-row: 3 / -1;
+  }
+
+  .boards-page > .duel-ladder > .duel-ladder__rows {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-row: 1 / -1;
+    max-height: calc(100% - 4.4rem);
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+  }
+
+  .boards-page > .duel-ladder > .duel-ladder__mine {
+    grid-row: 6;
+    align-self: end;
+    position: static;
+    margin: 0 4px 4px 0;
+  }
+}
+
 /* ------------------------------------------------------- le bilan d'Elo - */
 
 .duel-elo {
