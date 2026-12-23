@@ -1,7 +1,7 @@
 <!doctype html>
-<!-- The picture chat apps show under a shared invitation (public/invite-card.png, 1200 × 630): the game's own
-     poster (npm run render:invite first) beside the prompt the mail and the page ask.
-     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars --window-size=1200,630 --allow-file-access-from-files --screenshot=public/invite-card.png "file://$PWD/assets/source/invite-card.html" -->
+<!-- The picture chat apps show under a shared invitation (1200 × 630), in the language of its address (#en): the
+     game's own poster (npm run render:invite first) beside the prompt the mail and the page ask.
+     npm run render:invite-card -->
 <html lang="fr">
 <head>
 <meta charset="utf-8">
@@ -18,10 +18,27 @@
 </style>
 </head>
 <body>
-  <img class="header" src="../../public/invite/header-fr.png" alt="">
+  <img class="header" alt="">
   <div class="round">
     <span class="letter">R</span>
-    <span><small>Couleurs</small><b>Trouve une couleur en <em>R</em></b></span>
+    <span><small></small><b><span></span><em>R</em></b></span>
   </div>
+  <script>
+    // The mail's own words (supabase/functions/invite/mail.ts); every language has a colour in R.
+    const TEXTS = {
+      fr: ['Couleurs', 'Trouve une couleur en '],
+      en: ['Colours', 'Find a colour starting with '],
+      de: ['Farben', 'Finde eine Farbe mit '],
+      es: ['Colores', 'Encuentra un color con '],
+      it: ['Colori', 'Trova un colore con la '],
+      nl: ['Kleuren', 'Vind een kleur met een '],
+      pt: ['Cores', 'Encontra uma cor com '],
+    }
+    const lang = location.hash.slice(1) || 'fr'
+    document.documentElement.lang = lang
+    document.querySelector('.header').src = `../../public/invite/header-${lang}.png`
+    document.querySelector('small').textContent = TEXTS[lang][0]
+    document.querySelector('b span').textContent = TEXTS[lang][1]
+  </script>
 </body>
 </html>

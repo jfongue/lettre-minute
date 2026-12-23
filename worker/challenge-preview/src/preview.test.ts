@@ -37,7 +37,7 @@ describe('the title', () => {
   it('invites to play with the sharer, in the challenge’s language', () => {
     expect(titleOf(link('?de=J%C3%A9r%C3%A9my&l=fr'))).toBe('Viens jouer à Lettre Minute avec Jérémy')
     expect(titleOf(link('?de=Sam&l=en'))).toBe('Come play Letter Minute with Sam')
-    expect(titleOf(link('?de=Sam&l=xx'))).toBe('Viens jouer à Lettre Minute avec Sam')
+    expect(titleOf(link('?de=Sam&l=xx'))).toBe('Come play Letter Minute with Sam')
   })
 
   it('reads the link the game builds', () => {
@@ -47,8 +47,9 @@ describe('the title', () => {
   })
 
   it('invites alone without a name, or with the anonymous one', () => {
-    expect(titleOf(link(''))).toBe('Viens jouer à Lettre Minute')
-    expect(titleOf(link('?de=Anonyme'))).toBe('Viens jouer à Lettre Minute')
+    expect(titleOf(link('?l=fr'))).toBe('Viens jouer à Lettre Minute')
+    expect(titleOf(link(''))).toBe('Come play Letter Minute')
+    expect(titleOf(link('?de=Anonyme&l=fr'))).toBe('Viens jouer à Lettre Minute')
     expect(fromOf(link(`?de=${'x'.repeat(60)}`))).toHaveLength(24)
   })
 
@@ -61,7 +62,7 @@ describe('the title', () => {
 describe('the page', () => {
   it('escapes a name typed by a player', () => {
     const html = ogPage({
-      title: titleOf(link('?de=%22x%22%20%26%20<b>')),
+      title: titleOf(link('?de=%22x%22%20%26%20<b>&l=fr')),
       description: 'd',
       url: 'https://defi.example/defi/ABC234',
       image: 'https://example.org/invite-card.png',

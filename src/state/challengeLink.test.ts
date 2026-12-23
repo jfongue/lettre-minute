@@ -33,6 +33,14 @@ describe('challengeCodeIn', () => {
     expect(challengeCodeIn(challengeUrl('K7X2Q9', { from: 'Jérémy', lang: 'fr' }, 'https://defi.example.org'))).toBe('K7X2Q9')
   })
 
+  it('leads to the page whose preview speaks the challenge’s language', () => {
+    const page = (lang: string) => challengeUrl('K7X2Q9', { lang }, '').split('/').pop()
+    expect(page('fr')).toBe('invite.html?d=K7X2Q9')
+    expect(page('de')).toBe('invite.de.html?d=K7X2Q9')
+    expect(page('pl')).toBe('invite.en.html?d=K7X2Q9')
+    expect(challengeCodeIn(challengeUrl('K7X2Q9', { lang: 'de' }, ''))).toBe('K7X2Q9')
+  })
+
   it('keeps a sharer’s name short and harmless', () => {
     expect(sharerName('  <b>Jé\u0000rémy</b>  ')).toBe('bJérémy/b')
     expect(sharerName('x'.repeat(40))).toHaveLength(24)

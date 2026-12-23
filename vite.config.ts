@@ -5,6 +5,7 @@ import playgamaBridge from '@playgama/bridge/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv, type Plugin, type PluginOption } from 'vite'
 import { configDefaults } from 'vitest/config'
+import { INVITE_LANGS, invitePageIn } from './scripts/invite-pages.ts'
 
 // The version the Play Store knows, shown under the options.
 const appVersion = /versionName "([^"]+)"/.exec(readFileSync('android/app/build.gradle', 'utf8'))?.[1] ?? 'dev'
@@ -90,13 +91,31 @@ function fontPreload(): Plugin {
   }
 }
 
+// invite.html once more per language (invite.en.html…): a chat app's crawler
+// runs no script, so a challenge's link picks the page whose tags are in its language.
+function invitePages(): Plugin {
+  return {
+    name: 'lettre-minute-invite-pages',
+    enforce: 'post',
+    generateBundle: {
+      order: 'post',
+      handler(_options, bundle) {
+        const page = bundle['invite.html']
+        if (page?.type !== 'asset') return
+        for (const lang of INVITE_LANGS)
+          this.emitFile({ type: 'asset', fileName: `invite.${lang}.html`, source: invitePageIn(String(page.source), lang) })
+      },
+    },
+  }
+}
+
 // `vite build --mode playgama` (npm run playgama:build): the CrazyGames page
 // behind Playgama's Bridge, which the build carries and loads first, as
 // Playgama requires (playgama/README.md). Same blanks as CrazyGames.
 function plugins(mode: string): PluginOption[] {
   if (mode === 'playgama') return [portalLoad(null), fontPreload(), playgamaBridge({ mode: 'local' }), react()]
   if (mode in PORTAL_BLANKS) return [portalLoad(PORTAL_SDKS[mode] ?? null), fontPreload(), react()]
-  return [fontPreload(), react()]
+  return [fontPreload(), invitePages(), react()]
 }
 
 // Since 18 December 2026 the game's database lives on db.fongue.net

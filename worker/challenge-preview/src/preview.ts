@@ -83,7 +83,7 @@ export function isCrawler(userAgent: string | null): boolean {
 }
 
 export function textOf(lang: string | null | undefined): PageText {
-  return TEXTS[lang ?? ''] ?? TEXTS.fr!
+  return TEXTS[lang ?? ''] ?? TEXTS.en!
 }
 
 /** The sharer's name as the link gives it, trimmed as the game trims it (sharerName); null without one. */
@@ -94,7 +94,7 @@ export function fromOf(url: URL): string | null {
 
 export function langOf(url: URL): string {
   const lang = url.searchParams.get('l') ?? ''
-  return TEXTS[lang] ? lang : 'fr'
+  return TEXTS[lang] ? lang : 'en'
 }
 
 export function titleOf(url: URL): string {
@@ -105,6 +105,11 @@ export function titleOf(url: URL): string {
 
 export function escapeHtml(text: string): string {
   return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+}
+
+/** The picture under the title, in the challenge's language (public/invite/, npm run render:invite-card). */
+export function cardPath(lang: string): string {
+  return `invite/card-${TEXTS[lang] ? lang : 'en'}.png`
 }
 
 /** Where a person goes: the invitation page, which knows each device's way in. */

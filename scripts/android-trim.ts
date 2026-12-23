@@ -4,7 +4,7 @@
 import { readdirSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 
-const SITE_ONLY = [/^(duel|google|invite)\.html$/, /^confidentialite(\.\w+)?\.html$/, /^invite$/, /^invite-card\.png$/, /^backend\.json$/]
+const SITE_ONLY = [/^(duel|google|invite)(\.\w+)?\.html$/, /^confidentialite(\.\w+)?\.html$/, /^invite$/, /^invite-card\.png$/, /^backend\.json$/]
 
 if (process.env.CAPACITOR_PLATFORM_NAME === 'android') {
   const assets = join(import.meta.dirname, '../android/app/src/main/assets/public')
