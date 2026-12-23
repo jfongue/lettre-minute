@@ -36,6 +36,8 @@ fi
 npx tsc -b
 rm -rf "$out"
 npx vite build --base=/ --outDir "$out" --emptyOutDir
+# The invitation page at the root, the game under /play.
+node --experimental-strip-types scripts/site-layout.ts "$out"
 
 # A clone's default branch is the source, so the published tree is always
 # rebuilt from the published branch: a publication can never commit over main.
@@ -71,5 +73,5 @@ if [ "${PUBLISH_DRY:-}" = 1 ]; then
   echo "Dry run: committed in $pages, not pushed."
 else
   git -C "$pages" push -q origin "$branch"
-  echo "Published: https://minute.fongue.net/ (live within a minute)"
+  echo "Published: https://minute.fongue.net/play (live within a minute)"
 fi

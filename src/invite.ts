@@ -375,22 +375,25 @@ const DEVICE_MARKS: Record<Device, string> = {
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-7v2h3v2H7v-2h3v-2H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Zm1 2v9h16V6Z"/></svg>',
 }
 
-const deviceHref = (code: string, on: Device) => (on === 'android' ? androidHref(code) : portalHref(`defi=${code}`))
+/** The way in on each device; without a challenge, the store's page and the portal's. */
+const deviceHref = (code: string | null, on: Device) =>
+  on === 'android' ? (code ? androidHref(code) : storeUrl) : portalHref(code && `defi=${code}`)
 
 /**
- * The way into a challenge: one big « Jouer » on the device the visitor holds,
+ * The way into a challenge, or into the game from the site's front page: one big « Jouer » on the device the visitor holds,
  * its mark beside it, and the two other devices below it, smaller.
  */
-function playChoices(code: string): string {
+function playChoices(code: string | null): string {
+  const carried = code ? ` data-challenge="${code}"` : ''
   const others = (['android', 'iphone', 'computer'] as const).filter((on) => on !== device)
   return `<section class="play">
-    <a class="btn btn--main btn--play" href="${deviceHref(code, device)}" data-challenge="${code}">
+    <a class="btn btn--main btn--play" href="${deviceHref(code, device)}"${carried}>
       <span class="device-mark">${DEVICE_MARKS[device]}</span>${escapeHtml(t.play)}
     </a>
     <div class="play-others">${others
       .map(
         (on) =>
-          `<a class="btn btn--small" href="${deviceHref(code, on)}" data-challenge="${code}"><span class="device-mark">${DEVICE_MARKS[on]}</span>${escapeHtml(t.devices[on])}</a>`,
+          `<a class="btn btn--small" href="${deviceHref(code, on)}"${carried}><span class="device-mark">${DEVICE_MARKS[on]}</span>${escapeHtml(t.devices[on])}</a>`,
       )
       .join('')}</div>
   </section>`
@@ -597,6 +600,20 @@ if (challengeCode) {
     if (!link || !navigator.clipboard) return
     void navigator.clipboard.writeText(t.challenge.clip(`LM-D-${challengeCode}`)).catch(() => {})
   })
+} else if (!inviter && !ref) {
+  // Nobody invites: the front page of minute.fongue.net (scripts/site-layout.ts).
+  const page = document.getElementById('invite')!
+  document.title = t.appName
+  page.innerHTML = `
+    <div class="poster" aria-hidden="true">${poster}</div>
+    <header class="head">
+      <p class="brand">${escapeHtml(t.appName)}</p>
+      <h1>${escapeHtml(t.leadAnonymous)}</h1>
+    </header>
+    ${playChoices(null)}
+    ${demoHtml()}
+  `
+  playDemo(page)
 } else {
   document.title = inviter ? `${inviter}${t.lead[1].replace(/\.$/, '')} · ${t.appName}` : t.appName
   document.getElementById('invite')!.innerHTML = `

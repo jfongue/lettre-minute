@@ -13,6 +13,13 @@ clients livrés, qui lisent cette adresse (`BACKEND_CONFIG_URL`), ne pouvaient
 pas changer de serveur (`docs/cloudflare-migration.md`). Sans domaine, Pages
 répond directement, avec `*`.
 
+**À la racine, la page d'invitation**, qui mène à l'app Android et à
+CrazyGames ; **le jeu est sous `/play`** (debug et dépannage, `/play#debug` pour
+la planche). C'est `scripts/site-layout.ts` qui range ainsi la copie publiée :
+le build, lui, garde le jeu dans `index.html`, que l'app Android ouvre. Une
+adresse de la racine faite pour le jeu (`?defi=`, `?premium`, un fragment) y est
+renvoyée.
+
 - `src/site.ts` : adresses dans les deux sens, durée du cache de bord (60 s :
   une publication se voit dans la minute). Testé par la suite principale
   (`npx vitest run worker`).

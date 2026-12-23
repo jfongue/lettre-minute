@@ -79,7 +79,7 @@ par une copie de l'écran ; et chaque build touché se vérifie.
 | Version | Où | Construire, vérifier | Publier |
 |---|---|---|---|
 | **Android**, la vraie cible | `android/`, entrée `index.html` / `src/main.tsx` | `npm run build`, `android:sync` | `android:release` |
-| **Web**, debug et dépannage seulement | le même build, `dist/` | `npm run build` | `web:publish` |
+| **Web**, debug et dépannage seulement : `minute.fongue.net/play`, la racine étant la page d'invitation | le même build, `dist/`, rangé par `scripts/site-layout.ts` | `npm run build` | `web:publish` |
 | **CrazyGames** (« Letter Minute ») | `crazygames/` ([README](crazygames/README.md)), entrée `crazygames.html` / `src/crazygames.tsx` | `crazygames:build`, `crazygames:harness`, `crazygames:check` | dossier téléversé sur le portail |
 | **Playgama** (« Letter Minute ») | `playgama/` ([README](playgama/README.md)), la page CrazyGames derrière le Bridge, entrée `playgama.html` / `src/playgama.tsx` | `playgama:build`, `playgama:dev` | zip téléversé sur developer.playgama.com |
 | **Y8** (« Letter Minute », en préparation) | `y8/` ([README](y8/README.md)), entrée `y8.html` / `src/y8.tsx`, hôte `src/platform/y8.ts` | `y8:build`, `y8:dev` | zip téléversé sur developer.y8.com |
@@ -1174,7 +1174,7 @@ propre téléphone.
 - **Tout écran difficile d'accès a son scénario dans `src/debug/DebugBoard.tsx`**
   (fin de partie avec offre, défi, offre de modérateur, notification…) : dès
   qu'on en crée un, on l'y ajoute. On l'ouvre par cinq tapes rapides sur
-  la tuile en haut à droite de l'affiche d'accueil, ou `#debug` sur le web, dans n'importe quel
+  la tuile en haut à droite de l'affiche d'accueil, ou `/play#debug` sur le site publié (`#debug` en dev), dans n'importe quel
   build — pour qui la fonctionnalité `debugBoard` est ouverte, les super
   modérateurs par défaut. Elle montre les vrais composants avec des données inventées et
   n'écrit jamais sur le serveur : un écran qui appelle `cloud.ts` pour
