@@ -2,10 +2,11 @@
 
 Le lien d'un défi ouvert (0133) montre dans WhatsApp, Discord, Telegram,
 Messenger ou iMessage le titre **« Viens jouer à Lettre Minute avec
-Jérémy »**, dans la langue du défi, sous l'image du jeu (`invite-card.png` du
-site). La page `invite.html` du site statique ne peut pas le faire : ces robots
-ne lisent aucun script, ses balises Open Graph sont donc les mêmes pour tous
-les liens. Et une fonction Edge Supabase ne convient pas : `supabase.co` sert
+Jérémy »**, dans la langue du défi, sous l'image du jeu dans cette langue
+(`invite/card-<langue>.png` du site). La page `invite.html` du site statique ne peut pas le faire : ces robots
+ne lisent aucun script. Sans le Worker, le lien mène donc à une copie de la page
+par langue (`invite.<langue>.html`, `scripts/invite-pages.ts`), dont l'aperçu
+suit la langue du défi mais ne nomme personne. Et une fonction Edge Supabase ne convient pas : `supabase.co` sert
 son HTML en `text/plain`.
 
 **Le Worker ne lit aucun serveur.** Le nom du joueur qui partage et la langue
@@ -19,8 +20,9 @@ page d'invitation qui les lit, une fois ouverte par une personne.
 | Requête | Réponse |
 |---|---|
 | `/defi/<CODE>` par une personne | 302 vers `INVITE_URL?d=<CODE>` : la page d'invitation, qui envoie chaque appareil vers l'app, le Play Store ou CrazyGames |
-| `/defi/<CODE>?de=…&l=…` par un robot d'aperçu (`isCrawler`) | la page Open Graph : titre avec le nom, description du jeu, image `invite-card.png` |
+| `/defi/<CODE>?de=…&l=…` par un robot d'aperçu (`isCrawler`) | la page Open Graph : titre avec le nom, description du jeu, image `invite/card-<langue>.png` |
 | sans `de`, ou un joueur anonyme | « Viens jouer à Lettre Minute » |
+| `l` absent ou inconnu | l'aperçu en anglais |
 
 `/d/<CODE>`, `/<CODE>`, `?d=` et `?defi=` sont acceptés aussi. Le nom est
 nettoyé comme dans l'app (`sharerName` / `fromOf` : 24 caractères, ni
@@ -62,6 +64,6 @@ d'un robot.
 5. **Seulement ensuite**, mettre `VITE_CHALLENGE_LINK_BASE=https://defi.fongue.net`
    dans `.env.local` et reconstruire l'app : `challengeUrl` partage alors
    `https://defi.fongue.net/defi/<CODE>?de=<nom>&l=<langue>`. Sans la variable, le lien reste
-   `invite.html?d=<CODE>`. Un lien déjà partagé dans l'une ou l'autre forme
+   `invite.<langue>.html?d=<CODE>` (`invite.html` en français). Un lien déjà partagé dans l'une ou l'autre forme
    continue de marcher. CrazyGames n'est pas concerné : son lien est celui du
    portail (`host.challengeLinks`).

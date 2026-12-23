@@ -1,4 +1,5 @@
 import { WEB_URL } from '../../supabase/functions/invite/mail'
+import { isLocale } from '../i18n'
 
 /**
  * An open challenge's code (0133), and every way it reaches the game: the
@@ -32,6 +33,16 @@ export function challengeCodeIn(text: string | null | undefined): string | null 
 }
 
 /**
+ * The invitation page's copy whose chat preview is in this language
+ * (scripts/invite-pages.ts): crawlers run no script, only the address can tell
+ * them. The page itself still speaks its visitor's language.
+ */
+function invitePageOf(lang: string | null | undefined): string {
+  if (!lang || lang === 'fr') return 'invite.html'
+  return `invite.${isLocale(lang) ? lang : 'en'}.html`
+}
+
+/**
  * The link a player shares: the invitation page, which sends each device its
  * own way — or, once deployed, the preview Worker in front of it
  * (`VITE_CHALLENGE_LINK_BASE`, worker/challenge-preview), whose card in a chat
@@ -45,7 +56,7 @@ export function challengeUrl(
   base: string | undefined = import.meta.env.VITE_CHALLENGE_LINK_BASE,
 ): string {
   const preview = base?.trim().replace(/\/+$/, '')
-  if (!preview) return `${WEB_URL}invite.html?d=${code}`
+  if (!preview) return `${WEB_URL}${invitePageOf(sharer.lang)}?d=${code}`
   const params = new URLSearchParams()
   const from = sharerName(sharer.from)
   if (from) params.set('de', from)

@@ -1,4 +1,4 @@
-import { inviteUrl, isCrawler, langOf, ogPage, routeOf, textOf, titleOf } from './preview'
+import { cardPath, inviteUrl, isCrawler, langOf, ogPage, routeOf, textOf, titleOf } from './preview'
 
 export interface Env {
   /** The invitation page people are sent on to; its picture is the card every link shows. */
@@ -15,7 +15,7 @@ function page(env: Env, url: URL, code: string): Response {
     title: titleOf(url),
     description: t.description,
     url: url.toString(),
-    image: new URL('invite-card.png', env.INVITE_URL).toString(),
+    image: new URL(cardPath(lang), env.INVITE_URL).toString(),
     lang,
     appName: t.appName,
     invite: inviteUrl(env.INVITE_URL, code),
