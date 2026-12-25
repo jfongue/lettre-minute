@@ -53,6 +53,6 @@ jobs:
           fi
           git config user.name 'lettre-minute'
           git config user.email 'fongue.jeremy@gmail.com'
-          git add src/data/words src/data/damped-words.ts scripts/banned-words.json
+          git add src/data/words src/data/damped-words.ts scripts/banned-words.json scripts/community-words.json
           git commit -m "Les mots signalés quittent les dictionnaires, et les couples qu'ils vidaient sont freinés (ban:sync, no migration)"
           git push

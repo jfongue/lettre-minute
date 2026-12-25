@@ -18,7 +18,7 @@ const SNAPSHOT = 'scripts/community-words.json'
 
 function serverWords(): CommunityWords {
   // Another spelling of a word (0146) is a form, kept in its own snapshot.
-  const rows = communityRows('inherit').filter((row) => row.of === null)
+  const rows = communityRows().filter((row) => row.of === null)
   const words: CommunityWords = {}
   for (const row of rows) {
     // The same gate as the import: a spelling no dictionary could hold stays

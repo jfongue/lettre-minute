@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process'
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { bannedByLang, dampingFor, withoutBanned, type Decided, type Row } from './ban-words.ts'
+import { bannedByLang, communityWithoutBanned, dampingFor, withoutBanned, type Decided, type Row } from './ban-words.ts'
+import { liveRows } from './live-db.ts'
 
 /**
  * Le dictionnaire qui suit les bans, sans reconstruire les dictionnaires :
@@ -16,36 +17,42 @@ import { bannedByLang, dampingFor, withoutBanned, type Decided, type Row } from 
  */
 const WORDS = 'src/data/words'
 const SNAPSHOT = 'scripts/banned-words.json'
+const COMMUNITY = 'scripts/community-words.json'
 const DAMPED = 'src/data/damped-words.ts'
 const CATEGORIES = ['fr', 'de', 'en', 'es', 'it', 'nl', 'pt']
 
-/** Les décisions réglées, par l'API quand un service key est là, par le CLI sinon. */
+const COLUMNS = 'category_id, word, kind, decided_at, created_at'
+
+/**
+ * Les décisions réglées, par l'API quand un service key est là, par SSH sinon.
+ *
+ * L'API coupe toute réponse à mille lignes sans le dire (`PGRST_DB_MAX_ROWS`) :
+ * lue d'un seul appel, la liste des bans perdait les deux tiers de ses mots.
+ * On avance donc du nombre de lignes reçues, jusqu'à une page vide.
+ */
 function decided(): Decided[] {
   const key = process.env.SUPABASE_SERVICE_KEY
   const url = process.env.SUPABASE_URL
-  if (key && url) {
-    const response = execFileSync(
-      'curl',
-      [
-        '-sS', '-f',
-        `${url}/rest/v1/word_reviews?status=eq.accepted&select=category_id,word,kind,decided_at,created_at`,
-        '-H', `apikey: ${key}`,
-        '-H', `Authorization: Bearer ${key}`,
-      ],
-      { encoding: 'utf8', timeout: 60_000 },
-    )
-    return JSON.parse(response) as Decided[]
+  if (!key || !url) {
+    return liveRows<Decided>(`select ${COLUMNS} from public.word_reviews where status = 'accepted' order by id`)
   }
-  const output = execFileSync(
-    'supabase',
-    [
-      'db', 'query', '--linked', '-o', 'json',
-      "select category_id, word, kind, decided_at, created_at from public.word_reviews where status = 'accepted'",
-    ],
-    { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 120_000 },
-  )
-  const parsed = JSON.parse(output) as Decided[] | { rows: Decided[] }
-  return Array.isArray(parsed) ? parsed : parsed.rows
+  const rows: Decided[] = []
+  for (;;) {
+    const page = JSON.parse(
+      execFileSync(
+        'curl',
+        [
+          '-sS', '-f',
+          `${url}/rest/v1/word_reviews?status=eq.accepted&select=${COLUMNS.replaceAll(' ', '')}&order=id&offset=${rows.length}`,
+          '-H', `apikey: ${key}`,
+          '-H', `Authorization: Bearer ${key}`,
+        ],
+        { encoding: 'utf8', timeout: 60_000, maxBuffer: 64 * 1024 * 1024 },
+      ),
+    ) as Decided[]
+    if (page.length === 0) return rows
+    rows.push(...page)
+  }
 }
 
 const write = (path: string, text: string) => writeFileSync(path, text)
@@ -57,6 +64,8 @@ async function main(): Promise<void> {
   const snapshot: Record<string, Record<string, string[]>> = {}
   for (const [lang, categories] of bans) snapshot[lang] = Object.fromEntries(categories)
   write(SNAPSHOT, `${JSON.stringify(snapshot, null, 2)}\n`)
+  const community = JSON.parse(readFileSync(COMMUNITY, 'utf8')) as Record<string, Record<string, string[]>>
+  write(COMMUNITY, `${JSON.stringify(communityWithoutBanned(community, bans), null, 2)}\n`)
 
   const damped: Record<string, Record<string, number>> = {}
   let removed = 0

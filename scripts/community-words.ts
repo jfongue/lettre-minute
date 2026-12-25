@@ -1,5 +1,5 @@
-import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { liveRows } from './live-db.ts'
 import { acceptable } from './word-shape.ts'
 
 /**
@@ -39,39 +39,15 @@ interface CommunityRow {
   label: string | null
 }
 
-function query(sql: string, stderr: 'ignore' | 'inherit'): CommunityRow[] {
-  const output = execFileSync('supabase', ['db', 'query', '--linked', '-o', 'json', sql], {
-    encoding: 'utf8',
-    stdio: ['ignore', 'pipe', stderr],
-    timeout: 120_000,
-  })
-  // `supabase db query -o json` answers the rows as a bare array; the
-  // destructuring read an empty one for as long as the wrapper was assumed,
-  // so no accepted word ever reached the dictionaries.
-  const parsed = JSON.parse(output) as CommunityRow[] | { rows: CommunityRow[] }
-  return Array.isArray(parsed) ? parsed : parsed.rows
-}
-
-/**
- * Every community row of `dictionary_words`, each spelling with the word it
- * spells. A project without 0146 has no `of`: its rows are all words.
- */
-export function communityRows(stderr: 'ignore' | 'inherit' = 'ignore'): CommunityRow[] {
-  try {
-    return query(
-      `select d.category_id, d.display, d.of, w.display as label
-         from public.dictionary_words d
-         left join public.dictionary_words w on w.category_id = d.category_id and w.word = d.of
-        where d.source = 'community'
-        order by d.category_id, d.word`,
-      'ignore',
-    )
-  } catch {
-    return query(
-      "select category_id, display, null as of, null as label from public.dictionary_words where source = 'community' order by category_id, word",
-      stderr,
-    )
-  }
+/** Every community row of `dictionary_words`, each spelling with the word it spells. */
+export function communityRows(): CommunityRow[] {
+  return liveRows<CommunityRow>(
+    `select d.category_id, d.display, d.of, w.display as label
+       from public.dictionary_words d
+       left join public.dictionary_words w on w.category_id = d.category_id and w.word = d.of
+      where d.source = 'community'
+      order by d.category_id, d.word`,
+  )
 }
 
 function split(categoryId: string): [string, string] {
@@ -82,9 +58,8 @@ function split(categoryId: string): [string, string] {
 
 /**
  * Refreshes the snapshots from `dictionary_words`, then answers with the
- * words. The table is only readable by a signed-in player; the linked
- * Supabase CLI reads it as the project's owner, so no service key has to be
- * copied by hand.
+ * words. The table is only readable by a signed-in player; `liveRows` reads it
+ * as the database's owner, so no service key has to be copied by hand.
  */
 export async function loadCommunityWords(): Promise<CommunityWords> {
   try {

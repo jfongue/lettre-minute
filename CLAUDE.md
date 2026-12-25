@@ -310,7 +310,7 @@ ce n'est pas une raison de renoncer au protocole DevTools.
   import écraserait. `acceptable` doit accepter tout l'alphabet latin : le
   Latin-1 seul jetait « cœur », « œil » et chaque « maître d’hôtel ».
 - **Un mot accepté par les modérateurs n'est embarqué qu'au prochain import**
-  (`scripts/community-words.ts`, via `supabase db query --linked`) : jusque-là
+  (`scripts/community-words.ts`, via `scripts/live-db.ts`) : jusque-là
   il n'existe que chargé du serveur, donc ni hors ligne ni en défi. Commiter
   `scripts/community-words.json` avec les `.json` : c'est lui que relit un
   import sans accès au projet.
@@ -1119,7 +1119,7 @@ propre téléphone.
   `admins`, nommé par son compte) : cinq tapes sur « Boîte à idées » — le
   bouton qui l'ouvre compte pour la première — ouvrent `src/debug/IdeasAdmin.tsx`.
   Pour en tirer un backlog, les idées à traiter se lisent avec
-  `supabase db query --linked "select body, lang, source, created_at from ideas where archived_at is null order by created_at"`.
+  `ssh -i ~/.ssh/lettre-minute root@89.234.181.125 "docker exec supabase-db psql -U postgres -c \"select body, lang, source, created_at from ideas where archived_at is null order by created_at\""`.
   La question d'avis (`feedbackDue`, `src/domain/perks.ts`) tombe au retour à
   l'accueil après la dixième partie, puis toutes les trente. La demande de
   5 étoiles (`ratingDue`, `src/domain/rating.ts`) tombe au même moment, revient

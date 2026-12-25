@@ -1,12 +1,10 @@
-import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, writeFileSync, existsSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { existsSync, readFileSync } from 'node:fs'
 import { capitalized, compactWord } from '../src/domain/text.ts'
 import type { WordRow } from '../src/domain/words.ts'
+import { liveExec } from './live-db.ts'
 
 /**
- * Loads the moderation reserve (0019) into the linked Supabase project: the
+ * Loads the moderation reserve (0019) into the game's database: the
  * obvious words the dictionaries miss, which `top_up_moderation` pours into a
  * moderator's queue once he has finished it. Rerunnable — a word already in
  * the reserve keeps its release date — and a word some import has since put
@@ -56,8 +54,6 @@ const sql = `insert into public.moderation_reserve (category_id, word, display) 
 if (process.argv.includes('--dry')) {
   process.stdout.write(sql)
 } else {
-  const file = join(mkdtempSync(join(tmpdir(), 'reserve-')), 'reserve.sql')
-  writeFileSync(file, sql)
-  execFileSync('supabase', ['db', 'query', '--linked', '-f', file], { stdio: 'inherit', timeout: 120_000 })
+  liveExec(sql)
   console.log(`→ réserve : ${rows.length} mots envoyés`)
 }

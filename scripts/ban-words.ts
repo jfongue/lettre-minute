@@ -58,6 +58,26 @@ export function withoutBanned(rows: readonly Row[], banned: ReadonlySet<string>)
   return rows.filter((row) => !keys.has(keyOf(row)) && !keys.has(normalizeWord(row[0])))
 }
 
+/**
+ * Les mots de la communauté sans ceux qu'un ban a ressortis depuis : l'instantané
+ * de l'import (`community-words.json`) les promettrait encore, et le test des
+ * dictionnaires livrés les réclamerait.
+ */
+export function communityWithoutBanned(
+  words: Readonly<Record<string, Readonly<Record<string, readonly string[]>>>>,
+  bans: ReadonlyMap<string, ReadonlyMap<string, readonly string[]>>,
+): Record<string, Record<string, string[]>> {
+  const kept: Record<string, Record<string, string[]>> = {}
+  for (const [lang, categories] of Object.entries(words)) {
+    kept[lang] = {}
+    for (const [id, spellings] of Object.entries(categories)) {
+      const banned = new Set((bans.get(lang)?.get(id) ?? []).map(normalizeWord))
+      kept[lang][id] = spellings.filter((word) => !banned.has(normalizeWord(word)))
+    }
+  }
+  return kept
+}
+
 /** Assez de lignes pour qu'une proportion veuille dire quelque chose. */
 const DAMPING_FLOOR = 6
 

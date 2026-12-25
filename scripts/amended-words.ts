@@ -1,7 +1,7 @@
-import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { compactWord, normalizeWord } from '../src/domain/text.ts'
 import type { WordRow } from '../src/domain/words.ts'
+import { liveRows } from './live-db.ts'
 import { acceptable } from './word-shape.ts'
 
 /**
@@ -32,18 +32,9 @@ function readSnapshot(): AmendedWords {
 /** Refreshes the snapshot from `word_amendments`, then answers with it. */
 export async function loadAmendedWords(): Promise<AmendedWords> {
   try {
-    const output = execFileSync(
-      'supabase',
-      [
-        'db', 'query', '--linked', '-o', 'json',
-        'select category_id, word, display from public.word_amendments order by created_at, category_id, word',
-      ],
-      { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 120_000 },
+    const rows = liveRows<{ category_id: string; word: string; display: string }>(
+      'select category_id, word, display from public.word_amendments order by created_at, category_id, word',
     )
-    const parsed = JSON.parse(output) as
-      | { category_id: string; word: string; display: string }[]
-      | { rows: { category_id: string; word: string; display: string }[] }
-    const rows = Array.isArray(parsed) ? parsed : parsed.rows
     const words: AmendedWords = {}
     let kept = 0
     for (const row of rows) {

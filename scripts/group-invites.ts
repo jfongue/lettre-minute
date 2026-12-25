@@ -18,6 +18,7 @@ import { execFileSync, spawn } from 'node:child_process'
 import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
+import { liveExec, liveRows } from './live-db.ts'
 
 const CHROME = process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 const PROFILE = join(homedir(), '.cache', 'lettre-minute-play-chrome')
@@ -26,8 +27,6 @@ const PORT = 9343
 const AGENT = 'fr.lettreminute.group-invites'
 const PLIST = join(homedir(), 'Library', 'LaunchAgents', `${AGENT}.plist`)
 const ROOT = resolve(import.meta.dirname, '..')
-// The CLI keeps its state outside the sandbox otherwise (see CLAUDE.local.md).
-const SUPABASE_ENV = { ...process.env, SUPABASE_HOME: join(ROOT, '.cache', 'supabase-home') }
 
 const sleep = (ms: number) => new Promise((done) => setTimeout(done, ms))
 
@@ -38,20 +37,8 @@ interface Invite {
 
 // ------------------------------------------------------------ the database --
 
-function query<T>(sql: string): T[] {
-  const output = execFileSync('supabase', ['db', 'query', '--linked', '-o', 'json', sql], {
-    cwd: ROOT,
-    env: SUPABASE_ENV,
-    encoding: 'utf8',
-    stdio: ['ignore', 'pipe', 'pipe'],
-    timeout: 120_000,
-  })
-  const parsed = JSON.parse(output) as { rows: T[] } | T[]
-  return Array.isArray(parsed) ? parsed : parsed.rows
-}
-
 function pendingInvites(): Invite[] {
-  return query<Invite>(`
+  return liveRows<Invite>(`
     select id, email from public.tester_invites
      where listed_at is null and joined_by is null and created_at > now() - interval '30 days'
      order by created_at
@@ -62,8 +49,8 @@ function pendingInvites(): Invite[] {
 function markListed(ids: string[]) {
   const list = ids.map((id) => `'${id.replace(/[^0-9a-f-]/g, '')}'`).join(',')
   if (ids.length === 0) return
-  query(`update public.tester_invites set listed_at = now() where id in (${list})`)
-  query('select public.kick_invites()')
+  liveExec(`update public.tester_invites set listed_at = now() where id in (${list})`)
+  liveExec('select public.kick_invites()')
 }
 
 // ------------------------------------------------------------- the browser --

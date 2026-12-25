@@ -1,5 +1,5 @@
-import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { liveRows } from './live-db.ts'
 
 /**
  * The words the moderators flagged for removal — the ones an addition has not
@@ -26,18 +26,9 @@ function readSnapshot(): BannedWords {
  */
 export async function loadBannedWords(): Promise<BannedWords> {
   try {
-    const output = execFileSync(
-      'supabase',
-      [
-        'db', 'query', '--linked', '-o', 'json',
-        "select distinct on (category_id, word) category_id, word, kind from public.word_reviews where status = 'accepted' order by category_id, word, coalesce(decided_at, created_at) desc",
-      ],
-      { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 120_000 },
+    const rows = liveRows<{ category_id: string; word: string; kind: string }>(
+      "select distinct on (category_id, word) category_id, word, kind from public.word_reviews where status = 'accepted' order by category_id, word, coalesce(decided_at, created_at) desc",
     )
-    const parsed = JSON.parse(output) as
-      | { category_id: string; word: string; kind: string }[]
-      | { rows: { category_id: string; word: string; kind: string }[] }
-    const rows = Array.isArray(parsed) ? parsed : parsed.rows
     const words: BannedWords = {}
     let kept = 0
     for (const row of rows) {
