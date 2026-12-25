@@ -103,6 +103,21 @@ else
   clear_issue backup
 fi
 
+# Continuous backup: every closed WAL segment leaves for R2 within a minute or
+# two, onto a physical copy no older than a night. Postgres keeps every segment
+# it cannot archive: a stuck archive ends in a full disk.
+waiting=$(find volumes/db/wal-archive -type f -mmin +15 2>/dev/null | wc -l)
+archived=$(docker exec supabase-db psql -U postgres -tA -c "select coalesce(last_archived_time > now() - interval '15 minutes', false) from pg_stat_archiver" 2>/dev/null)
+if [ "$waiting" -gt 0 ]; then raise wal "$waiting segments WAL attendent depuis plus de 15 minutes d'aller sur R2 (/var/log/lm-wal-ship.log)."
+elif [ "$archived" = f ]; then
+  [ "$(strike wal)" -ge 3 ] && raise wal "Postgres n'archive plus son WAL depuis 15 minutes (pg_stat_archiver)."
+elif [ "$archived" = t ]; then unstrike wal; clear_issue wal
+fi
+base=$(tail -n 1 /var/log/lm-base-backup.log 2>/dev/null)
+if echo "$base" | grep -q "copied to R2" && [ -n "$(find /var/log/lm-base-backup.log -mmin -2160)" ]; then clear_issue base-backup
+else raise base-backup "La copie physique de la nuit n'est pas partie vers R2 : $base"
+fi
+
 # pg_cron: a job that failed in the last fifteen minutes.
 failed=$(docker exec supabase-db psql -U postgres -tA -c "select string_agg(distinct j.jobname, ', ')
   from cron.job_run_details d join cron.job j using (jobid)

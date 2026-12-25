@@ -1,0 +1,27 @@
+# The probe outside the game's server (README.md, docs/self-hosting.md,
+# « Surveillance »). No route: nothing on the Internet can call it.
+name = "lettre-minute-watch"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+workers_dev = false
+
+[triggers]
+crons = ["* * * * *"]
+
+[vars]
+PROBE_URL = "https://db.fongue.net/rest/v1/game_config?select=key&limit=1"
+# The public key every build of the game carries.
+ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp5YXNlc2Z3emNnbHZpamdsZmZxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTAxNzY0ODgsImV4cCI6MjEwNTc1MjQ4OH0.Mci7GWej1y7xLAoDEfkEeftSHJVkGaBCTRKWwJyuWhY"
+FROM = "sonde@fongue.net"
+TO = "fongue.jeremy@gmail.com"
+
+[[kv_namespaces]]
+binding = "STATE"
+id = "850cbbb4cf6b4728a6945e72e8fa3ab0"
+
+[[send_email]]
+name = "MAIL"
+destination_address = "fongue.jeremy@gmail.com"
+
+[observability]
+enabled = true

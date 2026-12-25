@@ -187,7 +187,21 @@ On corrige sur place plutôt.
 ## Phase 3 — après
 
 - Le projet hébergé reste en lecture deux semaines, le temps de vérifier
-  qu'aucune donnée ne manque, puis se met en pause.
+  qu'aucune donnée ne manque, puis se met en pause. **Les parties qu'il a
+  reçues après la bascule ont été reprises le 25 décembre** : 3 194 parties
+  et 18 510 mots de 390 joueurs, presque tous sur d'anciens builds CrazyGames.
+  Un joueur se retrouve par son identifiant du portail
+  (`crazygames_accounts`), car il a souvent reçu un autre compte ici ; 188
+  comptes manquaient et ont été créés. 127 parties étaient déjà là, 6 (deux
+  joueurs Android sans compte ici) n'ont pas d'attache. N'ont pas été repris :
+  les duels, défis, votes et propositions de mots de ces jours-là. Les
+  identifiants ajoutés et la base d'avant sont dans `/root/lm-imp` sur le
+  serveur. Avant la pause, recompter les parties arrivées depuis
+  (`select count(*) from runs where created_at > '2026-12-25 19:00+01'`).
+- Les scripts du dépôt (`import:words`, `ban:sync`, `seed:moderation`,
+  `group:invites`) lisent la base par SSH (`scripts/live-db.ts`), plus par
+  `--linked`. L'API coupe toute réponse à mille lignes (`PGRST_DB_MAX_ROWS`) :
+  une lecture qui peut en rendre davantage avance page par page.
 - Les migrations ne passent plus par `supabase db push --linked` : ouvrir un
   tunnel (`ssh -L 54322:127.0.0.1:5432 root@89.234.181.125`), puis
   `supabase db push --db-url "postgresql://postgres:<mot de passe>@127.0.0.1:54322/postgres"`.
@@ -195,6 +209,35 @@ On corrige sur place plutôt.
   `supabase/README.md`, `CLAUDE.local.md` et la façade `worker/api` (dont la
   cible devient `db.fongue.net`, ou qui se retire) suivent.
 - La sauvegarde de la nuit suivante se vérifie dans R2.
+
+## Sauvegarde continue
+
+L'export de la nuit laisse perdre jusqu'à un jour de parties. Depuis le
+25 décembre 2026, la base se rebâtit à la minute près sur huit jours :
+
+- **Une copie physique chaque nuit** à 4 h 50 (`server/lm-base-backup.sh`,
+  `/etc/cron.d/lm-base-backup`, journal `/var/log/lm-base-backup.log`), prise
+  sans arrêter le jeu, vers `r2:lettre-minute-backups/base/<date>`. Elle emporte
+  aussi `pgsodium_root.key`, la clé des secrets de Vault, que l'export ne
+  contient pas.
+- **Le journal de Postgres (WAL) chaque minute** : `archive_command` dépose
+  chaque segment fermé dans `volumes/db/wal-archive` (monté en `/wal-archive`
+  par `docker-compose.lettre-minute.yml`), `archive_timeout` en ferme un par
+  minute, `server/lm-wal-ship.sh` l'envoie vers `…/wal/<date>`. Ces trois
+  réglages sont des `ALTER SYSTEM`. Le WAL seul ne restaure rien : il se rejoue
+  sur la copie physique.
+- Tout est compressé (zstd) puis chiffré avec la même phrase de passe, et
+  s'efface de R2 après huit jours.
+- **Restaurer** : `lm-pitr-restore --at '2026-12-25 20:11+01' --keep` rebâtit la
+  base à cette minute dans un conteneur isolé (`lm-pitr`), d'où l'on tire un
+  `pg_dump` ou les lignes perdues ; sans `--at`, la dernière minute archivée ;
+  sans `--keep`, il vérifie et range tout. Une dizaine de secondes. La dernière
+  minute ou deux ne sont pas encore sur R2 : viser plus tôt.
+- **Vérifié chaque lundi** à 6 h 10 (`/etc/cron.d/lm-restore-test`, journal
+  `/var/log/lm-restore-test.log`), à côté du test mensuel de l'export.
+- Le chien de garde alerte si des segments s'entassent, si Postgres n'archive
+  plus, ou si la copie de la nuit manque : un archivage bloqué finit par
+  remplir le disque.
 
 ## Surveillance
 
@@ -237,8 +280,13 @@ On corrige sur place plutôt.
   pg_cron. Il écrit dans `/var/log/lm-watchdog.log` et envoie un mail par
   Brevo à fongue.jeremy@gmail.com quand un problème apparaît, toutes les six
   heures tant qu'il dure, puis quand il disparaît (`lm-watchdog --test`
-  envoie un essai). Il meurt avec le serveur : une sonde extérieure doit
-  surveiller le serveur lui-même.
+  envoie un essai). Il meurt avec le serveur, d'où la sonde ci-dessous.
+- **Sonde extérieure** (`worker/watch/`, Worker Cloudflare
+  `lettre-minute-watch`) : chaque minute, elle lit une ligne par
+  `https://db.fongue.net` comme l'app d'un joueur, et écrit à
+  fongue.jeremy@gmail.com après trois refus en quarante secondes, toutes les
+  six heures tant que ça dure, puis au retour. Le mail part de Cloudflare
+  (Email Routing), sans rien devoir au serveur ni à Brevo.
 - **Accès en lecture pour un agent** (`server/lm-ops.sh`,
   `/usr/local/bin/lm-ops`) : le compte `lm-watch`, sans mot de passe, dont
   chaque clé est forcée sur `sudo -n /usr/local/bin/lm-ops "$SSH_ORIGINAL_COMMAND"`

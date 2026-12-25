@@ -1,14 +1,11 @@
 #!/bin/sh
-# Ships completed Postgres WAL segments from the mounted spool directory to
-# Cloudflare R2, encrypted with GPG AES-256 using /root/.lm-backup-passphrase.
-# Keeps nothing unencrypted on R2 and deletes a local segment only after a
-# successful upload so a transient R2 outage never drops WAL history.
+# Ships the Postgres WAL segments archive_command leaves in the spool to R2,
+# every minute (/etc/cron.d/lm-wal-ship), compressed then encrypted with
+# /root/.lm-backup-passphrase. A segment leaves the disk only once uploaded: an
+# R2 outage loses nothing, it only fills the spool, which lm-watchdog watches.
 #
-# Activation (requires a brief supabase-db restart):
-#   1. Mount /opt/supabase/volumes/db/wal-archive:/wal-archive in compose.
-#   2. ALTER SYSTEM SET archive_mode = on;
-#      ALTER SYSTEM SET archive_command = 'test ! -f /wal-archive/%f && cp %p /wal-archive/%f.tmp && mv /wal-archive/%f.tmp /wal-archive/%f';
-#      ALTER SYSTEM SET archive_timeout = '60s';
+# Segments alone restore nothing: they replay onto the physical copy that
+# lm-base-backup takes each night (docs/self-hosting.md, « Sauvegarde continue »).
 set -eu
 
 SPOOL=/opt/supabase/volumes/db/wal-archive
@@ -27,20 +24,17 @@ flock -n 9 || exit 0
 mkdir -p "$OUT_DIR"
 chmod 700 "$OUT_DIR"
 
-count=0
 for seg in "$SPOOL"/*; do
   [ -f "$seg" ] || continue
   base=$(basename "$seg")
   # Skip in-flight copies written by archive_command.
   case "$base" in *.tmp) continue ;; esac
+  # archive_timeout closes a segment a minute, mostly zeros: 16 MB each,
+  # 23 GB a day, if it were not compressed first.
+  zstd -q -f -o "$OUT_DIR/$base.zst" "$seg"
   gpg --batch --yes --quiet --pinentry-mode loopback --passphrase-file "$PASS_FILE" \
     --symmetric --cipher-algo AES256 --compress-algo none \
-    -o "$OUT_DIR/$base.gpg" "$seg"
-  rclone copyto "$OUT_DIR/$base.gpg" "$R2_PATH/$DAY/$base.gpg" --s3-no-check-bucket --s3-no-head
-  rm -f "$OUT_DIR/$base.gpg" "$seg"
-  count=$((count + 1))
+    -o "$OUT_DIR/$base.zst.gpg" "$OUT_DIR/$base.zst"
+  rclone copyto "$OUT_DIR/$base.zst.gpg" "$R2_PATH/$DAY/$base.zst.gpg" --s3-no-check-bucket --s3-no-head
+  rm -f "${OUT_DIR:?}/${base:?}.zst" "${OUT_DIR:?}/${base:?}.zst.gpg" "${SPOOL:?}/${base:?}"
 done
-
-if [ "$count" -gt 0 ]; then
-  echo "$(date -u +%FT%TZ) shipped $count WAL segment(s) to $R2_PATH/$DAY"
-fi
