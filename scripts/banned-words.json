@@ -1,5 +1,144 @@
 {
   "fr": {
+    "marques": [
+      "hawaii",
+      "xxxx"
+    ],
+    "pays": [
+      "galapagos",
+      "zanzibar"
+    ],
+    "matieres": [
+      "onagre"
+    ],
+    "objets": [
+      "arde",
+      "cave",
+      "dail",
+      "davier",
+      "divan",
+      "faisselle",
+      "fenêtre",
+      "fillette",
+      "fumeuse",
+      "graal",
+      "loup",
+      "palmer",
+      "psyche",
+      "serieux",
+      "tille",
+      "tour",
+      "velo",
+      "voiture",
+      "voyelle"
+    ],
+    "animaux": [
+      "anémone",
+      "banane",
+      "ecu",
+      "grenouille",
+      "ichneumon",
+      "mauve",
+      "noir",
+      "ptérodactyle",
+      "rouge",
+      "singapour",
+      "trapeze",
+      "walrus"
+    ],
+    "couleurs": [
+      "aposematisme",
+      "arc en celeste",
+      "arc en ciel",
+      "bioluminescence",
+      "bis",
+      "blancheur",
+      "chatoiement",
+      "chatoyance",
+      "cheveux auburn",
+      "cheveux blancs",
+      "cheveux blonds",
+      "cheveux bruns",
+      "cheveux gris",
+      "cheveux noirs",
+      "cheveux roux",
+      "chromatophore",
+      "coloration animale",
+      "couleur",
+      "couleur chaude",
+      "couleur complementaire",
+      "couleur de l eau",
+      "couleur de l infini",
+      "couleur de la peau humaine",
+      "couleur des cheveux",
+      "couleur des yeux",
+      "couleur du web",
+      "couleur froide",
+      "couleur impossible",
+      "couleur liturgique",
+      "couleur politique",
+      "couleur primaire",
+      "couleur pure",
+      "couleur secondaire",
+      "couleur spectrale",
+      "couleur structurale",
+      "couleur tertiaire",
+      "couleurs nationales",
+      "cristal photonique",
+      "diapre",
+      "fluorescence",
+      "fourrure",
+      "gene champagne",
+      "gene dun",
+      "gene rouan du cheval",
+      "glauque",
+      "gomme gutte",
+      "guede",
+      "gueules",
+      "havane",
+      "heliotrope",
+      "hermine",
+      "heterochromie chez le chat",
+      "iridescence",
+      "irise",
+      "leucistisme",
+      "melanisme",
+      "melanocyte",
+      "mimetisme",
+      "monochromie",
+      "natural color system",
+      "negre",
+      "niveau de gris",
+      "nuage iridescent",
+      "nuance",
+      "nuancier de munsell",
+      "peau blanche",
+      "peau noire",
+      "pers",
+      "phosphorescence",
+      "pissouille",
+      "plasticite phenotypique",
+      "plumage",
+      "ponceau",
+      "proteine fluorescente verte",
+      "puce",
+      "pâle",
+      "quadrichrome",
+      "quadrichromie",
+      "quadrichromique",
+      "robe",
+      "robe blanche du cheval",
+      "robe de cheval",
+      "robe de chien",
+      "robe tachetee du cheval",
+      "sapin",
+      "souris",
+      "teint",
+      "teint olive",
+      "trait",
+      "vision des couleurs",
+      "vive"
+    ],
     "corps-humain": [
       "abdomen de l insecte",
       "abdomen des arthropodes",
@@ -40,69 +179,92 @@
       "winston",
       "zone erogene"
     ],
-    "animaux": [
-      "banane",
-      "ecu",
-      "ichneumon",
-      "mauve",
-      "noir",
-      "rouge",
-      "trapeze",
-      "walrus"
-    ],
-    "marques": [
-      "xxxx"
-    ],
-    "couleurs": [
-      "bis",
-      "couleur des yeux",
-      "diapre",
-      "glauque",
-      "gomme gutte",
-      "guede",
-      "gueules",
-      "havane",
-      "heliotrope",
-      "hermine",
-      "heterochromie chez le chat",
-      "pers",
-      "phosphorescence",
-      "pissouille",
-      "plasticite phenotypique",
-      "plumage",
-      "ponceau",
-      "puce",
-      "quadrichrome"
-    ],
-    "objets": [
-      "arde",
-      "cave",
-      "dail",
-      "davier",
-      "divan",
-      "faisselle",
-      "fillette",
-      "fumeuse",
-      "graal",
-      "loup",
-      "palmer",
-      "psyche",
-      "serieux",
-      "tille",
-      "tour",
-      "voyelle"
-    ],
     "fruits-legumes": [
-      "ontario"
+      "ajonc de provence",
+      "albizzia",
+      "aliments en saumure",
+      "anthyllide",
+      "anthyllide a quatre feuilles",
+      "anthyllide barbe de jupiter",
+      "anthyllide vulneraire",
+      "arbre a vessies",
+      "arbre aux vessies",
+      "baguenaudier",
+      "baguenaudier arborescent",
+      "baptisie",
+      "baptisie australe",
+      "baptisie blanche",
+      "baptisie des teinturiers",
+      "baptisie leucanthe",
+      "bugrane",
+      "bugrane minuscule",
+      "bugrane tres grele",
+      "calicotome",
+      "calicotome soyeux",
+      "calicotome velu",
+      "capsule",
+      "caryopse",
+      "copayer",
+      "coronille",
+      "coronille a allure de jonc",
+      "coronille a tiges de jonc",
+      "coronille de valence",
+      "coronille des jardins",
+      "coronille faux scorpion",
+      "coronille glauque",
+      "crotalaire",
+      "crucifere",
+      "cucurbitacee",
+      "cytise",
+      "cytise a feuilles sessiles",
+      "cytise a trois fleurs",
+      "drupe",
+      "fabacee",
+      "fabacees",
+      "faux acacia",
+      "flamboyant",
+      "follicule",
+      "galega",
+      "galinsoga",
+      "genet",
+      "genet cendre",
+      "genet d espagne",
+      "genet de lobel",
+      "genet epineux",
+      "genet jonc",
+      "genet poilu",
+      "genet purgatif",
+      "genet scorpion",
+      "genet spartier",
+      "ontario",
+      "sala"
     ],
     "ingredients": [
-      "uru"
+      "uru",
+      "violet"
     ],
     "sports": [
       "othello"
     ],
-    "pays": [
-      "turquie"
+    "animaux-marins": [
+      "ane",
+      "garou",
+      "negre"
+    ],
+    "metiers": [
+      "boutage",
+      "negre"
+    ],
+    "vetements": [
+      "riviere",
+      "salope"
+    ],
+    "locomotion": [
+      "phase",
+      "vespasienne"
+    ],
+    "capitales": [
+      "nouvelle galles du sud"
     ]
   },
   "en": {
@@ -110,19 +272,95 @@
       "yakuza"
     ],
     "animaux": [
+      "centipede",
+      "hand",
       "labrador retriever",
+      "leech",
+      "toad",
       "unguligrade",
-      "vampire"
+      "vampire",
+      "yguana"
     ],
     "couleurs": [
-      "or"
+      "or",
+      "x-ray fluorescence"
     ],
     "objets": [
       "enoch",
+      "frog",
       "icepick"
     ],
     "plantes": [
       "chess"
+    ],
+    "sports": [
+      "monkey bars",
+      "yellow"
+    ],
+    "fruits-legumes": [
+      "drupe",
+      "mashed potatoes"
+    ],
+    "locomotion": [
+      "meander"
+    ],
+    "matieres": [
+      "nytroggine"
+    ],
+    "vetements": [
+      "make up"
+    ]
+  },
+  "es": {
+    "couleurs": [
+      "jaijon",
+      "tomatera",
+      "unicornio"
+    ],
+    "animaux": [
+      "qoull",
+      "salamandra",
+      "uron"
+    ],
+    "objets": [
+      "dornedados"
+    ],
+    "pays": [
+      "tasmania"
+    ],
+    "animaux-marins": [
+      "indio",
+      "jabon",
+      "karachi"
+    ],
+    "ingredients": [
+      "put"
+    ]
+  },
+  "de": {
+    "animaux": [
+      "kröte",
+      "salamander"
+    ]
+  },
+  "nl": {
+    "animaux": [
+      "kikker",
+      "pad",
+      "salamander"
+    ],
+    "metiers": [
+      "la"
+    ]
+  },
+  "pt": {
+    "animaux": [
+      "caminho"
+    ]
+  },
+  "it": {
+    "couleurs": [
+      "eminenza grigia"
     ]
   }
 }

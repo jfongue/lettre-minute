@@ -1,10 +1,8 @@
 {
   "fr": {
     "animaux": [
-      "Anémone",
       "Lapin nain",
       "Ornithorinque",
-      "Ptérodactyle",
       "Uru"
     ],
     "capitales": [
@@ -100,7 +98,6 @@
       "Nankin",
       "Nuit",
       "Outremer",
-      "Pâle",
       "Pavot",
       "Pêche",
       "Péridot",
@@ -117,8 +114,7 @@
       "Vert fluo",
       "Vert olive",
       "Vert pomme",
-      "Vert sapin",
-      "Vive"
+      "Vert sapin"
     ],
     "fruits-legumes": [
       "Basilic",
@@ -189,7 +185,6 @@
       "Figolu",
       "Fluocaril",
       "Fursac",
-      "Hawaii",
       "Hema",
       "Instagram",
       "Intermarché",
@@ -294,7 +289,6 @@
       "Néoprène",
       "Nitrogene",
       "Noyer",
-      "Onagre",
       "Osier",
       "Paille",
       "Pin",
@@ -407,7 +401,6 @@
       "Enveloppe",
       "Etui",
       "Éventail",
-      "Fenêtre",
       "Fer a repasser",
       "Feutre",
       "Ficelle",
@@ -463,17 +456,13 @@
       "Tourte",
       "Trombonne",
       "Trousse",
-      "Velo",
       "Vibromasseur",
-      "Vitre",
-      "Voiture"
+      "Vitre"
     ],
     "pays": [
       "Angleterre",
       "Écosse",
-      "Galapagos",
-      "Pays de Galles",
-      "Zanzibar"
+      "Pays de Galles"
     ],
     "plantes": [
       "Aloe vera",
@@ -543,8 +532,7 @@
   },
   "en": {
     "animaux": [
-      "Hypopotamus",
-      "Yguana"
+      "Hypopotamus"
     ],
     "capitales": [
       "Oslo"
