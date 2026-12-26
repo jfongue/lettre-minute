@@ -74,7 +74,7 @@ begin
     'with q as materialized (select * from (%s
      ) s limit 5001)
      select json_build_object(
-       ''rows'', coalesce((select json_agg(l) from (select * from q limit 5000) l), ''[]''::json),
+       ''rows'', coalesce((select json_agg(lm_agent_row) from (select * from q limit 5000) lm_agent_row), ''[]''::json),
        ''truncated'', (select count(*) > 5000 from q))',
     regexp_replace($1, '[;\s]+$', ''))
     into v_result;
