@@ -36,6 +36,9 @@ quand `CLAUDE.local.md` ou `.env.local` change.
   la place du Chrome de macOS.
 - **`scripts/cloud-setup.sh android`** : JDK 21 et SDK Android, pour
   `android:bundle` et `android:release` (toujours sur accord, comme sur le Mac).
+- **Lire la base de production**, une fois `agent.fongue.net` installé et son
+  jeton posé (`docs/self-hosting.md`, « Lecture SQL pour une session cloud ») :
+  `curl -sS -H 'content-type: text/plain' --data-binary @requete.sql https://agent.fongue.net/query`.
 
 ## Ce qui reste au Mac
 

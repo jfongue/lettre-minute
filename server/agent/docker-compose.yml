@@ -1,0 +1,33 @@
+# The read-only SQL door of a cloud session (docs/self-hosting.md). A compose
+# project of its own, in /opt/lm-agent: Supabase's files stay untouched, and
+# stopping it touches nothing of the game. .env is written by setup.sh.
+name: lm-agent
+services:
+  rest:
+    container_name: lm-agent-rest
+    # The image Supabase already runs, read off its container by setup.sh.
+    image: ${REST_IMAGE}
+    restart: unless-stopped
+    environment:
+      PGRST_DB_URI: postgres://lm_agent:${DB_PASSWORD}@supabase-db:5432/postgres
+      PGRST_DB_SCHEMAS: agent
+      PGRST_DB_POOL: "2"
+      PGRST_DB_CHANNEL_ENABLED: "false"
+      PGRST_DB_CONFIG: "false"
+      PGRST_OPENAPI_MODE: disabled
+      # Its own secret, not the game's: no player's token opens this door. No
+      # anonymous role either, so a request without a token is refused.
+      PGRST_JWT_SECRET: ${JWT_SECRET}
+    networks: [supabase]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    cpus: 0.5
+    logging:
+      driver: json-file
+      options: { max-size: 5m, max-file: "2" }
+networks:
+  supabase:
+    external: true
+    name: ${SUPABASE_NETWORK}
