@@ -313,6 +313,45 @@ L'export de la nuit laisse perdre jusqu'à un jour de parties. Depuis le
   son coffre ; la nouvelle URL se lit sur le serveur, jamais dans un journal :
   `ssh -i ~/.ssh/lettre-minute root@89.234.181.125 'echo https://db.fongue.net/ops/$(cat /etc/lm-ops-token)/status.txt'`.
 
+## Lecture SQL pour une session cloud
+
+`https://agent.fongue.net/query` (`server/agent/`) : une session Claude Code
+dans le cloud n'a ni la clé SSH ni de quoi parler à Postgres ; elle envoie une
+requête SQL en HTTPS et reçoit du JSON. Un PostgREST à part (`/opt/lm-agent`,
+projet compose `lm-agent`), son propre secret, le rôle `lm_agent`.
+
+- **Ce qu'il lit** : la liste de `server/agent/role.sql` (parties et mots,
+  profils, liens CrazyGames, défi du moment, défis sans leur code, files
+  classées, classements, réglages), sans RLS. Jamais `auth`, donc ni e-mail ni
+  IP. Une table de plus s'ajoute aux deux listes du fichier, puis
+  `install.sh`.
+- **Ce qui le tient** : transaction en lecture seule, `SELECT` seulement, 20 s
+  par requête, 5 000 lignes (`truncated` dit s'il en manque), deux connexions.
+  L'installation s'arrête si le rôle peut lire une table hors de la liste.
+- **`pg_net` n'est plus ouvert à tous** : ses tables l'étaient, et ses requêtes
+  en attente portent le secret des fonctions Edge. Les rôles de Supabase
+  gardent leur accès par leur nom ; une mise à jour de `pg_net` peut le
+  rouvrir, et l'installation suivante le referme.
+- **Un nom à lui** : le jeton est ajouté par le proxy de l'environnement cloud
+  à toute requête vers l'hôte ; sur `db.fongue.net`, il prendrait la place de
+  la session des joueurs du jeu lancé en cloud.
+
+Installer, depuis le Mac, à la racine du dépôt :
+
+1. Cloudflare, zone `fongue.net`, DNS : un enregistrement A `agent` →
+   `89.234.181.125`, « DNS only » comme `db`. Sans lui, l'entrée générique
+   `*.fongue.net` répond à sa place et Caddy n'obtient pas de certificat.
+2. `sh server/agent/install.sh` : il vérifie ce que la porte refuse, puis
+   affiche un jeton valable un an.
+3. Le jeton va dans les « Network secrets » de l'environnement cloud : hôte
+   `agent.fongue.net`, en-tête `Authorization`, préfixe `Bearer`. Jamais dans
+   une conversation ni dans le dépôt.
+4. Depuis une session cloud : `sh server/agent/check.sh`.
+
+Relancer `install.sh` change le jeton, l'ancien ne valant plus rien ;
+`install.sh --remove` retire tout. Les requêtes laissent une ligne dans
+`/data/agent.log` du conteneur Caddy, sans le jeton ni le SQL.
+
 ## Réglages posés à la main sur le serveur
 
 - **Le contrôle de santé de PostgREST** (`volumes/api/envoy/cds.yaml`, cluster

@@ -67,3 +67,37 @@ http://:8088 {
 http://:9180 {
     metrics /metrics
 }
+
+# >>> lm-agent
+# The read-only SQL door of a cloud session (server/agent/). A name of its own:
+# the token its proxy adds must never reach the game's requests.
+agent.fongue.net {
+    # Caddy leaves the Authorization header out of its logs.
+    log {
+        output file /data/agent.log {
+            roll_size 5MiB
+            roll_keep 2
+        }
+        format json
+    }
+
+    request_body {
+        max_size 64KB
+    }
+
+    @query {
+        method POST
+        path /query
+    }
+    handle @query {
+        rewrite * /rpc/query
+        reverse_proxy lm-agent-rest:3000
+    }
+
+    handle {
+        respond 404
+    }
+
+    header -server
+}
+# <<< lm-agent

@@ -155,7 +155,7 @@ import { RatingPop } from './ui/RatingPop'
 import type { BanActions } from './ui/CategoriesPage'
 import { applyLocale, loadLocale, saveLocale } from './state/locale'
 import { avatarNewsDue, avatarNudgeDue, earnedAchievements, ownsEveryDesign, wonCosmetics } from './domain/achievements'
-import { initialSession, sessionReducer, type Proposal } from './state/session'
+import { initialSession, ranksOnBoards, sessionReducer, type Proposal } from './state/session'
 import {
   clearLocalData,
   loadAccount,
@@ -1196,7 +1196,7 @@ setStartedAt((at) => at ?? Date.now())
 }, [session.run?.mode, session.run?.armed])
 
 
-  usePlatformGameplay(session.phase, session.run?.score ?? null, session.run?.found.length ?? 0, session.profile.bestScore, tutorial === 'teaching')
+  usePlatformGameplay(session.phase, session.run?.score ?? null, session.run?.found.length ?? 0, session.profile.bestScore, tutorial === 'teaching', ranksOnBoards(session))
   useFunnel({
     ready: answered.profile,
     phase: session.phase,

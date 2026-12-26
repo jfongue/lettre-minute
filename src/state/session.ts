@@ -456,6 +456,17 @@ case 'rating-asked': {
   }
 }
 
+/**
+ * The runs the server's « best run » boards count (`pushRun`): a solo run, or a
+ * pool's grid played for the first time. A host's own board is sent these
+ * alone, so that both rank the same scores: the challenge of the moment, a
+ * challenge between friends and a grid played again have boards of their own.
+ */
+export function ranksOnBoards(session: Session): boolean {
+  if (!session.run || !countsForProgress(session.run.mode) || session.weekly || session.challengeId) return false
+  return !session.poolId || session.poolCounts
+}
+
 /** Ce que la partie qui vient de finir apprend du Professeur, une fois le barème appliqué. */
 function professorLearned(session: Session, run: Run, profile: Profile): Profile {
   return session.judge ? learnFromProfessor(profile, run, session.judge) : profile

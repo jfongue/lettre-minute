@@ -39,7 +39,7 @@ Ce que l'hôte fait :
   proposés, modération, boîte à idées ; un super modérateur, ses outils.
   Fermé : ce qui mène hors de la page (invitation par lien ou e-mail,
   partage, store) et ce qui se vend.
-- Score de chaque partie envoyé au classement du portail partenaire quand il
+- Score de chaque partie que comptent nos classements (`ranksOnBoards`) envoyé au classement du portail partenaire quand il
   en a un (`best_score`, `playgama-bridge-config.json`) ; Playgama lui-même
   n'en a pas, ses classements sont ceux du serveur.
 - Bannière avancée du Bridge (`run`, 12 % du bas de la fenêtre) pendant la

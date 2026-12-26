@@ -3,7 +3,7 @@ import { NEW_PROFILE } from '../domain/progression'
 import { NO_USAGE } from '../domain/rarity'
 import { chargesLeft, type Judge } from '../domain/run'
 import { buildWordPack, findWord, lettersWithEnough } from '../domain/words'
-import { initialSession, sessionReducer, type Session } from './session'
+import { initialSession, ranksOnBoards, sessionReducer, type Session } from './session'
 
 const LETTERS = 'ABCDEFGHIJLMNOPRSTV'.split('')
 const PER_LETTER = 12
@@ -133,6 +133,25 @@ describe('ranked pool runs', () => {
     expect(over.run!.score).toBeGreaterThan(0)
     expect(over.profile.bestScore).toBe(over.run!.score)
     expect(over.profile.lastPrompts).toEqual(['animaux:A'])
+  })
+})
+
+describe('ranksOnBoards', () => {
+  const played = (extra: object) =>
+    sessionReducer(initialSession(NEW_PROFILE), { type: 'ready', judge, seed: 7, categoryIds: ['animaux'], reserve: [], ...extra })
+
+  it('keeps the runs the server ranks: a solo run, a pool grid played for the first time', () => {
+    expect(ranksOnBoards(played({}))).toBe(true)
+    expect(ranksOnBoards(played({ pool: { id: 'p1', counts: true } }))).toBe(true)
+  })
+
+  it('leaves out every run that never reaches `runs`', () => {
+    expect(ranksOnBoards(initialSession(NEW_PROFILE))).toBe(false)
+    expect(ranksOnBoards(played({ pool: { id: 'p1' } }))).toBe(false)
+    expect(ranksOnBoards(played({ weekly: true, mode: 'specialist' }))).toBe(false)
+    expect(ranksOnBoards(played({ weekly: true }))).toBe(false)
+    expect(ranksOnBoards(played({ mode: 'reversed' }))).toBe(false)
+    expect(ranksOnBoards(played({ challenge: { id: 'c1', powers: [] } }))).toBe(false)
   })
 })
 

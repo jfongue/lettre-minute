@@ -158,8 +158,9 @@ ami modérateur) — un joueur connecté au portail a le compte
   première manche jouée — ni au draft, ni au décompte d'ouverture — et
   `gameplayStop` à la fin de la partie ou à la sortie. `happytime` quand une
   partie bat un record qui existait déjà.
-- **Classement du portail** : à la fin de chaque partie, `user.submitScore`
-  envoie les points, en clair et chiffrés (AES-GCM, IV de 12 octets devant,
+- **Classement du portail** : à la fin de chaque partie que comptent nos
+  classements « meilleure partie » (`ranksOnBoards`, `src/state/session.ts`),
+  `user.submitScore` envoie les points, en clair et chiffrés (AES-GCM, IV de 12 octets devant,
   base64 ; `encryptScore`, `src/platform/crazygames.ts`), avec la clé que les
   réglages du classement génèrent (`VITE_CRAZYGAMES_LEADERBOARD_KEY`). Sans
   cette clé, ou pour un joueur que le portail ne classe pas, rien ne part, et un
@@ -173,7 +174,9 @@ ami modérateur) — un joueur connecté au portail a le compte
   du build doit être celle du formulaire. Réglés à : guide « Best score this
   week in a minute », `POINTS`, `DESC`, non incrémental, 0 à 9999 (une partie
   énorme approche 1 000, l'endurance n'a pas de durée fixe), 30 s entre deux
-  envois. Le meilleur score de la semaine compte, de tout mode, pour un joueur
+  envois. Le meilleur score de la semaine compte, en partie seule ou sur une
+  grille classée jouée pour la première fois — ni défi du moment, ni défi entre
+  amis, dont les scores manquaient à nos classements —, pour un joueur
   connecté au portail seulement ; pas de séparation par langue (vues mondiale,
   pays, amis). La clé vit dans le `.env.local` de l'arbre principal, jamais
   ailleurs ; une clé neuve exige d'envoyer un build qui la porte. L'outil QA
