@@ -104,7 +104,7 @@ export interface Host {
   setGameplay(on: boolean): void
   /** A run that beats a record the player already had. */
   celebrate(): void
-  /** A run's points, for the host's own board (the portal's weekly one); nothing on Android or the web. */
+  /** The points of a run our own boards count, for the host's own board (the portal's weekly one); nothing on Android or the web. */
   submitScore(score: number): void
   /** Loads a rewarded ad ahead of the offer that carries it: one shown late is skipped. */
   prepareRewarded(): void
