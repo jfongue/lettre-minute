@@ -1,5 +1,30 @@
 # Update notes for CrazyGames review
 
+## 1.13.0
+
+Prepared on 26 December 2026. 1.13.0 is 1.12.0 with the following.
+
+- **« Play » is there at once.** The home screen no longer waits for the
+  server: the button shows as soon as the game opens, and the boards and
+  challenges fill in place when their answers arrive.
+- **Nothing moves under the player's fingers.** During a run or a duel the
+  header, the prompt and the verdict keep one height whatever they show, and
+  the recaps have their full size from the first instant.
+- **Leaderboards on a wide screen.** The choices, the podium with the
+  player's place, and the other players stand side by side in the landscape
+  frame, and a new filter ranks only the runs played in the player's
+  language.
+- **The CrazyGames leaderboard ranks what ours rank.** Only solo runs, and
+  ranked grids played for the first time, send a score. The weekly challenge
+  and challenges between friends have boards of their own and no longer do.
+- **More answers accepted, bad ones removed.** Countries and big cities
+  answer to the short names people type (USA, UK, NYC, LA, Rio…), and about
+  220 words the players reported as wrong are gone.
+- **Lighter start.** The French texts are only downloaded by players who
+  read French.
+- **Duel.** Its recap and final screen are no longer cut on small landscape
+  frames, and a duel whose server stops answering asks again less often.
+
 ## 1.12.0
 
 Prepared on 21 December 2026. 1.12.0 is 1.11.0 with the following.
