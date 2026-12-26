@@ -1,2 +1,5 @@
-• Espionne la partie d’un joueur du classement : touche son nom, regarde une courte pub, et découvre tous ses mots
-• Révélations sans limite : chaque pub t’en débloque trois de plus
+• Accueil instantané : « Jouer » s’affiche dès l’ouverture
+• Plus rien ne bouge sous tes doigts, en partie comme en duel
+• USA, UK, NYC, Rio… : les noms courts des pays et des villes comptent
+• Classements : vois seulement les parties jouées dans ta langue
+• Une app plus légère et des comptes mieux protégés
