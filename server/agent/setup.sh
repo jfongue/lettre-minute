@@ -42,7 +42,7 @@ if [ "${1:-}" = --remove ]; then
     without_block > "$DIR/Caddyfile.next"
     caddy_apply "$DIR/Caddyfile.next"
   fi
-  [ ! -f .env ] || docker compose down
+  [ ! -f .env ] || docker compose down --remove-orphans
   psql_admin -v ON_ERROR_STOP=1 <<'SQL'
 begin;
 drop schema if exists agent cascade;
@@ -75,7 +75,10 @@ SUPABASE_NETWORK=$(docker inspect -f '{{range $name, $_ := .NetworkSettings.Netw
 DB_PASSWORD=$password
 JWT_SECRET=$secret
 ENV
-docker compose up -d --force-recreate
+# Removed first: one installed when the service was called `rest` is an orphan
+# to compose, which would stop on the container name it still holds.
+docker compose down --remove-orphans
+docker compose up -d
 
 b64url() { openssl base64 -A | tr '+/' '-_' | tr -d '='; }
 head=$(printf '{"alg":"HS256","typ":"JWT"}' | b64url)

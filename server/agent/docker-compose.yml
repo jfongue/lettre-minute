@@ -3,7 +3,10 @@
 # stopping it touches nothing of the game. .env is written by setup.sh.
 name: lm-agent
 services:
-  rest:
+  # Never `rest`: compose makes the service name an address on the shared
+  # network, where Envoy looks for the game's own PostgREST as `rest`. This
+  # one took a third of the players' requests that way, and refused them.
+  lm-agent-rest:
     container_name: lm-agent-rest
     # The image Supabase already runs, read off its container by setup.sh.
     image: ${REST_IMAGE}
