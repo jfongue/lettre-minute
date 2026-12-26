@@ -1,2 +1,5 @@
-• Spia la partita di un giocatore in classifica: tocca il suo nome, guarda una breve pubblicità e scopri tutte le sue parole
-• Rivelazioni senza limiti: ogni pubblicità te ne sblocca altre tre
+• Home immediata: «Gioca» appare appena apri il gioco
+• Niente si muove più sotto le tue dita, né in partita né in duello
+• USA, UK, EAU…: i nomi brevi dei paesi ora valgono
+• Classifiche: guarda solo le partite giocate nella tua lingua
+• Un’app più leggera e account più protetti

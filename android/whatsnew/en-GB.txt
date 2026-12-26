@@ -1,2 +1,5 @@
-• Spy on a leaderboard player’s run: tap their name, watch a short ad, and see every word they found
-• Unlimited reveals: every ad unlocks three more
+• Instant home screen: “Play” shows as soon as you open the game
+• Nothing moves under your fingers any more, in solo runs or duels
+• US, UAE, NYC, Rio…: short names for countries and cities now count
+• Leaderboards: see only the runs played in your language
+• A lighter app and better protected accounts
