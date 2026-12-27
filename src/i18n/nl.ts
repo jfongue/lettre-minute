@@ -1096,6 +1096,9 @@ flawless: ['Foutloos', 'Elke zes goed gespelde woorden leveren meteen 30 bonuspu
     vetements: ['Kleding en accessoires', 'Van trui tot bril'],
     electronique: ['Elektronische apparaten', 'Van telefoon tot printer'],
     geographie: ['Rivieren, zeeën en bergen', 'Van de Rijn tot de Everest'],
+    plats: ['Eten en drinken', 'Van pizza tot koffie'],
+    musique: ['Muziek', 'Instrumenten, stijlen en dansen'],
+    langues: ['Talen en nationaliteiten', 'Wat je spreekt of waar je vandaan komt'],
   },
 
   colours: {

@@ -18,6 +18,7 @@
     "group:invites": "node --experimental-strip-types scripts/group-invites.ts",
     "debug:recent": "node --experimental-strip-types scripts/debug-recent.ts",
     "import:words": "node --experimental-strip-types scripts/import-words.ts",
+    "common:words": "node --experimental-strip-types scripts/common-words.ts",
     "seed:moderation": "node --experimental-strip-types scripts/moderation-reserve.ts",
     "ban:sync": "node --experimental-strip-types scripts/ban-sync.ts",
     "import:names": "node --experimental-strip-types scripts/first-names.ts",

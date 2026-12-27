@@ -1101,6 +1101,9 @@ flawless: ['Flawless', 'Every six valid words typed without a mistake earn 30 bo
     vetements: ['Clothes and accessories', 'From jumper to glasses'],
     electronique: ['Electronic devices', 'From phone to printer'],
     geographie: ['Rivers, seas and mountains', 'From the Rhine to Everest'],
+    plats: ['Food and drinks', 'From pizza to coffee'],
+    musique: ['Music', 'Instruments, genres and dances'],
+    langues: ['Languages and nationalities', 'What you speak, or where you’re from'],
   },
 
   colours: {

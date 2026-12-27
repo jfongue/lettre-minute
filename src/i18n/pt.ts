@@ -1097,6 +1097,9 @@ flawless: ['Sem erros', 'A cada seis palavras válidas digitadas sem erros, ganh
     vetements: ['Roupas e acessórios', 'Do suéter aos óculos'],
     electronique: ['Aparelhos eletrônicos', 'Do telefone à impressora'],
     geographie: ['Rios, mares e montanhas', 'Do Reno ao Everest'],
+    plats: ['Pratos e bebidas', 'Da pizza ao café'],
+    musique: ['Música', 'Instrumentos, gêneros e danças'],
+    langues: ['Línguas e nacionalidades', 'O que se fala, ou de onde se é'],
   },
 
   colours: {

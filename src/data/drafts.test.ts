@@ -7,7 +7,8 @@ import { compactWord, initialOf, normalizeWord } from '../domain/text'
 import { buildWordPack, findWord, knownByLetter, type WordRow } from '../domain/words'
 
 /**
- * The categories prepared but not shipped (`DRAFT_SOURCES`, `SOON`): their
+ * The categories prepared but not shipped (`SOON`, built from
+ * scripts/common-words or `DRAFT_SOURCES`): their
  * dictionaries wait under src/data/drafts, which the game never loads. Before
  * one moves to src/data/words, it must hold the answers a table would shout
  * in each of the seven languages, and enough known letters to be drawn.
@@ -37,7 +38,43 @@ for (const lang of existsSync(DIR) ? readdirSync(DIR) : []) {
 const THIN_YET: string[] = []
 
 /** The first answers a table would shout, per language. */
-const OBVIOUS: Record<string, Record<string, readonly string[]>> = {}
+const OBVIOUS: Record<string, Record<string, readonly string[]>> = {
+  fr: {
+    plats: ['pizza', 'bière', 'pâtes', 'crêpes', 'frites', 'gâteau', 'café', 'eau', 'soupe', 'hamburger'],
+    musique: ['guitare', 'piano', 'rock', 'rap', 'valse', 'jazz', 'tambour', 'violon', 'flûte', 'tango'],
+    langues: ['français', 'anglaise', 'espagnol', 'chinois', 'italienne', 'belge', 'russe', 'latin', 'arabe', 'marocain'],
+  },
+  en: {
+    plats: ['pizza', 'beer', 'pasta', 'pancakes', 'fries', 'cake', 'coffee', 'water', 'soup', 'burger'],
+    musique: ['guitar', 'piano', 'rock', 'rap', 'waltz', 'jazz', 'drums', 'violin', 'flute', 'tango'],
+    langues: ['French', 'English', 'Spanish', 'Chinese', 'Italian', 'Belgian', 'Russian', 'Latin', 'Arabic', 'German'],
+  },
+  es: {
+    plats: ['pizza', 'cerveza', 'paella', 'tortilla', 'tacos', 'tarta', 'café', 'agua', 'sopa', 'hamburguesa'],
+    musique: ['guitarra', 'piano', 'rock', 'rap', 'vals', 'jazz', 'tambor', 'violín', 'flauta', 'tango'],
+    langues: ['francés', 'inglesa', 'español', 'chino', 'italiana', 'belga', 'ruso', 'latín', 'árabe', 'mexicano'],
+  },
+  de: {
+    plats: ['Pizza', 'Bier', 'Nudeln', 'Pfannkuchen', 'Pommes', 'Kuchen', 'Kaffee', 'Wasser', 'Suppe', 'Schnitzel'],
+    musique: ['Gitarre', 'Klavier', 'Rock', 'Rap', 'Walzer', 'Jazz', 'Trommel', 'Geige', 'Flöte', 'Tango'],
+    langues: ['Französisch', 'Englisch', 'Spanier', 'Chinese', 'Italiener', 'Belgier', 'Russe', 'Latein', 'Arabisch', 'Deutsch'],
+  },
+  it: {
+    plats: ['pizza', 'birra', 'pasta', 'lasagne', 'patatine', 'torta', 'caffè', 'acqua', 'zuppa', 'gelato'],
+    musique: ['chitarra', 'pianoforte', 'rock', 'rap', 'valzer', 'jazz', 'tamburo', 'violino', 'flauto', 'tango'],
+    langues: ['francese', 'inglese', 'spagnola', 'cinese', 'italiano', 'belga', 'russo', 'latino', 'arabo', 'tedesco'],
+  },
+  nl: {
+    plats: ['pizza', 'bier', 'pasta', 'pannenkoek', 'friet', 'taart', 'koffie', 'water', 'soep', 'stroopwafel'],
+    musique: ['gitaar', 'piano', 'rock', 'rap', 'wals', 'jazz', 'trommel', 'viool', 'fluit', 'tango'],
+    langues: ['Frans', 'Engels', 'Spanjaard', 'Chinees', 'Italiaan', 'Belg', 'Rus', 'Latijn', 'Arabisch', 'Nederlands'],
+  },
+  pt: {
+    plats: ['pizza', 'cerveja', 'feijoada', 'panqueca', 'coxinha', 'bolo', 'café', 'água', 'sopa', 'hambúrguer'],
+    musique: ['guitarra', 'piano', 'rock', 'rap', 'valsa', 'jazz', 'tambor', 'violino', 'flauta', 'samba'],
+    langues: ['francês', 'inglesa', 'espanhol', 'chinês', 'italiana', 'belga', 'russo', 'latim', 'árabe', 'brasileiro'],
+  },
+}
 
 /** A slip anyone makes at speed: no accents, no capital, no hyphen. */
 const hurried = (word: string) =>
