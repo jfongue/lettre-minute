@@ -1,5 +1,14 @@
 # Update notes for CrazyGames review
 
+## 1.14.0
+
+Prepared on 27 December 2026. 1.14.0 is 1.13.0 with the following.
+
+- **Three more categories for everyone.** Furniture and big things,
+  Electronic devices, and Rivers, seas and mountains can now be offered on a
+  level up, and are dealt in duels and in challenges between friends. The
+  challenge of the moment starts drawing them on 7 February 2027.
+
 ## 1.13.0
 
 Prepared on 26 December 2026. 1.13.0 is 1.12.0 with the following.
