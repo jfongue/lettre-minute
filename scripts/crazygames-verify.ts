@@ -74,4 +74,6 @@ for (const step of steps) {
   }
   console.log(`ok   ${step.name.padEnd(6)} ${seconds} s  ${log}`)
 }
+// A live child keeps node waiting: without this the 'exit' handler never runs.
+stop()
 console.log(`CrazyGames vérifié (${steps.map((step) => step.name).join(', ')}) sur ${base}`)
