@@ -475,7 +475,7 @@ else if (doubleSkip) sound.power('double-skip')
             letter={answer.letter}
             edge={edge}
             draft={draft}
-            proposed={proposed.includes(normalizeWord(draft))}
+            proposed={proposed.includes(normalizeWord(live?.read ?? draft))}
             mine={mine}
             onPropose={onPropose}
           />
@@ -545,7 +545,7 @@ flawlessTriggered: boolean
   const proposal = !canPropose ? null : proposed ? (
     <span className="verdict--sent">{t.run.proposed}</span>
   ) : (
-    <button type="button" className="btn btn--quiet" onPointerDown={keepFocus} onClick={() => onPropose(draft)}>
+    <button type="button" className="btn btn--quiet" onPointerDown={keepFocus} onClick={() => onPropose(live?.read ?? draft)}>
       {t.run.propose}
     </button>
   )

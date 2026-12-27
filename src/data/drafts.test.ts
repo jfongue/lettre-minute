@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { SOON } from '../domain/catalogue'
 import { THIN_PROMPT_WORDS } from '../domain/run'
 import { compactWord, initialOf, normalizeWord } from '../domain/text'
+import { withoutArticle } from '../domain/titles'
 import { buildWordPack, findWord, knownByLetter, type WordRow } from '../domain/words'
 
 /**
@@ -148,14 +149,12 @@ describe('draft dictionaries', () => {
   }
 
   it('files a title under its first word, its own language’s article left out', () => {
-    // « La La Land », « Lo imposible » : what reads like an article is the title's own word.
+    // « La La Land » : what reads like an article is the title's own word.
     const OWN = ['La La Land', 'Lo chiamavano Trinità']
-    const ARTICLES: Record<string, RegExp> = {
-      fr: /^(?:l[ea] |les |l['’])/i, en: /^(?:the|an?) /i, es: /^(?:el|l[ao]s?) (?!imposible|que)/i, de: /^(?:der|die|das) /i,
-      it: /^(?:il|l[oae]|i|gli) |^l['’]/i, nl: /^(?:de|het) /i, pt: /^[oa]s? /i,
-    }
     const filed = LANGS.flatMap((lang) =>
-      rowsOf.get(`${lang}/films`)!.filter(([title, , , canonical]) => canonical === '' && !OWN.includes(title) && ARTICLES[lang]!.test(title)).map(([title]) => `${lang}/${title}`),
+      rowsOf.get(`${lang}/films`)!
+        .filter(([title, , , canonical]) => canonical === '' && !OWN.includes(title) && withoutArticle(lang, 'films', title) !== null)
+        .map(([title]) => `${lang}/${title}`),
     )
     expect(filed).toEqual([])
   })

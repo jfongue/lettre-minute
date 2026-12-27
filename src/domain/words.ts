@@ -42,6 +42,8 @@ function rawFame(entry: Pick<WordEntry, 'sitelinks' | 'frequency' | 'views'>): n
 
 export interface WordPack {
   categoryId: string
+  /** The dictionary's language, which says what article a title may be typed with. */
+  lang?: string
   /**
    * Compact word (`compactWord`) → entry. It is what the player is judged on,
    * while `WordEntry.key` keeps its spaces: it is the name usage counters are
@@ -81,7 +83,7 @@ export const MIN_LENGTH_FOR_TWO_EDITS = 6
  */
 export type WordRow = readonly [display: string, sitelinks: number, frequency: number, canonical?: string, views?: number]
 
-export function buildWordPack(categoryId: string, rows: readonly WordRow[]): WordPack {
+export function buildWordPack(categoryId: string, rows: readonly WordRow[], lang?: string): WordPack {
   const entries = new Map<string, WordEntry>()
   const counts = new Map<string, number>()
   const byLetter = new Map<string, string[]>()
@@ -131,7 +133,7 @@ export function buildWordPack(categoryId: string, rows: readonly WordRow[]): Wor
   }
 
   rankNotoriety(entries, compactKey)
-  return { categoryId, entries, counts, byLetter }
+  return { categoryId, lang, entries, counts, byLetter }
 }
 
 /**
@@ -444,7 +446,7 @@ export function mirrorPack(pack: WordPack): WordPack {
     // Inflected forms are not counted, exactly as in `buildWordPack`.
     if (entry.key === normalizeWord(entry.display)) counts.set(letter, (counts.get(letter) ?? 0) + 1)
   }
-  return { categoryId: pack.categoryId, entries, counts, byLetter }
+  return { categoryId: pack.categoryId, lang: pack.lang, entries, counts, byLetter }
 }
 
 export function lettersWithEnough(pack: WordPack, minimum: number): string[] {
@@ -496,5 +498,5 @@ export function withExtraWords(pack: WordPack, extra: readonly Omit<WordEntry, '
     byLetter.set(letter, [...(byLetter.get(letter) ?? []), word])
   }
 
-  return { categoryId: pack.categoryId, entries, counts, byLetter }
+  return { categoryId: pack.categoryId, lang: pack.lang, entries, counts, byLetter }
 }

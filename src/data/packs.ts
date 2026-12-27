@@ -36,7 +36,7 @@ export function loadPack(lang: string, categoryId: string): Promise<WordPack> {
 
   const promise = file().then(
     (rows) => {
-      const pack = buildWordPack(categoryId, rows)
+      const pack = buildWordPack(categoryId, rows, lang)
       loaded.set(path, pack)
       loading.delete(path)
       return pack

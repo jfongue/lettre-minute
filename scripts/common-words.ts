@@ -20,6 +20,7 @@ import { createReadStream, existsSync, mkdirSync, readFileSync, writeFileSync } 
 import { createInterface } from 'node:readline'
 import { createGunzip } from 'node:zlib'
 import { compactWord, normalizeWord } from '../src/domain/text.ts'
+import { isTitled } from '../src/domain/titles.ts'
 import type { WordRow } from '../src/domain/words.ts'
 import { loadFrequencies } from './wordfreq.ts'
 
@@ -39,7 +40,6 @@ const LISTED_VIEWS = 21
  * Lists of titles, not of words: a title has no plural (« Aliens » is another
  * film), and how often « Lost » or « Her » is said tells nothing of it.
  */
-const TITLES: ReadonlySet<string> = new Set(['films'])
 
 /** What tells a film's or a series's article from its namesakes: « Titanic (film, 1997) », « Titanic (1997) ». */
 const SCREEN = /_\((?:\d{4}|[^)]*(?:film|movie|pel[ií]cula|s[eé]rie|\btv\b|televis|télévis|fernseh|telenovela|franchise|saga|anime|sitcom)[^)]*)\)$/i
@@ -119,13 +119,13 @@ async function build(lang: string): Promise<void> {
   const lists = readLists(lang)
   const frequencies = await loadFrequencies(lang)
   const titles = new Set([...lists.values()].flat().map(([word]) => titleOf(word!).replaceAll(' ', '_')))
-  const names = [...TITLES].flatMap((id) => lists.get(id) ?? []).flat()
+  const names = [...lists.keys()].filter(isTitled).flatMap((id) => lists.get(id) ?? []).flat()
   const [visits, screened] = await Promise.all([visitsWhere(lang, (article) => titles.has(article)), titleViews(lang, names)])
   const frequencyOf = (word: string) => Math.round((frequencies.get(word.toLowerCase()) ?? 0) * 100) / 100
 
   mkdirSync(`src/data/drafts/${lang}`, { recursive: true })
   for (const [id, entries] of lists) {
-    const named = TITLES.has(id)
+    const named = isTitled(id)
     const rows = new Map<string, WordRow>()
     for (const forms of entries) {
       const word = forms[0]

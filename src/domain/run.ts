@@ -111,12 +111,16 @@ export interface Verdict {
   spell?: Spell
   /** The accepted word ends with « … » and Bavardage has a use: validating keeps the prompt. */
   chatter?: boolean
+  /** What was judged, when a title was typed with the article its category leaves out (`Judge.bare`). */
+  read?: string
 }
 
 /** Everything the rules need from the outside: the dictionary and what players do with it. */
 export interface Judge {
   /** `tolerance`: how many letters a slip may be off, 1 unless a power says otherwise. */
   find(categoryId: string, word: string, tolerance?: number): WordMatch | null
+  /** The answer without its article where the category files titles (`withoutArticle`), null when there is none to leave out. */
+  bare?(categoryId: string, raw: string): string | null
   usage(word: string): WordUsage
   /** Letters that category can honestly be prompted on: at least one of its words there is known. */
   letters(categoryId: string): readonly string[]
@@ -528,7 +532,7 @@ export function inspect(run: Run, raw: string, judge: Judge): Verdict {
   if (!run.armed) return normalizeWord(raw) === '' ? { kind: 'empty', found: null } : { kind: 'must-empty', found: null }
   const word = normalizeWord(raw)
   if (word === '') return { kind: 'empty', found: null }
-  const verdict = judgeWord(run, word, judge)
+  const verdict = judgeTitle(run, raw, judgeWord(run, word, judge), judge)
   // Only what the category does not know can be a spell: « chut » already played stays « déjà donné ».
   if (verdict.kind !== 'unknown' && verdict.kind !== 'wrong-letter' && verdict.kind !== 'accepted') return verdict
   if (verdict.kind === 'accepted') {
@@ -538,6 +542,22 @@ export function inspect(run: Run, raw: string, judge: Judge): Verdict {
   }
   const spell = spellOf(run, raw, judge)
   return spell ? { kind: 'spell', found: null, spell } : verdict
+}
+
+/**
+ * « Le Roi lion » answers on R. The title is first read as typed, for those
+ * whose article is their own word (« La La Land »), and an exact title without
+ * its article wins over a slip found with it.
+ */
+function judgeTitle(run: Run, raw: string, typed: Verdict, judge: Judge): Verdict {
+  if (typed.kind === 'already' || (typed.found && !typed.found.approximate)) return typed
+  const bare = judge.bare?.(answerPrompt(run).categoryId, raw) ?? null
+  if (bare === null) return typed
+  const word = normalizeWord(bare)
+  // « Le », its title still to come: nothing to refuse yet.
+  if (word === '') return typed.found ? typed : { kind: 'empty', found: null }
+  const verdict = judgeWord(run, word, judge)
+  return typed.found && (!verdict.found || verdict.found.approximate) ? typed : { ...verdict, read: bare }
 }
 
 function judgeWord(run: Run, word: string, judge: Judge): Verdict {
@@ -588,7 +608,7 @@ export function celerityDue(verdict: Verdict | null, raw: string): boolean {
   const found = verdict?.kind === 'accepted' ? verdict.found : null
   if (!found) return false
   if (!found.approximate) return true
-  return !(found.edits === 1 && compactWord(raw).length === compactWord(found.display).length - 1)
+  return !(found.edits === 1 && compactWord(verdict?.read ?? raw).length === compactWord(found.display).length - 1)
 }
 
 export interface Played {

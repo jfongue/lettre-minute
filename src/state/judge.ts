@@ -4,6 +4,7 @@ import type { Spell } from '../domain/powers'
 import { countOf } from '../domain/progression'
 import { promptKey, type Judge } from '../domain/run'
 import { compactWord } from '../domain/text'
+import { withoutArticle } from '../domain/titles'
 import { commonWord, findWord, knownByLetter, mirrorPack, suggestedWord, type WordPack } from '../domain/words'
 
 export interface UsageSource {
@@ -62,6 +63,9 @@ export function createJudge(
       const pack = searchById.get(categoryId)
       const typed = edge === 'last' ? [...compactWord(word)].reverse().join('') : word
       return pack ? findWord(pack, typed, tolerance) : null
+    },
+    bare(categoryId, raw) {
+      return withoutArticle(byId.get(categoryId)?.lang, categoryId, raw)
     },
     common(categoryId, letter, played) {
       // Le dictionnaire relu par la fin : le mot proposé doit vraiment finir
