@@ -1,5 +1,13 @@
 # Update notes for CrazyGames review
 
+## 1.15.0
+
+Prepared on 27 December 2026. 1.15.0 is 1.14.0 with the following.
+
+- **The mute button no longer covers anything on a page held upright.** It
+  stands beside the title on the home screen and above the page on the
+  recaps, where it lay over the level, a score or a button.
+
 ## 1.14.0
 
 Prepared on 27 December 2026. 1.14.0 is 1.13.0 with the following.
