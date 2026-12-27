@@ -14,7 +14,8 @@ n'écrit rapportent le plus.
   comptent comme « chat » et « bleu ». Le français lit Lexique et son propre
   Wiktionnaire ; les autres langues, le Wiktionary anglais par Wiktextract.
 - **Catégories fermées et stables** (pays, animaux, couleurs, métiers…) : pas de
-  films ni de célébrités, qu'un dictionnaire ne peut pas arbitrer.
+  célébrités, qu'un dictionnaire ne peut pas arbitrer ; « Films et séries » attend en
+  brouillon, avec les seuls titres que tout le monde connaît.
 - **Le tirage écoute la foule** : un couple lettre + catégorie que les joueurs
   quittent sans rien écrire s'efface peu à peu du tirage, sans jamais en
   disparaître ; un couple qu'ils réussissent y revient, et d'autant plus qu'il

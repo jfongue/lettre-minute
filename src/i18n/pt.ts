@@ -1100,6 +1100,7 @@ flawless: ['Sem erros', 'A cada seis palavras válidas digitadas sem erros, ganh
     plats: ['Pratos e bebidas', 'Da pizza ao café'],
     musique: ['Música', 'Instrumentos, gêneros e danças'],
     langues: ['Línguas e nacionalidades', 'O que se fala, ou de onde se é'],
+    films: ['Filmes e séries', 'No cinema ou na TV'],
   },
 
   colours: {

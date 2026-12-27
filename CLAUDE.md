@@ -209,12 +209,19 @@ ce n'est pas une raison de renoncer au protocole DevTools.
   dictionnaires sont sous `src/data/drafts/`, que ni `packs.ts` ni
   `words.test.ts` ne lisent. Deux façons de les construire :
   - **à la main, les mots très courants seulement** (`plats`, `musique`,
-    `langues`, en attente depuis le 27 décembre 2026) : les listes de
+    `langues`, `films`, en attente depuis le 27 décembre 2026) : les listes de
     `scripts/common-words/<langue>.txt`, que `npm run common:words` pèse
     (wordfreq, clickstream) ; les mots rares y sont laissés aux propositions
     des joueurs, exprès, ne pas les compléter par un import. L'import des mots
     ne connaît pas ces catégories : à l'activation, y brancher les mots
-    acceptés, bannis et corrigés, que `common-words.ts` ne lit pas encore ;
+    acceptés, bannis et corrigés, que `common-words.ts` ne lit pas encore.
+    « Films et séries » (`films`) se range sans l'article défini de sa langue
+    (« Roi lion », à R) ; un titre étranger qui commence par un article répond
+    avec et sans (« The Crown », à T et à C). **À écrire avant de l'activer** :
+    le jugement cherche ce qui est tapé tel quel, puis sans son article, sinon
+    « Le Roi lion » est refusé sur R (`judgeWord`, `src/domain/run.ts`). Le
+    tirage ne compte que les titres d'un seul mot (`knownByLetter`), les autres
+    restant acceptés ;
   - **par import** (`DRAFT_SOURCES`, `scripts/sources.ts`) :
     `npm run import:words -- --lang=de --draft` les construit seuls, avec les
     *pulls* qu'ils nomment — le français depuis le Wiktionnaire français, les

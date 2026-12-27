@@ -43,36 +43,43 @@ const OBVIOUS: Record<string, Record<string, readonly string[]>> = {
     plats: ['pizza', 'bière', 'pâtes', 'crêpes', 'frites', 'gâteau', 'café', 'eau', 'soupe', 'hamburger'],
     musique: ['guitare', 'piano', 'rock', 'rap', 'valse', 'jazz', 'tambour', 'violon', 'flûte', 'tango'],
     langues: ['français', 'anglaise', 'espagnol', 'chinois', 'italienne', 'belge', 'russe', 'latin', 'arabe', 'marocain'],
+    films: ['Titanic', 'Roi lion', 'Friends', 'Intouchables', 'Harry Potter', 'Star Wars', 'Simpson', 'Reine des neiges', 'Kaamelott', 'Moi, moche et méchant'],
   },
   en: {
     plats: ['pizza', 'beer', 'pasta', 'pancakes', 'fries', 'cake', 'coffee', 'water', 'soup', 'burger'],
     musique: ['guitar', 'piano', 'rock', 'rap', 'waltz', 'jazz', 'drums', 'violin', 'flute', 'tango'],
     langues: ['French', 'English', 'Spanish', 'Chinese', 'Italian', 'Belgian', 'Russian', 'Latin', 'Arabic', 'German'],
+    films: ['Titanic', 'Lion King', 'Friends', 'Jaws', 'Harry Potter', 'Star Wars', 'Simpsons', 'Frozen', 'Crown', 'Spider-Man'],
   },
   es: {
     plats: ['pizza', 'cerveza', 'paella', 'tortilla', 'tacos', 'tarta', 'café', 'agua', 'sopa', 'hamburguesa'],
     musique: ['guitarra', 'piano', 'rock', 'rap', 'vals', 'jazz', 'tambor', 'violín', 'flauta', 'tango'],
     langues: ['francés', 'inglesa', 'español', 'chino', 'italiana', 'belga', 'ruso', 'latín', 'árabe', 'mexicano'],
+    films: ['Titanic', 'Rey León', 'Friends', 'Tiburón', 'Harry Potter', 'Star Wars', 'Simpson', 'Casa de papel', 'Campeones', 'Spiderman'],
   },
   de: {
     plats: ['Pizza', 'Bier', 'Nudeln', 'Pfannkuchen', 'Pommes', 'Kuchen', 'Kaffee', 'Wasser', 'Suppe', 'Schnitzel'],
     musique: ['Gitarre', 'Klavier', 'Rock', 'Rap', 'Walzer', 'Jazz', 'Trommel', 'Geige', 'Flöte', 'Tango'],
     langues: ['Französisch', 'Englisch', 'Spanier', 'Chinese', 'Italiener', 'Belgier', 'Russe', 'Latein', 'Arabisch', 'Deutsch'],
+    films: ['Titanic', 'König der Löwen', 'Friends', 'Tatort', 'Harry Potter', 'Star Wars', 'Simpsons', 'Eiskönigin', 'Dark', 'Spiderman'],
   },
   it: {
     plats: ['pizza', 'birra', 'pasta', 'lasagne', 'patatine', 'torta', 'caffè', 'acqua', 'zuppa', 'gelato'],
     musique: ['chitarra', 'pianoforte', 'rock', 'rap', 'valzer', 'jazz', 'tamburo', 'violino', 'flauto', 'tango'],
     langues: ['francese', 'inglese', 'spagnola', 'cinese', 'italiano', 'belga', 'russo', 'latino', 'arabo', 'tedesco'],
+    films: ['Titanic', 'Re Leone', 'Friends', 'Squalo', 'Harry Potter', 'Star Wars', 'Simpson', 'Gomorra', 'Fantozzi', 'Casa di carta'],
   },
   nl: {
     plats: ['pizza', 'bier', 'pasta', 'pannenkoek', 'friet', 'taart', 'koffie', 'water', 'soep', 'stroopwafel'],
     musique: ['gitaar', 'piano', 'rock', 'rap', 'wals', 'jazz', 'trommel', 'viool', 'fluit', 'tango'],
     langues: ['Frans', 'Engels', 'Spanjaard', 'Chinees', 'Italiaan', 'Belg', 'Rus', 'Latijn', 'Arabisch', 'Nederlands'],
+    films: ['Titanic', 'Lion King', 'Friends', 'Jaws', 'Harry Potter', 'Star Wars', 'Simpsons', 'Flodder', 'Zwartboek', 'Spiderman'],
   },
   pt: {
     plats: ['pizza', 'cerveja', 'feijoada', 'panqueca', 'coxinha', 'bolo', 'café', 'água', 'sopa', 'hambúrguer'],
     musique: ['guitarra', 'piano', 'rock', 'rap', 'valsa', 'jazz', 'tambor', 'violino', 'flauta', 'samba'],
     langues: ['francês', 'inglesa', 'espanhol', 'chinês', 'italiana', 'belga', 'russo', 'latim', 'árabe', 'brasileiro'],
+    films: ['Titanic', 'Rei Leão', 'Friends', 'Tubarão', 'Harry Potter', 'Star Wars', 'Simpsons', 'Tropa de Elite', 'Chaves', 'Homem-Aranha'],
   },
 }
 
@@ -139,6 +146,19 @@ describe('draft dictionaries', () => {
       })
     })
   }
+
+  it('files a title under its first word, its own language’s article left out', () => {
+    // « La La Land », « Lo imposible » : what reads like an article is the title's own word.
+    const OWN = ['La La Land', 'Lo chiamavano Trinità']
+    const ARTICLES: Record<string, RegExp> = {
+      fr: /^(?:l[ea] |les |l['’])/i, en: /^(?:the|an?) /i, es: /^(?:el|l[ao]s?) (?!imposible|que)/i, de: /^(?:der|die|das) /i,
+      it: /^(?:il|l[oae]|i|gli) |^l['’]/i, nl: /^(?:de|het) /i, pt: /^[oa]s? /i,
+    }
+    const filed = LANGS.flatMap((lang) =>
+      rowsOf.get(`${lang}/films`)!.filter(([title, , , canonical]) => canonical === '' && !OWN.includes(title) && ARTICLES[lang]!.test(title)).map(([title]) => `${lang}/${title}`),
+    )
+    expect(filed).toEqual([])
+  })
 
   for (const [lang, categories] of Object.entries(OBVIOUS)) {
     for (const [id, words] of Object.entries(categories)) {

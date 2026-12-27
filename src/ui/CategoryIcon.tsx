@@ -206,6 +206,13 @@ const ICONS: Record<string, ReactNode> = {
       <path d="M74 32H96V76H84V92L68 76H40V60H74Z" opacity="0.6" />
     </>
   ),
+  films: (
+    <>
+      <path d="M6 42H94V90H6Z" opacity="0.6" />
+      <path fillRule="evenodd" d="M4 24L88 6L92 22L8 40ZM22 24L30 31L42 28L34 21ZM50 18L58 25L70 22L62 15Z" />
+      <path fillRule="evenodd" d="M6 42H94V56H6ZM22 45L16 53H30L36 45ZM52 45L46 53H60L66 45Z" />
+    </>
+  ),
 }
 
 interface CategoryIconProps {

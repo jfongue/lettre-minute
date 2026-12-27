@@ -1104,6 +1104,7 @@ flawless: ['Flawless', 'Every six valid words typed without a mistake earn 30 bo
     plats: ['Food and drinks', 'From pizza to coffee'],
     musique: ['Music', 'Instruments, genres and dances'],
     langues: ['Languages and nationalities', 'What you speak, or where you’re from'],
+    films: ['Films and series', 'At the cinema or on TV'],
   },
 
   colours: {

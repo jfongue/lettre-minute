@@ -14,8 +14,9 @@ export interface CategoryMeta {
 
 /**
  * Only closed, stable subjects: a word is either a country or it is not, and
- * the answer does not change with the season. Films, séries and celebrities are
- * deliberately absent — live validation cannot arbitrate them.
+ * the answer does not change with the season. Celebrities are deliberately
+ * absent — live validation cannot arbitrate them —, and films and series wait in
+ * `SOON` with the titles everyone knows, the rest left for the players to propose.
  */
 export const CATALOGUE: readonly CategoryMeta[] = [
   { id: 'pays', label: 'Pays', hint: 'États de notre monde', unlockLevel: 1 },
@@ -84,6 +85,7 @@ export const SOON: readonly SoonCategory[] = [
   { id: 'plats', label: 'Plats et boissons', hint: 'De la pizza au café' },
   { id: 'musique', label: 'Musique', hint: 'Instruments, genres et danses' },
   { id: 'langues', label: 'Langues et nationalités', hint: 'On le parle, ou on en vient' },
+  { id: 'films', label: 'Films et séries', hint: 'Au cinéma ou à la télé' },
 ]
 
 /** Every category the game names, in play or announced — for the menu and the names. */

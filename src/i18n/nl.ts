@@ -1099,6 +1099,7 @@ flawless: ['Foutloos', 'Elke zes goed gespelde woorden leveren meteen 30 bonuspu
     plats: ['Eten en drinken', 'Van pizza tot koffie'],
     musique: ['Muziek', 'Instrumenten, stijlen en dansen'],
     langues: ['Talen en nationaliteiten', 'Wat je spreekt of waar je vandaan komt'],
+    films: ['Films en series', 'In de bioscoop of op tv'],
   },
 
   colours: {
