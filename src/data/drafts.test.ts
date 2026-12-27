@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { SOON } from '../domain/catalogue'
 import { THIN_PROMPT_WORDS } from '../domain/run'
 import { compactWord, initialOf, normalizeWord } from '../domain/text'
-import { withoutArticle } from '../domain/titles'
+import { isTitled, withoutArticle } from '../domain/titles'
 import { buildWordPack, findWord, knownByLetter, type WordRow } from '../domain/words'
 
 /**
@@ -44,7 +44,7 @@ const OBVIOUS: Record<string, Record<string, readonly string[]>> = {
     plats: ['pizza', 'bière', 'pâtes', 'crêpes', 'frites', 'gâteau', 'café', 'eau', 'soupe', 'hamburger'],
     musique: ['guitare', 'piano', 'rock', 'rap', 'valse', 'jazz', 'tambour', 'violon', 'flûte', 'tango'],
     langues: ['français', 'anglaise', 'espagnol', 'chinois', 'italienne', 'belge', 'russe', 'latin', 'arabe', 'marocain'],
-    films: ['Titanic', 'Roi lion', 'Friends', 'Intouchables', 'Harry Potter', 'Star Wars', 'Simpson', 'Reine des neiges', 'Kaamelott', 'Moi, moche et méchant'],
+    films: ['Titanic', 'Roi lion', 'Friends', 'Intouchables', 'Harry Potter', 'Star Wars', 'Simpson', 'Reine des neiges', 'Kaamelott', 'Moi, moche et méchant', 'E.T.', 'OSS 117', '101 Dalmatiens'],
   },
   en: {
     plats: ['pizza', 'beer', 'pasta', 'pancakes', 'fries', 'cake', 'coffee', 'water', 'soup', 'burger'],
@@ -112,12 +112,14 @@ describe('draft dictionaries', () => {
         expect([...keys].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))).toEqual(keys)
 
         const bad: string[] = []
+        const titled = isTitled(name.split('/')[1]!)
         for (const row of rows) {
           const [display, sitelinks, frequency, canonical, views] = row
           const wrong = (why: string) => bad.push(`${display}: ${why}`)
           if (row.length < 3 || row.length > 5) wrong('width')
           if (display !== display.trim() || /\s{2}/.test(display)) wrong('spacing')
-          if (!/^\p{L}[\p{L}'’ -]*$/u.test(display)) wrong('characters')
+          // A title may hold a number, « OSS 117 »; a word never does.
+          if (!(titled ? /^[\p{L}\d][\p{L}\d'’ -]*$/u : /^\p{L}[\p{L}'’ -]*$/u).test(display)) wrong('characters')
           if (initialOf(display) === '' || compactWord(display).length < 2) wrong('too short')
           if (!Number.isInteger(sitelinks) || sitelinks < 0) wrong('sitelinks')
           if (!Number.isFinite(frequency) || frequency < 0) wrong('frequency')
