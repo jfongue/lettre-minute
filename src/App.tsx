@@ -2803,6 +2803,8 @@ setStartedAt((at) => at ?? Date.now())
     )
   }
 
+  const mute = muteable ? <MuteButton muted={soundPrefs.muted} onToggle={() => tune({ ...soundPrefs, muted: !soundPrefs.muted })} /> : null
+
   return (
     <MessagesContext value={t}>
     <FeaturesContext value={features}>
@@ -3018,6 +3020,7 @@ setStartedAt((at) => at ?? Date.now())
 
       {!tutorial && !modeLesson && !loadout && !moderating && !duelOpen && !ladderOpen && !(matching && session.phase === 'home') && !weeklyFlow.covering && !(challengeOpen && session.phase === 'home') && (session.phase === 'home' || session.phase === 'loading') && (
         <HomeScreen
+          mute={mute}
           profile={session.profile}
           error={session.error}
           loading={launchBusy || session.phase === 'loading'}
@@ -3588,7 +3591,7 @@ setMenuPage('avatar')
         </ScreenBoundary>
       )}
 
-      {muteable && <MuteButton muted={soundPrefs.muted} onToggle={() => tune({ ...soundPrefs, muted: !soundPrefs.muted })} />}
+      {mute}
     </main>
     </OpenChallengeContext>
     </PremiumContext>

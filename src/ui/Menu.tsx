@@ -66,11 +66,11 @@ import { Avatar } from './Avatar'
 
 export type MenuPane = 'profile' | 'social' | 'options'
 /** A page opened from a tab, which leads back to it. */
-export type ProfilePage = 'stats' | 'requests' | 'categories' | 'boards' | 'avatar' | 'premium'
+export type ProfilePage = 'stats' | 'requests' | 'categories' | 'boards' | 'avatar' | 'premium' | 'privacy'
 export type MenuPage = MenuPane | ProfilePage
 
 const PANES: readonly MenuPane[] = ['profile', 'social', 'options']
-const PROFILE_PAGES: readonly Exclude<ProfilePage, 'boards' | 'avatar' | 'premium'>[] = ['stats', 'requests', 'categories']
+const PROFILE_PAGES: readonly Exclude<ProfilePage, 'boards' | 'avatar' | 'premium' | 'privacy'>[] = ['stats', 'requests', 'categories']
 
 function isPane(page: MenuPage): page is MenuPane {
   return (PANES as readonly string[]).includes(page)
@@ -80,6 +80,8 @@ function isPane(page: MenuPage): page is MenuPane {
 // relative link would navigate the game's own view away, so the address must
 // be a full URL: without one, the link is not shown at all.
 const PRIVACY_URL = import.meta.env.VITE_PRIVACY_URL
+/** Playgama allows no link off its page: its build carries the policy (`privacyPages`, vite.config.ts), read in the drawer. */
+const PRIVACY_INSIDE = PRIVACY_URL?.startsWith('./') ?? false
 
 /** The policy in the interface's language: each one sits beside the French page, `confidentialite.en.html`. */
 function privacyUrl(locale: Locale): string {
@@ -310,7 +312,7 @@ export function Menu({ onClose, page, leaving = false, ...props }: MenuProps) {
                     : undefined
                 }
               >
-                {t.menu.pages[sub]}
+                {sub === 'privacy' ? t.options.privacy : t.menu.pages[sub]}
               </h2>
               {sub === 'boards' && !host.guestBoards && <BoardSwitch family={boardFamily} onFamily={setBoardFamily} />}
             </div>
@@ -356,6 +358,7 @@ export function Menu({ onClose, page, leaving = false, ...props }: MenuProps) {
             <CategoriesPage profile={props.profile} onHidden={() => props.onWordsBoard?.(true)} {...props.banActions} />
           )}
           {sub === 'premium' && <PremiumPage profile={props.profile} />}
+          {sub === 'privacy' && <iframe className="privacy-page" title={t.options.privacy} src={privacyUrl(props.locale)} />}
           {sub === 'avatar' && (
             <>
               {avatars ? (
@@ -416,6 +419,7 @@ export function Menu({ onClose, page, leaving = false, ...props }: MenuProps) {
               onErase={props.onErase}
               named={Boolean(props.account && !props.account.anonymous)}
               onFeatures={props.onFeatures}
+              onPrivacy={() => open('privacy', 'options')}
             />
           )}
         </div>
@@ -764,9 +768,10 @@ interface OptionsPaneProps {
   /** Pushes announce challenges, which only an account receives. */
   named: boolean
   onFeatures?(): void
+  onPrivacy(): void
 }
 
-function OptionsPane({ theme, onTheme, locale, onLocale, sound, onSound, onErase, named, onFeatures }: OptionsPaneProps) {
+function OptionsPane({ theme, onTheme, locale, onLocale, sound, onSound, onErase, named, onFeatures, onPrivacy }: OptionsPaneProps) {
   const t = useT()
   // Once an ad has asked for consent, EU law requires a way back to that form.
   const [adChoices, setAdChoices] = useState(false)
@@ -849,7 +854,11 @@ function OptionsPane({ theme, onTheme, locale, onLocale, sound, onSound, onErase
       ) : null}
 
       <div className="menu-foot">
-        {PRIVACY_URL ? (
+        {PRIVACY_INSIDE ? (
+          <button type="button" className="btn btn--quiet menu-start" onClick={onPrivacy}>
+            {t.options.privacy}
+          </button>
+        ) : PRIVACY_URL ? (
           <a className="btn btn--quiet menu-start" href={privacyUrl(locale)} target="_blank" rel="noopener noreferrer">
             {t.options.privacy}
           </a>

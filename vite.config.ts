@@ -1,6 +1,6 @@
 /// <reference types="vitest/config" />
 import { execFileSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import playgamaBridge from '@playgama/bridge/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv, type Plugin, type PluginOption } from 'vite'
@@ -38,6 +38,20 @@ const CRAZYGAMES_BLANKS = [
 // SDK (y8/README.md). Y8 refuses any link off its page, the privacy page's
 // included, and the portal's leaderboard key is the portal's alone.
 const Y8_BLANKS = [...CRAZYGAMES_BLANKS, 'VITE_PRIVACY_URL', 'VITE_CRAZYGAMES_LEADERBOARD_KEY']
+
+// Playgama's review refuses links off its page too, but its signed-in players
+// have an account: the build carries the policy itself, links undone.
+const PLAYGAMA_PRIVACY = './confidentialite.html'
+
+function privacyPages(): Plugin {
+  return {
+    name: 'lettre-minute-privacy-pages',
+    generateBundle() {
+      for (const fileName of readdirSync('public').filter((name) => /^confidentialite(\.\w\w)?\.html$/.test(name)))
+        this.emitFile({ type: 'asset', fileName, source: readFileSync(`public/${fileName}`, 'utf8').replace(/<p[^>]*><a href="confidentialite.*<\/a><\/p>/, '').replace(/<a\b[^>]*>|<\/a>/g, '') })
+    },
+  }
+}
 
 // The web portals' builds: one page each, relative paths, no public/ folder.
 const PORTAL_BLANKS: Record<string, string[]> = { crazygames: CRAZYGAMES_BLANKS, playgama: CRAZYGAMES_BLANKS, y8: Y8_BLANKS }
@@ -113,7 +127,7 @@ function invitePages(): Plugin {
 // behind Playgama's Bridge, which the build carries and loads first, as
 // Playgama requires (playgama/README.md). Same blanks as CrazyGames.
 function plugins(mode: string): PluginOption[] {
-  if (mode === 'playgama') return [portalLoad(null), fontPreload(), playgamaBridge({ mode: 'local' }), react()]
+  if (mode === 'playgama') return [portalLoad(null), fontPreload(), playgamaBridge({ mode: 'local' }), privacyPages(), react()]
   if (mode in PORTAL_BLANKS) return [portalLoad(PORTAL_SDKS[mode] ?? null), fontPreload(), react()]
   return [fontPreload(), invitePages(), react()]
 }
@@ -145,6 +159,7 @@ export default defineConfig(({ mode, command }) => ({
     // minifier folds: the other hosts' code never reaches the bundle.
     'import.meta.env.VITE_PLATFORM': JSON.stringify(mode in PORTAL_BLANKS ? mode : 'app'),
     ...(mode in PORTAL_BLANKS ? Object.fromEntries(PORTAL_BLANKS[mode].map((name) => [`import.meta.env.${name}`, '""'])) : {}),
+    ...(mode === 'playgama' ? { 'import.meta.env.VITE_PRIVACY_URL': JSON.stringify(PLAYGAMA_PRIVACY) } : {}),
   },
   // Vite does not read PORT on its own; honouring it lets a harness or a second
   // checkout run the dev server on a port it picked.

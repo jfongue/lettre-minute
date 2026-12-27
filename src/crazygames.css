@@ -28,6 +28,12 @@ body {
   background: transparent;
 }
 
+/* The page's own bar has nothing of the game behind it: a clear track showed
+   the portal through a strip along the frame. */
+html::-webkit-scrollbar-track {
+  background: var(--paper);
+}
+
 *::-webkit-scrollbar-thumb {
   background: var(--ink);
   border: 3px solid transparent;
@@ -2175,6 +2181,13 @@ ligne d'ordre, le tour et la tuile elle-même — plutôt que de faire défiler.
 
 :root[data-portal-banner] .mute {
   bottom: calc(var(--portal-banner, 12vh) + 0.75rem);
+}
+
+/* On a phone held sideways the strip left cut the edge of « Home ». */
+@media (orientation: landscape) and (max-height: 420px) {
+  :root[data-portal-banner] .stage--over .sheet.over-sheet:not(:has(> .over-pane--more > *)) {
+    row-gap: 0.6rem;
+  }
 }
 
 :root[data-portal-banner] .offer-pop-layer {

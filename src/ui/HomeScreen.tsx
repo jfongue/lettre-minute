@@ -64,6 +64,8 @@ interface HomeScreenProps {
   invites?: ReactNode
   /** L'entrée du défi du moment, quand la fonctionnalité est ouverte. */
   weekly?: ReactNode
+  /** The web's mute button, beside the title in portrait: in the corner it lay over the page. */
+  mute?: ReactNode
   onChallenge(id: string): void
   onCreateChallenge(): void
   onPastChallenges(): void
@@ -104,6 +106,7 @@ export function HomeScreen({
   onDebug,
   invites,
   weekly,
+  mute,
 }: HomeScreenProps) {
   const t = useT()
   // Le choix des pouvoirs a son écran avant la partie : l'accueil ne garde plus leurs emplacements.
@@ -144,6 +147,7 @@ const alone =
           <span>{(host.title ?? t.appName)[1]}</span>
         </h1>
         <p className="eyebrow">{t.home.tagline(secondsOf('solo'))}</p>
+        {mute}
       </header>
 
       {/* « Jouer » et ce qui l'accompagne, à part du reste : le cadre paysage
