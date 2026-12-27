@@ -85,15 +85,23 @@ explicite.
   domaines ne se vérifient pas depuis un poste : réponse du développeur, ou
   « Show QR » pour tester sur téléphone.
 
-- Réponses données pour la 1.10.8 (17/12/2026), à reprendre telles quelles
+- Réponses données pour la 1.13.0 (27/12/2026), à reprendre telles quelles
   tant que le jeu ne change pas sur ces points : Oui partout, sauf « Terms &
   Conditions / Privacy Policy », « retains friends in a lobby », « chat » et
-  « disableChat » en N/A. Scénarios de pub : midgame seulement, entre deux
-  parties (après le récap des mots, avant le bilan), à la 3e, 7e, 13e, 21e,
-  31e… partie finie de la session, jamais en partie, ni pub récompensée ni
-  bannière ; une pub absente ou bloquée laisse le jeu continuer. Pour une mise à
-  jour après le Full Launch, « Continue » envoie directement en vérification
-  (jusqu'à 48 h) : pas d'étapes Details ni Submit.
+  « disableChat » en N/A. Scénarios de pub, à relire dans le code avant de les
+  recopier (`MIDGAME_BREAKS`, `showRewarded`, `showBanner` ; la réponse de la
+  1.10.8 disait à tort « ni pub récompensée ni bannière ») : midgame sur les
+  boutons qui mènent au jeu, après la 2e partie finie de la session puis toutes
+  les trois (5e, 8e, 11e…), jamais en partie ni juste après une pub
+  récompensée ; récompensée au choix du joueur (trois réponses cachées de plus,
+  un essai de plus au défi du moment, la partie derrière un score) ; bannière
+  320×50 sur les écrans qui closent une partie, jamais en jeu ; une pub absente
+  ou bloquée laisse le jeu continuer.
+- Pour une mise à jour après le Full Launch, « Continue » envoie directement en
+  vérification (jusqu'à 48 h) : pas d'étapes Details ni Submit.
+- L'aperçu joue sur le vrai compte connecté : une partie seule suffit au
+  `gameplayStart` et à `submitScore` ; ne pas y prendre la tentative du jour au
+  défi du moment (`ranksOnBoards` est testé dans `session.test.ts`).
 
 ## Étape 3 — Details
 
