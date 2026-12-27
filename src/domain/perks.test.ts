@@ -370,8 +370,8 @@ describe('what Premium brought', () => {
 
 describe('the news a delivery brings', () => {
   it('announces no preview while the catalogue holds none', () => {
-    // Ingrédients et Lieux sont ouverts à tous : plus rien à annoncer.
-    expect(premiereNews([], ['pays', 'ingredients', 'lieux'])).toEqual([])
+    // Toutes sont ouvertes à tous : plus rien à annoncer.
+    expect(premiereNews([], ['pays', 'ingredients', 'lieux', 'meubles', 'electronique', 'geographie'])).toEqual([])
     expect(premiereNews([], ['pays', 'sports'])).toEqual([])
   })
 

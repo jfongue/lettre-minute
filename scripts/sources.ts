@@ -598,7 +598,7 @@ export const CATEGORY_SOURCES: readonly CategorySource[] = [
   // A city's buildings and public places, which the Wiktionnaire files under
   // « Édifices »: mairie, piscine and parc, filed by no category, come by hand.
   { id: 'lieux', pulls: [] },
-  // Avant-premières, Premium's alone, born drafts.
+  // Born drafts, then avant-premières, now open to all.
   //
   // Furniture, appliances and whatever does not fit in a backpack: every word
   // « Petit objet » gives up (`apartFrom`).

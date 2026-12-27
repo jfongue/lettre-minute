@@ -43,12 +43,12 @@ export const CATALOGUE: readonly CategoryMeta[] = [
   // member who owned them then keeps them (`FORMER_PREMIERES`, owned.ts).
   { id: 'ingredients', label: 'Ingrédients', hint: 'Du sel au chocolat noir', unlockLevel: 16 },
   { id: 'lieux', label: 'Lieux et bâtiments', hint: 'De la mairie à l’usine', unlockLevel: 17 },
-  { id: 'meubles', label: 'Meubles et gros objets', hint: 'Du lit au frigo', unlockLevel: 99, premiere: true },
-  { id: 'electronique', label: 'Appareils électroniques', hint: 'Du téléphone à l’imprimante', unlockLevel: 99, premiere: true },
-  { id: 'geographie', label: 'Fleuves, mers et montagnes', hint: 'Du Rhin à l’Everest', unlockLevel: 99, premiere: true },
+  { id: 'meubles', label: 'Meubles et gros objets', hint: 'Du lit au frigo', unlockLevel: 18 },
+  { id: 'electronique', label: 'Appareils électroniques', hint: 'Du téléphone à l’imprimante', unlockLevel: 19 },
+  { id: 'geographie', label: 'Fleuves, mers et montagnes', hint: 'Du Rhin à l’Everest', unlockLevel: 20 },
 ]
 
-/** The avant-premières, Premium's alone. */
+/** The avant-premières, Premium's alone; none today. */
 export function premiereCategoryIds(): string[] {
   return CATALOGUE.filter((category) => category.premiere).map((category) => category.id)
 }

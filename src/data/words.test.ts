@@ -37,9 +37,8 @@ const NAMES = ['pays', 'capitales', 'marques', 'prenoms']
  * corpora rate most of its vehicles — and « koptelefoon », « bakfiets » —
  * too rare to count as known, and French and Spanish electronics answer in
  * several words (« appareil photo », « cámara digital »), which count toward
- * no letter. A run deals few of their pairs; furniture and electronics are
- * Premium's avant-premières, a bonus beside the rest. Held below the bar so
- * that the day an import lifts one, this list has to shrink with it.
+ * no letter. A run deals few of their pairs. Held below the bar so that the
+ * day an import lifts one, this list has to shrink with it.
  */
 const THIN_YET = ['nl/locomotion', 'es/electronique', 'fr/electronique', 'nl/electronique', 'nl/meubles']
 

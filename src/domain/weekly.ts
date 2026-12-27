@@ -282,6 +282,17 @@ function seedOf(text: string): number {
 }
 
 /**
+ * Le dimanche où une catégorie ouverte après coup entre au programme : plus
+ * tôt, un client d'une version précédente, qui l'écarte encore, tirerait un
+ * autre programme de la même graine, dans le même classement.
+ */
+export const WEEKLY_JOINS: Readonly<Record<string, string>> = {
+  meubles: '2027-02-07',
+  electronique: '2027-02-07',
+  geographie: '2027-02-07',
+}
+
+/**
  * Le défi d'une semaine. `available` est la liste que l'appelant tient pour
  * jouable par tous — sans les avant-premières, que seul un Premium possède —,
  * triée ici : l'ordre d'un bundler ne doit pas changer la partie. Le programme
@@ -292,6 +303,7 @@ export function weeklyChallenge(weekId: string, lang: string, available: readonl
   const mode = weeklyMode(weekId)
   const seed = weeklySeed(weekId, lang)
   const specialty = WEEKLY_SPECIALTIES[weekId] ?? null
+  const open = available.filter((id) => weekId >= (WEEKLY_JOINS[id] ?? ''))
   const narrowed = specialty ? SPECIALTIES[specialty].filter((id) => available.includes(id)) : []
   return {
     weekId,
@@ -300,7 +312,7 @@ export function weeklyChallenge(weekId: string, lang: string, available: readonl
     specialty,
     seed,
     // Une spécialité absente de la langue rend le programme ordinaire plutôt qu'une partie sans question.
-    lineup: narrowed.length > 0 ? narrowed : [...dealLineup(seed, [...available].sort()).dealt].slice(0, MAX_CATEGORIES_PER_RUN),
+    lineup: narrowed.length > 0 ? narrowed : [...dealLineup(seed, open.sort()).dealt].slice(0, MAX_CATEGORIES_PER_RUN),
     metric: metricOf(mode),
   }
 }

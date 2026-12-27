@@ -22,6 +22,7 @@ import {
   parseMetric,
   raceTime,
   SPECIALTIES,
+  WEEKLY_JOINS,
   WEEKLY_SPECIALTIES,
   weeklySpecialty,
   isSpecialtyGroup,
@@ -269,6 +270,18 @@ describe('the weekly challenge', () => {
     for (const ids of Object.values(SPECIALTIES)) for (const id of ids) expect(CATALOGUE.find((c) => c.id === id)?.premiere).toBeFalsy()
     expect(new Set(Object.values(WEEKLY_SPECIALTIES))).toEqual(new Set(Object.keys(SPECIALTIES)))
     for (const weekId of Object.keys(WEEKLY_SPECIALTIES)) expect(isWeekId(weekId)).toBe(true)
+  })
+
+  it('deals the categories opened late only from their Sunday on, as the older clients do', () => {
+    const late = Object.keys(WEEKLY_JOINS)
+    const before = CATALOGUE.map((category) => category.id).filter((id) => !late.includes(id))
+    for (const weekId of ['2026-12-27', '2027-01-03', '2027-01-17', '2027-01-24'])
+      for (const lang of ['fr', 'en', 'es', 'de', 'it', 'nl', 'pt'])
+        expect(weeklyChallenge(weekId, lang, [...before, ...late]).lineup).toEqual(weeklyChallenge(weekId, lang, before).lineup)
+    for (const weekId of Object.values(WEEKLY_JOINS)) expect(isWeekId(weekId)).toBe(true)
+    const dealt = Array.from({ length: 30 }, (_, week) => weekById('2027-02-07').opensAt + week * 7 * 86_400_000 + 3_600_000)
+      .flatMap((time) => weeklyChallenge(weekOf(time).weekId, 'fr', [...before, ...late]).lineup)
+    for (const id of late) expect(dealt).toContain(id)
   })
 
   it('falls back to the usual programme when the language lacks the specialty', () => {

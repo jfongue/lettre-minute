@@ -12,7 +12,7 @@ Play Console (compte `/u/1/`), app 4975182793225983707 :
 - ID du produit : `premium_lifetime` (exactement ; il ne se renomme jamais).
 - Nom : « Premium à vie » ; description : « Un seul paiement, pour toujours :
   filtrage de 6 catégories, révélations illimitées, 5 tentatives par jour au
-  défi du moment, catégories en avant-première, plus aucune pub. »
+  défi du moment, plus aucune pub. »
 - Produit **non consommable** (c'est le cas d'un produit in-app à achat unique
   sans consommation : le code ne le consomme jamais, seulement l'accuse).
 - Prix de base : **2,50 € (EUR)**, puis « Modifier les prix » pour les autres

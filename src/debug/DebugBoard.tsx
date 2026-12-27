@@ -2801,7 +2801,7 @@ const SCENARIOS: readonly Scenario[] = [
     id: 'categories-filter-plus',
     group: 'Accueil',
     title: 'Mes catégories : filtrage Premium',
-    how: 'Membre Premium : compteur de cadenas noir et jaune, Ingrédients et Lieux et bâtiments gardés d’avant leur ouverture',
+    how: 'Membre Premium : compteur de cadenas noir et jaune, tout le catalogue possédé',
     phase: 'home',
     render: () => <BansScenario seen plus every banned={['pays']} />,
   },

@@ -1074,16 +1074,20 @@ propre téléphone.
   sautillent (`home-loader`), puis la page d'un bloc. L'écran de lancement
   natif ne se retire qu'une fois ce premier rendu demandé (`src/main.tsx`).
 
-- **Les avant-premières (`premiere: true`) n'appartiennent qu'au Premium** :
-  `ownedCategoryIds` les ajoute d'office à qui a `plusSince`, aucune offre de
-  niveau ne les distribue, et tout tirage partagé — défi entre amis, robot,
-  duel, défi du moment — passe par `sharedCategoryIds`, qui les écarte : sans
-  quoi un Premium et un autre ne joueraient plus la même partie. Ce sont
-  Meubles et gros objets, Appareils électroniques et Fleuves, mers et
-  montagnes, d'abord des brouillons. Ingrédients et Lieux et bâtiments sont
-  ouvertes à tous (niveaux 16 et 17), et un Premium les garde sans choix
-  (`FORMER_PREMIERES`, `src/domain/owned.ts`), hors du compte de
-  `ownedPlainCount`.
+- **Les avant-premières (`premiere: true`) n'appartiennent qu'au Premium**, et
+  aucune n'est en cours : `ownedCategoryIds` les ajoute d'office à qui a
+  `plusSince`, aucune offre de niveau ne les distribue, et tout tirage partagé
+  — défi entre amis, robot, duel, défi du moment — passe par
+  `sharedCategoryIds`, qui les écarte : sans quoi un Premium et un autre ne
+  joueraient plus la même partie. Les cinq qui l'ont été (Ingrédients, Lieux,
+  Meubles, Électronique, Fleuves, mers et montagnes) sont ouvertes à tous, et
+  un Premium les garde sans choix (`FORMER_PREMIERES`, `src/domain/owned.ts`),
+  hors du compte de `ownedPlainCount`.
+- **Une catégorie qui s'ouvre n'entre au défi du moment qu'à une date**
+  (`WEEKLY_JOINS`, `src/domain/weekly.ts`) : la semaine tire son programme de la
+  liste des catégories partagées, et un client plus ancien, qui ne l'a pas, en
+  tirerait un autre pour le même classement. Un dimanche assez loin pour que
+  chaque version soit livrée.
 - **Le Premium est un achat Google Play que l'appareil garde** (`plusSince`) :
   `purchases` (0063) n'est que la copie qu'un autre appareil retrouve
   (`my_premium`), et la fonction Edge `premium-verify` ne la vérifie qu'avec le

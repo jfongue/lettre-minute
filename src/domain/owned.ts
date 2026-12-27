@@ -19,7 +19,7 @@ export function pickedCategories(profile: Profile): string[] {
  * The avant-premières that opened to everyone: a Premium member owned them
  * before they could be picked, and keeps them whatever their level.
  */
-export const FORMER_PREMIERES: readonly string[] = ['ingredients', 'lieux']
+export const FORMER_PREMIERES: readonly string[] = ['ingredients', 'lieux', 'meubles', 'electronique', 'geographie']
 
 /** What Premium owns without a pick: the avant-premières, and those it owned before they opened. */
 function premiumGrants(profile: Profile, held: readonly string[]): string[] {
