@@ -9,7 +9,9 @@ The build and its choices are explained in `y8/README.md`.
 | Build | Version | Uploaded | Notes |
 |---|---|---|---|
 | 001 | 1.0.0 | 2026-11-24 | First build. Game scaling: adapts to any size or aspect ratio. Sent for review on 2026-11-25 (« In review »), tag `y8-v1.0.0`. |
-| 002 | 1.1.0 | 2026-12-16 | Same scaling. Sent for review on 2026-12-16 with the new screenshots and video, tag `y8-v1.1.0`. |
+| 002 | 1.1.0 | 2026-12-16 | Same scaling. Sent for review on 2026-12-16 with the new screenshots and video, tag `y8-v1.1.0`. Live since 2026-12-17. |
+| 003 | 1.2.0 | 2026-12-18 | Same scaling. The game's own server from the first launch, impossible runs off the leaderboards. Live since 2026-12-21, tag `y8-v1.2.0`. |
+| 004 | 1.4.0 | 2026-12-27 | Same scaling. Three new categories, the instant home, short country and city names, the mute button off the page. Sent for review the same day (« Live (Update in Review) »), tag `y8-v1.4.0`. 1.3.0 was tagged on 2026-12-21 but never reached the portal, so its notes are folded in here. |
 
 The drop zone is a cross-origin frame: the zip is dragged in by hand, then
 « Add draft build ».
@@ -68,4 +70,5 @@ Y8's answer, 2026-12-16 (« Needs fixes »): nothing against the game, only the
 media. Screenshots must show active gameplay (the home, the announcement and
 the summary were returned), and the video must not include the countdown. The
 promos and the run screenshot were approved.
-Build 002 went back for review the same day; Y8 says up to ten days.
+Build 002 went back for review the same day; Y8 says up to ten days. It was
+released the next day, and build 003 three days after it was sent.
