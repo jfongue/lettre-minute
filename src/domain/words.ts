@@ -408,8 +408,9 @@ export const KNOWN_FAME = 0.4
 
 /**
  * Letter → how many base words on it are known (`KNOWN_FAME`), single words
- * only save for titles, most of which hold several: what a prompt's odds are drawn from. `edge` is the letter a question constrains: a reversed
- * mode counts its words by their last letter, so M has a Vietnam to answer.
+ * only save for titles, most of which hold several: what a prompt's odds are
+ * drawn from. `edge` is the letter a question constrains: a reversed mode
+ * counts its words by their last letter, so M has a Vietnam to answer.
  */
 export function knownByLetter(pack: WordPack, edge: 'first' | 'last' = 'first'): Map<string, number> {
   const known = new Map<string, number>()

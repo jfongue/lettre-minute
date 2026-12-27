@@ -11786,6 +11786,22 @@ de tout cela ne le concerne. */
   background: color-mix(in srgb, var(--plus-ink) 16%, transparent);
 }
 
+/* Sur un téléphone bas, la liste se serre : le bouton d'achat reste en vue sans défiler. */
+@media (max-height: 700px) {
+  .psheet {
+    gap: 0.6rem;
+    padding-top: 1rem;
+  }
+
+  .psheet-list {
+    gap: 0;
+  }
+
+  .psheet-benefit {
+    padding-block: 0.28rem;
+  }
+}
+
 .psheet-value {
   display: inline-grid;
   place-items: center;
