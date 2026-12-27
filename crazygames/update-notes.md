@@ -290,6 +290,36 @@ Sent for review on 3 December 2026. 1.9.0 is 1.8.1 with the following.
 The portal leaderboard is unchanged (« The game has a leaderboard », POINTS,
 DESC, 0 to 9999, 30 s between submissions), built with the same key.
 
+## 1.8.2
+
+Sent for review on 3 December 2026. 1.8.2 is 1.8.1 with the following.
+
+- **Open challenges.** A run's summary offers « Challenge my friends »: the
+  game copies the portal's own invite link for a challenge of up to thirty
+  players on the same draw, closed a day after its last run. A guest plays
+  it once per device and their score waits until they sign in; a signed-in
+  player finds the challenges they sit in on the home screen and in their
+  statistics. A full or finished challenge offers to start one's own on the
+  same categories.
+- **24-hour challenges with friends for signed-in players**, created from a
+  friend's page, with a rematch on a finished recap and each friend's
+  results.
+- **In-game banners, on the end-of-run screens only**: the word recap and
+  the summary, through `banner.requestBanner`, never during play. The size
+  is the largest that fits (468×60 in the 926×476 frame, 728×90 on a large
+  window, 320×50 on a phone), and the page makes room below the game only
+  once the banner is filled, so it never covers a button and an unfilled
+  one leaves no empty strip.
+- **Leaderboards that read like a table**, with the duel rank in a column
+  of its own; on the landscape home screen the board shows all its rows and
+  the right column scrolls instead.
+- **The challenge of the moment** gains a Focus mode (one category for the
+  whole run), and its past challenges are numbered and named by mode.
+- **Steadier and clearer:** the challenge setup keeps Cancel and Create in
+  view in the 476 px frame, warning texts reach a 4.5:1 contrast, the German
+  Skip button fits its half, and words flagged by moderators left the
+  dictionaries.
+
 ## 1.8.1
 
 Sent for review on 2 December 2026. 1.8.1 is 1.8.0 with the following.
