@@ -979,6 +979,7 @@ flawless: ['Fehlerfrei', 'Je sechs fehlerfrei eingegebene Wörter bringen sofort
     benefits: {
       filter: (count: number) => `Filtere bis zu ${count} Kategorien`,
       reveal: 'Unbegrenzte Enthüllungen',
+      premiere: (names: string) => `Vorab für dich: ${names}`,
       attempt: (count: number) => `${count} Versuche pro Tag bei der Aktuellen Challenge`,
       ads: 'Nie wieder Werbung',
       indie: 'Du hilfst einem kleinen Indie-Entwickler',

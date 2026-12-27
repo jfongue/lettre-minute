@@ -1980,7 +1980,7 @@ const SCENARIOS: readonly Scenario[] = [
     title: 'Avant-premières livrées',
     how: 'Membre Premium, avant-premières nouvelles : la pop-up les annonce, et son bouton mène à « Mes catégories »',
     phase: 'home',
-    render: (back) => <PlusNewsPop names="Ingrédients, Lieux et bâtiments" onOpen={back} onClose={back} />,
+    render: (back) => <PlusNewsPop names="Films et séries" onOpen={back} onClose={back} />,
   },
   {
     id: 'weekly-home-card',

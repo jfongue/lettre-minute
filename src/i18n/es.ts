@@ -981,6 +981,7 @@ flawless: ['Impecable', 'Cada seis palabras válidas escritas sin errores te dan
     benefits: {
       filter: (count: number) => `Filtra hasta ${count} categorías`,
       reveal: 'Revelaciones ilimitadas',
+      premiere: (names: string) => `En primicia: ${names}`,
       attempt: (count: number) => `${count} intentos al día en el desafío del momento`,
       ads: 'Ningún anuncio más',
       indie: 'Ayudas a un pequeño desarrollador indie',

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { useT } from '../i18n'
+import { premiereCategoryIds } from '../domain/catalogue'
+import { categoryText, useT } from '../i18n'
 import { tapFeedback } from '../lib/native'
 import { sound } from '../lib/sound'
 import { Burst } from './bauhaus'
@@ -15,11 +16,12 @@ export type PremiumStatus = 'idle' | 'loading' | 'success' | 'error' | 'cancelle
 const FILTERS = 6
 const ATTEMPTS = 5
 
-type BenefitId = 'filter' | 'reveal' | 'attempt' | 'ads' | 'indie' | 'lifetime'
+type BenefitId = 'filter' | 'reveal' | 'premiere' | 'attempt' | 'ads' | 'indie' | 'lifetime'
 
 const BENEFITS: readonly { id: BenefitId; icon: ResourceIcon; value: 'filters' | 'infinity' | 'attempts' | null }[] = [
   { id: 'filter', icon: 'lock', value: 'filters' },
   { id: 'reveal', icon: 'eye', value: 'infinity' },
+  { id: 'premiere', icon: 'premiere', value: null },
   { id: 'attempt', icon: 'ticket', value: 'attempts' },
   { id: 'ads', icon: 'noads', value: null },
   { id: 'indie', icon: 'heart', value: null },
@@ -33,14 +35,17 @@ const BENEFITS: readonly { id: BenefitId; icon: ResourceIcon; value: 'filters' |
 export function PremiumBenefits({ lead, omit }: { lead?: BenefitId; omit?: readonly BenefitId[] }) {
   const t = useT()
   const ordered = lead ? [...BENEFITS].sort((a, b) => Number(b.id === lead) - Number(a.id === lead)) : BENEFITS
-  const benefits = omit ? ordered.filter((benefit) => !omit.includes(benefit.id)) : ordered
+  const premieres = premiereCategoryIds()
+  const benefits = ordered.filter((benefit) => !omit?.includes(benefit.id) && (benefit.id !== 'premiere' || premieres.length > 0))
   const text = t.premium.benefits
   const line = (id: BenefitId): string =>
     id === 'filter'
       ? text.filter(FILTERS)
       : id === 'attempt'
         ? text.attempt(ATTEMPTS)
-        : text[id]
+        : id === 'premiere'
+          ? text.premiere(premieres.map((premiere) => categoryText(t, premiere).label).join(', '))
+          : text[id]
   return (
     <ul className="psheet-list">
       {benefits.map((benefit) => (
@@ -62,6 +67,7 @@ const LEAD: Partial<Record<PremiumReason, BenefitId>> = {
   filter: 'filter',
   reveal: 'reveal',
   attempt: 'attempt',
+  premiere: 'premiere',
   ads: 'ads',
 }
 

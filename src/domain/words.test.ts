@@ -115,6 +115,12 @@ describe('knownByLetter', () => {
     expect(Object.fromEntries(knownByLetter(pack))).toEqual({ B: 2 })
     expect(findWord(pack, 'bleu marine')?.entry.display).toBe('Bleu marine')
   })
+
+  it('counts a title whatever its number of words', () => {
+    const pack = buildWordPack('films', [['Quatre Mariages et un enterrement', 0, 0, '', 60], ['Titanic', 0, 0, '', 60], ['101 Dalmatiens', 0, 0, '', 60]], 'fr')
+
+    expect(Object.fromEntries(knownByLetter(pack))).toEqual({ D: 1, Q: 1, T: 1 })
+  })
 })
 
 describe('withinOneEdit', () => {

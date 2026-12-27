@@ -981,6 +981,7 @@ flawless: ['Sem erros', 'A cada seis palavras válidas digitadas sem erros, ganh
     benefits: {
       filter: (count: number) => `Filtra até ${count} categorias`,
       reveal: 'Revelações ilimitadas',
+      premiere: (names: string) => `Em estreia: ${names}`,
       attempt: (count: number) => `${count} tentativas por dia no desafio do momento`,
       ads: 'Nunca mais anúncios',
       indie: 'Ajudas um pequeno programador indie',

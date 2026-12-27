@@ -209,20 +209,22 @@ ce n'est pas une raison de renoncer au protocole DevTools.
   dictionnaires sont sous `src/data/drafts/`, que ni `packs.ts` ni
   `words.test.ts` ne lisent. Deux façons de les construire :
   - **à la main, les mots très courants seulement** (`plats`, `musique`,
-    `langues`, `films`, en attente depuis le 27 décembre 2026) : les listes de
+    `langues`, en attente depuis le 27 décembre 2026 ; `films`, jouée) : les listes de
     `scripts/common-words/<langue>.txt`, que `npm run common:words` pèse
     (wordfreq, clickstream) ; les mots rares y sont laissés aux propositions
     des joueurs, exprès, ne pas les compléter par un import. L'import des mots
-    ne connaît pas ces catégories : à l'activation, y brancher les mots
-    acceptés, bannis et corrigés, que `common-words.ts` ne lit pas encore.
+    ne connaît pas ces catégories, même jouées : c'est `common:words` qui y fait
+    entrer les mots acceptés, bannis et corrigés (`scripts/reviewed-words.ts`),
+    lus dans les instantanés que l'import a commités — le relancer après lui.
+    Il écrit dans `src/data/words/` dès que la catégorie est au `CATALOGUE`.
     « Films et séries » (`films`) se range sans l'article défini de sa langue
     (« Roi lion », à R) ; un titre étranger qui commence par un article répond
     avec et sans (« The Crown », à T et à C). Le jugement lit le titre
     tel qu'il est tapé, puis sans son article (`judgeTitle`,
     `src/domain/run.ts` ; articles par langue dans `src/domain/titles.ts`), et
     un titre proposé par un joueur part sans le sien. Le
-    tirage ne compte que les titres d'un seul mot (`knownByLetter`), les autres
-    restant acceptés ;
+    tirage y compte aussi les titres de plusieurs mots (`knownByLetter`), qu'il
+    écarte partout ailleurs ;
   - **par import** (`DRAFT_SOURCES`, `scripts/sources.ts`) :
     `npm run import:words -- --lang=de --draft` les construit seuls, avec les
     *pulls* qu'ils nomment — le français depuis le Wiktionnaire français, les
@@ -1090,8 +1092,8 @@ propre téléphone.
   sautillent (`home-loader`), puis la page d'un bloc. L'écran de lancement
   natif ne se retire qu'une fois ce premier rendu demandé (`src/main.tsx`).
 
-- **Les avant-premières (`premiere: true`) n'appartiennent qu'au Premium**, et
-  aucune n'est en cours : `ownedCategoryIds` les ajoute d'office à qui a
+- **Les avant-premières (`premiere: true`) n'appartiennent qu'au Premium** —
+  aujourd'hui « Films et séries » : `ownedCategoryIds` les ajoute d'office à qui a
   `plusSince`, aucune offre de niveau ne les distribue, et tout tirage partagé
   — défi entre amis, robot, duel, défi du moment — passe par
   `sharedCategoryIds`, qui les écarte : sans quoi un Premium et un autre ne

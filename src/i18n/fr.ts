@@ -1030,6 +1030,7 @@ latecomer: ['Retardataire', 'Valide un mot dans les 10 dernières secondes : +
     benefits: {
       filter: (count: number) => `Filtre jusqu’à ${count} catégories`,
       reveal: 'Révélations illimitées',
+      premiere: (names: string) => `En avant-première : ${names}`,
       attempt: (count: number) => `${count} tentatives par jour au défi du moment`,
       ads: 'Plus aucune pub',
       indie: 'Tu aides un petit développeur indé',

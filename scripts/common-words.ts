@@ -1,5 +1,6 @@
 /**
- * Builds the drafts of the categories written by hand (`COMMON_CATEGORIES`):
+ * Builds the dictionaries of the categories written by hand, a draft's under
+ * src/data/drafts and a played one's under src/data/words:
  * only the answers anyone would shout, the rare ones being left for the
  * players to propose. No dump sorts « everyday » from « exists somewhere »,
  * so the lists of scripts/common-words/<lang>.txt do, and this script adds
@@ -14,14 +15,22 @@
  * title is listed without its language's definite article (« Roi lion »), and
  * a foreign one that opens on an article answers with and without it
  * (« The Crown/Crown »).
+ *
+ * What the moderators settled since comes in on top (`applyReviews`), from the
+ * snapshots `import:words` last committed.
  */
 import { spawn } from 'node:child_process'
 import { createReadStream, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createInterface } from 'node:readline'
 import { createGunzip } from 'node:zlib'
+import { categoryMeta } from '../src/domain/catalogue.ts'
 import { compactWord, normalizeWord } from '../src/domain/text.ts'
 import { isTitled } from '../src/domain/titles.ts'
 import type { WordRow } from '../src/domain/words.ts'
+import type { AmendedWords } from './amended-words.ts'
+import type { BannedWords } from './banned-words.ts'
+import type { CommunityAliases, CommunityWords } from './community-words.ts'
+import { applyReviews } from './reviewed-words.ts'
 import { loadFrequencies } from './wordfreq.ts'
 
 const LANGS = ['fr', 'en', 'es', 'de', 'it', 'nl', 'pt'] as const
@@ -35,11 +44,6 @@ const DAYS = 30
  * has no article of its own, and would otherwise make its letter look empty.
  */
 const LISTED_VIEWS = 21
-
-/**
- * Lists of titles, not of words: a title has no plural (« Aliens » is another
- * film), and how often « Lost » or « Her » is said tells nothing of it.
- */
 
 /** What tells a film's or a series's article from its namesakes: « Titanic (film, 1997) », « Titanic (1997) ». */
 const SCREEN = /_\((?:\d{4}|[^)]*(?:film|movie|pel[ií]cula|s[eé]rie|\btv\b|televis|télévis|fernseh|telenovela|franchise|saga|anime|sitcom)[^)]*)\)$/i
@@ -115,23 +119,33 @@ async function visitsWhere(lang: string, wanted: (article: string) => boolean): 
   return visits
 }
 
+const snapshot = <T>(name: string): T => JSON.parse(readFileSync(`scripts/${name}.json`, 'utf8')) as T
+
 async function build(lang: string): Promise<void> {
+  const accepted = snapshot<CommunityWords>('community-words')[lang] ?? {}
+  const aliases = snapshot<CommunityAliases>('community-aliases')[lang] ?? {}
+  const amended = snapshot<AmendedWords>('amended-words')[lang] ?? {}
+  const banned = snapshot<BannedWords>('banned-words')[lang] ?? {}
   const lists = readLists(lang)
   const frequencies = await loadFrequencies(lang)
-  const titles = new Set([...lists.values()].flat().map(([word]) => titleOf(word!).replaceAll(' ', '_')))
-  const names = [...lists.keys()].filter(isTitled).flatMap((id) => lists.get(id) ?? []).flat()
+  const proposed = [...lists.keys()].flatMap((id) => accepted[id] ?? [])
+  const titles = new Set([...[...lists.values()].flat().map(([word]) => word!), ...proposed].map((word) => titleOf(word).replaceAll(' ', '_')))
+  const names = [...lists.keys()].filter(isTitled).flatMap((id) => [...(lists.get(id) ?? []).flat(), ...(accepted[id] ?? [])])
   const [visits, screened] = await Promise.all([visitsWhere(lang, (article) => titles.has(article)), titleViews(lang, names)])
   const frequencyOf = (word: string) => Math.round((frequencies.get(word.toLowerCase()) ?? 0) * 100) / 100
 
-  mkdirSync(`src/data/drafts/${lang}`, { recursive: true })
+  const readOf = (word: string) => Math.round((visits.get(titleOf(word).replaceAll(' ', '_')) ?? 0) / DAYS)
+
   for (const [id, entries] of lists) {
+    // A title has no plural (« Aliens » is another film), and how often « Lost »
+    // or « Her » is said tells nothing of it.
     const named = isTitled(id)
     const rows = new Map<string, WordRow>()
     for (const forms of entries) {
       const word = forms[0]
       const key = normalizeWord(word!)
       if (rows.has(key)) throw new Error(`${lang}/${id} : « ${word} » est écrit deux fois`)
-      const views = named ? Math.max(...forms.map((form) => screened.get(compactWord(form)) ?? 0)) : Math.round((visits.get(titleOf(word!).replaceAll(' ', '_')) ?? 0) / DAYS)
+      const views = named ? Math.max(...forms.map((form) => screened.get(compactWord(form)) ?? 0)) : readOf(word!)
       rows.set(key, [word!, 0, named ? 0 : frequencyOf(word!), '', Math.max(views, LISTED_VIEWS)])
     }
     for (const forms of entries) {
@@ -143,8 +157,13 @@ async function build(lang: string): Promise<void> {
         if (!rows.has(key)) rows.set(key, [form, 0, named ? 0 : frequencyOf(form), base])
       }
     }
+    applyReviews(rows, { accepted: accepted[id], aliases: aliases[id], amended: amended[id], banned: banned[id] }, (word) =>
+      named ? (screened.get(compactWord(word)) ?? 0) : readOf(word),
+    )
+    const folder = `src/data/${categoryMeta(id) ? 'words' : 'drafts'}/${lang}`
+    mkdirSync(folder, { recursive: true })
     const sorted = [...rows].sort(([a], [b]) => (a < b ? -1 : 1)).map(([, row]) => JSON.stringify(row))
-    writeFileSync(`src/data/drafts/${lang}/${id}.json`, `[\n${sorted.join(',\n')}\n]\n`)
+    writeFileSync(`${folder}/${id}.json`, `[\n${sorted.join(',\n')}\n]\n`)
     console.log(`${lang}/${id} : ${entries.length} mots, ${rows.size - entries.length} formes`)
   }
 }

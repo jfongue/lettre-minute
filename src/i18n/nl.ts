@@ -980,6 +980,7 @@ flawless: ['Foutloos', 'Elke zes goed gespelde woorden leveren meteen 30 bonuspu
     benefits: {
       filter: (count: number) => `Filter tot ${count} categorieën`,
       reveal: 'Onbeperkt onthullen',
+      premiere: (names: string) => `Als eerste: ${names}`,
       attempt: (count: number) => `${count} pogingen per dag bij de uitdaging van het moment`,
       ads: 'Nooit meer reclame',
       indie: 'Je helpt een kleine indie-ontwikkelaar',

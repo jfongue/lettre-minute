@@ -985,6 +985,7 @@ flawless: ['Flawless', 'Every six valid words typed without a mistake earn 30 bo
     benefits: {
       filter: (count: number) => `Filter up to ${count} categories`,
       reveal: 'Unlimited reveals',
+      premiere: (names: string) => `Before anyone else: ${names}`,
       attempt: (count: number) => `${count} attempts a day at the challenge of the moment`,
       ads: 'No ads, ever',
       indie: 'You help a small indie developer',

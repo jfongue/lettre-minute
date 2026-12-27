@@ -369,8 +369,9 @@ describe('what Premium brought', () => {
 })
 
 describe('the news a delivery brings', () => {
-  it('announces no preview while the catalogue holds none', () => {
-    // Toutes sont ouvertes à tous : plus rien à annoncer.
+  it('announces a preview once, and nothing that is open to all', () => {
+    expect(premiereNews([], ['pays', 'films'])).toEqual(['films'])
+    expect(premiereNews(['films'], ['pays', 'films'])).toEqual([])
     expect(premiereNews([], ['pays', 'ingredients', 'lieux', 'meubles', 'electronique', 'geographie'])).toEqual([])
     expect(premiereNews([], ['pays', 'sports'])).toEqual([])
   })

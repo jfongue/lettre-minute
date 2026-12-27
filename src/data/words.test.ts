@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { CATALOGUE } from '../domain/catalogue'
 import { THIN_PROMPT_WORDS } from '../domain/run'
 import { compactWord, initialOf, normalizeWord } from '../domain/text'
+import { isTitled, withoutArticle } from '../domain/titles'
 import { buildWordPack, findWord, knownByLetter, type WordPack, type WordRow } from '../domain/words'
 
 /**
@@ -76,13 +77,15 @@ describe('shipped dictionaries', () => {
 
         // Collected rather than asserted row by row: 80 000 English animals.
         const bad: string[] = []
+        const titled = isTitled(name.split('/')[1]!)
         for (const row of rows) {
           const [display, sitelinks, frequency, canonical, views] = row
           const wrong = (why: string) => bad.push(`${display}: ${why}`)
           if (row.length < 3 || row.length > 5) wrong('width')
           if (display !== display.trim() || /\s{2}/.test(display)) wrong('spacing')
           // What a player can type in a hurry: letters, and what joins them.
-          if (!/^\p{L}[\p{L}'’ -]*$/u.test(display)) wrong('characters')
+          // A title may hold a number, « OSS 117 »; a word never does.
+          if (!(titled ? /^[\p{L}\d][\p{L}\d'’ -]*$/u : /^\p{L}[\p{L}'’ -]*$/u).test(display)) wrong('characters')
           // A letter the matching cannot spell in ASCII would vanish from the answer.
           if ([...display].some((char) => /\p{L}/u.test(char) && normalizeWord(char) === '')) wrong('unspellable letter')
           if (initialOf(display) === '' || compactWord(display).length < 2) wrong('too short')
@@ -132,6 +135,17 @@ describe('shipped dictionaries', () => {
     })
   }
 
+  it('files a title under its first word, its own language’s article left out', () => {
+    // « La La Land » : what reads like an article is the title's own word.
+    const OWN = ['La La Land', 'Lo chiamavano Trinità']
+    const filed = LANGS.flatMap((lang) =>
+      rowsOf.get(`${lang}/films`)!
+        .filter(([title, , , canonical]) => canonical === '' && !OWN.includes(title) && withoutArticle(lang, 'films', title) !== null)
+        .map(([title]) => `${lang}/${title}`),
+    )
+    expect(filed).toEqual([])
+  })
+
   it('bend no name: a form in a category of names is an alias, never a plural', () => {
     // « USA » for the United States is an alias; « Berlins », « Adobes » are
     // plurals of a homograph's, which is all a name's inflections ever were.
@@ -172,6 +186,7 @@ describe('shipped dictionaries', () => {
  */
 const OBVIOUS: Record<string, Record<string, readonly string[]>> = {
   fr: {
+    films: ['Titanic', 'Roi lion', 'Friends', 'Intouchables', 'Harry Potter', 'Star Wars', 'Simpson', 'Reine des neiges', 'Kaamelott', 'Moi, moche et méchant', 'E.T.', 'OSS 117', '101 Dalmatiens'],
     pays: ['France', 'Allemagne', 'Japon', 'Brésil', 'Canada', 'États-Unis', 'Côte d’Ivoire', 'Maroc', 'Zimbabwe', 'Angleterre', 'Écosse'],
     animaux: ['chat', 'chien', 'cheval', 'éléphant', 'vache', 'lion', 'zèbre', 'souris', 'lapin', 'ours', 'singe', 'baleine', 'dauphin', 'girafe', 'tigre', 'loup', 'renard', 'mouton', 'cochon', 'chèvre', 'hérisson', 'écureuil', 'kangourou', 'chauve-souris'],
     couleurs: ['rouge', 'bleu', 'vert', 'jaune', 'noir', 'blanc', 'orange', 'violet'],
@@ -238,6 +253,7 @@ const OBVIOUS: Record<string, Record<string, readonly string[]>> = {
     ],
   },
   en: {
+    films: ['Titanic', 'Lion King', 'Friends', 'Jaws', 'Harry Potter', 'Star Wars', 'Simpsons', 'Frozen', 'Crown', 'Spider-Man'],
     pays: ['France', 'Germany', 'Japan', 'Brazil', 'Canada', 'United States', 'Mexico', 'USA', 'UK', 'England'],
     animaux: ['cat', 'dog', 'horse', 'elephant', 'cow', 'lion', 'zebra', 'mouse', 'rabbit', 'bear', 'monkey', 'whale', 'dolphin', 'giraffe', 'tiger', 'wolf', 'fox', 'sheep', 'pig', 'goat', 'hedgehog', 'squirrel', 'kangaroo', 'bat'],
     couleurs: ['red', 'blue', 'green', 'yellow', 'black', 'white', 'purple'],
@@ -302,6 +318,7 @@ const OBVIOUS: Record<string, Record<string, readonly string[]>> = {
     ],
   },
   de: {
+    films: ['Titanic', 'König der Löwen', 'Friends', 'Tatort', 'Harry Potter', 'Star Wars', 'Simpsons', 'Eiskönigin', 'Dark', 'Spiderman'],
     pays: ['Frankreich', 'Deutschland', 'Japan', 'Brasilien', 'Kanada', 'Österreich', 'USA'],
     animaux: ['Katze', 'Hund', 'Pferd', 'Elefant', 'Kuh', 'Löwe', 'Zebra', 'Maus', 'Kaninchen', 'Hase', 'Bär', 'Affe', 'Wal', 'Delfin', 'Giraffe', 'Tiger', 'Wolf', 'Fuchs', 'Schaf', 'Schwein', 'Ziege', 'Igel', 'Eichhörnchen', 'Känguru', 'Fledermaus'],
     couleurs: ['Rot', 'Blau', 'Grün', 'Gelb', 'Schwarz', 'Weiß'],
@@ -366,6 +383,7 @@ const OBVIOUS: Record<string, Record<string, readonly string[]>> = {
     ],
   },
   es: {
+    films: ['Titanic', 'Rey León', 'Friends', 'Tiburón', 'Harry Potter', 'Star Wars', 'Simpson', 'Casa de papel', 'Campeones', 'Spiderman'],
     pays: ['Francia', 'Alemania', 'Japón', 'Brasil', 'Canadá', 'México'],
     animaux: ['gato', 'perro', 'caballo', 'elefante', 'vaca', 'león', 'cebra', 'ratón', 'conejo', 'oso', 'mono', 'ballena', 'delfín', 'jirafa', 'tigre', 'lobo', 'zorro', 'oveja', 'cerdo', 'cabra', 'erizo', 'ardilla', 'canguro', 'murciélago'],
     couleurs: ['rojo', 'azul', 'verde', 'amarillo', 'negro', 'blanco'],
@@ -431,6 +449,7 @@ const OBVIOUS: Record<string, Record<string, readonly string[]>> = {
     ],
   },
   it: {
+    films: ['Titanic', 'Re Leone', 'Friends', 'Squalo', 'Harry Potter', 'Star Wars', 'Simpson', 'Gomorra', 'Fantozzi', 'Casa di carta'],
     pays: ['Francia', 'Germania', 'Giappone', 'Brasile', 'Canada', 'Messico'],
     animaux: ['gatto', 'cane', 'cavallo', 'elefante', 'mucca', 'leone', 'zebra', 'topo', 'coniglio', 'orso', 'scimmia', 'balena', 'delfino', 'giraffa', 'tigre', 'lupo', 'volpe', 'pecora', 'maiale', 'capra', 'riccio', 'scoiattolo', 'canguro', 'pipistrello'],
     couleurs: ['rosso', 'blu', 'verde', 'giallo', 'nero', 'bianco'],
@@ -496,6 +515,7 @@ const OBVIOUS: Record<string, Record<string, readonly string[]>> = {
     ],
   },
   nl: {
+    films: ['Titanic', 'Lion King', 'Friends', 'Jaws', 'Harry Potter', 'Star Wars', 'Simpsons', 'Flodder', 'Zwartboek', 'Spiderman'],
     pays: ['Frankrijk', 'Duitsland', 'Japan', 'Brazilië', 'Canada', 'België'],
     animaux: ['kat', 'hond', 'paard', 'olifant', 'koe', 'leeuw', 'zebra', 'muis', 'konijn', 'beer', 'aap', 'walvis', 'dolfijn', 'giraf', 'tijger', 'wolf', 'vos', 'schaap', 'varken', 'geit', 'egel', 'eekhoorn', 'kangoeroe', 'vleermuis'],
     couleurs: ['rood', 'blauw', 'groen', 'geel', 'zwart', 'wit'],
@@ -561,6 +581,7 @@ const OBVIOUS: Record<string, Record<string, readonly string[]>> = {
     ],
   },
   pt: {
+    films: ['Titanic', 'Rei Leão', 'Friends', 'Tubarão', 'Harry Potter', 'Star Wars', 'Simpsons', 'Tropa de Elite', 'Chaves', 'Homem-Aranha'],
     pays: ['França', 'Alemanha', 'Japão', 'Brasil', 'Canadá', 'México'],
     animaux: ['gato', 'cão', 'cachorro', 'cavalo', 'elefante', 'vaca', 'leão', 'zebra', 'rato', 'coelho', 'urso', 'macaco', 'baleia', 'golfinho', 'girafa', 'tigre', 'lobo', 'raposa', 'ovelha', 'porco', 'cabra', 'ouriço', 'esquilo', 'canguru', 'morcego'],
     couleurs: ['vermelho', 'azul', 'verde', 'amarelo', 'preto', 'branco'],

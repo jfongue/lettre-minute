@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import films from '../data/drafts/fr/films.json'
+import films from '../data/words/fr/films.json'
 import type { GameMode } from '../domain/modes'
 import { celerityDue, createRun, inspect, submit, type Run } from '../domain/run'
 import { buildWordPack, type WordRow } from '../domain/words'
 import { createJudge } from './judge'
 
-/** The rule « Films et séries » will be played by, on its real draft: the title's article does not count. */
+/** The rule « Films et séries » is played by, on its real dictionary: the title's article does not count. */
 const usage = { own: {}, crowd: {} }
 const pack = buildWordPack('films', films as unknown as WordRow[], 'fr')
 const countries = buildWordPack('pays', [['France', 50, 1], ['Laos', 50, 1]], 'fr')
