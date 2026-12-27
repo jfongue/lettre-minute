@@ -1097,6 +1097,10 @@ flawless: ['Impecable', 'Cada seis palabras válidas escritas sin errores te dan
     vetements: ['Ropa y complementos', 'Del jersey a las gafas'],
     electronique: ['Aparatos electrónicos', 'Del teléfono a la impresora'],
     geographie: ['Ríos, mares y montañas', 'Del Rin al Everest'],
+    plats: ['Platos y bebidas', 'De la pizza al café'],
+    musique: ['Música', 'Instrumentos, géneros y bailes'],
+    langues: ['Idiomas y nacionalidades', 'Se habla, o se es'],
+    films: ['Películas y series', 'En el cine o en la tele'],
   },
 
   colours: {

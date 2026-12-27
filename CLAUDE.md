@@ -203,17 +203,32 @@ ce n'est pas une raison de renoncer au protocole DevTools.
 - **Une catégorie du catalogue sans fichier de mots est écartée du tirage**
   (`src/App.tsx`) : ajouter une entrée à `CATALOGUE` ne suffit pas, il faut
   lancer `npm run import:words` et commiter le `.json`.
-- **Une catégorie en brouillon vit hors du jeu** (`DRAFT_SOURCES`,
-  `scripts/sources.ts`, et `SOON`, `src/domain/catalogue.ts`) : elle est
-  annoncée dans « Mes catégories » sous une étiquette « Bientôt… », mais
-  `CATALOGUE` ne la liste pas, donc aucun tirage ne la distribue et aucun ban
-  ne la vise. Ses dictionnaires sont sous `src/data/drafts/`, que ni `packs.ts`
-  ni `words.test.ts` ne lisent, et
-  `npm run import:words -- --lang=de --draft` les construit seuls, avec les
-  *pulls* qu'ils nomment — le français depuis le Wiktionnaire français, les six
-  autres langues depuis les thèmes du Wiktionnaire anglais (`TOPICS`,
-  `scripts/languages.ts`), dont une entrée nouvelle périme le cache kaikki de
-  chaque langue et fait relire tout son dump. Aucun n'attend aujourd'hui ;
+- **Une catégorie en brouillon vit hors du jeu** (`SOON`,
+  `src/domain/catalogue.ts`) : `CATALOGUE` ne la liste pas, donc aucun écran ne
+  la montre, aucun tirage ne la distribue et aucun ban ne la vise. Ses
+  dictionnaires sont sous `src/data/drafts/`, que ni `packs.ts` ni
+  `words.test.ts` ne lisent. Deux façons de les construire :
+  - **à la main, les mots très courants seulement** (`plats`, `musique`,
+    `langues`, `films`, en attente depuis le 27 décembre 2026) : les listes de
+    `scripts/common-words/<langue>.txt`, que `npm run common:words` pèse
+    (wordfreq, clickstream) ; les mots rares y sont laissés aux propositions
+    des joueurs, exprès, ne pas les compléter par un import. L'import des mots
+    ne connaît pas ces catégories : à l'activation, y brancher les mots
+    acceptés, bannis et corrigés, que `common-words.ts` ne lit pas encore.
+    « Films et séries » (`films`) se range sans l'article défini de sa langue
+    (« Roi lion », à R) ; un titre étranger qui commence par un article répond
+    avec et sans (« The Crown », à T et à C). **À écrire avant de l'activer** :
+    le jugement cherche ce qui est tapé tel quel, puis sans son article, sinon
+    « Le Roi lion » est refusé sur R (`judgeWord`, `src/domain/run.ts`). Le
+    tirage ne compte que les titres d'un seul mot (`knownByLetter`), les autres
+    restant acceptés ;
+  - **par import** (`DRAFT_SOURCES`, `scripts/sources.ts`) :
+    `npm run import:words -- --lang=de --draft` les construit seuls, avec les
+    *pulls* qu'ils nomment — le français depuis le Wiktionnaire français, les
+    six autres langues depuis les thèmes du Wiktionnaire anglais (`TOPICS`,
+    `scripts/languages.ts`), dont une entrée nouvelle périme le cache kaikki de
+    chaque langue et fait relire tout son dump. Aucun n'attend aujourd'hui.
+
   `src/data/drafts.test.ts` les tient
   à leurs réponses évidentes dans chaque langue et à assez de lettres connues
   pour le tirage. Le cache d'un *pull* est par langue

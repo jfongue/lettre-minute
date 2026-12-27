@@ -186,6 +186,33 @@ const ICONS: Record<string, ReactNode> = {
       <path d="M4 88Q16 78 28 88T52 88T76 88T100 88" {...ring} strokeWidth="8" opacity="0.55" />
     </>
   ),
+  plats: (
+    <>
+      <path d="M6 54H94A44 40 0 0 1 66 90H34A44 40 0 0 1 6 54Z" />
+      <path d="M34 8Q24 20 34 30T34 46M52 8Q42 20 52 30T52 46M70 8Q60 20 70 30T70 46" {...ring} strokeWidth="6" opacity="0.55" />
+    </>
+  ),
+  musique: (
+    <>
+      <path d="M36 14L88 4V24L36 34Z" />
+      <path d="M40 20V78M84 10V68" {...ring} strokeWidth="8" />
+      <ellipse cx="28" cy="80" rx="17" ry="13" />
+      <ellipse cx="72" cy="70" rx="17" ry="13" opacity="0.6" />
+    </>
+  ),
+  langues: (
+    <>
+      <path d="M4 10H66V52H34L18 68V52H4Z" />
+      <path d="M74 32H96V76H84V92L68 76H40V60H74Z" opacity="0.6" />
+    </>
+  ),
+  films: (
+    <>
+      <path d="M6 42H94V90H6Z" opacity="0.6" />
+      <path fillRule="evenodd" d="M4 24L88 6L92 22L8 40ZM22 24L30 31L42 28L34 21ZM50 18L58 25L70 22L62 15Z" />
+      <path fillRule="evenodd" d="M6 42H94V56H6ZM22 45L16 53H30L36 45ZM52 45L46 53H60L66 45Z" />
+    </>
+  ),
 }
 
 interface CategoryIconProps {

@@ -1095,6 +1095,10 @@ flawless: ['Fehlerfrei', 'Je sechs fehlerfrei eingegebene Wörter bringen sofort
     vetements: ['Kleidung und Accessoires', 'Vom Pulli bis zur Brille'],
     electronique: ['Elektronische Geräte', 'Vom Telefon bis zum Drucker'],
     geographie: ['Flüsse, Meere und Berge', 'Vom Rhein bis zum Everest'],
+    plats: ['Speisen und Getränke', 'Von Pizza bis Kaffee'],
+    musique: ['Musik', 'Instrumente, Stile und Tänze'],
+    langues: ['Sprachen und Nationalitäten', 'Was man spricht oder woher man kommt'],
+    films: ['Filme und Serien', 'Im Kino oder im Fernsehen'],
   },
 
   colours: {
