@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<title>Letter Minute : chiffres du jour</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 0 auto; max-width: 75rem; padding: 1.5rem; }
+  form { display: grid; gap: .75rem; max-width: 20rem; }
+  label { display: grid; gap: .25rem; }
+  input, button { font: inherit; padding: .5rem; }
+  [hidden] { display: none !important; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { border-bottom: 1px solid #8885; padding: .3rem .6rem; text-align: right; }
+  th:first-child, td:first-child, .platforms td:nth-child(2), .platforms th:nth-child(2) { text-align: left; white-space: nowrap; }
+  pre { overflow-x: auto; }
+</style>
+</head>
+<body>
+<h1>Letter Minute : chiffres du jour</h1>
+<!-- The fields have no name: without the script, a submit would send nothing. -->
+<form id="login" method="post">
+  <label>Identifiant <input id="username" type="text" autocomplete="username" required></label>
+  <label>Mot de passe <input id="password" type="password" autocomplete="current-password" required></label>
+  <button type="submit">Se connecter</button>
+</form>
+<p id="status" role="status"></p>
+<main id="report" hidden>
+  <h2>Par jour (Europe/Brussels)</h2>
+  <div class="scroll"><table id="days"></table></div>
+  <h2>Par plateforme</h2>
+  <div class="scroll"><table id="platforms" class="platforms"></table></div>
+  <h2>JSON</h2>
+  <pre id="json"></pre>
+</main>
+<script>
+const $ = (id) => document.getElementById(id)
+
+// The format of `openssl enc -salt`: « Salted__ », eight bytes of salt, then
+// the text; PBKDF2 gives the key and the IV in one go.
+async function decrypt(bytes, password) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits'])
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: bytes.slice(8, 16), iterations: 600000 }, base, 384)
+  const key = await crypto.subtle.importKey('raw', bits.slice(0, 32), 'AES-CBC', false, ['decrypt'])
+  const text = await crypto.subtle.decrypt({ name: 'AES-CBC', iv: bits.slice(32) }, key, bytes.slice(16))
+  return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(text))
+}
+
+function fill(table, heads, rows) {
+  const line = (cells, tag) => {
+    const tr = document.createElement('tr')
+    for (const cell of cells) tr.append(Object.assign(document.createElement(tag), { textContent: cell }))
+    return tr
+  }
+  table.replaceChildren(line(heads, 'th'), ...rows.map((row) => line(row, 'td')))
+}
+
+function show(data) {
+  const days = [...data.jours].reverse()
+  fill($('days'), ['Jour', 'Parties solo', 'Joueurs', 'Nouveaux', 'dont parties robots', 'dont robots', 'Tables classées', 'Publiques non classées', 'Privées', 'Commencées', 'Joueurs en duel', 'Classé différé : parties', 'Classé différé : joueurs'],
+    days.map(({ jour, solo, duel }) => [jour, solo.parties, solo.joueurs, solo.nouveaux, solo.robots.parties, solo.robots.joueurs, duel.tables_classees, duel.tables_publiques_non_classees, duel.tables_privees, duel.tables_commencees, duel.joueurs, duel.classe_differe.parties, duel.classe_differe.joueurs]))
+  fill($('platforms'), ['Jour', 'Plateforme', 'Parties solo', 'Joueurs', 'Nouveaux', 'Tables classées', 'Publiques non classées', 'Privées', 'Joueurs en duel'],
+    days.flatMap(({ jour, par_plateforme }) => Object.entries(par_plateforme).map(([name, p]) => [jour, name, p.parties, p.joueurs, p.nouveaux, p.tables_classees, p.tables_publiques_non_classees, p.tables_privees, p.joueurs_en_duel])))
+  $('json').textContent = JSON.stringify(data, null, 1)
+  const stale = Date.now() - Date.parse(data.genere_le) > 2 * 3600 * 1000
+  $('status').textContent = `${stale ? 'PÉRIMÉ, ne rien publier. ' : ''}genere_le : ${data.genere_le} (UTC). Dernier jour : ${days[0].jour}.`
+  $('login').hidden = true
+  $('report').hidden = false
+}
+
+$('login').addEventListener('submit', async (event) => {
+  event.preventDefault()
+  // Vaults and phones may add a space around what they type.
+  const password = $('password').value.trim()
+  $('password').value = ''
+  $('status').textContent = 'Lecture…'
+  let bytes
+  try {
+    const response = await fetch('jours.enc', { cache: 'no-store' })
+    if (!response.ok) throw new Error(String(response.status))
+    bytes = new Uint8Array(await response.arrayBuffer())
+  } catch {
+    $('status').textContent = 'Chiffres indisponibles : ne rien publier.'
+    return
+  }
+  try {
+    show(await decrypt(bytes, password))
+  } catch {
+    $('status').textContent = 'Mot de passe refusé.'
+  }
+})
+</script>
+</body>
+</html>

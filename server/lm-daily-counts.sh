@@ -1,46 +1,42 @@
 #!/bin/sh
 # Every hour from /etc/cron.d/lm-daily-counts: writes the daily counts of
-# lm-daily-counts.sql where Caddy serves them, for a dashboard that can only
-# open a URL (docs/self-hosting.md, « Chiffres du jour en HTTPS »):
-#   https://db.fongue.net/ops/daily/<token>/jours.json        every day
-#   https://db.fongue.net/ops/daily/<token>/2026-12-27.json   one day
-# The token (/etc/lm-daily-token) is not lm-ops's: either is revoked alone.
-#   lm-daily-counts --rotate   new token, the old URL is dead at once
-#   lm-daily-counts --revoke   no token, nothing served, the cron does nothing
+# lm-daily-counts.sql, encrypted, next to the page that decrypts them in the
+# reader's browser (docs/self-hosting.md, « Chiffres du jour en HTTPS »):
+#   https://db.fongue.net/ops/daily/
+# The reader signs in there from a password vault. The address holds no secret
+# and the password never leaves the browser, so no log can carry it.
+#   lm-daily-counts --rotate   new password, the old one opens nothing
+#   lm-daily-counts --revoke   no password, nothing served, the cron does nothing
 set -eu
-token_file=${LM_DAILY_TOKEN:-/etc/lm-daily-token}
+password_file=${LM_DAILY_PASSWORD:-/etc/lm-daily-password}
 root=${LM_DAILY_DIR:-/opt/supabase/ops/daily}
-sql=${LM_DAILY_SQL:-/usr/local/share/lm-daily-counts.sql}
+share=${LM_DAILY_SHARE:-/usr/local/share}
 
 case "${1:-}" in
-  --revoke) rm -rf "$token_file" "$root"; echo "revoked"; exit 0 ;;
-  --rotate) (umask 077; openssl rand -hex 24 > "$token_file") ;;
-  "") [ -f "$token_file" ] || exit 0 ;;
+  --revoke) rm -rf "$password_file" "$root"; echo "revoked"; exit 0 ;;
+  # 192 random bits: the encrypted file is public, only this keeps it closed.
+  --rotate) rm -rf "$root"; (umask 077; openssl rand -hex 24 > "$password_file") ;;
+  "") [ -f "$password_file" ] || exit 0 ;;
   *) echo "usage: lm-daily-counts [--rotate | --revoke]" >&2; exit 2 ;;
 esac
+[ -s "$password_file" ] || { echo "empty $password_file" >&2; exit 1; }
 
-token=$(cat "$token_file")
-case "$token" in *[!0-9a-f]* | "") echo "bad $token_file" >&2; exit 1 ;; esac
-dir=$root/$token
-mkdir -p "$dir"
-find "$root" -mindepth 1 -maxdepth 1 ! -name "$token" -exec rm -rf {} +
-
-# A failed read leaves the previous files, whose `genere_le` gives their age.
+# A failed read leaves the previous file, whose `genere_le` gives its age.
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-docker exec -i supabase-db psql -U postgres -qtAX -v ON_ERROR_STOP=1 < "$sql" > "$tmp/days"
+docker exec -i supabase-db psql -U postgres -qtAX -v ON_ERROR_STOP=1 < "$share/lm-daily-counts.sql" > "$tmp/days"
 [ -s "$tmp/days" ] || { echo "no day read" >&2; exit 1; }
-
-now=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-while IFS= read -r line; do
-  day=$(printf '%s' "$line" | sed -n 's/.*"jour": "\([0-9-]\{10\}\)".*/\1/p')
-  [ -n "$day" ] || { echo "a line without its day" >&2; exit 1; }
-  printf '{"genere_le": "%s", "fuseau": "Europe/Brussels", "chiffres": %s}\n' "$now" "$line" > "$tmp/$day.json"
-done < "$tmp/days"
 {
-  printf '{"genere_le": "%s", "fuseau": "Europe/Brussels", "jours": [\n' "$now"
+  printf '{"genere_le": "%s", "fuseau": "Europe/Brussels", "jours": [\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
   sed '$!s/$/,/' "$tmp/days"
   printf ']}\n'
 } > "$tmp/jours.json"
-chmod 644 "$tmp"/*.json
-mv "$tmp"/*.json "$dir/"
+# The page derives the same key: change both together.
+openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -md sha256 -salt \
+  -pass "file:$password_file" -in "$tmp/jours.json" -out "$tmp/jours.enc"
+
+mkdir -p "$root"
+cp "$share/lm-daily-counts.html" "$tmp/index.html"
+chmod 755 "$root"
+chmod 644 "$tmp/jours.enc" "$tmp/index.html"
+mv "$tmp/jours.enc" "$tmp/index.html" "$root/"

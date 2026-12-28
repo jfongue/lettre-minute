@@ -315,13 +315,18 @@ L'export de la nuit laisse perdre jusqu'à un jour de parties. Depuis le
 
 ## Chiffres du jour en HTTPS
 
-Pour un tableau de bord tenu par un agent qui ne sait qu'ouvrir une adresse
-(installé le 28 décembre 2026) :
-`server/lm-daily-counts.sh` (`/etc/cron.d/lm-daily-counts`, chaque heure) écrit
-des comptes par jour, jamais un identifiant ni un nom, que Caddy sert à
-`https://db.fongue.net/ops/daily/<jeton>/jours.json` (tous les jours depuis le
-1er décembre 2026) et `…/<jeton>/2026-12-27.json` (un jour).
+Pour un tableau de bord tenu par un agent qui n'a qu'un navigateur et un
+coffre-fort de mots de passe : `https://db.fongue.net/ops/daily/`, une page de
+connexion. `server/lm-daily-counts.sh` (`/etc/cron.d/lm-daily-counts`, chaque
+heure) y écrit des comptes par jour depuis le 1er décembre 2026, jamais un
+identifiant ni un nom de joueur.
 
+- **Aucun secret dans une adresse ni dans un journal** : les chiffres sont
+  publiés chiffrés (`jours.enc`, AES-256, clé tirée du mot de passe par PBKDF2)
+  et `server/lm-daily-counts.html` les déchiffre dans le navigateur. Le mot de
+  passe n'est jamais envoyé, et Caddy n'a rien à vérifier. Le fichier chiffré
+  étant public, tout tient au mot de passe : 192 bits tirés au hasard, jamais un
+  mot choisi. L'identifiant (`instinct`) n'est là que pour le coffre.
 - **Définitions** (`server/lm-daily-counts.sql`), jours de Bruxelles :
   `solo` = `runs` hors test, datées de quand elles ont été jouées ; `nouveaux` =
   première partie du compte ; `robots` = la part des robots maison, **comprise**
@@ -338,25 +343,26 @@ des comptes par jour, jamais un identifiant ni un nom, que Caddy sert à
   d'avant comprise (la copie du 18 décembre a tout emporté). Le projet hébergé
   la recouvre : ne jamais additionner. N'y restent que 134 tables de duel des
   18 au 21 décembre (34, 43, 49, 8), jamais reprises, et quelques parties.
-- **Le jeton** est dans `/etc/lm-daily-token`, distinct de celui de `lm-ops`.
-  `lm-daily-counts --rotate` en tire un autre, `--revoke` ferme tout ; l'ancienne
-  adresse répond 404 aussitôt.
+- **Le mot de passe** est dans `/etc/lm-daily-password`.
+  `lm-daily-counts --rotate` en tire un autre, `--revoke` ferme tout. Qui a
+  gardé un ancien `jours.enc` et l'ancien mot de passe relit ces jours-là, rien
+  de plus.
 
 Installer, depuis la racine du dépôt (`lm-ops-publish` d'abord : sa version
-d'avant efface le dossier `daily` chaque minute) :
+du 18 décembre efface le dossier `daily` chaque minute) :
 
 ```sh
 H=root@89.234.181.125; K=~/.ssh/lettre-minute
 scp -i $K server/lm-ops-publish.sh $H:/usr/local/bin/lm-ops-publish
-scp -i $K server/lm-daily-counts.sql $H:/usr/local/share/lm-daily-counts.sql
+scp -i $K server/lm-daily-counts.sql server/lm-daily-counts.html $H:/usr/local/share/
 scp -i $K server/lm-daily-counts.sh $H:/usr/local/bin/lm-daily-counts
 ssh -i $K $H 'chmod 755 /usr/local/bin/lm-ops-publish /usr/local/bin/lm-daily-counts
   echo "20 * * * * root /usr/local/bin/lm-daily-counts >/dev/null 2>&1" > /etc/cron.d/lm-daily-counts
   lm-daily-counts --rotate'
 ```
 
-Lire l'adresse, à transmettre hors de toute page partagée :
-`ssh -i ~/.ssh/lettre-minute root@89.234.181.125 'echo https://db.fongue.net/ops/daily/$(cat /etc/lm-daily-token)/jours.json'`.
+Copier le mot de passe sans l'afficher :
+`ssh -i ~/.ssh/lettre-minute root@89.234.181.125 'tr -d "\n" < /etc/lm-daily-password' | pbcopy`.
 
 ## Lecture SQL pour une session cloud
 
