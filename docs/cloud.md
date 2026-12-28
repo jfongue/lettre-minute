@@ -24,6 +24,11 @@ Dans claude.ai/code → environnement « Cloud LM » → modifier :
 | `SUPABASE_ACCESS_TOKEN`, `SUPABASE_PROJECT_REF` | la CLI Supabase liée au projet | un jeton de supabase.com/dashboard/account/tokens ; `cat supabase/.temp/project-ref` |
 | `CLAUDE_LOCAL_MD_BASE64` | `CLAUDE.local.md`, la méthode de travail hors git | `base64 -i CLAUDE.local.md` |
 
+Dans l'environnement « Projet », partagé avec d'autres jeux, chacune se préfixe
+`LM_` (`LM_VITE_SUPABASE_URL`, `LM_ANDROID_KEYSTORE_BASE64`…) : les mêmes noms y
+serviraient à deux projets. Une session ouverte sur plusieurs dépôts ne lance pas
+le hook `SessionStart` : y lancer `bash scripts/cloud-setup.sh` d'abord.
+
 `base64 -i … | pbcopy` met la valeur dans le presse-papiers. À refaire
 quand `CLAUDE.local.md` ou `.env.local` change.
 
