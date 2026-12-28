@@ -315,7 +315,8 @@ L'export de la nuit laisse perdre jusqu'à un jour de parties. Depuis le
 
 ## Chiffres du jour en HTTPS
 
-Pour un tableau de bord tenu par un agent qui ne sait qu'ouvrir une adresse :
+Pour un tableau de bord tenu par un agent qui ne sait qu'ouvrir une adresse
+(installé le 28 décembre 2026) :
 `server/lm-daily-counts.sh` (`/etc/cron.d/lm-daily-counts`, chaque heure) écrit
 des comptes par jour, jamais un identifiant ni un nom, que Caddy sert à
 `https://db.fongue.net/ops/daily/<jeton>/jours.json` (tous les jours depuis le
