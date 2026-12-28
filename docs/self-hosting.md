@@ -335,6 +335,23 @@ identifiant ni un nom de joueur. En ligne depuis le 28 décembre 2026.
   `classe_differe` = parties des files classées en différé, qui ne créent
   aucune table et ne disent pas leur plateforme. Un joueur vu sur deux
   plateformes compte dans chacune : la ventilation des joueurs ne s'additionne pas.
+- **Et aussi** : `retention` (nouveaux du jour, par plateforme de leur première
+  partie, revenus exactement à J+1 ou J+7 ; `null` tant que ce jour n'est pas
+  passé), `langues` (celle des mots trouvés : une partie sans mot est
+  `inconnue` ; sans les robots), `moderation` (mots à ajouter seulement ;
+  `proposes` compte les envois des joueurs, `traites` et `en_attente` les mots,
+  réserve comprise), l'attente entre la création et le lancement d'une table,
+  `defis` (chaque défi a son lien dès sa création, un joueur n'a qu'un lien
+  d'ami : « créé » ne dit pas « partagé »), `envois` (par jour de réception ;
+  le 25 décembre 2026 compte la reprise de 3 194 parties).
+- **Les parties refusées** ne laissent aucune ligne en base :
+  `server/lm-refused-runs.py` compte les réponses du journal de Caddy, heure par
+  heure, dans `/var/lib/lm-refused-runs.json` (120 jours, ni adresse ni joueur).
+  Rien avant le 28 décembre 2026 ; un jour n'est complet qu'à 24
+  `heures_relevees`. Une partie que le client n'a jamais pu envoyer n'y est pas.
+- **Les mots refusés les plus proposés** (`server/lm-refused-words.sql`, trente
+  jours) demandent trois joueurs au moins : un mot tapé par un seul peut nommer
+  quelqu'un.
 - **Un jour passé bouge encore** : une partie jouée hors ligne arrive jusqu'à
   quatorze jours plus tard. Relire les quatorze derniers jours, pas la veille seule.
 - **Ce que la base ne voit pas** : un invité des portails n'a pas de compte et
@@ -354,12 +371,15 @@ du 18 décembre efface le dossier `daily` chaque minute) :
 ```sh
 H=root@89.234.181.125; K=~/.ssh/lettre-minute
 scp -i $K server/lm-ops-publish.sh $H:/usr/local/bin/lm-ops-publish
-scp -i $K server/lm-daily-counts.sql server/lm-daily-counts.html $H:/usr/local/share/
+scp -i $K server/lm-daily-counts.sql server/lm-daily-counts.html server/lm-refused-words.sql server/lm-refused-runs.py $H:/usr/local/share/
 scp -i $K server/lm-daily-counts.sh $H:/usr/local/bin/lm-daily-counts
 ssh -i $K $H 'chmod 755 /usr/local/bin/lm-ops-publish /usr/local/bin/lm-daily-counts
   echo "20 * * * * root /usr/local/bin/lm-daily-counts >/dev/null 2>&1" > /etc/cron.d/lm-daily-counts
   lm-daily-counts --rotate'
 ```
+
+Pour une mise à jour, finir par `lm-daily-counts` seul : `--rotate` changerait
+le mot de passe rangé dans le coffre de l'agent.
 
 Copier le mot de passe sans l'afficher :
 `ssh -i ~/.ssh/lettre-minute root@89.234.181.125 'tr -d "\n" < /etc/lm-daily-password' | pbcopy`.

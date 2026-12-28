@@ -35,6 +35,23 @@
   <div class="scroll"><table id="days"></table></div>
   <h2>Par plateforme</h2>
   <div class="scroll"><table id="platforms" class="platforms"></table></div>
+  <h2>Rétention des nouveaux</h2>
+  <p>Revenus exactement un ou sept jours après leur première partie. « – » : le jour n’est pas encore passé.</p>
+  <div class="scroll"><table id="retention" class="platforms"></table></div>
+  <h2>Par langue (sans les robots)</h2>
+  <p>« inconnue » : la partie n’a trouvé aucun mot, sa langue n’est pas enregistrée.</p>
+  <div class="scroll"><table id="langs" class="platforms"></table></div>
+  <h2>Duels : attente et abandons</h2>
+  <div class="scroll"><table id="duels"></table></div>
+  <h2>Défis et liens</h2>
+  <div class="scroll"><table id="challenges"></table></div>
+  <h2>Envois de parties au serveur</h2>
+  <p>Par jour de réception, sans les robots. Le 25/12/2026 compte la reprise de 3 194 anciennes parties. Refus : « – » avant le relevé, incomplet sous 24 heures relevées ; une tentative refusée peut repasser ensuite.</p>
+  <div class="scroll"><table id="sends"></table></div>
+  <h2>Modération des mots proposés</h2>
+  <div class="scroll"><table id="moderation" class="platforms"></table></div>
+  <h2>Mots refusés les plus proposés (30 jours, 3 joueurs ou plus)</h2>
+  <div class="scroll"><table id="words" class="platforms"></table></div>
   <h2>JSON</h2>
   <pre id="json"></pre>
 </main>
@@ -66,6 +83,24 @@ function show(data) {
     days.map(({ jour, solo, duel }) => [jour, solo.parties, solo.joueurs, solo.nouveaux, solo.robots.parties, solo.robots.joueurs, duel.tables_classees, duel.tables_publiques_non_classees, duel.tables_privees, duel.tables_commencees, duel.joueurs, duel.classe_differe.parties, duel.classe_differe.joueurs]))
   fill($('platforms'), ['Jour', 'Plateforme', 'Parties solo', 'Joueurs', 'Nouveaux', 'Tables classées', 'Publiques non classées', 'Privées', 'Joueurs en duel'],
     days.flatMap(({ jour, par_plateforme }) => Object.entries(par_plateforme).map(([name, p]) => [jour, name, p.parties, p.joueurs, p.nouveaux, p.tables_classees, p.tables_publiques_non_classees, p.tables_privees, p.joueurs_en_duel])))
+  const split = (key, row) => days.flatMap((day) => Object.entries(day[key]).sort(([a], [b]) => a.localeCompare(b)).map(([name, value]) => [day.jour, name, ...row(value)]))
+  const back = (count, of) => count === null ? ['–', '–'] : [count, `${Math.round((100 * count) / of)} %`]
+  fill($('retention'), ['Jour d’arrivée', 'Plateforme', 'Nouveaux', 'Revenus J1', 'J1 %', 'Revenus J7', 'J7 %'],
+    split('retention', (r) => [r.nouveaux, ...back(r.j1, r.nouveaux), ...back(r.j7, r.nouveaux)]))
+  fill($('langs'), ['Jour', 'Langue', 'Parties', 'Joueurs'], split('langues', (l) => [l.parties, l.joueurs]))
+  fill($('duels'), ['Jour', 'Tables commencées', 'Jamais commencées', 'Commencées, non terminées', 'Attente médiane (s)', 'Attente : 9 sur 10 sous (s)'],
+    days.map(({ jour, duel: d }) => [jour, d.tables_commencees, d.jamais_commencees, d.commencees_non_terminees, d.attente_mediane_s ?? '–', d.attente_p90_s ?? '–']))
+  fill($('challenges'), ['Jour', 'Défis créés (un lien chacun)', 'Rejoints par lien', 'dont joués', 'Liens d’ami créés', 'Liens d’ami acceptés'],
+    days.map(({ jour, defis: d }) => [jour, d.crees, d.rejoints_par_lien, d.rejoints_par_lien_joues, d.liens_ami_crees, d.liens_ami_acceptes]))
+  const codes = (counts) => Object.entries(counts).map(([name, count]) => `${name} : ${count}`).join(', ')
+  fill($('sends'), ['Jour', 'Reçues', 'Plus d’1 h de retard', 'Plus d’1 jour', 'Tentatives relevées', 'Refusées', 'Codes', 'Plateformes', 'Heures relevées'],
+    days.map(({ jour, envois: e }) => {
+      const r = data.envois_refuses[jour]
+      return [jour, e.recus, e.retard_plus_1h, e.retard_plus_1j, ...(r ? [r.tentatives, r.refusees, codes(r.refusees_par_code), codes(r.refusees_par_plateforme), r.heures_relevees] : ['–', '–', '–', '–', 0])]
+    }))
+  fill($('moderation'), ['Jour', 'Langue', 'Proposés', 'Traités', 'Acceptés', 'Refusés', 'En attente le soir'],
+    split('moderation', (m) => [m.proposes, m.traites, m.acceptes, m.refuses, m.en_attente]))
+  fill($('words'), ['Mot', 'Langue', 'Catégorie', 'Joueurs'], data.mots_refuses_30_jours.map((w) => [w.mot, w.langue, w.categorie, w.joueurs]))
   $('json').textContent = JSON.stringify(data, null, 1)
   const stale = Date.now() - Date.parse(data.genere_le) > 2 * 3600 * 1000
   $('status').textContent = `${stale ? 'PÉRIMÉ, ne rien publier. ' : ''}genere_le : ${data.genere_le} (UTC). Dernier jour : ${days[0].jour}.`
