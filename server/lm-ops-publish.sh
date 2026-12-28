@@ -11,7 +11,8 @@ case "$token" in *[!0-9a-f]* | "") echo "bad /etc/lm-ops-token" >&2; exit 1 ;; e
 dir=/opt/supabase/ops/$token
 mkdir -p "$dir"
 # Only the current token's folder is served: a rotated one is gone for good.
-find /opt/supabase/ops -mindepth 1 -maxdepth 1 ! -name "$token" -exec rm -rf {} +
+# `daily` belongs to lm-daily-counts, which has a token of its own.
+find /opt/supabase/ops -mindepth 1 -maxdepth 1 ! -name "$token" ! -name daily -exec rm -rf {} +
 tmp=$(mktemp)
 {
   echo "== summary"; /usr/local/bin/lm-ops summary

@@ -313,6 +313,50 @@ L'export de la nuit laisse perdre jusqu'à un jour de parties. Depuis le
   son coffre ; la nouvelle URL se lit sur le serveur, jamais dans un journal :
   `ssh -i ~/.ssh/lettre-minute root@89.234.181.125 'echo https://db.fongue.net/ops/$(cat /etc/lm-ops-token)/status.txt'`.
 
+## Chiffres du jour en HTTPS
+
+Pour un tableau de bord tenu par un agent qui ne sait qu'ouvrir une adresse :
+`server/lm-daily-counts.sh` (`/etc/cron.d/lm-daily-counts`, chaque heure) écrit
+des comptes par jour, jamais un identifiant ni un nom, que Caddy sert à
+`https://db.fongue.net/ops/daily/<jeton>/jours.json` (tous les jours depuis le
+1er décembre 2026) et `…/<jeton>/2026-12-27.json` (un jour).
+
+- **Définitions** (`server/lm-daily-counts.sql`), jours de Bruxelles :
+  `solo` = `runs` hors test, datées de quand elles ont été jouées ; `nouveaux` =
+  première partie du compte ; `robots` = la part des robots maison, **comprise**
+  dans les totaux solo et seule à remplir `non_attribuee` ; `duel` = tables
+  créées ce jour-là et joueurs humains assis à l'une d'elles ;
+  `classe_differe` = parties des files classées en différé, qui ne créent
+  aucune table et ne disent pas leur plateforme. Un joueur vu sur deux
+  plateformes compte dans chacune : la ventilation des joueurs ne s'additionne pas.
+- **Un jour passé bouge encore** : une partie jouée hors ligne arrive jusqu'à
+  quatorze jours plus tard. Relire les quatorze derniers jours, pas la veille seule.
+- **Ce que la base ne voit pas** : un invité des portails n'a pas de compte et
+  n'envoie aucune partie ; les chiffres d'un portail sont donc plus hauts.
+- **Quelle base fait foi** : celle du serveur, pour tous les jours, celle
+  d'avant comprise (la copie du 18 décembre a tout emporté). Le projet hébergé
+  la recouvre : ne jamais additionner. N'y restent que 134 tables de duel des
+  18 au 21 décembre (34, 43, 49, 8), jamais reprises, et quelques parties.
+- **Le jeton** est dans `/etc/lm-daily-token`, distinct de celui de `lm-ops`.
+  `lm-daily-counts --rotate` en tire un autre, `--revoke` ferme tout ; l'ancienne
+  adresse répond 404 aussitôt.
+
+Installer, depuis la racine du dépôt (`lm-ops-publish` d'abord : sa version
+d'avant efface le dossier `daily` chaque minute) :
+
+```sh
+H=root@89.234.181.125; K=~/.ssh/lettre-minute
+scp -i $K server/lm-ops-publish.sh $H:/usr/local/bin/lm-ops-publish
+scp -i $K server/lm-daily-counts.sql $H:/usr/local/share/lm-daily-counts.sql
+scp -i $K server/lm-daily-counts.sh $H:/usr/local/bin/lm-daily-counts
+ssh -i $K $H 'chmod 755 /usr/local/bin/lm-ops-publish /usr/local/bin/lm-daily-counts
+  echo "20 * * * * root /usr/local/bin/lm-daily-counts >/dev/null 2>&1" > /etc/cron.d/lm-daily-counts
+  lm-daily-counts --rotate'
+```
+
+Lire l'adresse, à transmettre hors de toute page partagée :
+`ssh -i ~/.ssh/lettre-minute root@89.234.181.125 'echo https://db.fongue.net/ops/daily/$(cat /etc/lm-daily-token)/jours.json'`.
+
 ## Lecture SQL pour une session cloud
 
 `https://agent.fongue.net/query` (`server/agent/`) : une session Claude Code
