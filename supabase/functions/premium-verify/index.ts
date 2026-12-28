@@ -92,7 +92,23 @@ async function recheck(supabase: SupabaseClient, secret: string | undefined): Pr
   return Response.json({ checked: rows.length, changed })
 }
 
+// The app's page is another origin than the server: its authorization header
+// first asks with an OPTIONS, which carries no session. Refused, the check
+// itself never leaves the phone.
+const CORS = {
+  'access-control-allow-origin': '*',
+  'access-control-allow-headers': 'authorization, apikey, content-type, x-client-info',
+  'access-control-allow-methods': 'POST, OPTIONS',
+}
+
 Deno.serve(async (request) => {
+  if (request.method === 'OPTIONS') return new Response(null, { headers: CORS })
+  const response = await verify(request)
+  for (const [name, value] of Object.entries(CORS)) response.headers.set(name, value)
+  return response
+})
+
+async function verify(request: Request): Promise<Response> {
   const url = Deno.env.get('SUPABASE_URL')!
   const supabase = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
   const secret = Deno.env.get('PLAY_SERVICE_ACCOUNT')
@@ -141,4 +157,4 @@ Deno.serve(async (request) => {
     console.warn(failure instanceof Error ? failure.message : failure)
     return Response.json({ state: row.state }, { status: 502 })
   }
-})
+}
