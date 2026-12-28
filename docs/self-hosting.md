@@ -319,7 +319,7 @@ Pour un tableau de bord tenu par un agent qui n'a qu'un navigateur et un
 coffre-fort de mots de passe : `https://db.fongue.net/ops/daily/`, une page de
 connexion. `server/lm-daily-counts.sh` (`/etc/cron.d/lm-daily-counts`, chaque
 heure) y écrit des comptes par jour depuis le 1er décembre 2026, jamais un
-identifiant ni un nom de joueur.
+identifiant ni un nom de joueur. En ligne depuis le 28 décembre 2026.
 
 - **Aucun secret dans une adresse ni dans un journal** : les chiffres sont
   publiés chiffrés (`jours.enc`, AES-256, clé tirée du mot de passe par PBKDF2)
