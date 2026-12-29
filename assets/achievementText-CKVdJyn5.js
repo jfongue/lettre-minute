@@ -1,0 +1,1 @@
+import{Fi as e,Vl as t}from"./styles-B4R6nf9j.js";function n(n,r){return e(r.id)?n.ach[r.id]:{name:t(n.avatar.milestone(r.goal)),desc:``}}export{n as t};
