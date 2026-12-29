@@ -1144,9 +1144,10 @@ propre téléphone.
   `ssh -i ~/.ssh/lettre-minute root@89.234.181.125 "docker exec supabase-db psql -U postgres -c \"select body, lang, source, created_at from ideas where archived_at is null order by created_at\""`.
   La question d'avis (`feedbackDue`, `src/domain/perks.ts`) tombe au retour à
   l'accueil après la dixième partie, puis toutes les trente. La demande de
-  5 étoiles (`ratingDue`, `src/domain/rating.ts`) tombe au même moment, revient
-  vingt parties après un « Plus tard », et ne revient plus dès que le joueur a
-  ouvert la page du store.
+  note (`ratingDue`, `src/domain/rating.ts`) tombe au même moment, puis toutes
+  les vingt parties : c'est la fenêtre intégrée de Google (`ReviewPlugin.java`,
+  Android seul), que Google montre ou non selon son quota, sans jamais le dire ;
+  ne pas la faire précéder d'une question ni d'un bouton, Google l'interdit.
 - **Bannir une catégorie et Premium vivent dans le profil, sur l'appareil**
   (`src/domain/perks.ts`) : un ban dès sept catégories, les suivants et plus
   de cinq mots cachés révélés au récap réservés à Premium, gratuit pour

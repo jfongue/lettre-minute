@@ -77,7 +77,6 @@ import { PlusLockedSlot, PlusSeal, RESOURCE_ICONS, ResourceChip, ResourceGlyph, 
 import { PlusNewsPop, PlusPrizePop, PlusThanksPop } from '../ui/PlusNewsPop'
 import { AvatarKeepPop } from '../ui/AvatarKeepPop'
 import { AvatarNudgePop } from '../ui/AvatarNudgePop'
-import { RatingPop } from '../ui/RatingPop'
 import { useT } from '../i18n'
 import { IdeasAdminView } from './IdeasAdmin'
 import { FeaturesBoardView } from './FeaturesBoard'
@@ -3596,14 +3595,6 @@ const SCENARIOS: readonly Scenario[] = [
     how: 'Le serveur ne répond pas : le texte reste, l’avis le dit',
     phase: 'home',
     render: (back) => <FeedbackPop onClose={back} send={() => later(false)} />,
-  },
-  {
-    id: 'rating-pop',
-    group: 'Accueil',
-    title: 'Demande de 5 étoiles',
-    how: 'Au retour d’une partie, après la dixième puis vingt après « Plus tard »',
-    phase: 'home',
-    render: (back) => <RatingPop onLater={back} onRate={back} />,
   },
   {
     id: 'home-avatar-news',

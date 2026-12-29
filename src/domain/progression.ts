@@ -97,9 +97,9 @@ export interface Profile {
   lastPowerOffer: readonly string[]
   /** The powers the player takes into a run, at most two. */
   equipped: readonly string[]
-  /** `runs` when the game last asked for a five-star rating (`ratingDue`); 0 before it ever did. */
+  /** `runs` when the game last asked for a rating (`ratingDue`); 0 before it ever did. */
   ratingAskedAt: number
-  /** 1 once the player opened the store page from the ask: the asks stop for good. */
+  /** 1 for a player who opened the store page from the pop-up of before 1.16: never asked again. */
   ratingDone: number
   /** `runs` when the game last asked for an opinion (`feedbackDue`); 0 before it ever did. */
   feedbackAskedAt: number

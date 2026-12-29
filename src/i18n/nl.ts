@@ -133,7 +133,6 @@ export const nl: Messages = {
     joined: 'doet nu mee in je potjes',
   },
 
-
   over: {
     levelWord: 'Level',
     levelReward: 'Er wacht een beloning op je.',
@@ -165,16 +164,6 @@ export const nl: Messages = {
     towards: (into, span, next) => `${into} / ${span} XP naar niveau ${next}`,
     levelUp: 'Niveau omhoog',
     levelReached: (level) => `Niveau ${level} bereikt`,
-  },
-
-  support: {
-    title: 'Een klein duwtje?',
-    lead: 'Bedankt voor het spelen! Ik ben een kleine Franse ontwikkelaar… Om me aan te moedigen, vertel over het spel en geef het 5 sterren!',
-    later: 'Later',
-    ok: 'Oké!',
-    close: 'Sluiten',
-    hello:
-      'Hoi, ik ben Jérémy!\nIk ben een onafhankelijke Franse ontwikkelaar en maak Lettre Minute in mijn vrije tijd.\nVond je het spel leuk, dan helpt jouw steun me enorm, zelfs 1 € telt.\nHeel erg bedankt!',
   },
 
   account: {
@@ -917,7 +906,6 @@ flawless: ['Foutloos', 'Elke zes goed gespelde woorden leveren meteen 30 bonuspu
     required: (level: number) => `Je bent level ${level}: kies je spelersnaam om verder te spelen. Die tonen de ranglijsten en daarop zoeken je vrienden.`,
   },
 
-
   feedback: {
     title: 'Jouw mening telt!',
     lead: 'Je hebt al flink wat rondes gespeeld. Wat vind je leuk, wat mis je, wat stoort je? De maker leest alles.',
@@ -1052,7 +1040,6 @@ flawless: ['Foutloos', 'Elke zes goed gespelde woorden leveren meteen 30 bonuspu
     total: (count, max) => `${count} van ${max}`,
     joined: 'hoort bij je voordelen',
   },
-
 
   premiumThanks: {
     title: 'Welkom bij Premium!',

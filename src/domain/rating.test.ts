@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { NEW_PROFILE } from './progression'
-import { markRatingAsked, markRatingDone, ratingDue } from './rating'
+import { markRatingAsked, ratingDue } from './rating'
 
 describe('ratingDue', () => {
   it('comes at the tenth run', () => {
@@ -8,7 +8,7 @@ describe('ratingDue', () => {
     expect(ratingDue({ ...NEW_PROFILE, runs: 10 })).toBe(true)
   })
 
-  it('comes back twenty runs after a « Plus tard »', () => {
+  it('comes back twenty runs after the last ask', () => {
     const asked = markRatingAsked({ ...NEW_PROFILE, runs: 10 })
     expect(ratingDue({ ...asked, runs: 29 })).toBe(false)
     expect(ratingDue({ ...asked, runs: 30 })).toBe(true)
@@ -18,8 +18,8 @@ describe('ratingDue', () => {
     expect(ratingDue(markRatingAsked({ ...NEW_PROFILE, runs: 10 }))).toBe(false)
   })
 
-  it('never asks again once the store page was opened', () => {
-    const done = markRatingDone({ ...NEW_PROFILE, runs: 10 })
+  it('never asks again a player who opened the store page from the old pop-up', () => {
+    const done = { ...NEW_PROFILE, runs: 10, ratingDone: 1 }
     expect(ratingDue({ ...done, runs: 200 })).toBe(false)
   })
 })

@@ -98,11 +98,12 @@ import {
   onBackButton,
   onPush,
   openStoreUpdate,
+  prepareReview,
+  showReview,
   playGamesPlayer,
   prepareInterstitial,
   pushState,
   storeUpdateAvailable,
-  storeUrl,
   tapFeedback,
   type PushData,
   onInstallTraces,
@@ -151,7 +152,6 @@ import { PremiumContext, type PremiumDoor } from './ui/premiumContext'
 import { usePlatformGameplay } from './platform/usePlatformGameplay'
 import { useFunnel } from './ui/useFunnel'
 import { FeedbackPop } from './ui/FeedbackPop'
-import { RatingPop } from './ui/RatingPop'
 import type { BanActions } from './ui/CategoriesPage'
 import { applyLocale, loadLocale, saveLocale } from './state/locale'
 import { avatarNewsDue, avatarNudgeDue, earnedAchievements, ownsEveryDesign, wonCosmetics } from './domain/achievements'
@@ -520,7 +520,7 @@ setMenuPage(null)
   const [premiumCost, setPremiumCost] = useState<string | null>(null)
   // Set on the way home once `feedbackDue` says so: asked once, answered or not.
   const [feedbackAsk, setFeedbackAsk] = useState(false)
-  // Set the same way once `ratingDue` says so; « Okay » answers it for good.
+  // Set the same way once `ratingDue` says so and Google's review sheet is ready to open.
   const [ratingAsk, setRatingAsk] = useState(false)
   // The seed of the run whose reveal has played: leaving for the avatar editor
   // and coming back must not replay it.
@@ -2754,8 +2754,8 @@ setStartedAt((at) => at ?? Date.now())
         quietHome && avatarNudgeAsk && on('avatar') && !ownsEveryDesign(account?.name) && avatarNudgeDue(session.profile, avatar, avatarNudgeSeen, discoveries ?? undefined),
       // News for a Premium member only: to anyone else it was a sales pitch under « playable » categories they cannot play.
       premieres: quietHome && on('premium') && isPlus(session.profile) && freshPremieres.length > 0,
-      // Without a store page (an iPhone) the pop-up draws nothing: queued, it would hold every later one.
-      rating: quietHome && ratingAsk && on('support') && storeUrl() !== null,
+      // Google's own sheet, over the bare home: it takes its turn here so no pop-up of ours shares the screen.
+      rating: quietHome && ratingAsk && on('support'),
     },
     updateKnown,
     session.phase === 'playing',
@@ -2765,7 +2765,10 @@ setStartedAt((at) => at ?? Date.now())
   // behind another announcement would otherwise wait its next ten or twenty runs.
   useEffect(() => {
     if (pop === 'feedback') dispatch({ type: 'feedback-asked' })
-    if (pop === 'rating') dispatch({ type: 'rating-asked' })
+    if (pop === 'rating') {
+      dispatch({ type: 'rating-asked' })
+      void showReview().then(() => setRatingAsk(false))
+    }
   }, [pop])
   const settlePremieres = () => {
     const seen = [...new Set([...premiereNewsSeen, ...freshPremieres])]
@@ -3355,10 +3358,6 @@ setStartedAt((at) => at ?? Date.now())
 
       {pop === 'feedback' && <FeedbackPop onClose={() => setFeedbackAsk(false)} />}
 
-      {pop === 'rating' && (
-        <RatingPop onLater={() => setRatingAsk(false)} onRate={() => { dispatch({ type: 'rating-done' }); setRatingAsk(false) }} />
-      )}
-
       {pop === 'thanks' && (
         <PlusThanksPop
           onClose={() => {
@@ -3568,7 +3567,7 @@ setMenuPage('avatar')
               if (cloudConfigured() && feedbackDue(session.profile) && on('feedback')) {
                 setFeedbackAsk(true)
               } else if (on('support') && ratingDue(session.profile) && !plusThanksDue(session.profile)) {
-                setRatingAsk(true)
+                void prepareReview().then((ready) => ready && setRatingAsk(true))
               }
               dispatch({ type: 'home' })
               if (session.challengeId) {

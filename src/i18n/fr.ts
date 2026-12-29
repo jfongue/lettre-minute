@@ -160,7 +160,6 @@ export const fr = {
     joined: 'rejoint tes parties',
   },
 
-
   over: {
     levelWord: 'Niveau',
     levelReward: 'Une récompense t’attend.',
@@ -193,16 +192,6 @@ export const fr = {
     towards: (into: number, span: number, next: number) => `${into} / ${span} XP vers le niveau ${next}`,
     levelUp: 'Niveau supérieur',
     levelReached: (level: number) => `Niveau ${level} atteint`,
-  },
-
-  support: {
-    title: 'Un petit coup de pouce ?',
-    lead: 'Merci d’avoir joué ! Je suis un petit développeur français… Pour m’encourager, tu peux parler du jeu autour de toi et mettre 5 étoiles !',
-    later: 'Plus tard',
-    ok: 'Okay !',
-    close: 'Fermer',
-    hello:
-      'Coucou, moi c’est Jérémy !\nJe suis un développeur français indépendant et je crée Lettre Minute sur mon temps libre.\nSi le jeu t’a plu, ton soutien m’aiderait énormément, même 1 € compte.\nMerci du fond du cœur !',
   },
 
   account: {
@@ -967,7 +956,6 @@ latecomer: ['Retardataire', 'Valide un mot dans les 10 dernières secondes : +
     required: (level: number) => `Tu es niveau ${level} : choisis ton nom de joueur pour continuer. C’est lui qu’affichent les classements et que tes amis cherchent.`,
   },
 
-
   feedback: {
     title: 'Ton avis compte !',
     lead: 'Tu as bien joué ces dernières parties. Qu’est-ce qui te plaît, qu’est-ce qui manque, qu’est-ce qui agace ? Le créateur lit tout.',
@@ -1102,7 +1090,6 @@ latecomer: ['Retardataire', 'Valide un mot dans les 10 dernières secondes : +
     total: (count: number, max: number) => `${count} sur ${max}`,
     joined: 'rejoint tes avantages',
   },
-
 
   premiumThanks: {
     title: 'Bienvenue dans Premium !',

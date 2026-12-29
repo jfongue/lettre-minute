@@ -3,7 +3,7 @@ import { applyRun, levelFor, type Profile } from '../domain/progression'
 import { bonusWeight, type RarityTier } from '../domain/rarity'
 import { capitalized, normalizeWord } from '../domain/text'
 import { chooseCategory, dealOffer, ownedCategoryIds } from '../domain/unlocks'
-import { markRatingAsked, markRatingDone } from '../domain/rating'
+import { markRatingAsked } from '../domain/rating'
 import { premiereCategoryIds } from '../domain/catalogue'
 import { ban, bannedOf, countPlusAdSkipped, countPlusReveal, creditRevealGifts, countPlusRun, grantRevealAd, joinPlus, learnFromProfessor, markBanIntroSeen, markFeedbackAsked, isPlus, markPlusThanked, spendReveal, unban } from '../domain/perks'
 import { chooseBonus, dealBonusOffer, type BonusId } from '../domain/bonus'
@@ -149,8 +149,6 @@ export type SessionAction =
   | { type: 'proposal-amended'; at: number; display: string }
   | { type: 'proposal-withdrawn'; at: number }
   | { type: 'rating-asked' }
-/** The player opened the store page: no rating ask comes back. */
-| { type: 'rating-done' }
   | { type: 'feedback-asked' }
   | { type: 'ban'; categoryId: string }
   | { type: 'unban'; categoryId: string }
@@ -304,12 +302,7 @@ export function sessionReducer(session: Session, action: SessionAction): Session
     case 'plus-thanked':
       return withProfile(session, markPlusThanked(session.profile))
 
-    case 'rating-done': {
-const profile = markRatingDone(session.profile)
-return profile === session.profile ? session : { ...session, profile }
-}
-
-case 'rating-asked': {
+    case 'rating-asked': {
       const profile = markRatingAsked(session.profile)
       return profile === session.profile ? session : { ...session, profile }
     }

@@ -7177,56 +7177,6 @@ referment d'un coup : `--way` donne le sens de chacune. */
   animation: stamp-in 520ms var(--ease-spring) 520ms both;
 }
 
-/*
- * La demande d'avis : cinq étoiles à cinq branches, chacune sa cadence. Elles
- * entrent l'une après l'autre, légèrement inclinées comme posées à la main,
- * puis chacune scintille à sa propre vitesse plutôt que la ligne d'un bloc.
- */
-.offer-pop-art--stars {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.28rem;
-  width: 100%;
-  height: 3.6rem;
-}
-
-.offer-pop-star {
-  display: grid;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  transform: rotate(calc((var(--i) - 2) * 6deg));
-  animation: star-in 620ms var(--ease-spring) calc(var(--i) * 110ms) both;
-}
-
-.offer-pop-star .shape {
-  width: 100%;
-  height: 100%;
-  animation: star-twinkle calc(2.3s + var(--i) * 0.31s) ease-in-out
-    calc(0.62s + var(--i) * 0.11s + var(--i) * 0.37s) infinite;
-}
-
-@keyframes star-in {
-  from {
-    opacity: 0;
-    transform: translateY(60%) scale(0.35) rotate(calc((var(--i) - 2) * 22deg));
-  }
-}
-
-@keyframes star-twinkle {
-  0%,
-  100% {
-    transform: scale(1) rotate(0deg);
-  }
-  42% {
-    transform: scale(1.16) rotate(8deg);
-  }
-  70% {
-    transform: scale(0.97) rotate(-5deg);
-  }
-}
-
 .offer-pop-title {
   font-size: 1.35rem;
   font-weight: 800;

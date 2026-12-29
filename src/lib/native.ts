@@ -735,14 +735,23 @@ export function onInstallTraces(onTrace: (text: string) => void): () => void {
   }
 }
 
-/**
- * Where to rate the game, opened out of the app like any full address. The
- * Play page also serves the web version; the iPhone app has no store page
- * yet, so no link rather than one to the wrong store.
- */
-export function storeUrl(): string | null {
-  if (Capacitor.getPlatform() === 'ios') return null
-  return 'https://play.google.com/store/apps/details?id=fr.lettreminute.app'
+/** Our own plugin (`ReviewPlugin.java`), Android only. */
+const Review = registerPlugin<{ prepare(): Promise<{ ready: boolean }>; show(): Promise<void> }>('Review')
+
+/** Readies Google's in-app review sheet; false wherever there is none to show. */
+export async function prepareReview(): Promise<boolean> {
+  if (!native || Capacitor.getPlatform() !== 'android') return false
+  try {
+    return (await Review.prepare()).ready
+  } catch {
+    return false
+  }
+}
+
+/** Opens the sheet readied by `prepareReview`. Google may show nothing, and never says which. */
+export async function showReview(): Promise<void> {
+  if (!native) return
+  await Review.show().catch(() => {})
 }
 
 /**

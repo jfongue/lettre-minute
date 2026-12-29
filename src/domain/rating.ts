@@ -1,14 +1,15 @@
 import type { Profile } from './progression'
 import { DEFAULT_TUNING, TUNING } from './tuning'
 
-/** Runs before the game first asks for a five-star rating, and between two asks once put off. */
+/** Runs before the game first asks for a rating, and between two asks. */
 export const RATING_FIRST_RUNS = DEFAULT_TUNING['asks.ratingFirst']
 export const RATING_EVERY_RUNS = DEFAULT_TUNING['asks.ratingEvery']
 
 /**
- * Whether the next return home asks for five stars: after the tenth run, then
- * twenty runs after a « Plus tard ». The player who opened the store page —
- * or who already rated — is left alone for good (`ratingDone`).
+ * Whether the next return home asks for a rating: after the tenth run, then
+ * every twenty. Google caps how often its sheet shows and never says whether
+ * the player rated, so the asks go on; only a player who opened the store page
+ * from the old pop-up is left alone for good (`ratingDone`).
  */
 export function ratingDue(profile: Profile): boolean {
   if (profile.ratingDone > 0) return false
@@ -18,8 +19,4 @@ export function ratingDue(profile: Profile): boolean {
 
 export function markRatingAsked(profile: Profile): Profile {
   return profile.ratingAskedAt === profile.runs ? profile : { ...profile, ratingAskedAt: profile.runs }
-}
-
-export function markRatingDone(profile: Profile): Profile {
-  return profile.ratingDone > 0 ? profile : { ...profile, ratingDone: 1 }
 }

@@ -134,7 +134,6 @@ export const it: Messages = {
     joined: 'entra nelle tue partite',
   },
 
-
   over: {
     levelWord: 'Livello',
     levelReward: 'Ti aspetta una ricompensa.',
@@ -166,16 +165,6 @@ export const it: Messages = {
     towards: (into, span, next) => `${into} / ${span} XP verso il livello ${next}`,
     levelUp: 'Livello superiore',
     levelReached: (level) => `Livello ${level} raggiunto`,
-  },
-
-  support: {
-    title: 'Una piccola spinta?',
-    lead: 'Grazie per aver giocato! Sono un piccolo sviluppatore francese… Per incoraggiarmi, parla del gioco in giro e dagli 5 stelle!',
-    later: 'Più tardi',
-    ok: 'Okay!',
-    close: 'Chiudi',
-    hello:
-      'Ciao, sono Jérémy!\nSono uno sviluppatore francese indipendente e creo Lettre Minute nel tempo libero.\nSe il gioco ti è piaciuto, il tuo sostegno mi aiuterebbe tantissimo, anche 1 € conta.\nGrazie di cuore!',
   },
 
   account: {
@@ -918,7 +907,6 @@ flawless: ['Senza errori', 'Ogni sei parole valide digitate senza errori danno s
     required: (level: number) => `Sei al livello ${level}: scegli il tuo nome di giocatore per continuare. È quello che mostrano le classifiche e che cercano i tuoi amici.`,
   },
 
-
   feedback: {
     title: 'La tua opinione conta!',
     lead: 'Hai giocato un bel po’ di partite. Cosa ti piace, cosa manca, cosa ti dà fastidio? Il creatore legge tutto.',
@@ -1053,7 +1041,6 @@ flawless: ['Senza errori', 'Ogni sei parole valide digitate senza errori danno s
     total: (count, max) => `${count} su ${max}`,
     joined: 'si aggiunge ai tuoi vantaggi',
   },
-
 
   premiumThanks: {
     title: 'Benvenuto in Premium!',
