@@ -208,6 +208,16 @@ describe('showcaseWords', () => {
     expect(showcaseWords(pack, 2)).toEqual(['Chien', 'Chat'])
     expect(showcaseWords(pack, 10)).not.toContain('Chats')
   })
+
+  it('leaves out what a general audience should not read, still accepted as an answer', () => {
+    const pack = buildWordPack('lieux', [
+      ['strip club', 120, 45.3],
+      ['school', 90, 1.4],
+    ])
+
+    expect(showcaseWords(pack, 10)).toEqual(['School'])
+    expect(findWord(pack, 'strip club')?.entry.display.toLowerCase()).toBe('strip club')
+  })
 })
 
 describe('commonWord', () => {

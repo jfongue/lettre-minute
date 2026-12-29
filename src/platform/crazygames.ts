@@ -1,3 +1,4 @@
+import { afterAdLength } from './adPatience'
 import { fitHistory, HISTORY_KEY, SAVED_KEYS } from './saves'
 import { MIDGAME_BREAKS, nextBreak } from '../domain/adBreaks'
 import { funnel } from '../lib/funnel'
@@ -311,10 +312,9 @@ function onPlatformMute(listener: (muted: boolean) => void): void {
  * An ad that never calls back must not hold the next run forever. A failing
  * SDK may answer nothing at all, so the wait for the ad to start is short —
  * the player sees the button do nothing meanwhile —, and only an ad that
- * actually plays gets the length of one.
+ * actually plays gets the length of one (`afterAdLength`).
  */
 const AD_START_MS = 10_000
-const AD_TIMEOUT_MS = 60_000
 
 /**
  * Asks the portal for an ad; true once it was watched to the end, false on
@@ -333,10 +333,12 @@ function requestPortalAd(type: 'midgame' | 'rewarded'): Promise<boolean> {
       if (done) return
       done = true
       clearTimeout(timer)
+      stopWaiting?.()
       if (!shown) funnel.note('ad_refused', { kind: type, reason: refusal ?? 'other' })
       resolve(shown)
     }
-    let timer = setTimeout(() => finish(false, 'no_start'), AD_START_MS)
+    let stopWaiting: (() => void) | null = null
+    const timer = setTimeout(() => finish(false, 'no_start'), AD_START_MS)
     if (!sdk) return finish(false, 'no_sdk')
     try {
       const answer: unknown = sdk.ad.requestAd(type, {
@@ -344,7 +346,7 @@ function requestPortalAd(type: 'midgame' | 'rewarded'): Promise<boolean> {
           setAdPlaying(true)
           if (done) return
           clearTimeout(timer)
-          timer = setTimeout(() => finish(false, 'no_end'), AD_TIMEOUT_MS)
+          stopWaiting ??= afterAdLength(() => finish(false, 'no_end'))
         },
         adFinished: () => finish(true),
         adError: (error) => finish(false, (error as { code?: string } | null)?.code),

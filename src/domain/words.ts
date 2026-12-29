@@ -1,5 +1,6 @@
 import { capitalized, compactWord, finalOf, initialOf, initialOfNormalized, normalizeWord } from './text'
 import { isTitled } from './titles'
+import { isUnseemly } from './unseemly'
 import { COMMUNITY_NOTORIETY, NO_USAGE, pointsFor, rarityScore, tierOf, type RarityTier, type WordUsage } from './rarity'
 
 export interface WordEntry {
@@ -140,7 +141,8 @@ export function buildWordPack(categoryId: string, rows: readonly WordRow[], lang
 /**
  * The best-known words of a category, in their base form: what the unlock
  * screen types out to show what picking it would bring. Inflected forms are
- * left out — "chats" after "chat" says nothing new.
+ * left out — "chats" after "chat" says nothing new —, and so is what a general
+ * audience should not be shown (`isUnseemly`).
  */
 export function showcaseWords(pack: WordPack, count: number): string[] {
   // Sorted before it is filtered: the base forms are then looked for among the
@@ -148,7 +150,7 @@ export function showcaseWords(pack: WordPack, count: number): string[] {
   const shown: string[] = []
   for (const entry of [...pack.entries.values()].sort((a, b) => b.notoriety - a.notoriety)) {
     if (shown.length === count) break
-    if (entry.key === normalizeWord(entry.display)) shown.push(entry.display)
+    if (entry.key === normalizeWord(entry.display) && !isUnseemly(entry.display)) shown.push(entry.display)
   }
   return shown
 }

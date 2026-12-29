@@ -1,3 +1,4 @@
+import { afterAdLength } from './adPatience'
 import { APP_ONLY_FEATURES, SERVER_FEATURES, type AdBreak, type Host, type RewardedResult } from './host'
 import { fitHistory, HISTORY_KEY, SAVED_KEYS } from './saves'
 
@@ -122,10 +123,9 @@ function onAdMute(listener: (muted: boolean) => void): void {
  * A break whose callbacks never come must not hold the next run forever. The
  * SDK answers `adBreakDone` even to a break it skips (`frequencyCapped`,
  * `noAdPreloaded`), so a long silence is a broken SDK; an ad playing gets the
- * length of one.
+ * length of one (`afterAdLength`).
  */
 const AD_START_MS = 10_000
-const AD_TIMEOUT_MS = 60_000
 
 /** Asks Y8 for a break; resolves with `adBreakDone`'s status, or `timeout`, `error`. */
 function playAd(type: 'next' | 'reward', onViewed?: () => void): Promise<string> {
@@ -136,10 +136,12 @@ function playAd(type: 'next' | 'reward', onViewed?: () => void): Promise<string>
       if (done) return
       done = true
       clearTimeout(timer)
+      stopWaiting?.()
       setAdPlaying(false)
       resolve(status)
     }
-    let timer = setTimeout(() => finish('timeout'), AD_START_MS)
+    let stopWaiting: (() => void) | null = null
+    const timer = setTimeout(() => finish('timeout'), AD_START_MS)
     try {
       const answer = sdk.showAd({
         type,
@@ -147,7 +149,7 @@ function playAd(type: 'next' | 'reward', onViewed?: () => void): Promise<string>
         beforeAd: () => {
           setAdPlaying(true)
           clearTimeout(timer)
-          timer = setTimeout(() => finish('timeout'), AD_TIMEOUT_MS)
+          stopWaiting ??= afterAdLength(() => finish('timeout'))
         },
         afterAd: () => setAdPlaying(false),
         // The reward button was the player's choice: the ad plays as soon as it is ready.

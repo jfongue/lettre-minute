@@ -381,6 +381,53 @@ describe('les pubs du portail', () => {
   })
 })
 
+describe('une pub de plus d’une minute', () => {
+  const longAd = async () => {
+    vi.useFakeTimers()
+    let callbacks: Record<string, () => void> = {}
+    const host = await withAds((_, given) => {
+      callbacks = given
+      given.adStarted()
+    })
+    const touches = new Set<() => void>()
+    Object.assign(window, {
+      addEventListener: (_: string, listener: () => void) => touches.add(listener),
+      removeEventListener: (_: string, listener: () => void) => touches.delete(listener),
+    })
+    const covered: boolean[] = []
+    host.onAdBreak((on) => covered.push(on))
+    const seen = { result: null as string | null }
+    void host.midgame(false).then((answer) => (seen.result = answer))
+    return { seen, covered, touches, end: () => callbacks.adFinished() }
+  }
+
+  it('garde la partie suivante jusqu’à sa fin', async () => {
+    const { seen, covered, touches, end } = await longAd()
+    await vi.advanceTimersByTimeAsync(100_000)
+    expect(seen.result).toBeNull()
+    expect(covered).toEqual([false, true])
+    end()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(seen.result).toBe('shown')
+    expect(touches.size).toBe(0)
+  })
+
+  it('rend la main au toucher, ou au bout de trois minutes, quand elle ne dit jamais sa fin', async () => {
+    const touched = await longAd()
+    await vi.advanceTimersByTimeAsync(59_000)
+    expect(touched.touches.size).toBe(0)
+    await vi.advanceTimersByTimeAsync(1_000)
+    for (const touch of [...touched.touches]) touch()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(touched.seen.result).toBe('unavailable')
+
+    const silent = await longAd()
+    await vi.advanceTimersByTimeAsync(180_000)
+    expect(silent.seen.result).toBe('unavailable')
+    expect(silent.covered).toEqual([false, true, false])
+  })
+})
+
 describe('une pub qui démarre après l’abandon', () => {
   it('fige encore la partie qu’elle couvre', async () => {
     vi.useFakeTimers()
