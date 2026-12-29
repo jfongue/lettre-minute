@@ -2,8 +2,8 @@ import { compactWord } from './text'
 
 /**
  * Words the dictionaries accept but the game does not put forward by itself:
- * the offer's cards type out famous words to a general audience, and « Strip
- * club » or « Porn star » ranked among them. The seven languages share one
+ * the offer's cards, the hidden answers and the Professor show words to a
+ * general audience, and « Strip club » or « Porn star » ranked among them. The seven languages share one
  * list, so a word that is harmless in another one (« tit », « troia ») stays out.
  */
 const UNSEEMLY = new Set(

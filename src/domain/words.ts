@@ -235,7 +235,9 @@ function aimsRare(categoryId: string, letter: string, every: number): boolean {
  * répondu, ou celui qui paye le moins quand personne ne l'a jamais dit. Sous
  * Professeur (`rare`), il sort des mots rares au lieu du favori de la foule :
  * du peu commun, jamais dit si l'un d'eux reste, et du rare une question sur
- * `PROFESSOR_RARE_EVERY`.
+ * `PROFESSOR_RARE_EVERY`. Un mot que le jeu n'avance pas de lui-même
+ * (`isUnseemly`) n'y sort jamais ; `commonWord` l'ignore, que les robots
+ * rejouent à l'identique sur chaque appareil.
  */
 export function suggestedWord(
   pack: WordPack,
@@ -244,7 +246,7 @@ export function suggestedWord(
   usage: (entry: WordEntry) => WordUsage,
   rare = false,
 ): string | null {
-  const candidates = baseWordsOn(pack, letter, played)
+  const candidates = baseWordsOn(pack, letter, played).filter((entry) => !isUnseemly(entry.display))
   if (candidates.length === 0) return null
   const uses = new Map(candidates.map((entry) => [entry.key, usage(entry)]))
   if (!rare) return (mostUsed(candidates, uses) ?? cheapest(candidates))?.display ?? null

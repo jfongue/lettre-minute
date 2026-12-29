@@ -292,6 +292,12 @@ export function hiddenAnswers(run: Run, judge: Judge): HiddenAnswer[] {
   return hiddenAnswersOf(run.settled, run.used, judge, hasPower(run, 'professor'))
 }
 
+/** `common` only stands in for a judge without `suggest`: after it, it would bring back the word `suggest` kept quiet. */
+export function proposedWord(judge: Judge, prompt: Prompt, used: readonly string[], rare = false): string | null {
+  if (judge.suggest) return judge.suggest(prompt.categoryId, prompt.letter, used, rare)
+  return judge.common?.(prompt.categoryId, prompt.letter, used) ?? null
+}
+
 /** The same, from what a run left behind: its settled prompts and the keys it played. */
 export function hiddenAnswersOf(
   settled: readonly SettledPrompt[],
@@ -305,10 +311,7 @@ export function hiddenAnswersOf(
     const key = promptKey(prompt)
     if (!passed || seen.has(key)) continue
     seen.add(key)
-    const display =
-      judge.suggest?.(prompt.categoryId, prompt.letter, used, rare) ??
-      judge.common?.(prompt.categoryId, prompt.letter, used) ??
-      null
+    const display = proposedWord(judge, prompt, used, rare)
     if (display) answers.push({ prompt, display })
   }
   return answers

@@ -20,7 +20,7 @@ import { BARRED_POWERS } from './challenge'
 import type { RarityTier } from './rarity'
 import { createRng, shuffled } from './rng'
 import { promptKey, type Judge, type KeptWord, type Prompt, type Run } from './run'
-import type { HiddenAnswer } from './perks'
+import { proposedWord, type HiddenAnswer } from './perks'
 import { DEFAULT_DUEL_TUNING as D, DEFAULT_RUN_TUNING, type DuelTuning, type RunTuning } from './tuning'
 
 export const DUEL_MIN_PLAYERS = 2
@@ -558,7 +558,7 @@ export function unfoundAnswers(recap: readonly RecapRound[], players: readonly D
     const key = promptKey(round.prompt)
     if (seen.has(key) || round.answers.some((answer) => answer.words.length > 0)) continue
     seen.add(key)
-    const display = judge.suggest?.(round.prompt.categoryId, round.prompt.letter, used, false) ?? judge.common?.(round.prompt.categoryId, round.prompt.letter, used) ?? null
+    const display = proposedWord(judge, round.prompt, used)
     if (display) answers.push({ prompt: round.prompt, display })
   }
   return answers

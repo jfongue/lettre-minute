@@ -262,6 +262,13 @@ describe('suggestedWord', () => {
     expect(suggestedWord(pack, 'C', [], nobody)).toBe(commonWord(pack, 'C', []))
   })
 
+  it('never puts forward a word a general audience should not read', () => {
+    const places = buildWordPack('lieux', [['brothel', 120, 45], ['bakery', 20, 2]])
+    expect(suggestedWord(places, 'B', [], nobody)).toBe('Bakery')
+    expect(suggestedWord(places, 'B', [], nobody, true)).toBe('Bakery')
+    expect(suggestedWord(places, 'B', ['bakery'], nobody)).toBeNull()
+  })
+
   it('sorts a rare word for the Professor’s lesson', () => {
     const picked = suggestedWord(pack, 'C', [], nobody, true)
     expect(picked).not.toBeNull()
