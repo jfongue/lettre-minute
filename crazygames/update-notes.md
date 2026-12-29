@@ -1,5 +1,15 @@
 # Update notes for CrazyGames review
 
+## 1.15.1
+
+Prepared on 29 December 2026. 1.15.1 is 1.15.0 with the following.
+
+- **A long ad never eats into a run.** An ad that lasts more than a minute is
+  now waited for: the next run used to start under it, its clock running.
+- **Only words fit for a general audience are put forward.** The category
+  cards and the hidden answers of the recap no longer show adult words by
+  themselves.
+
 ## 1.15.0
 
 Prepared on 27 December 2026. 1.15.0 is 1.14.0 with the following.
