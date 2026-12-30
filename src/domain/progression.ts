@@ -99,7 +99,7 @@ export interface Profile {
   equipped: readonly string[]
   /** `runs` when the game last asked for a rating (`ratingDue`); 0 before it ever did. */
   ratingAskedAt: number
-  /** 1 for a player who opened the store page from the pop-up of before 1.16: never asked again. */
+  /** 1 for a player who opened the store page from the pop-up of before 1.15.2: never asked again. */
   ratingDone: number
   /** `runs` when the game last asked for an opinion (`feedbackDue`); 0 before it ever did. */
   feedbackAskedAt: number
