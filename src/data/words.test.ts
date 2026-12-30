@@ -660,7 +660,10 @@ const REFUSED: Record<string, Record<string, readonly string[]>> = {
     pays: ['bars', 'bas', 'cans', 'des', 'Canadas', 'chillun', 'fi'],
     capitales: ['Berlins', 'bangkoks'],
     marques: ['acers', 'HPs'],
-    animaux: ['malaria', 'saddle', 'Twilight Sparkle', 'bee', 'sparrow', 'snake'],
+    animaux: [
+      'malaria', 'saddle', 'Twilight Sparkle', 'bee', 'sparrow', 'snake',
+      'frog', 'frogs', 'salamander', 'salamanders', 'egret', 'hammerhead', 'skate', 'yellowtail', 'whiptail', 'sea horse',
+    ],
   },
   de: { pays: ['Polin', 'bs', 'VN'], capitales: ['Havannas'] },
   es: { pays: ['argentinas', 'aw'], capitales: ['berlines'] },

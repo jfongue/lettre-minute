@@ -18,6 +18,19 @@ export const DROPPED_WORDS: Readonly<Record<string, Readonly<Record<string, read
   'fruits-legumes': {
     fr: ['pote', 'tin', 'pied de lit', 'aspic', 'spic', 'santal', 'camphrier', 'cannelier', 'cannelier de Chine', 'acajou-amer'],
   },
+  // « Mammifères ». The English Wiktionary files under "Mammals" words a player
+  // knows as another class: "frog" is a part of the hoof, "siren" a sirenian.
+  // Each inflected form is listed too, so none outlives its headword.
+  animaux: {
+    en: [
+      'babbler', 'babblers', 'carpet shark', 'carpet sharks', 'cowfish', 'cowfishes', 'devilfish',
+      'devilfishes', 'egret', 'egrets', 'frog', 'frogs', 'hammerhead', 'hammerheads', 'hodmandod',
+      'hodmandods', 'monarch', 'monarchs', 'mudlark', 'mudlarks', 'parr', 'parrs', 'puffer', 'puffers',
+      'salamander', 'salamanders', 'scissorbill', 'scissorbills', 'sea geese', 'sea goose', 'sea horse',
+      'sea horses', 'sea pig', 'sea pigs', 'siren', 'sirenes', 'sirens', 'skate', 'skates', 'tit', 'tits',
+      'urchin', 'urchins', 'whalefish', 'whalefishes', 'whiptail', 'whiptails', 'yellowtail', 'yellowtails',
+    ],
+  },
   matieres: {
     fr: [
       // Things made of cloth, and fabrics named after a place or a fruit.
