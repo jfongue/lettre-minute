@@ -1,1 +1,0 @@
-import{r as e}from"./tslib.es6-Bujk8w3x.js";var t=class extends e{async show(e){}async hide(e){}};export{t as SplashScreenWeb};
