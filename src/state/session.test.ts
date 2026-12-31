@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { NEW_PROFILE } from '../domain/progression'
 import { NO_USAGE } from '../domain/rarity'
-import { chargesLeft, type Judge } from '../domain/run'
+import { chargesLeft, EASY_ANSWERS, EASY_RUNS, type Judge } from '../domain/run'
 import { buildWordPack, findWord, lettersWithEnough } from '../domain/words'
 import { initialSession, ranksOnBoards, sessionReducer, type Session } from './session'
 
@@ -54,6 +54,27 @@ describe('time-up', () => {
   })
 })
 
+describe('les premières parties faciles', () => {
+  const run = (runs: number, extra: object = {}) =>
+    sessionReducer(initialSession({ ...NEW_PROFILE, runs }), { type: 'ready', judge, seed: 7, categoryIds: ['animaux'], reserve: ['animaux'], ...extra })
+
+  it('valent pour les trois premières parties seules', () => {
+    for (let runs = 0; runs < EASY_RUNS; runs++) expect(run(runs).run!.easyAnswers).toBe(EASY_ANSWERS)
+    expect(run(EASY_RUNS).run!.easyAnswers).toBeUndefined()
+  })
+
+  it('jamais pour une partie partagée ni un mode de la réserve', () => {
+    for (const extra of [{ challenge: { id: 'c1', powers: [] } }, { pool: { id: 'p1' } }, { weekly: true }, { mode: 'endurance' }])
+      expect(run(0, extra).run!.easyAnswers).toBeUndefined()
+  })
+
+  it('survivent à une permutation', () => {
+    const swapped = sessionReducer({ ...run(0), swapsLeft: 1 }, { type: 'swapped', judge, categoryIds: ['animaux'], reserve: [] })
+    expect(swapped.swapsLeft).toBe(0)
+    expect(swapped.run!.easyAnswers).toBe(EASY_ANSWERS)
+  })
+})
+
 describe('challenge runs', () => {
   const veteran = { ...NEW_PROFILE, bestScore: 999, lastPrompts: ['animaux:A'], powers: ['permutation', 'magic'], equipped: ['permutation', 'magic'], bonuses: ['slot'] }
   const ready = (profile = veteran) =>
@@ -68,7 +89,7 @@ describe('challenge runs', () => {
 
   it('draws from the seed alone, with the powers picked for it and nothing to swap', () => {
     const session = ready()
-    const solo = sessionReducer(initialSession(NEW_PROFILE), { type: 'ready', judge, seed: 7, categoryIds: ['animaux'], reserve: [] })
+    const solo = sessionReducer(initialSession({ ...NEW_PROFILE, runs: EASY_RUNS }), { type: 'ready', judge, seed: 7, categoryIds: ['animaux'], reserve: [] })
 
     expect(session.run!.avoid).toEqual([])
     expect(session.run!.prompt).toEqual(solo.run!.prompt)
@@ -96,7 +117,7 @@ describe('ranked pool runs', () => {
 
   it('plays the pool’s seed alone, with the powers the player wears but Permutation (0155)', () => {
     const session = ready()
-    const solo = sessionReducer(initialSession(NEW_PROFILE), { type: 'ready', judge, seed: 7, categoryIds: ['animaux'], reserve: [] })
+    const solo = sessionReducer(initialSession({ ...NEW_PROFILE, runs: EASY_RUNS }), { type: 'ready', judge, seed: 7, categoryIds: ['animaux'], reserve: [] })
 
     expect(session.poolId).toBe('p1')
     expect(session.challengeId).toBeNull()

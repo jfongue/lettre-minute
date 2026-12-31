@@ -21,6 +21,8 @@ n'écrit rapportent le plus.
   disparaître ; un couple qu'ils réussissent y revient, et d'autant plus qu'il
   était rare. Chaque partie rapporte les couples qu'elle a quittés — jamais un
   défi, dont le tirage doit rester le même pour tout le monde.
+  Les trois premières parties d'un joueur commencent par cinq réponses parmi les
+  couples les mieux réussis.
 - **Rien n'est révélé pendant la frappe** : le champ nomme le mot seulement
   quand il est écrit juste, dit « à une lettre près » sans nommer la
   correction, et les points comme la rareté n'apparaissent qu'à la validation.

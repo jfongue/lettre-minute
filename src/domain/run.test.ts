@@ -5,6 +5,7 @@ import {
   celerityDue,
   CLEAN_MIN_WORDS,
   createRun,
+  EASY_ANSWERS,
   EASY_LETTERS,
   inspect,
   letterShares,
@@ -768,6 +769,64 @@ it('renversé : la question contraint la dernière lettre, pas la première', ()
 
     expect(inspect(run, `Animal0${letter}`, reversed).kind).toBe('accepted')
     expect(inspect(run, `${letter}nimal0`, reversed).kind).toBe('wrong-letter')
+  })
+})
+
+describe('les premières réponses faciles', () => {
+  // La foule réussit les cinq dernières lettres, que le dictionnaire donne pour les plus pauvres.
+  const praised = new Set(LETTERS.slice(-EASY_LETTERS))
+  const crowd: Judge = {
+    ...judge,
+    known: (_id, letter) => 100 - LETTERS.indexOf(letter) * 4,
+    success: (_id, letter) => (praised.has(letter) ? 0.9 : 0.6),
+  }
+  const answer = (run: Run, by: Judge, at: number) =>
+    submit(run, `${run.prompt.letter}${run.prompt.categoryId === 'pays' ? 'ays' : 'nimal'}${at}`, by, at).run
+  const start = (seed: number, by: Judge) => createRun({ seed, categoryIds: ['animaux', 'pays'], easyAnswers: EASY_ANSWERS }, by)
+
+  it('tiennent les couples que la foule réussit jusqu’à la cinquième réponse, sans se répéter', () => {
+    const later = new Set<string>()
+    for (let seed = 1; seed <= 60; seed++) {
+      let run = start(seed, crowd)
+      const seen = new Set<string>()
+      for (let at = 1; at <= EASY_ANSWERS; at++) {
+        expect(praised.has(run.prompt.letter), `${seed}:${at} ${run.prompt.letter}`).toBe(true)
+        seen.add(`${run.prompt.categoryId}:${run.prompt.letter}`)
+        run = answer(run, crowd, at)
+      }
+      expect(seen.size).toBe(EASY_ANSWERS)
+      run = answer(run, crowd, 6)
+      later.add(run.prompt.letter)
+    }
+    expect([...later].some((letter) => !praised.has(letter))).toBe(true)
+  })
+
+  it('ne comptent pas une question passée', () => {
+    for (let seed = 1; seed <= 40; seed++) {
+      let run = start(seed, crowd)
+      for (let at = 1; at <= 4; at++) run = skip(run, crowd, at)
+      for (let at = 5; at <= 8; at++) {
+        expect(praised.has(run.prompt.letter)).toBe(true)
+        run = answer(run, crowd, at)
+      }
+    }
+  })
+
+  it('suivent les mots connus sans le carnet de la foule', () => {
+    const offline: Judge = { ...crowd, success: undefined }
+    const known = new Set(LETTERS.slice(0, EASY_LETTERS))
+    for (let seed = 1; seed <= 40; seed++) expect(known.has(start(seed, offline).prompt.letter)).toBe(true)
+  })
+
+  it('laissent Divination dire vrai', () => {
+    for (let seed = 1; seed <= 40; seed++) {
+      let run = start(seed, crowd)
+      for (let at = 1; at <= 8; at++) {
+        const told = nextPrompt(run, crowd)
+        run = at % 3 === 0 ? skip(run, crowd, at) : answer(run, crowd, at)
+        expect(run.prompt).toEqual(told)
+      }
+    }
   })
 })
 

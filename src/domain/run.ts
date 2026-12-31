@@ -52,6 +52,14 @@ export const THIN_PROMPT_WORDS = 10
  */
 export const EASY_LETTERS = 5
 /**
+ * Les `EASY_RUNS` premières parties seules d'un joueur gardent leurs
+ * `EASY_ANSWERS` premières réponses sur des couples que la foule réussit : une
+ * question passée ne compte pas, la suivante reste facile. La sixième l'est
+ * aussi : elle se tire pendant la cinquième, que Divination ne sait pas réussie.
+ */
+export const EASY_RUNS = 3
+export const EASY_ANSWERS = 5
+/**
  * Le bilan ne juge la frappe que sur les mots d'au moins cinq lettres trouvés
  * en au moins quatre dixièmes de seconde : sous ces seuils, le mot dit la
  * longueur du dictionnaire ou la chance du tirage, pas la vivacité du joueur.
@@ -190,6 +198,8 @@ export interface Run {
   shared: boolean
   /** Les premiers tirages qui prennent une lettre facile (`EASY_LETTERS`) ; absent, aucun. */
   easyDraws?: number
+  /** Les premières réponses d'une partie seule qui restent sur des couples faciles (`EASY_ANSWERS`) ; absent, aucune. */
+  easyAnswers?: number
   /**
    * The share of the rarity and chain bonuses this run pays (`bonusWeight`):
    * less than whole only for a newcomer's solo run. A shared run always pays
@@ -292,16 +302,25 @@ function drawLetter(rng: Rng, categoryId: string, judge: Judge, locked: Readonly
   const honest = judge.letters(categoryId)
   const open = honest.filter((letter) => !locked.has(promptKey({ categoryId, letter })))
   const reachable = open.length > 0 ? open : honest
-  const available = easy ? easiest(categoryId, judge, reachable) : reachable
+  // Seule, une partie s'en tient aux mêmes cinq lettres et n'en prend d'autres
+  // que toutes verrouillées ; partagée, elle garde les cinq meilleures encore
+  // ouvertes, sans quoi les défis en cours changeraient de tirage.
+  const best = easy && alone ? easiest(categoryId, judge, honest, alone).filter((letter) => reachable.includes(letter)) : []
+  const available = best.length > 0 ? best : easy ? easiest(categoryId, judge, reachable, alone) : reachable
   const odds = (letter: string) =>
     alone && judge.success ? successWeight(judge.success(categoryId, letter), successPower(answered)) : letterWeight(judge.known(categoryId, letter), judge.edge, alone)
   const weight = (letter: string) => odds(letter) * (judge.pull?.(categoryId, letter) ?? 1)
   return pickWeighted(rng, available, weight) ?? available[0] ?? 'A'
 }
 
-/** Les `EASY_LETTERS` lettres les plus fournies en mots connus, à égalité dans l'ordre du dictionnaire. */
-function easiest(categoryId: string, judge: Judge, letters: readonly string[]): readonly string[] {
-  return [...letters].sort((a, b) => judge.known(categoryId, b) - judge.known(categoryId, a)).slice(0, EASY_LETTERS)
+/**
+ * Les `EASY_LETTERS` lettres les plus fournies en mots connus, à égalité dans
+ * l'ordre du dictionnaire. En partie seule, la réussite de la foule passe
+ * devant ; les mots connus ne départagent plus que ses égalités (hors ligne).
+ */
+function easiest(categoryId: string, judge: Judge, letters: readonly string[], alone: boolean): readonly string[] {
+  const success = (letter: string) => (alone ? (judge.success?.(categoryId, letter) ?? 0) : 0)
+  return [...letters].sort((a, b) => success(b) - success(a) || judge.known(categoryId, b) - judge.known(categoryId, a)).slice(0, EASY_LETTERS)
 }
 
 /**
@@ -322,6 +341,8 @@ function lockOf(run: Run, judge: Judge): Set<string> {
   if (!run.shared) {
     for (const settled of run.settled) if (settled.passed) locked.add(promptKey(settled.prompt))
     locked.add(promptKey(run.prompt))
+    // Cinq lettres par catégorie : sans ce verrou, un débutant reverrait la même question.
+    if (easyStart(run)) for (const key of run.dealt) locked.add(key)
   }
   return locked
 }
@@ -361,12 +382,17 @@ function answeredOf(run: Run): number {
   return run.settled.filter((settled) => !settled.passed).length
 }
 
+/** La partie en est encore à ses premières réponses faciles (`Run.easyAnswers`). */
+function easyStart(run: Run): boolean {
+  return answeredOf(run) < (run.easyAnswers ?? 0)
+}
+
 /**
  * The prompt the run will deal next — drawn from the seed and the count alone,
  * so Divination can show it and `advance` is bound to deal that very one.
  */
 export function nextPrompt(run: Run, judge: Judge): Prompt {
-  return drawPrompt(run.seed, run.drawn, run.categoryIds, judge, lockOf(run, judge), !run.shared, answeredOf(run), run.prompt, run.drawn < (run.easyDraws ?? 0))
+  return drawPrompt(run.seed, run.drawn, run.categoryIds, judge, lockOf(run, judge), !run.shared, answeredOf(run), run.prompt, run.drawn < (run.easyDraws ?? 0) || easyStart(run))
 }
 
 /** The run moved on to a new prompt: the one it leaves is settled, and the next is drawn and remembered. */
@@ -458,12 +484,14 @@ export interface CreateRunInput {
   bonusWeight?: number
   /** See `Run.easyDraws` ; une partie partagée prend sinon `run.easyOpening` de ses réglages. */
   easyDraws?: number
+  /** Les premières réponses d'une partie seule qui restent sur des couples faciles (`EASY_ANSWERS`) ; absent, aucune. */
+  easyAnswers?: number
   /** Les réglages figés d'une partie partagée ; ceux de l'appareil sinon. */
   tuning?: RunTuning
 }
 
-export function createRun({ seed, mode = 'solo', categoryIds, avoid = [], powers = [], taught = [], shared = false, bonusWeight = 1, tuning = runTuning(), easyDraws = shared ? tuning['run.easyOpening'] : 0 }: CreateRunInput, judge: Judge): Run {
-  const prompt = drawPrompt(seed, 0, categoryIds, judge, new Set(avoid), !shared, 0, undefined, easyDraws > 0)
+export function createRun({ seed, mode = 'solo', categoryIds, avoid = [], powers = [], taught = [], shared = false, bonusWeight = 1, tuning = runTuning(), easyDraws = shared ? tuning['run.easyOpening'] : 0, easyAnswers = 0 }: CreateRunInput, judge: Judge): Run {
+  const prompt = drawPrompt(seed, 0, categoryIds, judge, new Set(avoid), !shared, 0, undefined, easyDraws > 0 || easyAnswers > 0)
   return {
     seed,
     tuning,
@@ -479,6 +507,7 @@ export function createRun({ seed, mode = 'solo', categoryIds, avoid = [], powers
     settled: [],
     shared,
     ...(easyDraws > 0 ? { easyDraws } : {}),
+    ...(easyAnswers > 0 ? { easyAnswers } : {}),
     bonusWeight,
     found: [],
     used: [],

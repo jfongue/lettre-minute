@@ -183,7 +183,10 @@ ce n'est pas une raison de renoncer au protocole DevTools.
   réussies et quittées, la puissance perd un demi-cran jusqu'au poids droit
   (20 réussies). Elle se compte dans `run.settled`, jamais sur les mots :
   celle à l'écran reste hors du compte, pour que Divination annonce avant la
-  réponse ce qu'`advance` distribuera après. Le
+  réponse ce qu'`advance` distribuera après. Les trois premières parties seules
+  d'un joueur (`EASY_RUNS`) gardent leurs cinq premières réponses
+  (`EASY_ANSWERS`, `Run.easyAnswers`) sur les cinq lettres les mieux réussies
+  de chaque catégorie, sans répétition. Le
   carnet compte les premières lettres : un mode renversé garde ses mots
   connus. Ce sont les compteurs de `prompt_stats`, que `pushRun` rapporte par
   partie (`promptOutcomes`, une fois par graine), avec les points et les mots
