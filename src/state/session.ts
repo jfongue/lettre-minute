@@ -10,6 +10,8 @@ import { chooseBonus, dealBonusOffer, type BonusId } from '../domain/bonus'
 import { choosePower, dealPowerOffer, equippedPowers, equipPower, grantPower, POWER_CHARGES, wearOrDrop, type PowerId } from '../domain/powers'
 import { countsForProgress, type GameMode } from '../domain/modes'
 import {
+  EASY_ANSWERS,
+  EASY_RUNS,
   arm,
   createRun,
   inspect,
@@ -216,7 +218,7 @@ export function sessionReducer(session: Session, action: SessionAction): Session
         judge: action.judge,
         // Une partie partagée ne lit jamais les réglages de l'appareil : son
         // instantané, sinon ceux par défaut, comme tous ceux qui la jouent.
-        run: createRun({ seed: action.seed, mode, categoryIds: action.categoryIds, avoid, powers, taught: learn ? session.profile.professorWords : [], shared, bonusWeight: shared ? 1 : bonusWeight(action.categoryIds.length), tuning: shared ? (challenge?.tuning ?? DEFAULT_RUN_TUNING) : runTuning() }, action.judge),
+        run: createRun({ seed: action.seed, mode, categoryIds: action.categoryIds, avoid, powers, taught: learn ? session.profile.professorWords : [], shared, bonusWeight: shared ? 1 : bonusWeight(action.categoryIds.length), tuning: shared ? (challenge?.tuning ?? DEFAULT_RUN_TUNING) : runTuning(), easyAnswers: !shared && mode === 'solo' && session.profile.runs < EASY_RUNS ? EASY_ANSWERS : 0 }, action.judge),
         reserve: shared || !countsForProgress(mode) ? [] : action.reserve,
         swapsLeft: !challenge && powers.includes('permutation') ? (POWER_CHARGES.permutation ?? 0) : 0,
         challengeId: challenge?.id ?? null,
@@ -238,7 +240,7 @@ export function sessionReducer(session: Session, action: SessionAction): Session
       return {
         ...session,
         judge: action.judge,
-        run: markPowerUsed(createRun({ seed, categoryIds: action.categoryIds, avoid, powers, taught: session.run.taught, bonusWeight: session.run.bonusWeight, tuning: session.run.tuning }, action.judge), 'permutation'),
+        run: markPowerUsed(createRun({ seed, categoryIds: action.categoryIds, avoid, powers, taught: session.run.taught, bonusWeight: session.run.bonusWeight, tuning: session.run.tuning, easyAnswers: session.run.easyAnswers }, action.judge), 'permutation'),
         reserve: action.reserve,
         swapsLeft: session.swapsLeft - 1,
       }
