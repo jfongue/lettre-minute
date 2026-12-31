@@ -34,6 +34,13 @@ if [ ! -d node_modules ] || [ package-lock.json -nt node_modules/.package-lock.j
 fi
 
 # --- Secrets -------------------------------------------------------------
+# Dans un environnement partagé avec d'autres projets, chaque variable se
+# préfixe LM_ : Vite fait passer une VITE_* de l'environnement avant les .env,
+# et Wisdom Kingdom se brancherait sinon sur la base de Lettre Minute.
+while IFS= read -r name; do
+  [ -n "$name" ] && export "${name#LM_}=${!name}"
+done < <(compgen -e | grep -E '^LM_(VITE_|ANDROID_KEY|GOOGLE_SERVICES_|PLAY_SERVICE_|SUPABASE_|CLAUDE_LOCAL_)' || true)
+
 # .env.local : toute variable VITE_* de l'environnement, telle quelle.
 vite_vars="$(env | grep -E '^VITE_[A-Z0-9_]+=' | sort || true)"
 if [ -n "$vite_vars" ]; then
@@ -93,6 +100,8 @@ if [ -n "${SUPABASE_ACCESS_TOKEN:-}" ] && [ -n "${SUPABASE_PROJECT_REF:-}" ] && 
     say "supabase link a échoué (réseau de l’environnement ?)"
   fi
 fi
+# La CLI Supabase lit ce nom-là, pas le préfixé.
+if [ -n "${LM_SUPABASE_ACCESS_TOKEN:-}" ]; then export_env SUPABASE_ACCESS_TOKEN "$SUPABASE_ACCESS_TOKEN"; fi
 export_env SUPABASE_HOME "$root/.cache/supabase-home"
 
 # --- Outils lourds, à la demande -----------------------------------------
