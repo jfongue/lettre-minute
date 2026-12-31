@@ -1927,6 +1927,12 @@ setStartedAt((at) => at ?? Date.now())
     setPoolLaunch('busy')
     void launchPool().then((ok) => setPoolLaunch(ok ? 'idle' : 'refused'))
   }, [launchPool])
+  // Du salon, les pouvoirs sont déjà choisis. Le hub reste derrière : c'est lui
+  // qui dit qu'aucune place n'est libre.
+  const poolFromLobby = useCallback(() => {
+    setRankedHub(true)
+    playPool()
+  }, [playPool])
   // « Jouer » au hub : d'abord le choix des pouvoirs, comme une partie seule.
   const startPool = useCallback(() => {
     if (on('powerLoadout') && on('powers') && ownedPowers(session.profile).length > 0) setPoolLoadout(true)
@@ -2874,6 +2880,7 @@ setStartedAt((at) => at ?? Date.now())
             onExit={leaveDuel}
             onProfile={duelProfile}
             onSignIn={duelOpen.local ? duelSignIn : undefined}
+            onPool={poolsOn ? poolFromLobby : undefined}
             friendWaits={missedRoom !== null}
           />
         </ScreenBoundary>

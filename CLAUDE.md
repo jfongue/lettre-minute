@@ -751,7 +751,9 @@ propre téléphone.
   retire quelqu'un du salon par un appui long et une confirmation, jamais d'une
   touche ; l'expulsé rentre à l'accueil, qui le lui dit (`DuelBanner`). Les
   pouvoirs se choisissent au salon (`wear`, mêmes emplacements qu'en partie
-  seule). Huit places entre amis (`duel_max_seats`), un contre un en classé.
+  seule). Seul à la table, sans invitation en route, la partie classée en
+  différé prend la place de « Prêt » (`onPool`) : la table se quitte et la
+  partie part aussitôt. Huit places entre amis (`duel_max_seats`), un contre un en classé.
   La partie est l'écran de la partie seule (`RunScreen`) avec la course des
   scores des autres (`racers`), jamais leurs mots ; le récapitulatif, couple
   par couple, révèle les réponses de la main vide au meilleur mot, badges de

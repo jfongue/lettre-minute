@@ -262,7 +262,7 @@ export function SyncLobbyScenario({ count = 3 }: { count?: number }) {
     worn: equippedPowers(loadout),
     equip: (slot, power) => setLoadout((current) => equipPower(current, slot, power)),
   }
-  return <Lobby table={table} onRules={noop} />
+  return <Lobby table={table} onRules={noop} onPool={noop} />
 }
 
 /** Le vote, ses dix secondes qui coulent, et mes voix qui se posent pour de vrai. */

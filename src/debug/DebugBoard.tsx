@@ -3441,6 +3441,14 @@ const SCENARIOS: readonly Scenario[] = [
     render: () => <SyncLobbyScenario />,
   },
   {
+    id: 'duel-sync-lobby-alone',
+    group: 'Duel',
+    title: 'Salon, seul à la table',
+    how: 'Personne d’autre à la table et aucune invitation en route : la partie classée en différé prend la place de « Prêt »',
+    phase: 'duel',
+    render: () => <SyncLobbyScenario count={1} />,
+  },
+  {
     id: 'duel-sync-lobby-full',
     group: 'Duel',
     title: 'Salon à huit',

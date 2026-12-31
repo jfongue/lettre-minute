@@ -76,10 +76,13 @@ export function Lobby({
   table,
   onRules,
   onSignIn,
+  onPool,
   friendWaits = false,
 }: {
   table: DuelTable
   onRules(): void
+  /** Seul à la table : la partie classée en différé, qui n'attend personne. */
+  onPool?(): void
   /** Un joueur sans compte nommé, à la table locale : la connexion lui ouvre les vrais joueurs. */
   onSignIn?(): void
   /** Il venait rejoindre la table d'un ami : le salon dit que ce n'est pas celle-ci, et comment y aller. */
@@ -104,6 +107,9 @@ export function Lobby({
     if (readyCount > heard.current) sound.tile('marimba', 2 + readyCount)
     heard.current = readyCount
   }, [readyCount])
+
+  // Une invitation en route laisse « Prêt » à sa place : on attend quelqu'un.
+  const alone = !!onPool && table.seats.length === 1 && !locked && !table.rematchOpen
 
   // Une revanche, ce sont les mêmes joueurs : ni place libre, ni personne à ajouter.
   const sameTable = table.rematchOpen || table.kept
@@ -221,22 +227,26 @@ export function Lobby({
             <p className="note note--warn">{t.duel.loadFailed}</p>
           ) : (
             <div className="stack duel-lobby__actions">
-              <button
-                type="button"
-                className="btn btn--play btn--block duel-cta"
-                disabled={locked || seated < 2}
-                onClick={() => {
-                  armSound()
-                  sound.go()
-                  table.markReady()
-                }}
-              >
-                <span className="duel-cta__label">
-                  {locked ? t.duel.waitingOthers : t.duel.readyButton}
-                  {locked ? null : <small>{t.duel.tableSize(seated)}</small>}
-                </span>
-                <PlayGlyph />
-              </button>
+              {alone ? (
+                <PoolButton onPlay={onPool} />
+              ) : (
+                <button
+                  type="button"
+                  className="btn btn--play btn--block duel-cta"
+                  disabled={locked || seated < 2}
+                  onClick={() => {
+                    armSound()
+                    sound.go()
+                    table.markReady()
+                  }}
+                >
+                  <span className="duel-cta__label">
+                    {locked ? t.duel.waitingOthers : t.duel.readyButton}
+                    {locked ? null : <small>{t.duel.tableSize(seated)}</small>}
+                  </span>
+                  <PlayGlyph />
+                </button>
+              )}
               {locked ? (
                 <button type="button" className="btn btn--ghost btn--block" onClick={() => table.unready()}>
                   {t.duel.cancel}
@@ -292,6 +302,28 @@ export function Lobby({
         </div>
       ) : null}
     </main>
+  )
+}
+
+/** La partie classée en différé, offerte quand personne n'est en face : à la recherche comme au salon. */
+function PoolButton({ onPlay }: { onPlay(): void }) {
+  const t = useT()
+  return (
+    <button
+      type="button"
+      className="btn btn--play btn--block duel-cta duel-search__pool"
+      onClick={() => {
+        armSound()
+        sound.go()
+        onPlay()
+      }}
+    >
+      <span className="duel-cta__label">
+        <span>{t.ranked.poolCta}</span>
+        <small>{t.ranked.poolCtaNote}</small>
+      </span>
+      <PlayGlyph />
+    </button>
   )
 }
 
@@ -1381,23 +1413,7 @@ export function DuelMatchmaking({
         </div>
 
         <div className="stack duel-search__actions">
-          {poolDue ? (
-            <button
-              type="button"
-              className="btn btn--play btn--block duel-cta duel-search__pool"
-              onClick={() => {
-                armSound()
-                sound.go()
-                onPool!()
-              }}
-            >
-              <span className="duel-cta__label">
-                <span>{t.ranked.poolCta}</span>
-                <small>{t.ranked.poolCtaNote}</small>
-              </span>
-              <PlayGlyph />
-            </button>
-          ) : null}
+          {poolDue ? <PoolButton onPlay={onPool!} /> : null}
           {info?.publicTable ? (
             <button type="button" className="btn btn--ghost btn--block duel-search__public" onClick={() => onPublic(info.publicTable!.id)}>
               <span>{t.ranked.publicTable(info.publicTable.seats)}</span>
@@ -1439,11 +1455,13 @@ export interface DuelScreenProps {
   onProfile?(profile: Profile): void
   /** Sans compte nommé : la connexion qui ouvre les vrais joueurs. */
   onSignIn?(): void
+  /** La partie classée en différé, proposée au salon tant que l'on y est seul ; la table se quitte avant. */
+  onPool?(): void
   /** La table d'un ami l'attend, qu'il n'a pas rejointe faute de compte. */
   friendWaits?: boolean
 }
 
-export function DuelScreen({ lang, mode = 'online', join = null, quick = false, room = false, resume = false, onExit, onProfile, onSignIn, onTable, friendWaits = false }: DuelScreenProps) {
+export function DuelScreen({ lang, mode = 'online', join = null, quick = false, room = false, resume = false, onExit, onProfile, onSignIn, onPool, onTable, friendWaits = false }: DuelScreenProps) {
   const t = useT()
   const realtime = useFeature('realtime')
   // Les joueurs ordinateur ne s'invitent plus que pour le développeur.
@@ -1497,7 +1515,10 @@ export function DuelScreen({ lang, mode = 'online', join = null, quick = false, 
   if (phase === 'gone') return <Notice text={t.duel.gone} onBack={back} />
   // Un adversaire trouvé par le matchmaking : pas de salon, la table s'ouvre sur le vote.
   if (quick && phase === 'lobby' && !table.rematchOpen) return <Notice text={t.duel.connecting} onBack={back} />
-  if (phase === 'lobby') return <Lobby table={table} onRules={() => setRules(true)} onSignIn={onSignIn} friendWaits={friendWaits} />
+  if (phase === 'lobby') {
+    const pool = onPool && mode === 'online' ? () => (table.leave(), onPool()) : undefined
+    return <Lobby table={table} onRules={() => setRules(true)} onSignIn={onSignIn} onPool={pool} friendWaits={friendWaits} />
+  }
   if (phase === 'vote' && table.duel) return <Vote table={table} />
   if ((phase === 'reveal' || phase === 'countdown') && table.duel) return <Launch table={table} />
   if (phase === 'play' && table.duel) return <Play table={table} avatar={avatar} />
